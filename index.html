@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toetskikker | Oefenen voor de doorstroomtoets</title>
+<meta name="description" content="Toetskikker: reclamevrij oefenen voor de doorstroomtoets groep 8. Rekenen, taal en begrijpend lezen, met overzicht voor ouders en leraren. Geen abonnement.">
+<meta name="theme-color" content="#0F6E7D">
+<link rel="canonical" href="https://toetskikker.nl/">
+<meta property="og:title" content="Toetskikker: oefenen voor de doorstroomtoets">
+<meta property="og:description" content="Reclamevrij oefenen voor groep 8. Met overzicht voor ouders en leraren. Geen abonnement.">
+<meta property="og:image" content="https://toetskikker.nl/icon-512.png">
+<meta property="og:url" content="https://toetskikker.nl/">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: speels en rustig voor kids, helder en zakelijk voor ouders/leraren
+   IDEA: een vijver met waterlelies; elke oefenronde is een sprong naar het volgende blad
+   PICTURE: de Toetskikker op een kronkelpad van lelieblaadjes richting toetsdag
+   COLOUR and TYPE: vijverblauw-groen veld, leliegroen, zonnegeel accent, koraal voor fout; Baloo 2 + Nunito
+   LAYOUT: één kolom, grote duimknoppen, ouderdeel met tabbladen en grafieken */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFBF2,#0B2229);--card:light-dark(#FFFFFF,#12313A);--ink:light-dark(#11303A,#EAF6F3);--soft:light-dark(#5B7178,#9DB9BD);
+--pond:light-dark(#0F6E7D,#0A4E5A);--pond2:light-dark(#138A99,#0E6070);--lily:light-dark(#2E9E5B,#3DBB70);--lilyd:light-dark(#227A45,#2A8A52);
+--sun:#FFC531;--coral:#F2613F;--line:light-dark(#E7E1D3,#1E4650);--tint:light-dark(#F3EEE2,#173A44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.kid{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+.view{display:none;min-height:100%;animation:in .28s ease both}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+/* top */
+.top{background:var(--pond);color:#fff;padding:14px 0 18px}
+.top .wrap{display:flex;align-items:center;gap:12px}
+.brand{font:800 26px/1 "Baloo 2";letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:8px 14px;font-weight:800;display:flex;gap:6px;align-items:center;min-height:44px}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.icon-btn svg{width:22px;height:22px}
+/* welkom */
+.hero{background:var(--pond);color:#fff;padding:28px 0 0;overflow:hidden}
+.hero h1{font-size:clamp(38px,8vw,56px);font-weight:800}
+.hero p{font-size:18px;max-width:30ch;opacity:.92;margin:8px 0 0}
+.hero svg.scene{display:block;width:100%;height:auto;margin-top:12px}
+.profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:22px 0}
+.prof{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 10px 14px;text-align:center;transition:transform .15s,border-color .15s}
+.prof:hover{transform:translateY(-3px);border-color:var(--lily)}
+.prof:active{transform:scale(.97)}
+.prof b{display:block;font:800 22px/1.1 "Baloo 2";margin-top:6px}
+.prof small{color:var(--soft);font-weight:700}
+.prof.add{border-style:dashed;color:var(--soft);display:grid;place-items:center;min-height:150px;font:800 20px "Baloo 2"}
+.foot-link{display:flex;justify-content:center;margin:8px 0 40px}
+.ghost{color:var(--soft);font-weight:800;padding:12px 16px;border-radius:14px;min-height:44px;display:inline-flex;gap:8px;align-items:center}
+.ghost:hover{background:var(--tint)}
+/* form */
+.sheet{background:var(--card);border-radius:28px 28px 0 0;padding:26px 0 40px;margin-top:-18px;position:relative}
+label.l{display:block;font-weight:800;margin:18px 0 8px}
+input.t{width:100%;font:700 22px "Baloo 2";padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:64px;height:64px;border-radius:20px;border:3px solid transparent;display:grid;place-items:center;background:var(--tint);transition:transform .15s}
+.sw[aria-pressed=true]{border-color:var(--ink);transform:scale(1.06)}
+.seg{display:flex;background:var(--tint);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:48px;border-radius:12px;font:800 18px "Baloo 2";color:var(--soft);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.big{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;min-height:64px;border-radius:20px;background:var(--lily);color:#fff;font:800 24px "Baloo 2";box-shadow:0 6px 0 var(--lilyd);transition:transform .1s,box-shadow .1s;margin-top:26px}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--lilyd)}
+.big.sun{background:var(--sun);color:#3A2A00;box-shadow:0 6px 0 #D9A000}
+.big:disabled{opacity:.45}
+/* home */
+.pond{background:var(--pond);padding:0 0 26px;color:#fff}
+.pond h2{font-size:clamp(30px,6vw,40px);font-weight:800}
+.pond .hi{padding-top:6px}
+.pond .sub{opacity:.9;font-weight:700;margin-top:4px}
+.path{display:block;width:100%;height:auto;margin-top:6px}
+.subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:-34px;position:relative}
+.subj{background:var(--card);border-radius:22px;padding:14px 8px 12px;text-align:center;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.subj:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.subj svg{width:54px;height:54px}
+.subj b{display:block;font:800 21px/1.1 "Baloo 2";margin-top:4px}
+.subj small{color:var(--soft);font-weight:700;font-size:13px}
+.meter{height:8px;border-radius:9px;background:var(--tint);overflow:hidden;margin:8px 6px 0}
+.meter i{display:block;height:100%;background:var(--lily);border-radius:9px;transition:width .5s}
+.daily{margin:18px 0 8px}
+.note{color:var(--soft);font-weight:700;text-align:center;margin:14px 0 30px;font-size:15px}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;padding:14px 0}
+.dots{flex:1;display:flex;gap:6px}
+.dots i{flex:1;height:10px;border-radius:9px;background:var(--tint);transition:background .3s}
+.dots i.ok{background:var(--lily)}.dots i.no{background:var(--coral)}.dots i.cur{background:var(--sun)}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px 20px;margin-top:6px}
+.qtag{display:inline-block;background:var(--tint);color:var(--soft);font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px}
+.qtext{font:700 clamp(22px,4.6vw,30px)/1.25 "Baloo 2";margin:12px 0 2px;text-wrap:balance}
+.passage{background:var(--tint);border-radius:18px;padding:14px 16px;font-size:17px;line-height:1.6;margin:12px 0 4px;max-height:38vh;overflow:auto}
+.opts{display:grid;gap:12px;margin:18px 0}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;min-height:64px;font:700 21px/1.2 "Baloo 2";box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s,background .2s,border-color .2s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt .k{flex:none;width:36px;height:36px;border-radius:12px;background:var(--tint);display:grid;place-items:center;font-size:18px;color:var(--soft)}
+.opt.ok{background:color-mix(in srgb,var(--lily) 16%,var(--card));border-color:var(--lily);box-shadow:0 4px 0 var(--lily)}
+.opt.ok .k{background:var(--lily);color:#fff}
+.opt.no{background:color-mix(in srgb,var(--coral) 14%,var(--card));border-color:var(--coral);box-shadow:0 4px 0 var(--coral);animation:shake .35s}
+.opt.no .k{background:var(--coral);color:#fff}
+.opt.dim{opacity:.5}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.fb{border-radius:20px;padding:16px 18px;margin-bottom:6px;display:none;gap:12px;align-items:flex-start}
+.fb.on{display:flex;animation:in .25s both}
+#fbFrog{flex:none;width:52px}
+.fb.good{background:color-mix(in srgb,var(--lily) 15%,var(--bg))}
+.fb.bad{background:color-mix(in srgb,var(--coral) 12%,var(--bg))}
+.fb b{font:800 22px "Baloo 2";display:block}
+.fb p{margin:2px 0 0;font-size:16px}
+/* result */
+.res{text-align:center;padding:30px 0}
+.res h2{font-size:clamp(34px,7vw,48px)}
+.score{font:800 72px/1 "Baloo 2";margin:10px 0}
+.stars{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.stars svg{width:54px;height:54px;transform:scale(0);animation:pop .4s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{to{transform:scale(1)}}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(6,30,36,.55);display:none;place-items:center;padding:18px;z-index:9}
+.modal.on{display:grid;animation:in .2s both}
+.box{background:var(--card);border-radius:26px;padding:24px;width:min(420px,100%)}
+.box h3{font-size:28px}
+.box p{color:var(--soft);margin:6px 0 0}
+.pin{display:flex;gap:10px;justify-content:center;margin:18px 0 6px}
+.pin i{width:18px;height:18px;border-radius:50%;border:2px solid var(--soft);transition:background .15s}
+.pin i.f{background:var(--ink);border-color:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pad button{min-height:58px;border-radius:16px;background:var(--tint);font:800 24px "Baloo 2"}
+.pad button:active{background:var(--line)}
+.err{color:var(--coral);font-weight:800;text-align:center;min-height:24px;margin-top:6px}
+/* ouder */
+.adm{font-family:Nunito,system-ui,sans-serif}
+.atop{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.atop .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;max-width:1080px}
+.atop h1{font-size:24px}
+.tabs{display:flex;gap:4px;background:var(--tint);border-radius:14px;padding:4px}
+.tabs button{padding:8px 14px;border-radius:10px;font-weight:800;color:var(--soft);min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.awrap{max-width:1080px;margin:0 auto;padding:20px 18px 50px}
+.kidsel{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.kidsel button{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:2px solid var(--line);font-weight:800;min-height:44px}
+.kidsel button[aria-pressed=true]{border-color:var(--pond2);background:var(--tint)}
+.kidsel svg{width:32px;height:32px}
+.lead{font-size:clamp(24px,3.4vw,32px);font-family:"Baloo 2";font-weight:800;line-height:1.15;margin:4px 0 16px;text-wrap:balance}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi small{color:var(--soft);font-weight:700;font-size:14px}
+.kpi b{display:block;font:800 32px/1.1 "Baloo 2"}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h3{font-size:21px;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:160px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bars i{display:block;width:100%;max-width:26px;background:var(--pond2);border-radius:6px 6px 2px 2px;min-height:2px;transition:height .5s}
+.bars i.today{background:var(--lily)}
+.blab{display:flex;gap:5px;margin-top:6px}
+.blab span{flex:1;text-align:center;font-size:12px;color:var(--soft);font-weight:700}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;padding:7px 0}
+.row span{font-weight:700;font-size:15px}
+.row .meter{margin:0;height:12px}
+.row em{font-style:normal;font-weight:800;text-align:right}
+.meter i.mid{background:var(--sun)}.meter i.low{background:var(--coral)}
+.tip{background:var(--tint);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
+.log li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.log .m.y{background:var(--lily)}.log .m.n{background:var(--coral)}
+.log small{color:var(--soft)}
+.empty{color:var(--soft);text-align:center;padding:30px 10px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--soft);font-weight:800;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+.pill.r{background:color-mix(in srgb,var(--coral) 18%,transparent);color:var(--coral)}
+.pill.g{background:color-mix(in srgb,var(--lily) 18%,transparent);color:var(--lilyd)}
+.pill.y{background:color-mix(in srgb,var(--sun) 30%,transparent);color:#8A6200}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set select{font:700 16px Nunito;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.btn2{border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:800;min-height:44px}
+.btn2.red{color:var(--coral);border-color:color-mix(in srgb,var(--coral) 40%,transparent)}
+.pass{background:var(--pond);color:#fff;border-radius:20px;padding:20px;margin-top:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pass b{font:800 34px "Baloo 2"}
+.pass .btn2{border-color:rgba(255,255,255,.4)}
+.small{font-size:13px;color:var(--soft)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:700}.stack td.n{text-align:start}.subjects{gap:8px}.subj b{font-size:18px}}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fld{width:100%;font:600 16px Nunito;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.form{max-width:520px}.form .big{margin-top:18px}
+label.l2{display:block;font-weight:800;margin:14px 0 6px}
+.small-seg button{font:800 16px Nunito;min-height:44px}
+.acts{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.acts>div{flex:1;min-width:220px}
+.wrapacts{align-items:stretch}.act{display:flex;flex-direction:column;gap:8px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inrow .fld{flex:1;min-width:140px;width:auto}
+.btn2.dark{background:var(--pond);color:#fff;border-color:var(--pond)}
+.btn2.light{background:#fff;color:#0F6E7D;border-color:#fff}
+.btn2:disabled{opacity:.5}
+.code-big{font:800 clamp(30px,6vw,42px)/1.1 "Baloo 2";letter-spacing:3px;margin:6px 0}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;font-weight:700;opacity:.95}
+.agree input{width:22px;height:22px;flex:none;margin-top:1px}
+.agree a,.form a,.panel a{color:inherit}
+.tip.warn{background:color-mix(in srgb,var(--sun) 22%,transparent)}
+.kidsel small.dev{font-weight:700;color:var(--soft);font-size:12px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}tr.click:focus-visible{outline:3px solid var(--sun)}
+.atitle h1{font-size:22px}.atitle .small{line-height:1.2}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--pond2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:600px){.atop .tabs button{padding:8px 10px;font-size:14px}.atitle{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- WELKOM -->
+<section class="view" id="v-welkom">
+  <div class="hero">
+    <div class="wrap">
+      <div class="brand" style="font-size:22px;opacity:.85">Toetskikker</div>
+      <h1>Wie gaat er oefenen?</h1>
+      <p>Elke dag een kleine sprong. Klaar voor de doorstroomtoets.</p>
+    </div>
+    <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg>
+  </div>
+  <div class="wrap">
+    <div class="profiles" id="profiles"></div>
+    <div class="foot-link"><button class="ghost" id="pairOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Ik heb een koppelcode</button><button class="ghost" data-go="gate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Voor ouders en leraren</button></div>
+  </div>
+</section>
+
+<!-- NIEUW PROFIEL -->
+<section class="view" id="v-nieuw">
+  <div class="hero" style="padding-bottom:30px">
+    <div class="wrap"><button class="icon-btn" data-go="welkom" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 style="margin-top:14px">Maak je kikker</h1></div>
+  </div>
+  <div class="sheet"><div class="wrap">
+    <div style="display:grid;place-items:center" id="newFrog"></div>
+    <label class="l" for="nName">Je bijnaam</label>
+    <input class="t" id="nName" maxlength="14" autocomplete="off" placeholder="Bijv. Raketje">
+    <p class="small" style="margin:6px 0 0">Gebruik geen achternaam. Alleen een bijnaam is genoeg.</p>
+    <label class="l">Kies een kleur</label>
+    <div class="swatches" id="swatches"></div>
+    <label class="l">In welke groep zit je?</label>
+    <div class="seg" id="groepSeg"><button aria-pressed="false" data-g="6">Groep 6</button><button aria-pressed="false" data-g="7">Groep 7</button><button aria-pressed="true" data-g="8">Groep 8</button></div>
+    <button class="big" id="nSave" disabled>Klaar, springen!</button>
+  </div></div>
+</section>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="pond">
+    <div class="top" style="padding-bottom:0"><div class="wrap">
+      <button class="icon-btn" data-go="welkom" aria-label="Wissel van kind"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="sp"></span>
+      <span class="chip num" id="starChip"></span>
+      <button class="icon-btn" id="soundBtn" aria-label="Geluid aan of uit"></button>
+    </div></div>
+    <div class="wrap hi"><h2 id="hiName"></h2><div class="sub" id="hiSub"></div></div>
+    <svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg>
+  </div>
+  <div class="wrap">
+    <div class="subjects" id="subjects"></div>
+    <div class="daily"><button class="big sun" id="dailyBtn">Sprong van vandaag</button><button class="big" id="foutBtn" style="display:none;margin-top:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 var(--line)">Oefen je lastige vragen</button></div>
+    <p class="note" id="homeNote"></p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="view" id="v-quiz">
+  <div class="wrap">
+    <div class="qtop"><button class="icon-btn" style="background:var(--tint)" id="qClose" aria-label="Stoppen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dots" id="dots"></div></div>
+    <div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="qtag" id="qTag"></span><button class="ghost" id="speakBtn" style="padding:6px 12px;background:var(--tint)" aria-label="Lees de vraag voor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Voorlezen</button></div><div id="qPassage"></div><div class="qtext" id="qText"></div></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p></div></div>
+    <button class="big" id="nextBtn" style="display:none;margin:8px 0 30px">Verder</button>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="view" id="v-res">
+  <div class="wrap res">
+    <div id="resFrog" style="display:grid;place-items:center"></div>
+    <h2 id="resT"></h2>
+    <div class="score num" id="resScore"></div>
+    <div class="stars" id="resStars"></div>
+    <p id="resP" style="font-size:18px;font-weight:700;color:var(--soft);max-width:32ch;margin:0 auto"></p>
+    <button class="big" data-go="home">Naar mijn vijver</button>
+  </div>
+</section>
+
+<!-- OUDER / LERAAR -->
+<section class="view adm" id="v-admin">
+  <div class="atop"><div class="wrap">
+    <button class="icon-btn" style="background:var(--tint)" data-go="welkom" aria-label="Terug naar kinderen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="atitle"><h1>Toetskikker</h1><div class="small" id="who"></div></div><span class="sp"></span>
+    <div class="tabs" id="aTabs"><button aria-pressed="true" data-t="ouder">Ouder</button><button aria-pressed="false" data-t="leraar">Leraar</button><button aria-pressed="false" data-t="account">Account</button><button aria-pressed="false" data-t="inst">Instellingen</button></div>
+  </div></div>
+  <div class="awrap" id="aBody"></div>
+</section>
+
+<div class="modal" id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pT">
+  <div class="box">
+    <h3 id="pT">Koppelcode invullen</h3>
+    <p>Je ouder maakt de code in Toetskikker op de eigen telefoon.</p>
+    <input class="t num" id="pairIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234" style="text-align:center;letter-spacing:4px;margin-top:16px;text-transform:uppercase" aria-label="Koppelcode">
+    <div class="err" id="pairErr"></div>
+    <button class="big" id="pairGo" style="margin-top:8px">Koppelen</button>
+    <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="pairCancel">Annuleren</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="box">
+    <h3 id="gT">Alleen voor ouders</h3>
+    <p id="gP"></p>
+    <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="err" id="gErr"></div>
+    <div class="pad" id="pad"></div>
+    <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="gCancel">Annuleren</button>
+  </div>
+</div>
+
+<script src="supabase.min.js"></script>
+<script>
+{
+/* ---------- opslag ---------- */
+const KEY='sprong.v1';/* opslag-sleutel blijft gelijk zodat bestaande voortgang bewaard blijft */
+let S={profiles:[],settings:{sound:true,maxRounds:3,pin:null}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nl=n=>{const r=Math.round(n*100)/100;return r.toLocaleString('nl-NL',{maximumFractionDigits:2})};
+const eur=n=>'€'+(Math.round(n*100)/100).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const COLORS=['#2E9E5B','#F2613F','#FFC531','#2B7DE9','#9C5BD9','#E8559A'];
+const TOETS=new Date(2027,0,26);
+
+/* ---------- kikker ---------- */
+function frog(c='#2E9E5B',s=90,mood='blij'){
+  const mouth=mood==='oei'?'<path d="M40 66q10-6 20 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<path d="M36 62q14 12 28 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><ellipse cx="50" cy="62" rx="38" ry="28" fill="${c}"/><ellipse cx="50" cy="70" rx="24" ry="14" fill="#fff" opacity=".28"/><circle cx="31" cy="34" r="15" fill="${c}"/><circle cx="69" cy="34" r="15" fill="${c}"/><circle cx="31" cy="33" r="9" fill="#fff"/><circle cx="69" cy="33" r="9" fill="#fff"/><circle cx="33" cy="34" r="4.5" fill="#11303A"/><circle cx="71" cy="34" r="4.5" fill="#11303A"/><circle cx="34.5" cy="32" r="1.6" fill="#fff"/><circle cx="72.5" cy="32" r="1.6" fill="#fff"/><circle cx="24" cy="58" r="4" fill="#FF8A8A" opacity=".55"/><circle cx="76" cy="58" r="4" fill="#FF8A8A" opacity=".55"/>${mouth}</svg>`;
+}
+const star=(f=true)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="${f?'#FFC531':'none'}" stroke="${f?'#E0A300':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const ICON={
+ rekenen:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#E3F4EA"/><path d="M19 22h22M30 11v22M19 42l10 0M36 38l8 8M44 38l-8 8" stroke="#2E9E5B" stroke-width="5" stroke-linecap="round"/></svg>`,
+ taal:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFF1D0"/><path d="M16 42l9-24 9 24M19.5 34h11" stroke="#D99A00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M38 30h7M38 38h7" stroke="#D99A00" stroke-width="5" stroke-linecap="round"/></svg>`,
+ lezen:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFE2D9"/><path d="M30 18c-5-3-11-3-15-2v24c4-1 10-1 15 2 5-3 11-3 15-2V16c-4-1-10-1-15 2zM30 18v24" stroke="#F2613F" stroke-width="4.5" stroke-linejoin="round" fill="none"/></svg>`};
+const SUBNAME={rekenen:'Rekenen',taal:'Taal',lezen:'Lezen'};
+
+/* ---------- geluid ---------- */
+let AC;
+function tone(f,d=.12,t=0,type='sine',v=.08){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.02)}catch(e){}}
+const sGood=()=>{tone(660,.1);tone(880,.16,.08)};
+const sBad=()=>{tone(220,.18,0,'triangle',.06)};
+const sTap=()=>tone(520,.04,0,'sine',.04);
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- vragen ---------- */
+function opts(ans,cands,fmt=x=>x){const out=[];const seen=new Set([fmt(ans)]);for(const c of shuf(cands)){const f=fmt(c);if(c>0&&!seen.has(f)&&out.length<3){seen.add(f);out.push(f)}}let k=1;while(out.length<3){const f=fmt(ans+k*(k%2?1:-1)*(Math.abs(ans)>20?5:1));if(!seen.has(f)&&ans+k>0){seen.add(f);out.push(f)}k++}return{a:fmt(ans),o:shuf([fmt(ans),...out])}}
+const GEN={
+ procenten(){const base=pick([40,60,80,120,160,200,240,300,360,400,480]);const p=pick([10,20,25,50,75,5,30]);const a=base*p/100;const it=pick([['Een fiets kost',' Je krijgt '+p+'% korting. Hoeveel euro korting is dat?'],['Een spel kost',' Het wordt '+p+'% duurder. Hoeveel euro gaat de prijs omhoog?'],['Een jas kost',' In de uitverkoop krijg je '+p+'% korting. Hoeveel korting krijg je?']]);const r=opts(a,[a*2,a/2,base-a,p,a+10,base*p/10],eur);return{q:it[0]+' '+eur(base)+'.'+it[1],a:r.a,o:r.o,u:`${p}% is ${p} van de 100. Eerst 1%: ${eur(base)} gedeeld door 100 = ${eur(base/100)}. Keer ${p} = ${r.a}.`}},
+ breuken(){const d=pick([3,4,5,6,8]);const n=rnd(1,d-1);const k=rnd(3,12);const b=d*k;const a=n*k;const r=opts(a,[k,b-a,a+k,n*d,b/n|0]);return{q:`Hoeveel is ${n}/${d} van ${b}?`,a:String(r.a),o:r.o.map(String),u:`Eerst 1/${d}: ${b} : ${d} = ${k}. Dan keer ${n}: ${k} × ${n} = ${a}.`}},
+ kommagetallen(){const x=rnd(100,899)/100,y=rnd(11,99)/10;const a=x+y;const r=opts(a,[x+y/10,a+1,a-.1,a+.1,x+y*10/100+1],nl);return{q:`${nl(x)} + ${nl(y)} = ?`,a:r.a,o:r.o,u:`Zet de komma's onder elkaar: ${nl(x)} + ${nl(y)}. Tel eerst de honderdsten, dan de tienden, dan de hele getallen. Dat is ${r.a}.`}},
+ verhoudingen(){const p=pick([2,4,5]);const q=pick([3,6,8,10].filter(v=>v!==p));const per=pick([50,75,100,150]);const g=p*per;const a=q*per;const it=pick(['gram pasta','ml melk','gram meel']);const r=opts(a,[g+q,g*q,a+per,g+(q-p)*10]);return{q:`Voor ${p} personen heb je ${g} ${it} nodig. Hoeveel heb je nodig voor ${q} personen?`,a:r.a+' '+it.split(' ')[0],o:r.o.map(v=>v+' '+it.split(' ')[0]),u:`Voor 1 persoon: ${g} : ${p} = ${per}. Voor ${q} personen: ${per} × ${q} = ${a}.`}},
+ meten(){const c=pick([['km','m',1000,()=>rnd(12,95)/10],['kg','gram',1000,()=>rnd(11,59)/10],['liter','ml',1000,()=>rnd(2,19)/4],['m','cm',100,()=>rnd(11,89)/10]]);const v=c[3]();const a=v*c[2];const r=opts(a,[v*10,v*100,v*10000,a/10,a*10],nl);return{q:`${nl(v)} ${c[0]} = ... ${c[1]}`,a:r.a+' '+c[1],o:r.o.map(x=>x+' '+c[1]),u:`1 ${c[0]} = ${c[2]} ${c[1]}. Dus ${nl(v)} × ${c[2]} = ${r.a} ${c[1]}.`}},
+ tijd(){const h=rnd(13,19),m=pick([5,15,20,35,40,45,50]);const dh=rnd(1,2),dm=pick([10,25,35,40,50]);const tot=h*60+m+dh*60+dm;const f=t=>String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');const c=[tot+60,tot-60,tot+10,tot-10,h*60+m+dh*60+dm-40];const set=new Set([f(tot)]);const o=[];for(const x of shuf(c)){if(!set.has(f(x))&&o.length<3){set.add(f(x));o.push(f(x))}}const hs=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');return{q:`De film begint om ${hs} en duurt ${dh} uur en ${dm} minuten. Hoe laat is de film afgelopen?`,a:f(tot),o:shuf([f(tot),...o]),u:`Tel eerst de hele uren erbij: ${String(h+dh).padStart(2,'0')}:${String(m).padStart(2,'0')}. Dan nog ${dm} minuten erbij. Over het hele uur heen? Dan gaat het uur 1 omhoog. Zo kom je op ${f(tot)}.`}},
+ geld(){const n=rnd(2,4);const pr=pick([2.95,3.45,4.95,1.85,3.75]);const pay=n*pr<10?10:20;const a=pay-n*pr;const it=pick(['boeken','schriften','ijsjes','stripboeken']);const r=opts(a,[a+1,a-1,n*pr,a+.1,pay-pr],eur);return{q:`Je koopt ${n} ${it} van ${eur(pr)}. Je betaalt met ${eur(pay)}. Hoeveel krijg je terug?`,a:r.a,o:r.o,u:`${n} × ${eur(pr)} = ${eur(n*pr)}. Dan ${eur(pay)} min ${eur(n*pr)} = ${r.a}.`}},
+ delen(){const per=pick([24,28,32,36,45]);const n=rnd(6,14);const tot=per*n-rnd(1,per-2);const a=Math.ceil(tot/per);const r=opts(a,[a-1,a+1,a+2,Math.floor(tot/10)]);return{q:`Er gaan ${tot} kinderen op schoolreis. In één bus passen ${per} kinderen. Hoeveel bussen zijn er minstens nodig?`,a:String(r.a),o:r.o.map(String),u:`${tot} : ${per} = ${Math.floor(tot/per)} met een rest van ${tot%per}. Die ${tot%per} kinderen moeten ook mee, dus nog 1 bus erbij: ${a}.`}}
+};
+const SKILLNAME={procenten:'Procenten',breuken:'Breuken',kommagetallen:'Kommagetallen',verhoudingen:'Verhoudingen',meten:'Meten en omrekenen',tijd:'Tijd',geld:'Geld rekenen',delen:'Delen met rest',werkwoorden:'Werkwoordspelling',spelling:'Spelling',leestekens:'Leestekens',hoofdgedachte:'Hoofdgedachte',verwijswoord:'Verwijswoorden',woordbetekenis:'Woordbetekenis',feitmening:'Feit of mening'};
+const TIPS={procenten:'Oefen samen met folders: hoeveel is 25% korting?',breuken:'Snij samen een pizza of taart in stukken en tel de delen.',kommagetallen:'Laat je kind boodschappen optellen op de kassabon.',verhoudingen:'Kook samen en reken het recept om naar meer personen.',meten:'Meet samen dingen in huis met een meetlint en reken om.',tijd:'Vraag bij elke rit of film: hoe laat zijn we klaar?',geld:'Laat je kind in de winkel uitrekenen wat je terugkrijgt.',delen:'Verzin verdeel-sommen met een rest: hoeveel auto\'s zijn nodig?',werkwoorden:'Gebruik het ezelsbruggetje: vervang door "lopen". Hoor je een t, schrijf een t.',spelling:'Laat je kind 5 lastige woorden per dag opschrijven.',leestekens:'Lees samen hardop en let op waar je even stopt.',hoofdgedachte:'Vraag na een stukje tekst: waar ging dit vooral over?',verwijswoord:'Vraag bij "hij", "dat" of "daar": naar wie of wat wijst dit?',woordbetekenis:'Zoek samen moeilijke woorden op en gebruik ze in een zin.',feitmening:'Lees samen nieuws en vraag: kun je dit controleren?'};
+
+const TAAL=[
+ ['werkwoorden','Hij ... elke dag naar school. (fietsen)',['fietst','fiets','fietsd','fietsdt'],'Bij hij hoort stam + t: fiets + t = fietst.'],
+ ['werkwoorden','Gisteren ... wij een taart. (bakken)',['bakten','bakden','bakkte','bakte'],'Verleden tijd: zit de laatste letter van de stam in \'t kofschip? Bak eindigt op k, dus -te(n): bakten.'],
+ ['werkwoorden','... jij morgen ook naar het feest? (worden, gaan)',['Ga','Gaat','Gaad','Gat'],'Staat jij achter het werkwoord? Dan geen t: ga jij.'],
+ ['werkwoorden','Het pakketje is gisteren ... (bezorgen)',['bezorgd','bezorgt','bezorg','bezorgdt'],'Voltooid deelwoord. De verlengde vorm is bezorgde, met een d. Dus bezorgd.'],
+ ['werkwoorden','Mijn zus ... heel goed. (zingen)',['zingt','zing','zingd','zingdt'],'Mijn zus = zij. Stam + t: zing + t = zingt.'],
+ ['werkwoorden','Vorige week ... de hond de hele nacht. (blaffen)',['blafte','blafde','blaften','blafde'],'Blaf eindigt op f, die zit in \'t kofschip. Dus blafte.'],
+ ['werkwoorden','Wat ... jij een mooie tekening! (maken)',['maak','maakt','maakd','maakdt'],'Jij staat achter het werkwoord, dus geen t: maak jij.'],
+ ['werkwoorden','De wedstrijd ... om drie uur. (beginnen)',['begint','begind','begin','begindt'],'De wedstrijd = hij. Stam + t: begin + t = begint.'],
+ ['werkwoorden','Hij ... dat hij gelijk had. (vinden)',['vindt','vind','vint','vindd'],'Stam vind + t = vindt. Hoor je de t niet? Toch schrijven.'],
+ ['werkwoorden','We hebben de hele dag ... (dansen)',['gedanst','gedansd','gedanste','gedans'],'Danste heeft een t (s zit in \'t kofschip). Dus gedanst.'],
+ ['werkwoorden','Je ... het vast wel. (redden)',['redt','red','ret','redd'],'Jij staat voor het werkwoord: stam + t = redt.'],
+ ['werkwoorden','De kat ... op de bank. (liggen)',['ligt','lig','ligd','ligdt'],'De kat = hij. Stam lig + t = ligt.'],
+ ['spelling','Welk woord is goed geschreven?',['vakantie','vakansie','fakantie','vacantie'],'Je hoort een s, maar je schrijft -tie: vakantie.'],
+ ['spelling','Welk woord is goed geschreven?',['politie','polietie','polisie','pollitie'],'Politie schrijf je met -tie, net als vakantie.'],
+ ['spelling','Welk woord is goed geschreven?',['cadeau','kado','cado','kadeau'],'Cadeau komt uit het Frans en eindigt op -eau.'],
+ ['spelling','Welk woord is goed geschreven?',['ambulance','ambulanse','ambulans','ampulance'],'Ambulance eindigt op -ance.'],
+ ['spelling','Welk woord is goed geschreven?',['eigenlijk','eigelijk','eigenluk','eigenlijk.'],'Eigen + lijk: eigenlijk. Lijk schrijf je met ij.'],
+ ['spelling','Welk woord is goed geschreven?',['typisch','tiepies','typies','tipisch'],'Typisch schrijf je met y en -isch.'],
+ ['spelling','Welk woord is goed geschreven?',['horloge','horlosje','orloge','horlogie'],'Horloge komt uit het Frans. De zj-klank schrijf je als g.'],
+ ['spelling','Welk woord is goed geschreven?',['bibliotheek','bibliotheik','bieblioteek','bibliotek'],'Bibliotheek: met th en ee.'],
+ ['leestekens','Welke zin is goed?',['Waar woon jij?','Waar woon jij.','waar woon jij?','Waar woon jij!'],'Een vraag begint met een hoofdletter en eindigt met een vraagteken.'],
+ ['leestekens','Welke zin is goed?',['Ik ga met Lisa naar Utrecht.','Ik ga met lisa naar utrecht.','ik ga met Lisa naar Utrecht.','Ik ga met Lisa naar utrecht'],'Namen van mensen en steden krijgen een hoofdletter.'],
+ ['leestekens','Welke zin is goed?',['Ik koop appels, peren en bananen.','Ik koop appels peren en bananen.','Ik koop appels, peren, en bananen.','Ik koop, appels, peren en bananen.'],'Bij een opsomming zet je komma\'s, maar geen komma voor "en".'],
+ ['leestekens','Welke zin is goed?',['Mama zei: "Kom je eten?"','Mama zei "kom je eten?"','Mama zei: kom je eten?','Mama zei, "Kom je eten"'],'Na "zei" komt een dubbele punt. Wat iemand zegt staat tussen aanhalingstekens.']
+];
+const LEZEN=[
+ {t:'De slimme kraai',p:'Kraaien zijn veel slimmer dan veel mensen denken. In Japan leggen kraaien noten op de weg. Auto\'s rijden eroverheen en kraken de noten open. Daarna wachten de kraaien tot het verkeerslicht op rood springt. Dan pakken ze rustig de stukjes. Onderzoekers denken dat kraaien dit van elkaar leren.',q:[
+  ['hoofdgedachte','Waar gaat deze tekst vooral over?',['Kraaien zijn slim en bedenken handige trucs','Verkeerslichten in Japan','Hoe je noten kraakt','Waarom auto\'s gevaarlijk zijn'],'De tekst laat steeds zien hoe slim kraaien zijn. Dat is de hoofdgedachte.'],
+  ['verwijswoord','"Dan pakken ze rustig de stukjes." Wie zijn "ze"?',['De kraaien','De auto\'s','De onderzoekers','De mensen'],'Kijk terug in de tekst: de kraaien wachten en pakken de stukjes.']]},
+ {t:'Een nieuwe speeltuin',p:'In onze wijk komt een nieuwe speeltuin. De gemeente heeft de kinderen gevraagd wat ze willen. Er komt een klimrek, een kabelbaan en een groot zandveld. Volgens mij wordt het de leukste speeltuin van de stad. De speeltuin gaat in mei open.',q:[
+  ['feitmening','Welke zin is een mening?',['Volgens mij wordt het de leukste speeltuin van de stad.','Er komt een klimrek.','De speeltuin gaat in mei open.','De gemeente heeft de kinderen gevraagd wat ze willen.'],'"Volgens mij" laat zien dat het iemands mening is. Dat kun je niet controleren.'],
+  ['woordbetekenis','Wat betekent "wijk" in deze tekst?',['Een deel van een stad','Een soort speeltoestel','Een boerderij','Een school'],'Een wijk is een stukje van een stad of dorp waar mensen wonen.']]},
+ {t:'Plastic soep',p:'In de oceaan drijft heel veel plastic. Dat noemen we plastic soep. Vissen en vogels denken soms dat het eten is. Daar worden ze ziek van. Daarom ruimen vrijwilligers stranden op. Ook kun je zelf helpen door minder plastic te gebruiken.',q:[
+  ['verwijswoord','"Daar worden ze ziek van." Waar verwijst "daar" naar?',['Het plastic eten','De oceaan','De vrijwilligers','Het strand'],'De dieren eten plastic. Daar worden ze ziek van.'],
+  ['hoofdgedachte','Wat is de hoofdgedachte?',['Plastic in zee is slecht voor dieren en we kunnen helpen','Vogels eten graag vis','Stranden zijn mooi in de zomer','Vrijwilligers werken hard'],'De tekst legt het probleem uit en wat we eraan kunnen doen.']]},
+ {t:'De uitvinding van de fiets',p:'De eerste fiets had geen trappers. Je moest jezelf vooruit duwen met je voeten. Dat ding heette een loopfiets. Later kwamen er trappers aan het voorwiel. Pas veel later kwam de ketting. Nu heeft Nederland meer fietsen dan inwoners.',q:[
+  ['woordbetekenis','Wat is een "loopfiets"?',['Een fiets zonder trappers die je met je voeten duwt','Een fiets met een ketting','Een fiets voor hardlopers','Een elektrische fiets'],'In de tekst staat dat je jezelf vooruit moest duwen met je voeten.'],
+  ['feitmening','Welke zin is een feit?',['De eerste fiets had geen trappers.','Fietsen is het leukste wat er is.','Loopfietsen zijn lelijk.','Iedereen zou moeten fietsen.'],'Een feit kun je controleren. De andere zinnen zijn meningen.']]}
+];
+function bankQ(item,skill){const [s,q,o,u]=item;return{skill:s||skill,q,a:o[0],o:shuf(o.filter((v,i,arr)=>arr.indexOf(v)===i)),u}}
+function skillQ(k){
+  if(GEN[k]){return{sub:'rekenen',skill:k,...GEN[k]()}}
+  const t=TAAL.filter(x=>x[0]===k);if(t.length)return{sub:'taal',...bankQ(pick(t))};
+  const L=LEZEN.filter(x=>x.q.some(q=>q[0]===k));if(L.length){const tx=pick(L);return{sub:'lezen',passage:tx,...bankQ(pick(tx.q.filter(q=>q[0]===k)))}}
+  return null;
+}
+function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.no>0).sort((a,b)=>b[1].no/b[1].n-a[1].no/a[1].n).slice(0,3).map(x=>x[0])}
+function makeRound(sub,n=10){
+  const out=[];
+  if(sub==='fout'){const w=weakSkills(P());for(let i=0;i<n;i++){const q=skillQ(w[i%w.length]);if(q)out.push(q)}return out}
+  const add=s=>{
+    if(s==='rekenen'){const k=pick(Object.keys(GEN));const g=GEN[k]();out.push({sub:s,skill:k,...g})}
+    if(s==='taal'){const it=pick(TAAL);out.push({sub:s,...bankQ(it)})}
+    if(s==='lezen'){const t=pick(LEZEN);const it=pick(t.q);out.push({sub:s,passage:t,...bankQ(it)})}
+  };
+  for(let i=0;i<n;i++)add(sub==='mix'?['rekenen','rekenen','taal','lezen'][i%4]:sub);
+  return out;
+}
+
+/* ---------- views ---------- */
+let cur=null;
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0);if(R[v])R[v]()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;sTap();const v=g.dataset.go;if(v==='gate')return openGate();show(v)});
+const P=()=>S.profiles.find(p=>p.id===cur);
+const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).length;
+const starsOf=p=>(p.rounds||[]).reduce((a,r)=>a+r.stars,0);
+const daysLeft=()=>Math.max(0,Math.ceil((TOETS-new Date())/864e5));
+
+const R={
+ welkom(){
+  $('#heroScene').innerHTML=scene();
+  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84)}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`;
+ },
+ home(){
+  const p=P();if(!p)return show('welkom');
+  $('#hiName').textContent='Hoi '+p.name+'!';
+  const d=daysLeft();$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):`Groep ${p.groep}: alvast oefenen voor later`;
+  $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
+  soundIcon();
+  $('#path').innerHTML=pathSVG(p);
+  const acc=s=>{const l=(p.log||[]).filter(x=>x.sub===s).slice(-40);return l.length?Math.round(l.filter(x=>x.ok).length/l.length*100):0};
+  $('#subjects').innerHTML=['rekenen','taal','lezen'].map(s=>`<button class="subj" data-sub="${s}">${ICON[s]}<b>${SUBNAME[s]}</b><div class="meter"><i style="width:${acc(s)}%"></i></div><small class="num">${acc(s)}% goed</small></button>`).join('');
+  const rt=roundsToday(p),mx=limitFor(p);
+  $('#homeNote').textContent=rt>=mx?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':`Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
+  $('#dailyBtn').disabled=rt>=mx;document.querySelectorAll('.subj').forEach(b=>b.disabled=rt>=mx);
+  const fb=$('#foutBtn');const nw=(p.log||[]).slice(-300).filter(x=>!x.ok).length;fb.style.display=nw>=3?'flex':'none';fb.disabled=rt>=mx;
+ },
+ admin(){renderAdmin()}
+};
+function scene(){let s='<rect width="760" height="150" fill="none"/>';const pads=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];pads.forEach(([x,y,r],i)=>{s+=`<ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#3DBB70':'#2E9E5B'}"/>`});const cs=S.profiles.length?S.profiles.map(p=>p.c):['#2E9E5B','#F2613F','#FFC531'];cs.slice(0,4).forEach((c,i)=>{const [x,y]=pads[i+(i>1?1:0)]||pads[i];s+=`<g transform="translate(${x-34},${y-70})">${frog(c,68).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`.replace('<g transform',`<g transform`)});return s.replace(/<g transform="translate\(([^)]+)\)">/g,'<g transform="translate($1) scale(.68)">')}
+function pathSVG(p){
+  const done=(p.rounds||[]).length;const lvl=Math.floor(done/10);const pos=done%10;
+  const pts=[];for(let i=0;i<10;i++){const row=i<5?0:1;const c=row?9-i:i;pts.push([90+c*145,row?205:95])}
+  let s='';const d='M'+pts.map(q=>q.join(' ')).join(' L');
+  s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
+  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#3DBB70':'rgba(255,255,255,.17)'}"/>`;if(i===9)s+=`<text x="${x}" y="${y-46}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="26">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
+  const [fx,fy]=pts[Math.min(pos,9)];
+  s+=`<g transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100).replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
+  s+=`<text x="745" y="30" text-anchor="end" fill="#fff" opacity=".85" font-family="Nunito" font-weight="800" font-size="24">Level ${lvl+1} · ${pos} van 10</text>`;
+  return s;
+}
+function soundIcon(){$('#soundBtn').innerHTML=S.settings.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
+$('#soundBtn').onclick=()=>{S.settings.sound=!S.settings.sound;save();soundIcon();sTap()};
+
+/* profielen */
+let draft={c:COLORS[0],groep:8};
+$('#profiles').addEventListener('click',e=>{const b=e.target.closest('.prof');if(!b)return;sTap();if(b.id==='addProf'){draft={c:pick(COLORS),groep:8};$('#nName').value='';$('#nSave').disabled=true;renderNew();show('nieuw');return}cur=b.dataset.id;show('home')});
+function renderNew(){$('#newFrog').innerHTML=frog(draft.c,130);$('#swatches').innerHTML=COLORS.map(c=>`<button class="sw" aria-label="Kleur" aria-pressed="${c===draft.c}" data-c="${c}"><span style="width:36px;height:36px;border-radius:12px;background:${c};display:block"></span></button>`).join('');document.querySelectorAll('#groepSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==draft.groep))}
+$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;sTap();draft.c=b.dataset.c;renderNew()});
+$('#groepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();draft.groep=+b.dataset.g;renderNew()});
+$('#nName').addEventListener('input',e=>$('#nSave').disabled=e.target.value.trim().length<2);
+$('#nSave').onclick=()=>{const p={id:'k'+Date.now().toString(36),name:$('#nName').value.trim(),c:draft.c,groep:draft.groep,created:Date.now(),log:[],rounds:[]};S.profiles.push(p);save();cur=p.id;sGood();show('home')};
+
+/* quiz */
+let Q=null;
+$('#subjects').addEventListener('click',e=>{const b=e.target.closest('.subj');if(!b||b.disabled)return;sTap();start(b.dataset.sub)});
+$('#dailyBtn').onclick=()=>{sTap();start('mix')};
+$('#foutBtn').onclick=()=>{sTap();start('fout')};
+function speak(){const it=Q&&Q.items[Q.i];if(!it)return;try{const ss=window.speechSynthesis;ss.cancel();const txt=(it.passage?it.passage.t+'. '+it.passage.p+' ':'')+it.q+' '+it.o.map((o,i)=>'ABCD'[i]+': '+o).join('. ');const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=ss.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+function start(sub){const items=makeRound(sub);if(!items.length)return;Q={sub,items,i:0,res:[],t0:Date.now(),qt:Date.now(),fast:0};show('quiz');renderQ()}
+function renderQ(){
+  const it=Q.items[Q.i];
+  $('#dots').innerHTML=Q.items.map((_,i)=>`<i class="${i<Q.i?(Q.res[i]?'ok':'no'):i===Q.i?'cur':''}"></i>`).join('');
+  $('#qTag').textContent=SUBNAME[it.sub]+' · '+SKILLNAME[it.skill];
+  $('#qPassage').innerHTML=it.passage?`<div class="passage"><b>${esc(it.passage.t)}</b><br>${esc(it.passage.p)}</div>`:'';
+  $('#qText').textContent=it.q;
+  $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $('#fb').className='fb';$('#nextBtn').style.display='none';Q.qt=Date.now();Q.locked=false;
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+}
+$('#opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||Q.locked)return;Q.locked=true;
+  const it=Q.items[Q.i];const ok=b.dataset.v===it.a;Q.res[Q.i]=ok;
+  document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===it.a)x.classList.add('ok');else if(x===b)x.classList.add('no');else x.classList.add('dim')});
+  const ms=Date.now()-Q.qt;const fast=ms<(it.passage?6000:2500);Q.fast=fast?Q.fast+1:0;Q.ff=Q.ff||[];Q.ff[Q.i]=Q.fast>=3;
+  const p=P();p.log.push({t:Date.now(),sub:it.sub,skill:it.skill,ok,ms:Math.min(ms,120000),fast,q:it.q.slice(0,90),g:b.dataset.v,a:it.a});
+  if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}save();
+  if(ok){sGood();buzz(15)}else{sBad();buzz([30,40,30])}
+  $('#fbFrog').innerHTML=frog(P().c,52,ok?'blij':'oei');
+  $('#fbT').textContent=ok?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Bijna! Zo zit het:';
+  $('#fbP').textContent=(ok?'':it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
+  if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan!';
+  $('#fb').className='fb on '+(ok?'good':'bad');
+  $('#dots i')[Q.i];document.querySelectorAll('#dots i')[Q.i].className=ok?'ok':'no';
+  $('#nextBtn').textContent=Q.i===Q.items.length-1?'Klaar!':'Verder';$('#nextBtn').style.display='flex';
+  $('#nextBtn').focus({preventScroll:true});
+  const idx=Q.i;if(ok&&Q.fast<3)setTimeout(()=>{if(Q&&Q.locked&&Q.i===idx&&Q.res[idx])next()},1100);
+});
+function next(){sTap();if(Q.i<Q.items.length-1){Q.i++;renderQ()}else finish()}
+$('#nextBtn').onclick=next;
+$('#speakBtn').onclick=()=>{sTap();speak()};
+$('#qClose').onclick=()=>{sTap();Q=null;show('home')};
+function finish(){
+  const n=Q.res.filter((r,i)=>r&&!(Q.ff&&Q.ff[i])).length,tot=Q.items.length;const st=n>=9?3:n>=7?2:n>=4?1:0;
+  const p=P();p.rounds.push({t:Date.now(),sub:Q.sub,n,tot,stars:st,secs:Math.round((Date.now()-Q.t0)/1000)});save();
+  $('#resFrog').innerHTML=frog(p.c,120,n>=4?'blij':'oei');
+  $('#resT').textContent=st===3?'Super sprong!':st===2?'Mooi gedaan!':st===1?'Goed geoefend!':'Knap dat je het probeert!';
+  $('#resScore').textContent=n+' / '+tot;
+  $('#resStars').innerHTML=[0,1,2].map(i=>`<span style="color:var(--line)">${star(i<st).replace('<svg ',`<svg style="animation-delay:${i*.18}s" `)}</span>`).join('');
+  const rt=roundsToday(p);
+  $('#resP').textContent=rt>=limitFor(p)?'Dat was je laatste sprong voor vandaag. Morgen kun je weer verder.':'Je kikker springt een blaadje verder.';
+  [0,1,2].slice(0,st).forEach(i=>tone(660+i*220,.14,i*.18));
+  Q=null;show('res');syncKid(p);
+}
+
+/* ---------- ouderpoort ---------- */
+let pinBuf='',pinStage='enter',pinFirst='';
+function openGate(){pinBuf='';pinStage=S.settings.pin?'enter':'new';drawGate();$('#gate').classList.add('on')}
+function drawGate(){
+  $('#gT').textContent=pinStage==='enter'?'Alleen voor ouders':'Kies een pincode';
+  $('#gP').textContent=pinStage==='enter'?'Vul je pincode in.':pinStage==='new'?'Kies 4 cijfers die je kind niet weet. Hiermee open je dit deel.':'Vul dezelfde 4 cijfers nog een keer in.';
+  document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
+  $('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}" aria-label="${k==='⌫'?'Wissen':k}">${k}</button>`).join('');
+}
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();const k=b.dataset.k;$('#gErr').textContent='';
+  if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);return drawGate()}
+  if(pinBuf.length<4)pinBuf+=k;drawGate();
+  if(pinBuf.length===4)setTimeout(()=>{
+    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#gate').classList.remove('on');aTab=recovery?'account':'ouder';show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);pinBuf='';drawGate()}}
+    else if(pinStage==='new'){pinFirst=pinBuf;pinBuf='';pinStage='confirm';drawGate()}
+    else{if(pinBuf===pinFirst){S.settings.pin=pinBuf;save();$('#gate').classList.remove('on');aTab=recovery?'account':'ouder';show('admin')}else{$('#gErr').textContent='Niet hetzelfde. Begin opnieuw.';pinBuf='';pinStage='new';drawGate()}}
+  },160)});
+$('#gCancel').onclick=()=>$('#gate').classList.remove('on');
+
+function statsFor(p,days=7){
+  const now=Date.now(),from=now-days*864e5;const L=(p.log||[]).filter(x=>x.t>=from);
+  const mins=Math.round(L.reduce((a,x)=>a+x.ms,0)/60000);const acc=L.length?Math.round(L.filter(x=>x.ok).length/L.length*100):null;
+  const days14=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d);const m=(p.log||[]).filter(x=>dayKey(x.t)===k).reduce((a,x)=>a+x.ms,0)/60000;days14.push({d,m,today:i===0})}
+  const sk={};(p.log||[]).slice(-400).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,ok:0,sub:x.sub});sk[x.skill].n++;if(x.ok)sk[x.skill].ok++});
+  const skills=Object.entries(sk).map(([k,v])=>({k,sub:v.sub,n:v.n,p:Math.round(v.ok/v.n*100)})).sort((a,b)=>a.p-b.p);
+  const sub={};['rekenen','taal','lezen'].forEach(s=>{const l=(p.log||[]).filter(x=>x.sub===s).slice(-150);sub[s]=l.length?Math.round(l.filter(x=>x.ok).length/l.length*100):null});
+  const activeDays=new Set(L.map(x=>dayKey(x.t))).size;
+  const last=(p.log||[]).length?p.log[p.log.length-1].t:null;
+  const guess=L.filter(x=>x.fast&&!x.ok).length;
+  const ready={};const SK={rekenen:Object.keys(GEN),taal:['werkwoorden','spelling','leestekens'],lezen:['hoofdgedachte','verwijswoord','woordbetekenis','feitmening']};
+  for(const s in SK){const cov=SK[s].filter(k=>(p.log||[]).filter(x=>x.skill===k).length>=3).length/SK[s].length;ready[s]=sub[s]==null?0:Math.round(sub[s]*(.4+.6*cov))}
+  return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,ready};
+}
+const cls=p=>p==null?'':p>=75?'':p>=55?'mid':'low';
+const ago=t=>{if(!t)return'nog niet';const m=Math.round((Date.now()-t)/60000);if(m<60)return m+' min geleden';const h=Math.round(m/60);if(h<24)return h+' uur geleden';const d=Math.round(h/24);return d===1?'gisteren':d+' dagen geleden'};
+const WD=['zo','ma','di','wo','do','vr','za'];
+/* ---------- online: Supabase ---------- */
+const SB_URL='https://kkigybjlqkebbcwziqae.supabase.co',SB_KEY='sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}})}catch(e){}
+let ME=null,RK=null,RC=null,RCK={},aClass=null,aStudent=null,authMode='login',authRole='ouder',busy=0,recovery=false;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3800)}
+const ERR={not_logged_in:'Log eerst in.',unknown_class:'Deze klascode bestaat niet.',bad_code:'Deze koppelcode klopt niet of is verlopen.',too_many_kids:'Je kunt maximaal 8 kinderen koppelen.',not_allowed:'Dat mag niet met dit account.','Invalid login credentials':'E-mail of wachtwoord klopt niet.','Email not confirmed':'Bevestig eerst je e-mailadres via de mail die we stuurden.','User already registered':'Dit e-mailadres heeft al een account. Log in.'};
+const errText=e=>{const m=(e&&e.message)||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return navigator.onLine?'Er ging iets mis. Probeer het opnieuw.':'Je bent offline.'};
+async function loadMe(role,name){
+  if(!sb){ME=null;return}
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){ME=null;return}
+  const {data,error}=await sb.rpc('sprong_ensure_account',{p_role:role||'ouder',p_name:name||null});
+  ME={user:session.user,role:error?'ouder':data.role,name:error?null:data.name,paid:!error&&data.paid};
+  if(ME.paid){S.settings.paid=true;save()}
+}
+async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
+function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),
+  log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.given||'',a:a.correct||''})),
+  rounds:rnd.filter(r=>r.kid_id===k.id).map(r=>({t:Date.parse(r.t),sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}))}}
+async function loadKidsData(kids,days){
+  const ids=kids.map(k=>k.id);if(!ids.length)return[];
+  const since=new Date(Date.now()-days*864e5).toISOString();
+  const ans=await fetchAll(()=>sb.from('sprong_answers').select('kid_id,t,sub,skill,ok,ms,fast,q,given,correct').in('kid_id',ids).gte('t',since).order('t',{ascending:true}));
+  const rnd=await fetchAll(()=>sb.from('sprong_rounds').select('kid_id,t,sub,n,tot,stars,secs').in('kid_id',ids).gte('t',since).order('t',{ascending:true}),3000);
+  return kids.map(k=>toProfile(k,ans,rnd));
+}
+async function loadParent(){const {data,error}=await sb.rpc('sprong_my_kids');if(error)throw error;RK=await loadKidsData(data||[],90)}
+async function loadTeacher(){
+  const {data,error}=await sb.from('sprong_classes').select('id,name,code,created_at').order('created_at');if(error)throw error;RC=data||[];
+  if(!RC.find(c=>c.id===aClass))aClass=RC[0]?RC[0].id:null;
+  if(aClass){const {data:kids,error:e2}=await sb.from('sprong_kids').select('id,nickname,color,groep,created_at').eq('class_id',aClass);if(e2)throw e2;RCK[aClass]=await loadKidsData(kids||[],60)}
+}
+/* sync van kindapparaat naar server */
+const syncing=new Set();
+async function syncKid(p){
+  if(!sb||!p.key||!navigator.onLine||syncing.has(p.id))return;syncing.add(p.id);
+  try{for(let i=0;i<20;i++){
+    p.sl=p.sl||0;p.sr=p.sr||0;const a=p.log.slice(p.sl,p.sl+400),r=p.rounds.slice(p.sr,p.sr+100);
+    const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
+    if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
+    p.sl+=a.length;p.sr+=r.length;
+    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep}
+    save();if(a.length<400&&r.length<100)break}}
+  finally{syncing.delete(p.id)}
+}
+const syncAll=()=>S.profiles.forEach(p=>syncKid(p));
+addEventListener('online',syncAll);
+function limitFor(p){const paid=p.paid||S.settings.paid;const trial=Date.now()-(p.created||Date.now())<7*864e5;return(paid||trial)?S.settings.maxRounds:1}
+
+/* ---------- dashboard ---------- */
+function kidDetail(p,who){
+  const s=statsFor(p);const weak=s.skills.filter(x=>x.n>=3)[0];const nm=esc(p.name);const mm=n=>n===1?'minuut':'minuten';
+  const lead=!s.count?`${nm} heeft deze week nog niet geoefend.`:weak&&weak.p<70?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week en doet het goed.`;
+  const mx=Math.max(10,...s.days14.map(d=>d.m));
+  return `<p class="lead">${lead}</p>
+  <div class="kpis">
+    <div class="kpi"><small>Minuten deze week</small><b class="num">${s.mins}</b></div>
+    <div class="kpi"><small>Vragen gemaakt</small><b class="num">${s.count}</b></div>
+    <div class="kpi"><small>Goed beantwoord</small><b class="num">${s.acc==null?'–':s.acc+'%'}</b></div>
+    <div class="kpi"><small>Dagen geoefend</small><b class="num">${s.activeDays} / 7</b></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Oefentijd per dag</h3><div class="bars">${s.days14.map(d=>`<div title="${Math.round(d.m)} min"><i class="${d.today?'today':''}" style="height:${d.m/mx*100}%"></i></div>`).join('')}</div><div class="blab">${s.days14.map((d,i)=>`<span>${i%2?'':WD[d.d.getDay()]}</span>`).join('')}</div><p class="small" style="margin:10px 0 0">Laatste 14 dagen, in minuten. Groen is vandaag.</p></div>
+    <div class="panel"><h3>Per onderdeel</h3>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.sub[k])}" style="width:${s.sub[k]||0}%"></i></div><em class="num">${s.sub[k]==null?'–':s.sub[k]+'%'}</em></div>`).join('')}
+    ${weak?`<div class="tip"><b>${who==='leraar'?'Instructie-idee':'Tip voor thuis'}:</b> ${esc(TIPS[weak.k]||'')}</div>`:''}
+    ${s.guess>=3?`<div class="tip warn"><b>Let op:</b> ${nm} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.${who==='leraar'?'':' Zit er even bij of zet het voorlezen aan.'}</div>`:''}</div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Toetsklaar-meter</h3><p class="small" style="margin:-6px 0 10px">Schatting op basis van hoeveel goed is en hoeveel onderdelen al geoefend zijn. Geen echte toetsuitslag.</p>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div>`).join('')}</div>
+  <div class="grid2">
+    <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?s.skills.map(x=>`<div class="row"><span>${esc(SKILLNAME[x.k]||x.k)}</span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></div>`).join(''):'<div class="empty">Nog geen gegevens</div>'}</div>
+    <div class="panel"><h3>Wat ${nm} deed</h3>${(p.log||[]).length?`<ul class="log">${p.log.slice(-40).reverse().map(x=>`<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${ago(x.t)}</small></li>`).join('')}</ul>`:'<div class="empty">Nog niets gedaan</div>'}</div>
+  </div>`;
+}
+function passCard(){
+  const paid=(ME&&ME.paid)||S.settings.paid;
+  if(paid)return `<div class="pass"><div style="flex:1;min-width:220px"><div style="font-weight:800;opacity:.85">Toetspas groep 8</div><b>Actief</b><div style="opacity:.85">Onbeperkt oefenen voor al je kinderen tot en met de doorstroomtoets. Dank je wel!</div></div></div>`;
+  return `<div class="pass"><div style="flex:1;min-width:240px"><div style="font-weight:800;opacity:.85">Toetspas groep 8</div><b>€24,95, één keer</b><div style="opacity:.85">Prijs inclusief btw. Voor alle kinderen in je gezin, tot en met de doorstroomtoets. Geen abonnement, geen automatische verlenging, niets op te zeggen. Zonder pas: de eerste 7 dagen alles gratis, daarna 1 gratis sprong per dag.</div>
+  ${ME&&ME.role==='ouder'?`<label class="agree"><input type="checkbox" id="agree"> Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen.</label>`:''}</div>
+  ${ME&&ME.role==='ouder'?`<button class="btn2 light" id="payBtn">Nu betalen met iDEAL</button>`:`<button class="btn2 light" data-tab="account">Log in om te kopen</button>`}</div>`;
+}
+async function pay(btn){
+  if(!$('#agree').checked){toast('Vink eerst het vakje aan.');return}
+  btn.disabled=true;btn.textContent='Even geduld...';
+  const {data,error}=await sb.functions.invoke('sprong-pay',{body:{back:location.href.split('#')[0]}});
+  if(error||!data||!data.checkout){let msg='Betalen lukt nu niet. Probeer het later opnieuw.';try{const j=await error.context.json();if(j.error==='betalen_niet_ingesteld')msg='Betalen staat nog niet aan. Probeer het binnenkort opnieuw.';if(j.error==='al_betaald')msg='Je toetspas is al actief.'}catch(e){}toast(msg);btn.disabled=false;btn.textContent='Nu betalen met iDEAL';return}
+  location.href=data.checkout;
+}
+const loading='<div class="empty"><span class="spin"></span>Gegevens ophalen...</div>';
+let aTab='ouder',aKid=null;
+$('#aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aTab=b.dataset.t;renderAdmin()});
+$('#aBody').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){aTab=t.dataset.tab;renderAdmin()}});
+async function renderAdmin(){
+  document.querySelectorAll('#aTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===aTab));
+  const B=$('#aBody');const my=++busy;
+  if(sb&&ME===null){try{await loadMe()}catch(e){}}
+  if(my!==busy)return;
+  $('#who').textContent=ME?(ME.role==='leraar'?'Leraar · ':'Ouder · ')+ME.user.email:'Niet ingelogd';
+  try{
+    if(aTab==='ouder')await renderOuder(B,my);
+    else if(aTab==='leraar')await renderLeraar(B,my);
+    else if(aTab==='account')renderAccount(B);
+    else renderInst(B);
+  }catch(e){if(my===busy)B.innerHTML=`<div class="empty">${esc(errText(e))}<br><button class="btn2" style="margin-top:12px" id="retry">Opnieuw</button></div>`;const r=$('#retry');if(r)r.onclick=()=>{RK=null;RC=null;renderAdmin()}}
+}
+async function renderOuder(B,my){
+  const online=ME&&ME.role==='ouder';
+  if(online&&RK===null){B.innerHTML=loading;await loadParent();if(my!==busy)return}
+  const remote=online?RK:[];const rids=new Set(remote.map(r=>r.remoteId));
+  const local=S.profiles.filter(p=>!p.remoteId||!rids.has(p.remoteId)||!online);
+  const list=online?[...remote,...local.filter(p=>!p.remoteId||!rids.has(p.remoteId))]:local;
+  if(!list.length){B.innerHTML=`${online?'':banner()}<div class="empty">Nog geen kinderen. Laat je kind op dit apparaat een kikker maken, of koppel een ander apparaat met een koppelcode.</div>${passCard()}`;bindPass();return}
+  if(!list.find(p=>p.id===aKid))aKid=list[0].id;
+  const p=list.find(x=>x.id===aKid);
+  const isLocal=!p.remote;
+  let acts='';
+  if(online&&isLocal&&!p.remoteId)acts=`<div class="panel acts"><div><b>${esc(p.name)} staat alleen op dit apparaat.</b><div class="small">Koppel aan je account. Dan zie je de voortgang ook op je eigen telefoon en kan de leraar meekijken als je dat wilt.</div></div><button class="btn2 dark" id="linkBtn">Koppel aan mijn account</button></div>`;
+  if(online&&p.remote)acts=`<div class="panel acts wrapacts">
+     <div class="act"><b>Ander apparaat koppelen</b><div class="small">Maak een code. Vul die op de tablet van je kind in bij "Ik heb een koppelcode".</div><div id="pairOut"></div><button class="btn2" id="pairBtn">Maak koppelcode</button></div>
+     <div class="act"><b>Klas</b><div class="small">${p.className?`Zit in <b>${esc(p.className)}</b>. De leraar ziet alleen de bijnaam en de oefenresultaten.`:'Vul de klascode van de leraar in. Dan kan de leraar de oefenresultaten zien.'}</div>
+       <div class="inrow"><input class="fld" id="classCode" maxlength="6" placeholder="Klascode" autocomplete="off" aria-label="Klascode"><button class="btn2" id="joinBtn">Opslaan</button>${p.className?'<button class="btn2 red" id="leaveBtn">Uit klas</button>':''}</div></div>
+   </div>`;
+  B.innerHTML=`${online?'':banner()}<div class="kidsel">${list.map(k=>`<button aria-pressed="${k.id===aKid}" data-k="${esc(k.id)}">${frog(k.c,32)}${esc(k.name)}${!k.remote&&online?' <small class="dev">dit apparaat</small>':''}</button>`).join('')}</div>${acts}${kidDetail(p,'ouder')}${passCard()}`;
+  B.querySelector('.kidsel').onclick=e=>{const b=e.target.closest('button');if(b){aKid=b.dataset.k;renderAdmin()}};
+  bindPass();
+  const lb=$('#linkBtn');if(lb)lb.onclick=async()=>{lb.disabled=true;const {data,error}=await sb.rpc('sprong_link_kid',{p_nickname:p.name,p_color:p.c,p_groep:p.groep});if(error){toast(errText(error));lb.disabled=false;return}p.key=data.device_key;p.remoteId=data.id;p.sl=0;p.sr=0;save();await syncKid(p);RK=null;aKid='r_'+data.id;toast(p.name+' is gekoppeld.');renderAdmin()};
+  const pb=$('#pairBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;const {data,error}=await sb.rpc('sprong_make_pair_code',{p_kid:p.remoteId});pb.disabled=false;if(error){toast(errText(error));return}$('#pairOut').innerHTML=`<div class="code-big num">${esc(data.slice(0,4))} ${esc(data.slice(4))}</div><div class="small">30 minuten geldig, 1 keer te gebruiken.</div>`};
+  const jb=$('#joinBtn');if(jb)jb.onclick=async()=>{const c=$('#classCode').value.trim();if(c.length<6){toast('Een klascode heeft 6 tekens.');return}jb.disabled=true;const {data,error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:c});jb.disabled=false;if(error){toast(errText(error));return}toast(p.name+' zit nu in '+data.name+'.');RK=null;renderAdmin()};
+  const lv=$('#leaveBtn');if(lv)lv.onclick=async()=>{const {error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:''});if(error){toast(errText(error));return}RK=null;renderAdmin()};
+}
+function banner(){return sb?`<div class="panel acts"><div><b>Kijk mee op je eigen telefoon</b><div class="small">Maak een gratis ouder-account en koppel je kind. Je ziet dan overal wat je kind oefent.</div></div><button class="btn2 dark" data-tab="account">Account maken</button></div>`:''}
+function bindPass(){const b=$('#payBtn');if(b)b.onclick=()=>pay(b)}
+async function renderLeraar(B,my){
+  if(!(ME&&ME.role==='leraar')){
+    const rows=demoClass();
+    B.innerHTML=`<div class="panel acts"><div><b>${ME?'Je bent ingelogd als ouder.':'Ben je leraar?'}</b><div class="small">${ME?'Maak een leraar-account met een ander e-mailadres om klassen te beheren.':'Maak een gratis leraar-account. Je krijgt een klascode die ouders invullen bij hun kind.'}</div></div>${ME?'':'<button class="btn2 dark" data-tab="account">Leraar-account maken</button>'}</div>
+    <p class="lead">Voorbeeldklas: zo ziet jouw overzicht eruit.</p><p class="small" style="margin:-8px 0 14px">Verzonnen leerlingen, alleen als voorbeeld.</p>${classTable(rows,true)}`;return}
+  if(RC===null||(aClass&&!RCK[aClass])){B.innerHTML=loading;await loadTeacher();if(my!==busy)return}
+  const cl=RC.find(c=>c.id===aClass);const rows=cl?(RCK[aClass]||[]):[];
+  B.innerHTML=`<div class="kidsel">${RC.map(c=>`<button aria-pressed="${c.id===aClass}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
+    <span class="inrow"><input class="fld" id="newClass" maxlength="40" placeholder="Nieuwe klas, bijv. Groep 8B" aria-label="Naam nieuwe klas"><button class="btn2" id="newClassBtn">Maak klas</button></span></div>
+    ${cl?`<div class="panel acts"><div><div class="small">Klascode voor ${esc(cl.name)}</div><div class="code-big num">${esc(cl.code)}</div><div class="small">Geef deze code aan ouders. Zij vullen hem in bij hun kind. Zo geven ouders zelf toestemming.</div></div><button class="btn2" id="copyCode">Kopieer tekst voor ouders</button></div>
+    ${rows.length?classTable(rows,false):'<div class="empty">Nog geen leerlingen in deze klas. Zodra ouders de klascode invullen, verschijnen ze hier.</div>'}
+    <div id="student"></div>`:'<div class="empty">Maak je eerste klas om te beginnen.</div>'}`;
+  B.querySelector('.kidsel').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){aClass=b.dataset.c;aStudent=null;renderAdmin()}};
+  $('#newClassBtn').onclick=async()=>{const n=$('#newClass').value.trim();if(!n){toast('Geef de klas een naam.');return}const {data,error}=await sb.rpc('sprong_create_class',{p_name:n});if(error){toast(errText(error));return}aClass=data.id;RC=null;renderAdmin()};
+  const cc=$('#copyCode');if(cc)cc.onclick=async()=>{const txt=`Beste ouders, onze klas oefent voor de doorstroomtoets met Toetskikker (reclamevrij, toetskikker.nl). Wilt u dat ik de oefenresultaten van uw kind kan zien? Log in op toetskikker.nl, kies uw kind en vul bij Klas deze code in: ${cl.code}. Ik zie alleen de bijnaam en de resultaten.`;try{await navigator.clipboard.writeText(txt);toast('Tekst gekopieerd.')}catch(e){toast('Kopiëren lukt niet. De code is '+cl.code)}};
+  B.querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{aStudent=tr.dataset.s;const p=rows.find(r=>r.id===aStudent);$('#student').innerHTML=`<h2 style="font-size:26px;margin:22px 0 8px">${frog(p.c,36)} ${esc(p.name)}</h2>`+kidDetail(p,'leraar');$('#student').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+}
+function classTable(rows,demo){
+  const R=rows.map(r=>({id:r.id,name:r.name,s:r.s||statsFor(r)}));
+  const sig=r=>{if(!r.s.count)return'<span class="pill y">Niet geoefend</span>';if(r.s.acc<60)return'<span class="pill r">Aandacht</span>';return'<span class="pill g">Op koers</span>'};
+  const avg=k=>{const v=R.map(r=>r.s.sub[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+'%':'–'};
+  const wa={};R.forEach(r=>r.s.skills.forEach(x=>{(wa[x.k]=wa[x.k]||[]).push(x.p)}));
+  const ws=Object.entries(wa).map(([k,v])=>({k,p:Math.round(v.reduce((a,b)=>a+b,0)/v.length)})).sort((a,b)=>a.p-b.p).slice(0,4);
+  const need=R.filter(r=>r.s.count&&r.s.acc<60).length;const pct=v=>v==null?'–':v+'%';
+  return `<p class="lead">${need?`${need} van de ${R.length} ${R.length===1?'leerling heeft':'leerlingen hebben'} extra aandacht nodig.`:`${R.length===1?'Deze leerling is':'Alle '+R.length+' leerlingen zijn'} op koers.`}${ws[0]?` Klassikaal lastig: ${esc((SKILLNAME[ws[0].k]||ws[0].k).toLowerCase())}.`:''}</p>
+  <div class="kpis"><div class="kpi"><small>Leerlingen</small><b class="num">${R.length}</b></div><div class="kpi"><small>Rekenen gemiddeld</small><b class="num">${avg('rekenen')}</b></div><div class="kpi"><small>Taal gemiddeld</small><b class="num">${avg('taal')}</b></div><div class="kpi"><small>Lezen gemiddeld</small><b class="num">${avg('lezen')}</b></div></div>
+  <div class="grid2"><div class="panel"><h3>Klasoverzicht</h3>${demo?'':'<p class="small" style="margin:-6px 0 8px">Tik op een leerling voor alle details.</p>'}<table class="stack"><thead><tr><th>Leerling</th><th class="n">Min/week</th><th class="n">Rekenen</th><th class="n">Taal</th><th class="n">Lezen</th><th>Laatst</th><th>Signaal</th></tr></thead><tbody>${R.sort((a,b)=>(a.s.acc??-1)-(b.s.acc??-1)).map(r=>`<tr ${demo?'':`data-s="${esc(r.id)}" class="click" tabindex="0"`}><td><b>${esc(r.name)}</b></td><td class="n">${r.s.mins}</td><td class="n">${pct(r.s.sub.rekenen)}</td><td class="n">${pct(r.s.sub.taal)}</td><td class="n">${pct(r.s.sub.lezen)}</td><td>${ago(r.s.last)}</td><td>${sig(r)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="panel"><h3>Lastigste vaardigheden in de klas</h3>${ws.map(x=>`<div class="row"><span>${esc(SKILLNAME[x.k]||x.k)}</span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></div>`).join('')||'<div class="empty">Nog geen gegevens</div>'}
+  ${ws[0]?`<div class="tip"><b>Instructie-idee:</b> korte herhaling ${esc((SKILLNAME[ws[0].k]||'').toLowerCase())} in de kleine kring met de leerlingen met het signaal Aandacht.</div>`:''}</div></div>`;
+}
+function renderAccount(B){
+  if(!sb){B.innerHTML='<div class="empty">De online functies laden niet. Controleer je internet en vernieuw de pagina.</div>';return}
+  if(recovery){B.innerHTML=`<div class="panel form"><h3>Nieuw wachtwoord</h3><label class="l2" for="np">Nieuw wachtwoord (minimaal 8 tekens)</label><input class="fld" id="np" type="password" autocomplete="new-password"><button class="big" id="npBtn">Opslaan</button></div>`;
+    $('#npBtn').onclick=async()=>{const v=$('#np').value;if(v.length<8){toast('Minimaal 8 tekens.');return}const {error}=await sb.auth.updateUser({password:v});if(error){toast(errText(error));return}recovery=false;toast('Wachtwoord opgeslagen.');renderAdmin()};return}
+  if(ME){B.innerHTML=`<div class="panel form"><h3>Je account</h3>
+    <div class="set"><div><b>E-mail</b><div class="small">${esc(ME.user.email)}</div></div></div>
+    <div class="set"><div><b>Soort account</b><div class="small">${ME.role==='leraar'?'Leraar':'Ouder'}</div></div></div>
+    ${ME.role==='ouder'?`<div class="set"><div><b>Toetspas</b><div class="small">${ME.paid?'Actief':'Nog niet gekocht'}</div></div>${ME.paid?'':'<button class="btn2" data-tab="ouder">Bekijk</button>'}</div>`:''}
+    <div class="set"><div><b>Uitloggen</b><div class="small">Op een tablet van je kind? Log uit als je klaar bent. Het kind blijft gekoppeld.</div></div><button class="btn2" id="outBtn">Uitloggen</button></div>
+    <div class="set"><div><b>Account verwijderen</b><div class="small">Wist je account${ME.role==='ouder'?', je gekoppelde kinderen en al hun oefendata':' en je klassen'}. Dit kan niet ongedaan worden.</div></div><button class="btn2 red" id="delBtn">Verwijderen</button></div>
+    <p class="small" style="margin-top:14px"><a href="privacy.html">Privacy en voorwaarden</a></p></div>`;
+    $('#outBtn').onclick=async()=>{await sb.auth.signOut();ME=null;RK=null;RC=null;RCK={};toast('Uitgelogd.');renderAdmin()};
+    $('#delBtn').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer';return}b.disabled=true;const {error}=await sb.functions.invoke('sprong-delete-account',{body:{}});if(error){toast('Verwijderen lukte niet. Probeer het opnieuw.');b.disabled=false;return}S.profiles.forEach(p=>{delete p.key;delete p.remoteId});S.settings.paid=false;save();await sb.auth.signOut();ME=null;RK=null;RC=null;toast('Je account is verwijderd.');renderAdmin()};
+    return}
+  const reg=authMode==='register';
+  B.innerHTML=`<div class="panel form"><div class="seg small-seg" id="modeSeg"><button aria-pressed="${!reg}" data-m="login">Inloggen</button><button aria-pressed="${reg}" data-m="register">Account maken</button></div>
+    ${reg?`<label class="l2">Ik ben</label><div class="seg small-seg" id="roleSeg"><button aria-pressed="${authRole==='ouder'}" data-r="ouder">Ouder</button><button aria-pressed="${authRole==='leraar'}" data-r="leraar">Leraar</button></div>
+    <label class="l2" for="fName">Voornaam (mag leeg)</label><input class="fld" id="fName" autocomplete="given-name" maxlength="60">`:''}
+    <label class="l2" for="fMail">E-mail</label><input class="fld" id="fMail" type="email" autocomplete="email" inputmode="email">
+    <label class="l2" for="fPass">Wachtwoord${reg?' (minimaal 8 tekens)':''}</label><input class="fld" id="fPass" type="password" autocomplete="${reg?'new-password':'current-password'}">
+    ${reg?'<label class="agree dark"><input type="checkbox" id="fAgree"> Ik ga akkoord met de <a href="privacy.html" target="_blank" rel="noopener">privacy en voorwaarden</a>.</label>':''}
+    <button class="big" id="authBtn">${reg?'Account maken':'Inloggen'}</button>
+    ${reg?'':'<button class="ghost" id="forgot" style="margin-top:8px">Wachtwoord vergeten?</button>'}
+    <p class="small" style="margin-top:12px">Kinderen hebben geen account nodig. Alleen ouders en leraren loggen in.</p></div>`;
+  $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b){authMode=b.dataset.m;renderAccount(B)}};
+  const rs=$('#roleSeg');if(rs)rs.onclick=e=>{const b=e.target.closest('button');if(b){authRole=b.dataset.r;rs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
+  const fg=$('#forgot');if(fg)fg.onclick=async()=>{const m=$('#fMail').value.trim();if(!m){toast('Vul eerst je e-mail in.');return}await sb.auth.resetPasswordForEmail(m,{redirectTo:location.href.split('#')[0]});toast('Als dit adres bestaat, krijg je een mail.')};
+  $('#authBtn').onclick=async e=>{
+    const b=e.target,mail=$('#fMail').value.trim(),pw=$('#fPass').value;
+    if(!/^\S+@\S+\.\S+$/.test(mail)){toast('Vul een geldig e-mailadres in.');return}
+    if(reg&&pw.length<8){toast('Kies een wachtwoord van minimaal 8 tekens.');return}
+    if(reg&&!$('#fAgree').checked){toast('Ga eerst akkoord met de voorwaarden.');return}
+    b.disabled=true;
+    if(reg){const name=$('#fName').value.trim();const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{data:{app:'sprong',role:authRole,name},emailRedirectTo:location.href.split('#')[0]}});b.disabled=false;
+      if(error){toast(errText(error));return}
+      if(!data.session){B.innerHTML=`<div class="panel form"><h3>Check je mail</h3><p>We stuurden een bevestigingsmail naar <b>${esc(mail)}</b>. Klik op de link en log daarna hier in.</p><button class="btn2" id="toLogin">Naar inloggen</button></div>`;$('#toLogin').onclick=()=>{authMode='login';renderAccount(B)};return}
+      await loadMe(authRole,name)}
+    else{const {error}=await sb.auth.signInWithPassword({email:mail,password:pw});b.disabled=false;if(error){toast(errText(error));return}await loadMe()}
+    RK=null;RC=null;aTab=ME&&ME.role==='leraar'?'leraar':'ouder';toast('Ingelogd.');renderAdmin()};
+}
+function renderInst(B){
+  B.innerHTML=`<div class="panel form">
+    <h3>Instellingen op dit apparaat</h3>
+    <div class="set"><div><b>Sprongen per dag</b><div class="small">Na dit aantal rondes krijgt je kind een pauze. Zonder toetspas na 7 dagen: 1 per dag.</div></div><select id="sMax">${[1,2,3,4,5,8].map(n=>`<option ${n==S.settings.maxRounds?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="set"><div><b>Geluid</b><div class="small">Piepjes bij goed en fout.</div></div><select id="sSnd"><option value="1" ${S.settings.sound?'selected':''}>Aan</option><option value="0" ${S.settings.sound?'':'selected'}>Uit</option></select></div>
+    <div class="set"><div><b>Pincode wijzigen</b><div class="small">Je kiest bij de volgende keer openen een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
+    <div class="set"><div><b>Back-up maken</b><div class="small">Kopieer alle voortgang van dit apparaat (JSON).</div></div><button class="btn2" id="sCopy">Kopieer</button></div>
+    <div class="set" style="flex-wrap:wrap"><div><b>Back-up terugzetten</b><div class="small">Plak hier een back-up.</div></div><textarea id="sRest" rows="2" class="fld" style="font-size:14px"></textarea><button class="btn2" id="sRestBtn">Terugzetten</button></div>
+    ${S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,36)}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan een account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Van dit apparaat halen</button></div>`).join('')}
+    <p class="small" style="margin-top:16px">Privacy: zonder account blijft alles op dit apparaat. Met account staat de oefendata versleuteld opgeslagen bij Supabase in de EU (Ierland). Geen reclame, geen tracking, geen verkoop van gegevens. <a href="privacy.html">Lees meer</a>.</p>
+  </div>`;
+  $('#sMax').onchange=e=>{S.settings.maxRounds=+e.target.value;save()};
+  $('#sSnd').onchange=e=>{S.settings.sound=e.target.value==='1';save()};
+  $('#sPin').onclick=e=>{S.settings.pin=null;save();e.target.textContent='Gedaan'};
+  $('#sCopy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S.profiles.map(({key,...r})=>r),null,1));e.target.textContent='Gekopieerd'}catch(err){e.target.textContent='Lukt niet'}};
+  $('#sRestBtn').onclick=e=>{try{const a=JSON.parse($('#sRest').value);if(!Array.isArray(a))throw 0;a.forEach(p=>{if(p&&p.id&&p.name&&!S.profiles.find(x=>x.id===p.id))S.profiles.push({id:String(p.id),name:String(p.name).slice(0,14),c:COLORS.includes(p.c)?p.c:COLORS[0],groep:+p.groep||8,created:+p.created||Date.now(),log:Array.isArray(p.log)?p.log:[],rounds:Array.isArray(p.rounds)?p.rounds:[]})});save();renderAdmin()}catch(err){e.target.textContent='Klopt niet'}};
+  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){S.profiles=S.profiles.filter(p=>p.id!==b.dataset.del);save();renderAdmin()}else{b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer'}});
+}
+function demoClass(){
+  const names=['Noor','Daan','Sem','Lotte','Finn','Julia','Mees','Saar','Liam','Emma','Bram','Zoë','Milan','Isa','Luuk','Fenna','Ravi','Yara'];
+  let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  return names.map((n,i)=>{const base=45+r()*50;const sk=['procenten','breuken','werkwoorden','verwijswoord','tijd','kommagetallen'].map(k=>({k,p:Math.round(Math.min(100,base+(r()-.5)*40))}));const cnt=i===16?0:Math.round(20+r()*80);
+   return{id:'d'+i,name:n+' '+String.fromCharCode(65+Math.floor(r()*26))+'.',s:{mins:cnt?Math.round(cnt*.45):0,acc:cnt?Math.round(base):null,count:cnt,sub:{rekenen:cnt?Math.round(Math.min(99,base+(r()-.5)*20)):null,taal:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null,lezen:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null},skills:cnt?sk:[],last:cnt?Date.now()-r()*4*864e5:null}}});
+}
+/* koppelcode op kindapparaat */
+$('#pairOpen').onclick=()=>{sTap();if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
+$('#pairCancel').onclick=()=>$('#pairModal').classList.remove('on');
+$('#pairGo').onclick=async e=>{
+  const code=$('#pairIn').value.replace(/\s/g,'').toUpperCase();if(code.length!==8){$('#pairErr').textContent='Een koppelcode heeft 8 tekens.';return}
+  e.target.disabled=true;const {data,error}=await sb.rpc('sprong_pair',{p_code:code});e.target.disabled=false;
+  if(error){$('#pairErr').textContent=errText(error);return}
+  const m=data.meta;S.profiles=S.profiles.filter(p=>p.remoteId!==data.id);
+  const log=(data.answers||[]).map(a=>({...a,t:+a.t}));const rounds=(data.rounds||[]).map(r=>({...r,t:+r.t}));
+  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
+  S.profiles.push(p);save();$('#pairModal').classList.remove('on');sGood();cur=p.id;show('home');toast('Gekoppeld! Hoi '+p.name+'.');
+};
+$('#pairIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pairGo').click()});
+if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;aTab='account';openGate()}});
+
+/* start */
+show('welkom');syncAll();if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast('Je toetspas is actief!');syncAll()}}},3000)}}).catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

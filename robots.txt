@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://toetskikker.nl/sitemap.xml
