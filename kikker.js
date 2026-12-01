@@ -12,7 +12,10 @@
     strik: '<path d="M50 84l-14-7v14zM50 84l14-7v14z" fill="#E8559A"/><circle cx="50" cy="84" r="4" fill="#C23C7C"/>',
     koptel: '<path d="M18 36a32 30 0 0 1 64 0" stroke="#2B7DE9" stroke-width="6" fill="none"/><rect x="11" y="32" width="12" height="18" rx="5" fill="#2B7DE9"/><rect x="77" y="32" width="12" height="18" rx="5" fill="#2B7DE9"/>',
     kroon: '<path d="M32 22l4-16 8 9 6-11 6 11 8-9 4 16z" fill="#FFC531" stroke="#D99A00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.5" fill="#F2613F"/>',
-    cape: ''
+    cape: '',
+    muts: '<path d="M26 26c2-20 46-20 48 0z" fill="#2B7DE9"/><rect x="24" y="22" width="52" height="8" rx="4" fill="#1A5FBF"/><circle cx="50" cy="6" r="6" fill="#fff"/>',
+    sjaal: '<path d="M18 74c18 10 46 10 64 0l2 8c-20 10-48 10-68 0z" fill="#F2613F"/><path d="M64 80l6 16h-9l-3-14z" fill="#C94A2C"/>',
+    medaille: '<path d="M44 70l-6 14M56 70l6 14" stroke="#2B7DE9" stroke-width="4"/><circle cx="50" cy="88" r="8" fill="#FFC531" stroke="#D99A00" stroke-width="2"/><text x="50" y="91.5" text-anchor="middle" font-size="9" font-weight="800" fill="#7A5400">TK</text>'
   };
   function svg(c = '#2E9E5B', s = 90, mood = 'blij', acc = '') {
     const cape = acc === 'cape' ? '<path d="M16 42C0 64 2 86 8 98h84c6-12 8-34-8-56z" fill="#F2613F"/><path d="M16 42C6 60 6 80 10 96" stroke="#C94A2C" stroke-width="3" fill="none"/>' : '';

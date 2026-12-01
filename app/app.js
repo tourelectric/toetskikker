@@ -249,7 +249,7 @@ function taalItem(skill){const pp=typeof P==='function'?P():null;const sk=skill|
 
 const UITLEG=TKC.uitleg;
 for(const k in UITLEG){if(!SKILLNAME[k])SKILLNAME[k]=UITLEG[k].titel;if(!TIPS[k])TIPS[k]=UITLEG[k].ouder}
-Object.assign(SUBNAME,{tafels:'Tafels',brugklas:'Brugklas',zomer:'Zomer',proef:'Proeftoets',instap:'Instaptoets'});
+Object.assign(SUBNAME,{thema:'Maandthema',tafels:'Tafels',brugklas:'Brugklas',zomer:'Zomer',proef:'Proeftoets',instap:'Instaptoets'});
 /* ---------- nieuwe vraagsoorten: plaatjes en doe-vragen ---------- */
 const INK='#11303A',POND='#0F6E7D',LILY='#2E9E5B',SUN='#FFC531',CORAL='#F2613F';
 const svgWrap=(w,h,inner,cls='qimg')=>`<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${inner}</svg>`;
@@ -387,6 +387,7 @@ const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
 function rekenQ(p,k){LV=p?skLv(p,k):2;const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
 function longText(){const L=LEZEN.filter(x=>x.lang);return L.length?pick(L):pick(LEZEN)}
+function themaNu(){const T=TKC.themas||{};const d=new Date();const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(T[k])return{k,...T[k]};const ks=Object.keys(T).filter(x=>x<=k).sort();return ks.length?{k:ks[ks.length-1],...T[ks[ks.length-1]]}:null}
 function srsDue(p){const now=Date.now();return Object.values(p.srs||{}).filter(x=>x.due<=now)}
 function makeRound(sub,n=10){
   const p=P();const out=[];
@@ -395,6 +396,7 @@ function makeRound(sub,n=10){
     const w=weakSkills(p);let i=0;while(out.length<n&&w.length){const q=skillQ(w[i++%w.length]);if(q)out.push(q);if(i>40)break}
     return out;
   }
+  if(sub==='thema'){const th=themaNu();if(th)th.teksten.forEach(tx=>tx.q.forEach(it=>out.push({sub:'lezen',passage:tx,thema:true,...bankQ(it)})));while(out.length<10)out.push(rekenQ(p,pickReken(p)));return out}
   if(sub==='tafels'){const weakT=tafelWeak(p);for(let i=0;i<20;i++)out.push({sub:'tafels',skill:'tafels',...XGEN.tafels(weakT.length&&Math.random()<.5?pick(weakT):rnd(2,10))});return out}
   if(sub==='brugklas'){for(let i=0;i<n;i++)out.push(i%3===2?skillQ('plannen'):skillQ('engels'));return out}
   if(sub==='proef'){
@@ -458,6 +460,7 @@ const R={
   const proefToday=(p.rounds||[]).some(r=>r.sub==='proef'&&dayKey(r.t)===dayKey(Date.now()));
   const tiles=[];
   tiles.push(`<button class="tile" data-act="uitleg"><span class="ti">${ICON.uitleg}</span><b>Uitleg</b><small>Hoe werkt het?</small></button>`);
+  {const th=themaNu();if(th){const open=hasPass(p);tiles.push(`<button class="tile thema" data-act="${open?'thema':'themaLock'}" style="--tc:${th.kleur}"><span class="ti"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${th.kleur}" opacity=".15"/><path d="M24 10l3.6 8.4 9 .8-6.8 6 2 8.8L24 29.4 16.2 34l2-8.8-6.8-6 9-.8z" fill="${th.kleur}"/></svg></span><b>${esc(th.naam)}</b><small>${open?'Maandthema':'Voor leden'}</small></button>`)}}
   if(hasPass(p))tiles.push(`<button class="tile" data-act="proef" ${proefToday?'disabled':''}><span class="ti">${ICON.proef}</span><b>Proeftoets</b><small>${proefToday?'Morgen weer':'Zoals de echte toets'}</small></button>`);
   if(owns(p,'tafels'))tiles.push(`<button class="tile" data-act="tafels" ${done?'disabled':''}><span class="ti">${ICON.tafels}</span><b>Tafeldiploma</b><small>${9-tafelWeak(p).length} van 9 tafels</small></button>`);
   if(owns(p,'brugklas'))tiles.push(`<button class="tile" data-act="brugklas" ${done?'disabled':''}><span class="ti">${ICON.brugklas}</span><b>Brugklas</b><small>Engels en plannen</small></button>`);
@@ -512,9 +515,9 @@ async function enablePush(p){try{const perm=await Notification.requestPermission
   const {data:ok}=await sb.rpc('sprong_push_subscribe',{p_key:p.key,p_sub:sub.toJSON()});if(ok){p.pushOn=true;save();toast('Top! Je krijgt een seintje op je oefendagen.');return true}}catch(e){toast('Meldingen aanzetten lukte niet op dit apparaat.')}return false}
 function pushCard(p){if(!sb||!p.key||!p.remind||p.pushOn||!canPush()||Notification.permission==='denied')return '';return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Je ouder wil je herinneren aan je sprong. Zet meldingen aan op dit apparaat.</span></div><button class="big" id="pushBtn" style="margin:0">Meldingen aanzetten</button></div>`}
 /* ---------- kikkerkast en minigame ---------- */
-const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150]];
+const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150],['muts','Wintermuts',0,1],['sjaal','Sjaal',0,3],['medaille','Ledenmedaille',0,6]];
 function openKast(){const p=P();const st=starsOf(p);
-  $('#kastBody').innerHTML=`<p class="small" style="margin:0 0 12px">Je hebt <b class="num">${st}</b> sterren. Met sterren maak je nieuwe spullen voor je kikker vrij.</p><div class="kast">${[['','Niks',0],...KAST].map(([k,n,c])=>{const open=st>=c;const on=(p.outfit||'')===k;return `<button class="kitem${on?' on':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${on}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(on?'Aan':'Kies'):`<span class="num">${c}</span> sterren`}</small></button>`}).join('')}</div>`;
+  $('#kastBody').innerHTML=`<p class="small" style="margin:0 0 12px">Je hebt <b class="num">${st}</b> sterren. Met sterren maak je nieuwe spullen voor je kikker vrij. De blauwe spullen krijg je als je ouder lid blijft.</p><div class="kast">${[['','Niks',0],...KAST].map(([k,n,c,mm])=>{const open=mm?(p.memberMonths||0)>=mm:st>=c;const on=(p.outfit||'')===k;return `<button class="kitem${on?' on':''}${mm?' leden':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${on}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(on?'Aan':'Kies'):mm?`Na ${mm} ${mm===1?'maand':'maanden'} lid`:`<span class="num">${c}</span> sterren`}</small></button>`}).join('')}</div>`;
   $('#kast').classList.add('on');
   $('#kastBody').querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{if(b.disabled)return;p.outfit=b.dataset.o||'';save();sGood();openKast();R.home();const f=b.closest('.kast')&&$('#kastBody').querySelector(`.kitem[data-o="${p.outfit}"] .fk`);if(f&&window.Kikker)Kikker.hop(f)})}
 $('#kastX').onclick=()=>$('#kast').classList.remove('on');
@@ -536,7 +539,7 @@ function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').inne
 $('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#miniDone').onclick=closeMini;
 $('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
 
-$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -547,7 +550,7 @@ function speakSegs(segs){try{window.speechSynthesis&&speechSynthesis.cancel()}ca
   nextSeg()}
 function tts(txt,done){try{const ss=window.speechSynthesis;const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=ss.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;u.onend=done;ss.speak(u)}catch(e){done&&done()}}
 function speak(){const it=Q&&Q.items[Q.i];if(!it)return;const segs=[];if(it.passage)segs.push(it.passage.t+'. '+it.passage.p);segs.push(it.q);if(!it.type&&!it.oh&&!it.kind)it.o.forEach(o=>segs.push(o));speakSegs(segs)}
-const staticTexts=()=>{const out=[];LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
+const staticTexts=()=>{const out=[];Object.values(TKC.themas||{}).forEach(th=>th.teksten.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})}));LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
 let timerH=null;
 function start(sub){
   const items=makeRound(sub);if(!items.length)return;
@@ -668,7 +671,7 @@ function openUitleg(k,fromQuiz){
   if(extra){const ex=[];for(let i=0;i<3;i++){const q=skillQ(k);if(q)ex.push(q)}worked=`<h4>Voorgedaan</h4>${ex.map(q=>`<div class="worked"><b>${esc(q.q)}</b><div>Antwoord: <b>${esc(q.a)}</b></div><div class="small">${esc(q.u)}</div></div>`).join('')}`}
   $('#uxBody').innerHTML=`<button class="ghost" id="uxBack" style="padding:6px 0">← Alle uitleg</button><h3>${esc(u.titel)}</h3><p class="lead2">${esc(u.kort)}</p><ol class="steps">${u.stappen.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
    <h4>Probeer het zelf</h4><div class="worked"><b>${esc(v.q)}</b><div class="uxopts">${shuf(v.o).map(o=>`<button class="opt small-opt" data-ux="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="small" id="uxFb"></div></div>${worked}
-   ${extra?'':'<p class="small">Met de toetspas zie je bij elk onderdeel nog 3 voorgedane sommen.</p>'}
+   ${extra?'':'<p class="small">Leden zien bij elk onderdeel nog 3 voorgedane sommen.</p>'}
    ${fromQuiz?'<button class="big" id="uxClose2">Terug naar de vraag</button>':`<button class="big" id="uxPractice" data-k="${k}">Oefen dit (8 vragen)</button>`}`;
   $('#uxModal').classList.add('on');$('#uxModal').scrollTop=0;
   $('#uxBody').querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>{const ok=b.dataset.ux===v.a;b.classList.add(ok?'ok':'no');$('#uxFb').textContent=(ok?'Goed! ':'Niet helemaal. ')+v.u;ok?sGood():sBad()});
@@ -734,7 +737,7 @@ async function loadMe(role,name){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){ME=null;return}
   const {data,error}=await sb.rpc('sprong_ensure_account',{p_role:role||'ouder',p_name:name||null});
-  ME={user:session.user,role:error?'ouder':data.role,name:error?null:data.name,paid:!error&&data.paid,owned:error?[]:(data.owned||[]),ref:error?null:data.ref_code,weekly:error?true:data.weekly_mail,referred:!error&&data.referred,created_at:error?null:data.created_at};if(!error){S.settings.owned=data.owned||[];save()}
+  ME={user:session.user,role:error?'ouder':data.role,name:error?null:data.name,paid:!error&&data.paid,owned:error?[]:(data.owned||[]),ref:error?null:data.ref_code,weekly:error?true:data.weekly_mail,referred:!error&&data.referred,created_at:error?null:data.created_at,sub:error?null:(data.sub||null)};if(!error){S.settings.owned=data.owned||[];save()}
   if(ME.paid){S.settings.paid=true;save()}
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
@@ -763,7 +766,7 @@ async function syncKid(p){
     const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
-    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
+    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     save();if(a.length<400&&r.length<100)break}}
   finally{syncing.delete(p.id)}
 }
@@ -773,22 +776,53 @@ function limitFor(p){return hasPass(p)?(p.maxRounds||S.settings.maxRounds):1}
 
 /* ---------- winkel, printen, reviews ---------- */
 const PRODUCTS=[
- {id:'toetspas',name:'Toetspas groep 7 en 8',price:24.95,desc:'Alles om te oefenen tot en met de doorstroomtoets: onbeperkt sprongen, proeftoetsen, uitleg met voorgedane sommen en printbare oefenbladen.'},
- {id:'alles',name:'Alles-in-één',price:39,desc:'De toetspas plus het tafeldiploma, de brugklas-starter (Engels en plannen) en 30 zomerdagen tegen de zomerdip.'},
+ {id:'toetspas',name:'Toetspas',price:34.95,desc:'Eén keer betalen, geldig tot en met de doorstroomtoets van dit schooljaar. Onbeperkt oefenen, proeftoetsen, uitleg en printbladen.'},
  {id:'extra',name:'Uitbreiding',price:14.95,desc:'Heb je de toetspas al? Dan krijg je hiermee ook het tafeldiploma, de brugklas-starter en het zomerpakket.',needs:'toetspas'}
 ];
+const MAAND={price:4.95};
 const ownedAll=()=>new Set([...(ME&&ME.owned||[]),...(S.settings.owned||[])]);
 function shopPanel(){
-  const own=ownedAll();const parent=ME&&ME.role==='ouder';
+  const own=ownedAll();const parent=ME&&ME.role==='ouder';const sub=ME&&ME.sub;const st=sub&&sub.status;
   const trialKids=S.profiles.filter(p=>inTrial(p)&&!own.has('toetspas'));
   const left=trialKids.length?Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5)):0;
-  const trialCard=left&&left<=2?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">Daarna blijft 1 sprong per dag gratis. Er wordt nooit automatisch iets afgeschreven. Wil je dat ${esc(trialKids[0].name)} onbeperkt blijft oefenen? Dan kun je hieronder de toetspas kopen.</div></div></div>`:'';
-  return trialCard+`<div class="panel shop"><h3>Pakketten</h3>
-  <p class="small" style="margin:-6px 0 12px">Eén keer betalen, geen abonnement, niets op te zeggen. Voor alle kinderen in je gezin. Prijzen inclusief btw. Niet tevreden? Binnen 14 dagen geld terug.${trialKids.length?` Proefperiode: nog ${Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5))} dagen alles gratis.`:''}</p>
-  <div class="prods">${PRODUCTS.filter(pr=>pr.needs?own.has(pr.needs):!(pr.id==='alles'&&own.has('toetspas'))).map(pr=>{const have=pr.id==='alles'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):own.has(pr.id);return `<div class="prod${pr.id==='toetspas'?' main':''}${pr.id==='alles'?' best':''}"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">€${pr.price.toFixed(2).replace('.',',')}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('')}</div>
-  ${parent?`<label class="agree dark"><input type="checkbox" id="agree"> Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen. De geld-terug-garantie van 14 dagen blijft gelden.</label>`:`<div class="acts" style="margin-top:12px"><div class="small">Log in als ouder om een pakket te kopen.</div><button class="btn2 dark" data-tab="account">Inloggen</button></div>`}</div>`;
+  const trialCard=left&&left<=2&&st!=='active'?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">Daarna blijft 1 sprong per dag gratis. Er wordt niets afgeschreven zolang je zelf geen lid wordt.</div></div></div>`:'';
+  const dt=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';
+  const eur=n=>'€'+Number(n).toFixed(2).replace('.',',');
+  let lid='';
+  if(st==='active')lid=`<div class="panel lid"><div class="lidtop">${frog('#3DBB70',58,'blij','medaille')}<div><b>Je bent lid van Toetskikker</b><div class="small">Sinds ${dt(sub.since)} · ${sub.months} ${sub.months===1?'maand':'maanden'} lid · ${eur(sub.price||MAAND.price)} per maand, deze prijs blijft zo zolang je lid bent.</div></div></div>
+    <div class="lidacts"><button class="btn2" data-sub="pauze">Pauzeren</button><button class="btn2 ghostred" data-sub="stop">Opzeggen</button></div><div id="subBox"></div></div>`;
+  else if(st==='paused')lid=`<div class="panel lid"><b>Je lidmaatschap staat op pauze tot ${dt(sub.paused_until)}.</b><div class="small">Daarna gaat het vanzelf weer door voor ${eur(sub.price||MAAND.price)} per maand. ${sub.paid_until&&new Date(sub.paid_until)>new Date()?'Je kunt tot '+dt(sub.paid_until)+' gewoon blijven oefenen.':''}</div><div class="lidacts"><button class="btn2 dark" data-sub="resume">Nu weer starten</button><button class="btn2 ghostred" data-sub="stop">Opzeggen</button></div><div id="subBox"></div></div>`;
+  else if(st==='canceled'&&sub.paid_until&&new Date(sub.paid_until)>new Date())lid=`<div class="panel lid"><b>Je hebt opgezegd.</b><div class="small">Je kunt nog oefenen tot ${dt(sub.paid_until)}. Er wordt niets meer afgeschreven.</div></div>`;
+  const showJoin=st!=='active'&&st!=='paused';
+  const join=showJoin?`<div class="maand"><span class="badge">Meest gekozen</span><div class="mtop"><div><b>Maandpas</b><div class="mprice num">${eur(MAAND.price)} <small>per maand</small></div></div>${frog('#3DBB70',64,'blij','muts')}</div>
+    <ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Elke maand een nieuw maandthema met nieuwe teksten</li><li>Je kind verdient ledenspullen voor zijn kikker</li><li>Pauzeren of opzeggen met één klik, hier in de app</li><li>Je prijs blijft gelijk zolang je lid bent</li></ul>
+    ${parent?`<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>`:''}</div>`:'';
+  const prods=PRODUCTS.filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):own.has(pr.id)&&st!=='active';return `<div class="prod"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
+  if(st==='active')return lid;
+  return trialCard+lid+`<div class="panel shop"><h3>Lid worden</h3>
+  ${join}
+  ${prods?`<p class="small" style="margin:16px 0 8px"><b>${st==='active'?'':'Liever één keer betalen?'}</b></p><div class="prods">${prods}</div>`:''}
+  ${parent&&(showJoin||prods)?`<label class="agree dark"><input type="checkbox" id="agree"> Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen. Bij de maandpas wordt elke maand ${eur(MAAND.price)} afgeschreven tot ik pauzeer of opzeg. De geld-terug-garantie van 14 dagen blijft gelden.</label>`:''}
+  ${parent?'':`<div class="acts" style="margin-top:12px"><div class="small">Log in als ouder om lid te worden.</div><button class="btn2 dark" data-tab="account">Inloggen</button></div>`}
+  <p class="small" style="margin-top:10px">Prijzen inclusief btw. Betalen met iDEAL of Bancontact, daarna maandelijks via automatische incasso.</p></div>`;
 }
-function bindShop(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pay(b,b.dataset.buy))}
+function bindShop(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pay(b,b.dataset.buy));
+  const j=document.querySelector('[data-join]');if(j)j.onclick=()=>subAct(j,'start');
+  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const a=b.dataset.sub;const box=$('#subBox');
+    if(a==='resume')return subAct(b,'resume');
+    if(a==='pauze'){box.innerHTML=`<div class="subq"><b>Hoe lang wil je pauzeren?</b><div class="small">Tijdens de pauze wordt niets afgeschreven. Daarna gaat het vanzelf weer door.</div><div class="lidacts"><button class="btn2" data-pz="1">1 maand</button><button class="btn2" data-pz="2">2 maanden</button><button class="btn2" data-pz="3">3 maanden</button></div></div>`;box.querySelectorAll('[data-pz]').forEach(x=>x.onclick=()=>subAct(x,'pause',+x.dataset.pz));return}
+    if(a==='stop'){box.innerHTML=`<div class="subq"><b>Weet je het zeker?</b><div class="small">Je kunt ook pauzeren, bijvoorbeeld in de zomervakantie. Dan blijven de voortgang en de ledenspullen van je kind bewaard en houd je je prijs.</div><div class="lidacts"><button class="btn2 dark" data-pz="1">1 maand pauzeren</button><button class="btn2 red" id="stopYes">Toch opzeggen</button></div></div>`;box.querySelector('[data-pz]').onclick=e=>subAct(e.target,'pause',1);$('#stopYes').onclick=e=>subAct(e.target,'cancel');}
+  })}
+async function subAct(btn,action,months){
+  if(action==='start'){const ag=$('#agree');if(!ag||!ag.checked){toast('Vink eerst het vakje onder de pakketten aan.');ag&&ag.focus();return}}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
+  const {data,error}=await sb.functions.invoke('sprong-sub',{body:{action,months,back:location.href.split('#')[0]}});
+  if(error||!data){let msg='Dat lukt nu niet. Probeer het later opnieuw of mail info@bouwmijnshop.nl.';try{const j=await error.context.json();if(j.error==='betalen_niet_ingesteld')msg='Betalen staat nog niet aan.';if(j.error==='al_lid')msg='Je bent al lid.'}catch(e){}toast(msg);btn.disabled=false;btn.textContent=old;return}
+  if(data.checkout){location.href=data.checkout;return}
+  const dt=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';
+  toast(action==='cancel'?(data.until?'Opgezegd. Je kunt nog oefenen tot '+dt(data.until)+'.':'Opgezegd.'):action==='pause'?'Gepauzeerd tot '+dt(data.until)+'.':'Je bent weer lid. Fijn!');
+  await loadMe();renderAdmin();
+}
 async function pay(btn,product='toetspas'){
   const ag=$('#agree');if(!ag||!ag.checked){toast('Vink eerst het vakje onder de pakketten aan.');ag&&ag.focus();return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
@@ -959,7 +993,7 @@ function renderAccount(B){
   if(ME){B.innerHTML=`<div class="panel form"><h3>Je account</h3>
     <div class="set"><div><b>E-mail</b><div class="small">${esc(ME.user.email)}</div></div></div>
     <div class="set"><div><b>Soort account</b><div class="small">${ME.role==='leraar'?'Leraar':'Ouder'}</div></div></div>
-    ${ME.role==='ouder'?`<div class="set"><div><b>Toetspas</b><div class="small">${ME.paid?'Actief':'Nog niet gekocht'}</div></div>${ME.paid?'':'<button class="btn2" data-tab="ouder">Bekijk</button>'}</div>`:''}
+    ${ME.role==='ouder'?`<div class="set"><div><b>Lidmaatschap</b><div class="small">${ME.sub&&ME.sub.status==='active'?'Lid, '+ME.sub.months+' '+(ME.sub.months===1?'maand':'maanden'):ME.sub&&ME.sub.status==='paused'?'Gepauzeerd':ME.paid?'Toetspas actief':'Nog geen lid'}</div></div>${ME.paid?'':'<button class="btn2" data-tab="ouder">Bekijk</button>'}</div>`:''}
     ${ME.role==='ouder'?`<div class="set"><div><b>Weekoverzicht per mail</b><div class="small">Elke zondag een kort bericht: wat ging goed, wat kan beter, en een tip.</div></div><input type="checkbox" id="wkMail" ${ME.weekly?'checked':''} style="width:24px;height:24px"></div>
     <div class="set" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Aanbrengbonus</b><div class="small">Deel je code. Koopt iemand een pakket, dan krijg jij er gratis een extra pakket bij.</div><div class="code-big num" style="font-size:28px">${esc(ME.ref||'')}</div></div><button class="btn2" id="refCopy">Kopieer bericht</button></div>
     ${!ME.referred&&Date.now()-Date.parse(ME.created_at||0)<30*864e5?`<div class="set" style="flex-wrap:wrap"><div><b>Heb je een aanbrengcode?</b><div class="small">Van een andere ouder. Dan krijgt die ouder een bonus.</div></div><span class="inrow"><input class="fld" id="refIn" maxlength="8" placeholder="KIK....." style="width:150px"><button class="btn2" id="refBtn">Opslaan</button></span></div>`:''}`:''}
@@ -1003,7 +1037,7 @@ function renderAccount(B){
 function renderInst(B){
   B.innerHTML=`<div class="panel form">
     <h3>Instellingen op dit apparaat</h3>
-    <div class="set"><div><b>Sprongen per dag</b><div class="small">Na dit aantal rondes krijgt je kind een pauze. Zonder toetspas na 7 dagen: 1 per dag.</div></div><select id="sMax">${[1,2,3,4,5,8].map(n=>`<option ${n==S.settings.maxRounds?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="set"><div><b>Sprongen per dag</b><div class="small">Na dit aantal rondes krijgt je kind een pauze. Zonder lidmaatschap of toetspas: na 7 dagen 1 per dag.</div></div><select id="sMax">${[1,2,3,4,5,8].map(n=>`<option ${n==S.settings.maxRounds?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="set"><div><b>Geluid</b><div class="small">Piepjes bij goed en fout.</div></div><select id="sSnd"><option value="1" ${S.settings.sound?'selected':''}>Aan</option><option value="0" ${S.settings.sound?'':'selected'}>Uit</option></select></div>
     <div class="set"><div><b>Klok bij de proeftoets</b><div class="small">Wordt je kind onrustig van een klok? Zet hem uit. De proeftoets blijft verder hetzelfde.</div></div><select id="sKlok"><option value="1" ${S.settings.proefKlok!==false?'selected':''}>Aan</option><option value="0" ${S.settings.proefKlok===false?'selected':''}>Uit</option></select></div>
     <div class="set"><div><b>Pincode wijzigen</b><div class="small">Je kiest bij de volgende keer openen een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
@@ -1043,6 +1077,6 @@ if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=tru
 /* print */
 $('#printGo').onclick=()=>window.print();$('#printClose').onclick=()=>document.body.classList.remove('show-print');
 /* start */
-show('welkom');syncAll();if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast('Je toetspas is actief!');syncAll()}}},3000)}}).catch(()=>{})}
+show('welkom');syncAll();if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast(ME.sub&&ME.sub.status==='active'?'Welkom als lid!':'Je toetspas is actief!');syncAll()}}},3000)}}).catch(()=>{})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
