@@ -116,6 +116,9 @@ input.t{width:100%;font:700 22px "Baloo 2";padding:14px 16px;border-radius:16px;
 .fb{border-radius:20px;padding:16px 18px;margin-bottom:6px;display:none;gap:12px;align-items:flex-start}
 .fb.on{display:flex;animation:in .25s both}
 #fbFrog{flex:none;width:52px}
+.trialc{display:flex;gap:14px;align-items:center;border:2px solid var(--sun);background:#FFF8E1}.trialf{flex:none}
+.homepeek{display:flex;justify-content:center;margin-top:18px;height:96px}
+.homepeek .fk-peek{width:96px;height:96px}
 .fb.good{background:color-mix(in srgb,var(--lily) 15%,var(--bg))}
 .fb.bad{background:color-mix(in srgb,var(--coral) 12%,var(--bg))}
 .fb b{font:800 22px "Baloo 2";display:block}
@@ -276,6 +279,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="stack.js"></script>
+<link rel="stylesheet" href="../kikker.css">
 </head>
 <body>
 
@@ -303,7 +307,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
     <h1 style="margin-top:14px">Maak je kikker</h1></div>
   </div>
   <div class="sheet"><div class="wrap">
-    <div style="display:grid;place-items:center" id="newFrog"></div>
+    <div style="display:grid;place-items:center" id="newFrog" data-kwaak="Hoi!"></div>
     <label class="l" for="nName">Je bijnaam</label>
     <input class="t" id="nName" maxlength="14" autocomplete="off" placeholder="Bijv. Raketje">
     <p class="small" style="margin:6px 0 0">Gebruik geen achternaam. Alleen een bijnaam is genoeg.</p>
@@ -333,6 +337,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
     <div class="tiles" id="tiles"></div>
     <div class="daily"><button class="big sun" id="dailyBtn">Sprong van vandaag</button><button class="big" id="foutBtn" style="display:none;margin-top:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 var(--line)">Oefen je lastige vragen</button></div>
     <p class="note" id="homeNote"></p>
+    <div class="homepeek"><span class="fk-peek" id="homePeek" data-kwaak="Kwaak!"></span></div>
   </div>
 </section>
 
@@ -351,7 +356,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
 <!-- RESULT -->
 <section class="view" id="v-res">
   <div class="wrap res">
-    <div id="resFrog" style="display:grid;place-items:center"></div>
+    <div id="resFrog" data-kwaak="Goed bezig!" style="display:grid;place-items:center"></div>
     <h2 id="resT"></h2>
     <div class="score num" id="resScore"></div>
     <div class="stars" id="resStars"></div>
@@ -397,6 +402,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
   </div>
 </div>
 
+<script src="../vendor/gsap.min.js"></script><script src="../kikker.js"></script>
 <script src="../supabase.min.js"></script>
 <script src="content.js"></script>
 <script src="app.js"></script>

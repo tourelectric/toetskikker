@@ -16,10 +16,7 @@ const COLORS=['#2E9E5B','#F2613F','#FFC531','#2B7DE9','#9C5BD9','#E8559A'];
 const TOETS=new Date(2027,0,26);
 
 /* ---------- kikker ---------- */
-function frog(c='#2E9E5B',s=90,mood='blij'){
-  const mouth=mood==='oei'?'<path d="M40 66q10-6 20 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<path d="M36 62q14 12 28 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><ellipse cx="50" cy="62" rx="38" ry="28" fill="${c}"/><ellipse cx="50" cy="70" rx="24" ry="14" fill="#fff" opacity=".28"/><circle cx="31" cy="34" r="15" fill="${c}"/><circle cx="69" cy="34" r="15" fill="${c}"/><circle cx="31" cy="33" r="9" fill="#fff"/><circle cx="69" cy="33" r="9" fill="#fff"/><circle cx="33" cy="34" r="4.5" fill="#11303A"/><circle cx="71" cy="34" r="4.5" fill="#11303A"/><circle cx="34.5" cy="32" r="1.6" fill="#fff"/><circle cx="72.5" cy="32" r="1.6" fill="#fff"/><circle cx="24" cy="58" r="4" fill="#FF8A8A" opacity=".55"/><circle cx="76" cy="58" r="4" fill="#FF8A8A" opacity=".55"/>${mouth}</svg>`;
-}
+function frog(c='#2E9E5B',s=90,mood='blij'){return window.Kikker?Kikker.svg(c,s,mood):''}
 const star=(f=true)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="${f?'#FFC531':'none'}" stroke="${f?'#E0A300':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const ICON={
  uitleg:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#E1F1F4"/><path d="M24 13a8 8 0 0 0-5 14.2V31h10v-3.8A8 8 0 0 0 24 13zM20 35h8" stroke="#0F6E7D" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -38,6 +35,8 @@ function tone(f,d=.12,t=0,type='sine',v=.08){if(!S.settings.sound)return;try{AC=
 const sGood=()=>{tone(660,.1);tone(880,.16,.08)};
 const sBad=()=>{tone(220,.18,0,'triangle',.06)};
 const sTap=()=>tone(520,.04,0,'sine',.04);
+if(window.Kikker)Kikker.onKwaak=()=>{tone(170,.07,0,'square',.045);tone(130,.09,.08,'square',.045)};
+const fkAnim=(sel,ok,d=0)=>setTimeout(()=>{const f=document.querySelector(sel+' .fk');if(f&&window.Kikker)ok?Kikker.hop(f):Kikker.wobble(f)},d);
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- vragen ---------- */
@@ -273,6 +272,7 @@ const R={
   const dow=((new Date().getDay()+6)%7)+1;const planDay=!p.planDays||p.planDays.includes(dow);
   const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;
   const txt=done?(hasPass(p)||limitFor(p)>1?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer!'):`${planDay?'Vandaag is een oefendag. ':''}Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
+  {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96);delete hp.dataset.shown;delete hp.dataset.t}}
   $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
@@ -361,7 +361,7 @@ function answer(ok,given,btn){
   if(!ok&&Q.tries===0&&!Q.ff[Q.i]){
     Q.tries=1;sBad();buzz(30);
     if(btn){btn.classList.add('no');btn.disabled=true}else{const i=$('#typeIn');i.classList.add('shake');i.select()}
-    $('#fbFrog').innerHTML=frog(p.c,52,'oei');$('#fbT').textContent='Kijk nog eens';$('#fbP').textContent='Hint: '+hintFor(it);$('#fb').className='fb on hint';
+    $('#fbFrog').innerHTML=frog(p.c,52,'oei');fkAnim('#fbFrog',false);$('#fbT').textContent='Kijk nog eens';$('#fbP').textContent='Hint: '+hintFor(it);$('#fb').className='fb on hint';
     return;
   }
   Q.locked=true;
@@ -369,7 +369,7 @@ function answer(ok,given,btn){
   else{const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
   const firstOk=Q.res[Q.i];
   if(ok){sGood();buzz(15)}else{sBad();buzz([30,40,30])}
-  $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei');
+  $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei');fkAnim('#fbFrog',ok);
   $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt!'):'Bijna! Zo zit het:';
   $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
   if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan!';
@@ -402,7 +402,7 @@ function finish(){
   }
   if(Q.sub==='tafels'&&!tafelWeak(p).length&&!p.diploma){p.diploma=Date.now();setTimeout(()=>openDiploma(p),900)}
   save();
-  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei');
+  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei');fkAnim('#resFrog',pct>=.4,350);
   $('#resT').textContent=Q.exam?'Proeftoets klaar!':st===3?'Super sprong!':st===2?'Mooi gedaan!':st===1?'Goed geoefend!':'Knap dat je het probeert!';
   $('#resScore').textContent=n+' / '+tot;
   $('#resStars').innerHTML=[0,1,2].map(i=>`<span style="color:var(--line)">${star(i<st).replace('<svg ',`<svg style="animation-delay:${i*.18}s" `)}</span>`).join('');
@@ -541,7 +541,9 @@ const ownedAll=()=>new Set([...(ME&&ME.owned||[]),...(S.settings.owned||[])]);
 function shopPanel(){
   const own=ownedAll();const parent=ME&&ME.role==='ouder';
   const trialKids=S.profiles.filter(p=>inTrial(p)&&!own.has('toetspas'));
-  return `<div class="panel shop"><h3>Pakketten</h3>
+  const left=trialKids.length?Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5)):0;
+  const trialCard=left&&left<=2?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">Daarna blijft 1 sprong per dag gratis. Er wordt nooit automatisch iets afgeschreven. Wil je dat ${esc(trialKids[0].name)} onbeperkt blijft oefenen? Dan kun je hieronder de toetspas kopen.</div></div></div>`:'';
+  return trialCard+`<div class="panel shop"><h3>Pakketten</h3>
   <p class="small" style="margin:-6px 0 12px">Eén keer betalen, geen abonnement, niets op te zeggen. Voor alle kinderen in je gezin. Prijzen inclusief btw. Niet tevreden? Binnen 14 dagen geld terug.${trialKids.length?` Proefperiode: nog ${Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5))} dagen alles gratis.`:''}</p>
   <div class="prods">${PRODUCTS.map(pr=>{const have=pr.id==='alles'?['toetspas','tafels','brugklas','zomer','print','uitleg'].every(x=>own.has(x)):own.has(pr.id);return `<div class="prod${pr.id==='toetspas'?' main':''}${pr.id==='alles'?' best':''}"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">€${pr.price.toFixed(2).replace('.',',')}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('')}</div>
   ${parent?`<label class="agree dark"><input type="checkbox" id="agree"> Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen. De geld-terug-garantie van 14 dagen blijft gelden.</label>`:`<div class="acts" style="margin-top:12px"><div class="small">Log in als ouder om een pakket te kopen.</div><button class="btn2 dark" data-tab="account">Inloggen</button></div>`}</div>`;

@@ -1,0 +1,88 @@
+/* Toetskikker mascotte, gedeeld door website en app.
+   Vaste, herkenbare bewegingen met GSAP:
+   knipperen, ogen volgen je, omhoog gluren, huppen, wiebelen en "Kwaak!" bij tikken. */
+(function () {
+  const W = window;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const g = () => W.gsap;
+
+  function svg(c = '#2E9E5B', s = 90, mood = 'blij') {
+    const mouth = mood === 'oei'
+      ? '<path class="fk-mouth" d="M40 66q10-6 20 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      : '<path class="fk-mouth" d="M36 62q14 12 28 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><g class="fk-all"><ellipse cx="50" cy="62" rx="38" ry="28" fill="${c}"/><ellipse cx="50" cy="70" rx="24" ry="14" fill="#fff" opacity=".28"/><circle cx="31" cy="34" r="15" fill="${c}"/><circle cx="69" cy="34" r="15" fill="${c}"/><circle cx="31" cy="33" r="9" fill="#fff"/><circle cx="69" cy="33" r="9" fill="#fff"/><g class="fk-pup"><circle cx="32" cy="34" r="4.5" fill="#11303A"/><circle cx="70" cy="34" r="4.5" fill="#11303A"/><circle cx="33.5" cy="32" r="1.6" fill="#fff"/><circle cx="71.5" cy="32" r="1.6" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/><ellipse cx="69" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/></g><circle cx="24" cy="58" r="4" fill="#FF8A8A" opacity=".55"/><circle cx="76" cy="58" r="4" fill="#FF8A8A" opacity=".55"/>${mouth}</g></svg>`;
+  }
+
+  const next = new WeakMap();
+  const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width > 0; };
+
+  function blink(el, twice) {
+    const G = g(); if (!G) return;
+    const lids = el.querySelectorAll('.fk-lid ellipse'); if (!lids.length) return;
+    G.set(lids, { transformOrigin: '50% 0%' });
+    const tl = G.timeline();
+    tl.to(lids, { scaleY: 1, duration: .07, ease: 'power2.in' }).to(lids, { scaleY: 0, duration: .11, ease: 'power2.out' });
+    if (twice) tl.to(lids, { scaleY: 1, duration: .07, delay: .08 }).to(lids, { scaleY: 0, duration: .11 });
+  }
+  function hop(el) { const G = g(); const b = el && el.querySelector('.fk-all'); if (!G || !b || reduce) return; G.timeline().to(b, { scaleX: 1.12, scaleY: .84, duration: .1, ease: 'power2.in' }).to(b, { y: -22, scaleX: .94, scaleY: 1.08, duration: .22, ease: 'power2.out' }).to(b, { y: 0, scaleX: 1, scaleY: 1, duration: .45, ease: 'bounce.out' }); }
+  function wobble(el) { const G = g(); const b = el && el.querySelector('.fk-all'); if (!G || !b || reduce) return; G.fromTo(b, { rotation: 0 }, { rotation: 7, duration: .09, yoyo: true, repeat: 5, ease: 'sine.inOut', transformOrigin: '50% 100%', onComplete: () => G.set(b, { rotation: 0 }) }); }
+  function kwaak(el, text = 'Kwaak!') {
+    const G = g(); const b = el.querySelector('.fk-all');
+    if (G && b && !reduce) G.timeline().to(b, { scaleX: 1.14, scaleY: .82, duration: .09 }).to(b, { scaleX: .94, scaleY: 1.1, duration: .14, ease: 'back.out(3)' }).to(b, { scaleX: 1, scaleY: 1, duration: .3, ease: 'elastic.out(1,.4)' });
+    blink(el);
+    const r = el.getBoundingClientRect(); const bub = document.createElement('div');
+    bub.className = 'fk-bub'; bub.textContent = text; bub.style.left = (r.left + r.width / 2 + scrollX) + 'px'; bub.style.top = (r.top + scrollY - 30) + 'px';
+    document.body.appendChild(bub);
+    if (G && !reduce) G.fromTo(bub, { opacity: 0, y: 8, scale: .6 }, { opacity: 1, y: 0, scale: 1, duration: .25, ease: 'back.out(2.5)' }).then(() => G.to(bub, { opacity: 0, y: -14, duration: .5, delay: .5, onComplete: () => bub.remove() }));
+    else setTimeout(() => bub.remove(), 1000);
+    if (W.Kikker.onKwaak) W.Kikker.onKwaak(el);
+  }
+  function peek(wrap) {
+    const G = g(); const f = wrap.querySelector('.fk'); if (!f) return;
+    if (!G || reduce) { f.style.transform = 'translateY(8%)'; return; }
+    G.set(f, { y: 0, yPercent: 105 });
+    G.timeline().to(f, { yPercent: 62, duration: .45, ease: 'power2.out' }).call(() => blink(f)).to(f, { yPercent: 8, duration: .7, ease: 'back.out(2.2)', delay: .35 });
+    wrap.dataset.shown = '1';
+  }
+  function duck(wrap) {
+    const G = g(); const f = wrap.querySelector('.fk'); if (!G || !f || reduce) return;
+    G.timeline().to(f, { yPercent: 100, duration: .3, ease: 'power2.in' }).to(f, { yPercent: 62, duration: .4, ease: 'power2.out', delay: .9 }).call(() => blink(f, true)).to(f, { yPercent: 8, duration: .6, ease: 'back.out(2.2)', delay: .3 });
+  }
+
+  // ogen volgen de vinger of muis (en kijken bij scrollen naar het midden)
+  let px = innerWidth / 2, py = innerHeight / 3, raf = 0;
+  const look = () => {
+    raf = 0; const G = g(); if (!G) return;
+    document.querySelectorAll('.fk').forEach(el => {
+      if (!inView(el)) return; const p = el.querySelector('.fk-pup'); if (!p) return;
+      const r = el.getBoundingClientRect(); const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .34);
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260);
+      G.to(p, { x: dx / d * 3.2 * k, y: dy / d * 2.6 * k, duration: .35, ease: 'power3.out', overwrite: 'auto' });
+    });
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(look); };
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; queue(); }, { passive: true });
+  addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; queue(); }, { passive: true });
+  addEventListener('scroll', queue, { passive: true });
+
+  // vaste ritmes: knipperen op willekeurige momenten, gluurders komen terug
+  const tick = () => {
+    const now = performance.now();
+    document.querySelectorAll('.fk').forEach(el => {
+      if (!next.has(el)) { next.set(el, now + 800 + Math.random() * 3000); return; }
+      if (now > next.get(el) && inView(el)) { blink(el, Math.random() < .2); next.set(el, now + 2600 + Math.random() * 4200); }
+    });
+    document.querySelectorAll('.fk-peek').forEach(w => {
+      if (!w.dataset.shown) { if (inView(w)) peek(w); return; }
+      const t = +(w.dataset.t || 0);
+      if (!t) w.dataset.t = now + 9000 + Math.random() * 6000;
+      else if (now > t && inView(w)) { duck(w); w.dataset.t = now + 10000 + Math.random() * 8000; }
+    });
+  };
+  setInterval(tick, 350);
+  if (!W.gsap) document.documentElement.classList.add('no-gsap');
+
+  document.addEventListener('click', e => { const t = e.target.closest('[data-kwaak]'); if (!t) return; const f = t.matches('.fk') ? t : t.querySelector('.fk'); if (f) kwaak(f, t.dataset.kwaak || 'Kwaak!'); });
+
+  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck };
+})();
