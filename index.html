@@ -6,6 +6,8 @@
 <title>Toetskikker | Oefenen voor de doorstroomtoets</title>
 <meta name="description" content="Toetskikker: reclamevrij oefenen voor de doorstroomtoets groep 8. Rekenen, taal en begrijpend lezen, met overzicht voor ouders en leraren. Geen abonnement.">
 <meta name="theme-color" content="#0F6E7D">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://kkigybjlqkebbcwziqae.supabase.co; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://toetskikker.nl/">
 <meta property="og:title" content="Toetskikker: oefenen voor de doorstroomtoets">
 <meta property="og:description" content="Reclamevrij oefenen voor groep 8. Met overzicht voor ouders en leraren. Geen abonnement.">
@@ -219,6 +221,15 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}tr.click:focus-
 .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--pond2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(max-width:600px){.atop .tabs button{padding:8px 10px;font-size:14px}.atitle{display:none}}
+
+.wk{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:10px;font-size:14px}
+.wk .meter{width:120px;margin:0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px;min-height:44px}
+.srow select{font:700 15px Nunito;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+.srow input[type=checkbox]{width:24px;height:24px}
+.ringp{display:flex;gap:16px;align-items:center}.ring{width:96px;height:96px;flex:none}.ring circle:last-child{transition:stroke-dashoffset .8s ease}
+.big2{font:800 28px/1.1 "Baloo 2";display:block}
+.plan{margin:0;padding-left:18px}.plan li{margin:6px 0;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -395,7 +406,7 @@ const TAAL=[
  ['werkwoorden','... jij morgen ook naar het feest? (worden, gaan)',['Ga','Gaat','Gaad','Gat'],'Staat jij achter het werkwoord? Dan geen t: ga jij.'],
  ['werkwoorden','Het pakketje is gisteren ... (bezorgen)',['bezorgd','bezorgt','bezorg','bezorgdt'],'Voltooid deelwoord. De verlengde vorm is bezorgde, met een d. Dus bezorgd.'],
  ['werkwoorden','Mijn zus ... heel goed. (zingen)',['zingt','zing','zingd','zingdt'],'Mijn zus = zij. Stam + t: zing + t = zingt.'],
- ['werkwoorden','Vorige week ... de hond de hele nacht. (blaffen)',['blafte','blafde','blaften','blafde'],'Blaf eindigt op f, die zit in \'t kofschip. Dus blafte.'],
+ ['werkwoorden','Vorige week ... de hond de hele nacht. (blaffen)',['blafte','blafde','blaften','geblaft'],'Blaf eindigt op f, die zit in \'t kofschip. Dus blafte.'],
  ['werkwoorden','Wat ... jij een mooie tekening! (maken)',['maak','maakt','maakd','maakdt'],'Jij staat achter het werkwoord, dus geen t: maak jij.'],
  ['werkwoorden','De wedstrijd ... om drie uur. (beginnen)',['begint','begind','begin','begindt'],'De wedstrijd = hij. Stam + t: begin + t = begint.'],
  ['werkwoorden','Hij ... dat hij gelijk had. (vinden)',['vindt','vind','vint','vindd'],'Stam vind + t = vindt. Hoor je de t niet? Toch schrijven.'],
@@ -406,7 +417,7 @@ const TAAL=[
  ['spelling','Welk woord is goed geschreven?',['politie','polietie','polisie','pollitie'],'Politie schrijf je met -tie, net als vakantie.'],
  ['spelling','Welk woord is goed geschreven?',['cadeau','kado','cado','kadeau'],'Cadeau komt uit het Frans en eindigt op -eau.'],
  ['spelling','Welk woord is goed geschreven?',['ambulance','ambulanse','ambulans','ampulance'],'Ambulance eindigt op -ance.'],
- ['spelling','Welk woord is goed geschreven?',['eigenlijk','eigelijk','eigenluk','eigenlijk.'],'Eigen + lijk: eigenlijk. Lijk schrijf je met ij.'],
+ ['spelling','Welk woord is goed geschreven?',['eigenlijk','eigelijk','eigenluk','eigenlek'],'Eigen + lijk: eigenlijk. Lijk schrijf je met ij.'],
  ['spelling','Welk woord is goed geschreven?',['typisch','tiepies','typies','tipisch'],'Typisch schrijf je met y en -isch.'],
  ['spelling','Welk woord is goed geschreven?',['horloge','horlosje','orloge','horlogie'],'Horloge komt uit het Frans. De zj-klank schrijf je als g.'],
  ['spelling','Welk woord is goed geschreven?',['bibliotheek','bibliotheik','bieblioteek','bibliotek'],'Bibliotheek: met th en ee.'],
@@ -429,6 +440,77 @@ const LEZEN=[
   ['woordbetekenis','Wat is een "loopfiets"?',['Een fiets zonder trappers die je met je voeten duwt','Een fiets met een ketting','Een fiets voor hardlopers','Een elektrische fiets'],'In de tekst staat dat je jezelf vooruit moest duwen met je voeten.'],
   ['feitmening','Welke zin is een feit?',['De eerste fiets had geen trappers.','Fietsen is het leukste wat er is.','Loopfietsen zijn lelijk.','Iedereen zou moeten fietsen.'],'Een feit kun je controleren. De andere zinnen zijn meningen.']]}
 ];
+/* ---------- extra oefenstof (eigen teksten, laten nakijken door leerkracht groep 8) ---------- */
+Object.assign(GEN,{
+ gemiddelde(){const n=pick([3,4,5]);let v;do{v=Array.from({length:n},()=>rnd(4,10))}while(v.reduce((a,b)=>a+b,0)%n);const s=v.reduce((a,b)=>a+b,0),a=s/n;const who=pick(['Lisa','Daan','Noor','Sem','Fatima','Milan']);const r=opts(a,[s,a+1,a-1,Math.max(...v),s/(n+1)|0]);return{q:`${who} haalt deze cijfers: ${v.join(', ')}. Wat is het gemiddelde?`,a:String(r.a),o:r.o.map(String),u:`Tel alles op: ${v.join(' + ')} = ${s}. Deel door het aantal cijfers (${n}): ${s} : ${n} = ${a}.`}},
+ oppervlakte(){const l=rnd(4,15),b=rnd(3,12);const kind=pick(['opp','omtrek']);if(kind==='opp'){const a=l*b;const r=opts(a,[2*(l+b),l+b,a+l,a-b],x=>x+' m²');return{q:`Een tuin is ${l} meter lang en ${b} meter breed. Hoe groot is de oppervlakte?`,a:r.a,o:r.o,u:`Oppervlakte = lengte × breedte = ${l} × ${b} = ${a} m².`}}const a=2*(l+b);const r=opts(a,[l*b,l+b,a+2,a-l],x=>x+' m');return{q:`Om een tuin van ${l} bij ${b} meter komt een hek. Hoeveel meter hek is nodig?`,a:r.a,o:r.o,u:`Omtrek = alle zijden bij elkaar: ${l} + ${b} + ${l} + ${b} = ${a} meter.`}},
+ schaal(){const s=pick([[100,'1 cm is 1 meter'],[500,'1 cm is 5 meter'],[25000,'1 cm is 250 meter'],[100000,'1 cm is 1 km']]);const cm=rnd(3,12);const m=cm*s[0]/100;const a=m>=1000?m/1000:m;const unit=m>=1000?'km':'m';const r=opts(a,[a*10,a/10,cm,a+1],x=>nl(x)+' '+unit);return{q:`Op een kaart met schaal 1 : ${s[0].toLocaleString('nl-NL')} is een weg ${cm} cm lang. Hoe lang is de weg echt?`,a:r.a,o:r.o,u:`Schaal 1 : ${s[0].toLocaleString('nl-NL')} betekent: ${s[1]}. Dus ${cm} × ${s[1].split(' is ')[1]} = ${r.a}.`}},
+ breukkomma(){const f=pick([[1,2,.5],[1,4,.25],[3,4,.75],[1,5,.2],[2,5,.4],[3,5,.6],[1,10,.1],[7,10,.7],[1,8,.125]]);const w=pick(['komma','procent']);if(w==='komma'){const r=opts(f[2],[f[0]+f[1]/10,f[0]/10,f[1]/100,f[2]*10],nl);return{q:`Welk kommagetal is gelijk aan ${f[0]}/${f[1]}?`,a:r.a,o:r.o,u:`${f[0]}/${f[1]} betekent ${f[0]} gedeeld door ${f[1]} = ${r.a}.`}}const p=f[2]*100;const r=opts(p,[f[0]*10,f[1],p/10,100-p],x=>nl(x)+'%');return{q:`Hoeveel procent is ${f[0]}/${f[1]}?`,a:r.a,o:r.o,u:`Maak er eerst een kommagetal van: ${nl(f[2])}. Keer 100 = ${r.a}.`}},
+ afronden(){const n=rnd(10000,99999);const t=pick([[10,'tientallen'],[100,'honderdtallen'],[1000,'duizendtallen']]);const a=Math.round(n/t[0])*t[0];const r=opts(a,[Math.floor(n/t[0])*t[0]===a?a+t[0]:Math.floor(n/t[0])*t[0],a+t[0]*10,a-t[0]*10,n],x=>x.toLocaleString('nl-NL'));return{q:`Rond ${n.toLocaleString('nl-NL')} af op ${t[1]}.`,a:r.a,o:r.o,u:`Kijk naar het cijfer rechts van de ${t[1]}. Is dat 5 of meer, dan rond je naar boven af. Anders naar beneden. Zo kom je op ${r.a}.`}},
+ negatief(){const s=-rnd(2,9);let d=rnd(4,14);if(s+d===0)d++;const a=s+d;const f=x=>x+' °C';const set=[...new Set([a,d-s,s-d,d,a+2,a-2].map(f))].filter(x=>x!==f(a));return{q:`'s Nachts is het ${s} °C. Overdag wordt het ${d} graden warmer. Hoe warm is het dan?`,a:f(a),o:shuf([f(a),...shuf(set).slice(0,3)]),u:`Begin bij ${s} en tel ${d} op. Eerst ${-s} stappen naar 0, dan nog ${d+s} verder: ${a} °C.`}},
+ inhoud(){const l=pick([10,20,25,30,40,50]),b=pick([10,20,30,40]),h=pick([10,15,20,30]);const cm3=l*b*h;const a=cm3/1000;const r=opts(a,[cm3/100,cm3,a*10,l+b+h],x=>nl(x)+' liter');return{q:`Een aquarium is ${l} cm lang, ${b} cm breed en ${h} cm hoog. Hoeveel liter water past erin?`,a:r.a,o:r.o,u:`Inhoud = ${l} × ${b} × ${h} = ${cm3.toLocaleString('nl-NL')} cm³. 1 liter = 1000 cm³, dus ${r.a}.`}},
+ tabel(){const d=['ma','di','wo','do','vr'];const v=d.map(()=>rnd(12,60));const ask=pick(['meest','verschil','totaal']);const tbl=d.map((x,i)=>x+' '+v[i]).join(' · ');if(ask==='meest'){const i=v.indexOf(Math.max(...v));return{q:`Een snackbar verkoopt ijsjes: ${tbl}. Op welke dag zijn de meeste ijsjes verkocht?`,a:d[i],o:shuf([d[i],...shuf(d.filter(x=>x!==d[i])).slice(0,3)]),u:`Zoek het grootste getal: ${Math.max(...v)}. Dat is op ${d[i]}.`}}if(ask==='verschil'){const a=Math.abs(v[0]-v[4]);const r=opts(a,[v[0]+v[4],a+10,a-2,v[0]]);return{q:`Een snackbar verkoopt ijsjes: ${tbl}. Hoeveel ijsjes verschil is er tussen maandag en vrijdag?`,a:String(r.a),o:r.o.map(String),u:`Grootste min kleinste: ${Math.max(v[0],v[4])} - ${Math.min(v[0],v[4])} = ${a}.`}}const a=v.reduce((x,y)=>x+y,0);const r=opts(a,[a-v[0],a+10,a-10,v[4]*5]);return{q:`Een snackbar verkoopt ijsjes: ${tbl}. Hoeveel ijsjes zijn er in totaal verkocht?`,a:String(r.a),o:r.o.map(String),u:`Tel alle dagen op: ${v.join(' + ')} = ${a}.`}},
+ vermenigvuldigen(){const a1=pick([0.2,0.4,0.5,1.5,2.5,0.25,0.75]),b1=pick([12,16,20,24,30,40]);const a=a1*b1;const r=opts(a,[a*10,a/10,a1+b1,a+1],nl);return{q:`${nl(a1)} × ${b1} = ?`,a:r.a,o:r.o,u:`Reken eerst zonder komma, of denk in delen. ${nl(a1)} × ${b1} = ${r.a}.`}}
+});
+Object.assign(SKILLNAME,{gemiddelde:'Gemiddelde',oppervlakte:'Oppervlakte en omtrek',schaal:'Schaal en kaart',breukkomma:'Breuken, kommagetallen en procenten',afronden:'Afronden',negatief:'Negatieve getallen',inhoud:'Inhoud',tabel:'Tabellen lezen',vermenigvuldigen:'Keersommen met komma',woordenschat:'Woordenschat',grammatica:'Grammatica',tekstdoel:'Doel van de tekst',conclusie:'Conclusie trekken',volgorde:'Volgorde in een tekst'});
+Object.assign(TIPS,{gemiddelde:'Bereken samen het gemiddelde van de rapportcijfers of de temperatuur van deze week.',oppervlakte:'Meet samen een kamer op en reken uit hoeveel vierkante meter vloer erin past.',schaal:'Pak een fietskaart of Google Maps en reken afstanden uit met de schaalbalk.',breukkomma:'Oefen met korting: 1/4 korting is 25% is 0,25 van de prijs.',afronden:'Rond bij boodschappen af op hele euro\'s en schat samen het totaal.',negatief:'Kijk samen naar de weersverwachting in de winter en reken temperatuurverschillen uit.',inhoud:'Meet samen een doos op en reken uit hoeveel liter erin past.',tabel:'Bekijk samen een dienstregeling of sporttabel en stel vragen over de getallen.',vermenigvuldigen:'Reken samen met geld: 0,5 × €12 is de helft van €12.',woordenschat:'Gebruik elke dag een nieuw moeilijk woord in een zin aan tafel.',grammatica:'Zoek samen in een zin: wie doet het, en wat doet hij?',tekstdoel:'Vraag bij een folder of krantenstuk: wil dit je iets leren, overtuigen of vermaken?',conclusie:'Vraag na een verhaal: wat weet je nu, ook al staat het er niet letterlijk?',volgorde:'Laat je kind na het lezen in eigen woorden vertellen wat er eerst, daarna en als laatste gebeurde.'});
+TAAL.push(
+ ['werkwoorden','Gisteren ... ik mijn fiets. (repareren)',['repareerde','repareerden','repareerte','repareerd'],'Repareer eindigt op r, die zit niet in \'t kofschip. Dus -de: repareerde.'],
+ ['werkwoorden','Hij heeft de hele middag ... (fietsen)',['gefietst','gefietsd','gefiets','gefietste'],'Fietste met een t (s zit in \'t kofschip). Dus gefietst.'],
+ ['werkwoorden','Jullie ... morgen naar de dierentuin. (gaan)',['gaan','gaat','gaad','ga'],'Bij jullie, wij en zij (meer) hoort de hele stam + en: gaan.'],
+ ['werkwoorden','Het meisje ... haar broertje. (helpen)',['helpt','help','helpd','helpdt'],'Het meisje = zij. Stam + t: help + t = helpt.'],
+ ['werkwoorden','Hoe laat ... de bus? (vertrekken)',['vertrekt','vertrek','vertrekd','vertrekdt'],'De bus = hij. Stam + t: vertrekt.'],
+ ['werkwoorden','Wij ... vorig jaar in Spanje. (wonen)',['woonden','woonde','woonten','woonte'],'Verleden tijd meervoud. Woon eindigt op n, niet in \'t kofschip: woonden.'],
+ ['werkwoorden','De taart is snel ... (verdwijnen)',['verdwenen','verdwijnd','verdwijnt','verdween'],'Verdwijnen is een sterk werkwoord. Het voltooid deelwoord is verdwenen.'],
+ ['werkwoorden','... je het antwoord al? (weten)',['Weet','Weett','Weed','Weten'],'Je staat achter het werkwoord, dus geen extra t. De stam is al weet.'],
+ ['werkwoorden','Mijn moeder ... elke ochtend koffie. (zetten)',['zet','zett','zetd','zetten'],'Stam zet + t = zet. Twee keer t schrijf je niet.'],
+ ['werkwoorden','De hond had de bal ... (pakken)',['gepakt','gepakd','gepak','gepakte'],'Pakte met een t (k zit in \'t kofschip). Dus gepakt.'],
+ ['spelling','Welk woord is goed geschreven?',['enthousiast','entousiast','enthousiasd','entoesiast'],'Enthousiast schrijf je met th en ou.'],
+ ['spelling','Welk woord is goed geschreven?',['chauffeur','sjoffeur','chauffeuer','chaufeur'],'Chauffeur komt uit het Frans: ch, au en ff.'],
+ ['spelling','Welk woord is goed geschreven?',['restaurant','restaurand','restorant','restaurang'],'Restaurant: au klinkt als o, en het eindigt op t.'],
+ ['spelling','Welk woord is goed geschreven?',['ideeën','ideeen','idee\'en','ideëen'],'Bij ideeën komt een trema op de e om de klanken uit elkaar te houden.'],
+ ['spelling','Welk woord is goed geschreven?',['auto\'s','autos','auto’es','autoos'],'Woorden op een a, i, o, u of y krijgen in het meervoud een apostrof: auto\'s.'],
+ ['spelling','Welk woord is goed geschreven?',['geïnteresseerd','geinteresseerd','geïntresseerd','geïnteressseerd'],'Trema op de i, want ge-in hoort niet samen. En dubbel s.'],
+ ['spelling','Welk woord is goed geschreven?',['nieuwsgierig','nieuwsgirig','nieuwsgierich','niewsgierig'],'Nieuwsgierig: met ie twee keer en eindigt op -ig.'],
+ ['spelling','Welk woord is goed geschreven?',['politieagent','politie agent','politie-agent','polietieagent'],'Samenstellingen schrijf je aan elkaar: politieagent.'],
+ ['leestekens','Welke zin is goed?',['Wat een mooie dag!','Wat een mooie dag?','wat een mooie dag!','Wat een mooie dag,'],'Een uitroep eindigt met een uitroepteken en begint met een hoofdletter.'],
+ ['leestekens','Welke zin is goed?',['Op dinsdag 4 maart gaan we naar Parijs.','Op Dinsdag 4 Maart gaan we naar Parijs.','op dinsdag 4 maart gaan we naar parijs.','Op dinsdag 4 maart gaan we naar parijs.'],'Dagen en maanden krijgen geen hoofdletter, plaatsnamen wel.'],
+ ['leestekens','Welke zin is goed?',['Omdat het regent, blijven we binnen.','Omdat het regent blijven, we binnen.','Omdat, het regent blijven we binnen.','omdat het regent, blijven we binnen.'],'Tussen twee persoonsvormen zet je vaak een komma: regent, blijven.'],
+ ['woordenschat','Wat betekent "aarzelen"?',['twijfelen','hard rennen','luid lachen','iets kopen'],'Aarzelen betekent dat je twijfelt en nog niet weet wat je gaat doen.'],
+ ['woordenschat','Wat betekent "noodzakelijk"?',['nodig','gevaarlijk','gezellig','verboden'],'Noodzakelijk betekent dat iets echt nodig is.'],
+ ['woordenschat','Wat betekent "de knoop doorhakken"?',['een besluit nemen','iets kapotmaken','gaan naaien','ruzie maken'],'Als je de knoop doorhakt, neem je eindelijk een besluit.'],
+ ['woordenschat','Wat betekent "voorzichtig"?',['met zorg, oplettend','heel snel','boos','vroeg in de ochtend'],'Voorzichtig betekent dat je goed oplet om geen fouten of schade te maken.'],
+ ['woordenschat','Wat is het tegenovergestelde van "verplicht"?',['vrijwillig','belangrijk','moeilijk','gezond'],'Verplicht moet. Vrijwillig mag, maar hoeft niet.'],
+ ['woordenschat','Wat betekent "met de deur in huis vallen"?',['meteen zeggen waar het om gaat','struikelen bij de deur','te laat komen','iets vergeten'],'Je vertelt direct waar het om gaat, zonder eerst eromheen te praten.'],
+ ['woordenschat','Wat betekent "tijdelijk"?',['voor een korte tijd','voor altijd','op tijd','te laat'],'Tijdelijk betekent dat iets maar een tijdje duurt.'],
+ ['grammatica','Wat is de persoonsvorm in: "Morgen gaan wij zwemmen."',['gaan','morgen','wij','zwemmen'],'Maak de zin vragend: Gaan wij morgen zwemmen? Het woord dat vooraan komt is de persoonsvorm: gaan.'],
+ ['grammatica','Wat is het onderwerp in: "De oude hond slaapt in de mand."',['De oude hond','slaapt','in de mand','oude'],'Wie of wat slaapt? De oude hond. Dat is het onderwerp.'],
+ ['grammatica','Welk woord is een bijvoeglijk naamwoord in: "Ik eet een rode appel."',['rode','eet','appel','Ik'],'Een bijvoeglijk naamwoord zegt iets over een zelfstandig naamwoord: rode zegt iets over de appel.'],
+ ['grammatica','Wat is het lijdend voorwerp in: "Sara leest een spannend boek."',['een spannend boek','Sara','leest','spannend'],'Vraag: wie of wat + gezegde + onderwerp? Wat leest Sara? Een spannend boek.']
+);
+LEZEN.push(
+ {t:'De ijsbaan',p:'Elk jaar in december komt er een ijsbaan op het plein. Kinderen tot 12 jaar mogen op woensdagmiddag gratis schaatsen. Je moet wel handschoenen dragen, anders mag je niet het ijs op. Schaatsen huren kost 3 euro. De ijsbaan is open van 10 uur tot 8 uur \'s avonds.',q:[
+  ['tekstdoel','Wat is het doel van deze tekst?',['Informeren over de ijsbaan','Je overtuigen om te gaan schaatsen','Een grappig verhaal vertellen','Uitleggen hoe je schaatst'],'De tekst geeft vooral informatie: wanneer, hoe duur en welke regels.'],
+  ['conclusie','Tim is 11 jaar en heeft geen handschoenen. Wat klopt?',['Hij mag niet het ijs op','Hij mag gratis schaatsen','Hij moet 3 euro betalen','Hij mag alleen \'s avonds'],'Zonder handschoenen mag je niet het ijs op, ook als je jonger bent dan 12.']]},
+ {t:'Bijen in de stad',p:'Steeds meer mensen houden bijen op het dak van hun huis. In de stad bloeien veel verschillende bloemen en bomen, en er worden minder gifstoffen gebruikt dan op het platteland. Daardoor gaat het met stadsbijen vaak goed. Toch zijn er ook zorgen. Als er te veel honingbijen komen, blijft er minder voedsel over voor wilde bijen.',q:[
+  ['hoofdgedachte','Wat is de hoofdgedachte?',['Bijen in de stad hebben voordelen, maar te veel honingbijen is een probleem','Honing uit de stad is lekkerder','Wilde bijen wonen op daken','Op het platteland zijn geen bloemen'],'De tekst noemt eerst wat goed gaat en daarna een zorg. Samen is dat de hoofdgedachte.'],
+  ['verwijswoord','"Daardoor gaat het met stadsbijen vaak goed." Waar verwijst "daardoor" naar?',['Veel bloemen en minder gifstoffen','De daken van huizen','De zorgen over wilde bijen','Het platteland'],'Daardoor wijst terug naar de zin ervoor: veel bloemen en minder gif.'],
+  ['woordbetekenis','Wat betekent "gifstoffen" hier?',['Middelen die schadelijk zijn voor dieren en planten','Soorten honing','Bloemen op het dak','Kleren van imkers'],'Gifstoffen zijn stoffen die schade doen, zoals bestrijdingsmiddelen.']]},
+ {t:'Mobiel op school',p:'Op onze school mogen leerlingen in de pauze geen mobiel meer gebruiken. De directeur zegt dat kinderen nu meer met elkaar spelen. Ik vind dat een goede regel, want het is nu veel gezelliger op het plein. Sommige ouders vinden het lastig, omdat ze hun kind niet kunnen bereiken. Daarom mag je in noodgevallen de telefoon van de administratie gebruiken.',q:[
+  ['feitmening','Welke zin is een mening?',['Ik vind dat een goede regel.','Leerlingen mogen in de pauze geen mobiel gebruiken.','In noodgevallen mag je de telefoon van de administratie gebruiken.','Sommige ouders vinden het lastig.'],'"Ik vind" laat zien dat het een mening is van de schrijver.'],
+  ['conclusie','Waarom mag je de telefoon van de administratie gebruiken?',['Zodat ouders hun kind toch kunnen bereiken in een noodgeval','Omdat die sneller is','Omdat de directeur dat leuk vindt','Om spelletjes te spelen'],'De tekst noemt dat ouders hun kind niet kunnen bereiken. De oplossing is de telefoon van de administratie.']]},
+ {t:'Het verloren kistje',p:'Mila vond op zolder een oud kistje. Het slot was verroest. Met de hulp van opa kreeg ze het open. In het kistje lagen brieven van haar overgrootmoeder uit 1944. Mila las ze aandachtig. Daarna wist ze waarom opa altijd stil werd als het over de oorlog ging.',q:[
+  ['volgorde','Wat gebeurde er eerst?',['Mila vond het kistje op zolder','Mila las de brieven','Opa hielp het kistje open te maken','Mila begreep waarom opa stil werd'],'Kijk naar de volgorde in de tekst: eerst vinden, dan openmaken, dan lezen.'],
+  ['conclusie','Waar gaan de brieven waarschijnlijk over?',['Over de oorlog','Over een vakantie','Over school','Over het kistje zelf'],'De brieven zijn uit 1944 en daarna begrijpt Mila iets over de oorlog. Dat staat er niet letterlijk, maar je kunt het afleiden.']]},
+ {t:'Een stoeptegel minder',p:'De gemeente wil dat inwoners tegels uit hun tuin halen en er planten voor in de plaats zetten. Als het hard regent, kan het water dan beter de grond in. Zo komen straten minder snel onder water te staan. Wie meedoet, kan gratis een zak tuinaarde ophalen bij de milieustraat.',q:[
+  ['tekstdoel','Wat wil de gemeente met deze tekst?',['Mensen overhalen om tegels te vervangen door planten','Uitleggen hoe regen ontstaat','Vertellen waar de milieustraat is','Een grap maken over tuinen'],'De gemeente geeft een reden en een beloning. Ze wil mensen overhalen mee te doen.'],
+  ['woordbetekenis','Wat betekent "inwoners"?',['Mensen die in de gemeente wonen','Mensen die in een tuin werken','Medewerkers van de gemeente','Toeristen'],'Inwoners zijn de mensen die ergens wonen.']]},
+ {t:'Spelen in het donker',p:'In Noorwegen is het in de winter bijna de hele dag donker. Toch spelen kinderen daar gewoon buiten. Ze dragen een lampje op hun jas en reflecterende kleding. Scholen hebben verlichte speelpleinen. Noorse ouders zeggen vaak: er bestaat geen slecht weer, alleen slechte kleding.',q:[
+  ['hoofdgedachte','Waar gaat de tekst vooral over?',['Hoe kinderen in Noorwegen ook in het donker buiten spelen','Waarom het in Noorwegen koud is','Hoe je een lampje maakt','Noorse scholen in de zomer'],'Alle zinnen gaan over buiten spelen in het donker.'],
+  ['woordbetekenis','Wat betekent "reflecterende kleding"?',['Kleding die licht terugkaatst','Kleding die warm houdt','Kleding met zakken','Oude kleding'],'Reflecterend betekent dat het licht terugkaatst, zodat je goed gezien wordt.']]}
+);
+
+if(location.hash==='#selftest')window.__selftest=()=>{const bad=[];for(const k in GEN)for(let i=0;i<400;i++){const q=GEN[k]();if(q.o.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q,q.a,q.o])}TAAL.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['taal',t[1],t[2]])});LEZEN.forEach(l=>l.q.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['lezen',t[1]])}));return {bad:bad.slice(0,12),n:bad.length,gen:Object.keys(GEN).length,taal:TAAL.length,lezen:LEZEN.length,leesvragen:LEZEN.reduce((a,l)=>a+l.q.length,0)}};
 function bankQ(item,skill){const [s,q,o,u]=item;return{skill:s||skill,q,a:o[0],o:shuf(o.filter((v,i,arr)=>arr.indexOf(v)===i)),u}}
 function skillQ(k){
   if(GEN[k]){return{sub:'rekenen',skill:k,...GEN[k]()}}
@@ -441,8 +523,8 @@ function makeRound(sub,n=10){
   const out=[];
   if(sub==='fout'){const w=weakSkills(P());for(let i=0;i<n;i++){const q=skillQ(w[i%w.length]);if(q)out.push(q)}return out}
   const add=s=>{
-    if(s==='rekenen'){const k=pick(Object.keys(GEN));const g=GEN[k]();out.push({sub:s,skill:k,...g})}
-    if(s==='taal'){const it=pick(TAAL);out.push({sub:s,...bankQ(it)})}
+    if(s==='rekenen'){const w=P()?weakSkills(P()).filter(x=>GEN[x]):[];const k=(w.length&&Math.random()<.4)?pick(w):pick(Object.keys(GEN));const g=GEN[k]();out.push({sub:s,skill:k,...g})}
+    if(s==='taal'){const wt=P()?weakSkills(P()).filter(x=>TAAL.some(t=>t[0]===x)):[];const pool=(wt.length&&Math.random()<.4)?TAAL.filter(t=>wt.includes(t[0])):TAAL;const it=pick(pool);out.push({sub:s,...bankQ(it)})}
     if(s==='lezen'){const t=pick(LEZEN);const it=pick(t.q);out.push({sub:s,passage:t,...bankQ(it)})}
   };
   for(let i=0;i<n;i++)add(sub==='mix'?['rekenen','rekenen','taal','lezen'][i%4]:sub);
@@ -475,6 +557,7 @@ const R={
   const rt=roundsToday(p),mx=limitFor(p);
   $('#homeNote').textContent=rt>=mx?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':`Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
   $('#dailyBtn').disabled=rt>=mx;document.querySelectorAll('.subj').forEach(b=>b.disabled=rt>=mx);
+  {const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;$('#homeNote').innerHTML=esc($('#homeNote').textContent)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`}
   const fb=$('#foutBtn');const nw=(p.log||[]).slice(-300).filter(x=>!x.ok).length;fb.style.display=nw>=3?'flex':'none';fb.disabled=rt>=mx;
  },
  admin(){renderAdmin()}
@@ -519,6 +602,7 @@ function renderQ(){
   $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
   $('#fb').className='fb';$('#nextBtn').style.display='none';Q.qt=Date.now();Q.locked=false;
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  if(P()&&P().voorlezen)setTimeout(speak,250);
 }
 $('#opts').addEventListener('click',e=>{
   const b=e.target.closest('.opt');if(!b||Q.locked)return;Q.locked=true;
@@ -584,7 +668,7 @@ function statsFor(p,days=7){
   const activeDays=new Set(L.map(x=>dayKey(x.t))).size;
   const last=(p.log||[]).length?p.log[p.log.length-1].t:null;
   const guess=L.filter(x=>x.fast&&!x.ok).length;
-  const ready={};const SK={rekenen:Object.keys(GEN),taal:['werkwoorden','spelling','leestekens'],lezen:['hoofdgedachte','verwijswoord','woordbetekenis','feitmening']};
+  const ready={};const SK={rekenen:Object.keys(GEN),taal:['werkwoorden','spelling','leestekens','woordenschat','grammatica'],lezen:['hoofdgedachte','verwijswoord','woordbetekenis','feitmening','tekstdoel','conclusie','volgorde']};
   for(const s in SK){const cov=SK[s].filter(k=>(p.log||[]).filter(x=>x.skill===k).length>=3).length/SK[s].length;ready[s]=sub[s]==null?0:Math.round(sub[s]*(.4+.6*cov))}
   return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,ready};
 }
@@ -607,7 +691,7 @@ async function loadMe(role,name){
   if(ME.paid){S.settings.paid=true;save()}
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
-function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),
+function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,
   log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.given||'',a:a.correct||''})),
   rounds:rnd.filter(r=>r.kid_id===k.id).map(r=>({t:Date.parse(r.t),sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}))}}
 async function loadKidsData(kids,days){
@@ -632,13 +716,13 @@ async function syncKid(p){
     const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
-    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep}
+    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen}
     save();if(a.length<400&&r.length<100)break}}
   finally{syncing.delete(p.id)}
 }
 const syncAll=()=>S.profiles.forEach(p=>syncKid(p));
 addEventListener('online',syncAll);
-function limitFor(p){const paid=p.paid||S.settings.paid;const trial=Date.now()-(p.created||Date.now())<7*864e5;return(paid||trial)?S.settings.maxRounds:1}
+function limitFor(p){const paid=p.paid||S.settings.paid;const trial=Date.now()-(p.created||Date.now())<7*864e5;return(paid||trial)?(p.maxRounds||S.settings.maxRounds):1}
 
 /* ---------- dashboard ---------- */
 function kidDetail(p,who){
@@ -658,11 +742,21 @@ function kidDetail(p,who){
     ${weak?`<div class="tip"><b>${who==='leraar'?'Instructie-idee':'Tip voor thuis'}:</b> ${esc(TIPS[weak.k]||'')}</div>`:''}
     ${s.guess>=3?`<div class="tip warn"><b>Let op:</b> ${nm} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.${who==='leraar'?'':' Zit er even bij of zet het voorlezen aan.'}</div>`:''}</div>
   </div>
+  ${planPanel(p,s,who)}
   <div class="panel" style="margin-top:14px"><h3>Toetsklaar-meter</h3><p class="small" style="margin:-6px 0 10px">Schatting op basis van hoeveel goed is en hoeveel onderdelen al geoefend zijn. Geen echte toetsuitslag.</p>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div>`).join('')}</div>
   <div class="grid2">
     <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?s.skills.map(x=>`<div class="row"><span>${esc(SKILLNAME[x.k]||x.k)}</span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></div>`).join(''):'<div class="empty">Nog geen gegevens</div>'}</div>
     <div class="panel"><h3>Wat ${nm} deed</h3>${(p.log||[]).length?`<ul class="log">${p.log.slice(-40).reverse().map(x=>`<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${ago(x.t)}</small></li>`).join('')}</ul>`:'<div class="empty">Nog niets gedaan</div>'}</div>
   </div>`;
+}
+function planPanel(p,s,who){
+  const goal=p.weekGoal||60,pct=Math.min(100,Math.round(s.mins/goal*100));const dl=daysLeft();
+  const focus=s.skills.filter(x=>x.n>=3&&x.p<75).slice(0,3).map(x=>SKILLNAME[x.k]||x.k);
+  const untried=[...Object.keys(GEN),'werkwoorden','spelling','leestekens','woordenschat','grammatica'].filter(k=>!(p.log||[]).some(x=>x.skill===k)).slice(0,2).map(k=>SKILLNAME[k]||k);
+  const R=34,C=2*Math.PI*R;
+  return `<div class="grid2"><div class="panel ringp"><svg viewBox="0 0 90 90" class="ring" aria-hidden="true"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--tint)" stroke-width="10"/><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--lily)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 45 45)"/></svg><div><h3 style="margin-bottom:4px">Weekdoel</h3><b class="num big2">${s.mins} / ${goal} min</b><div class="small">${pct>=100?'Doel gehaald deze week!':`Nog ${goal-s.mins} minuten te gaan deze week.`}</div></div></div>
+  <div class="panel"><h3>Oefenplan${p.groep==8&&dl>0?` · nog ${dl} dagen`:''}</h3>
+  <ul class="plan">${focus.length?`<li><b>Extra aandacht:</b> ${esc(focus.join(', '))}</li>`:'<li><b>Mooi bezig:</b> geen vaardigheid onder de 75% goed.</li>'}${untried.length?`<li><b>Nog niet geoefend:</b> ${esc(untried.join(', '))}</li>`:''}<li><b>Ritme:</b> elke dag 1 tot 2 sprongen werkt beter dan 1 keer per week heel lang.</li>${who==='ouder'?'<li><b>Tip:</b> de knop "Oefen je lastige vragen" op het startscherm oefent precies de zwakke punten.</li>':''}</ul></div></div>`;
 }
 function passCard(){
   const paid=(ME&&ME.paid)||S.settings.paid;
@@ -711,6 +805,10 @@ async function renderOuder(B,my){
      <div class="act"><b>Ander apparaat koppelen</b><div class="small">Maak een code. Vul die op de tablet van je kind in bij "Ik heb een koppelcode".</div><div id="pairOut"></div><button class="btn2" id="pairBtn">Maak koppelcode</button></div>
      <div class="act"><b>Klas</b><div class="small">${p.className?`Zit in <b>${esc(p.className)}</b>. De leraar ziet alleen de bijnaam en de oefenresultaten.`:'Vul de klascode van de leraar in. Dan kan de leraar de oefenresultaten zien.'}</div>
        <div class="inrow"><input class="fld" id="classCode" maxlength="6" placeholder="Klascode" autocomplete="off" aria-label="Klascode"><button class="btn2" id="joinBtn">Opslaan</button>${p.className?'<button class="btn2 red" id="leaveBtn">Uit klas</button>':''}</div></div>
+     <div class="act"><b>Regels voor ${esc(p.name)}</b><div class="small">Geldt op elk apparaat van je kind.</div>
+       <label class="srow">Sprongen per dag <select id="kMax">${[1,2,3,4,5,6,8,10].map(n=>`<option ${n==(p.maxRounds||3)?'selected':''}>${n}</option>`).join('')}</select></label>
+       <label class="srow">Weekdoel <select id="kGoal">${[30,45,60,90,120,180].map(n=>`<option value="${n}" ${n==(p.weekGoal||60)?'selected':''}>${n} min</option>`).join('')}</select></label>
+       <label class="srow">Vragen voorlezen <input type="checkbox" id="kRead" ${p.voorlezen?'checked':''}></label></div>
    </div>`;
   B.innerHTML=`${online?'':banner()}<div class="kidsel">${list.map(k=>`<button aria-pressed="${k.id===aKid}" data-k="${esc(k.id)}">${frog(k.c,32)}${esc(k.name)}${!k.remote&&online?' <small class="dev">dit apparaat</small>':''}</button>`).join('')}</div>${acts}${kidDetail(p,'ouder')}${passCard()}`;
   B.querySelector('.kidsel').onclick=e=>{const b=e.target.closest('button');if(b){aKid=b.dataset.k;renderAdmin()}};
@@ -718,6 +816,8 @@ async function renderOuder(B,my){
   const lb=$('#linkBtn');if(lb)lb.onclick=async()=>{lb.disabled=true;const {data,error}=await sb.rpc('sprong_link_kid',{p_nickname:p.name,p_color:p.c,p_groep:p.groep});if(error){toast(errText(error));lb.disabled=false;return}p.key=data.device_key;p.remoteId=data.id;p.sl=0;p.sr=0;save();await syncKid(p);RK=null;aKid='r_'+data.id;toast(p.name+' is gekoppeld.');renderAdmin()};
   const pb=$('#pairBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;const {data,error}=await sb.rpc('sprong_make_pair_code',{p_kid:p.remoteId});pb.disabled=false;if(error){toast(errText(error));return}$('#pairOut').innerHTML=`<div class="code-big num">${esc(data.slice(0,4))} ${esc(data.slice(4))}</div><div class="small">30 minuten geldig, 1 keer te gebruiken.</div>`};
   const jb=$('#joinBtn');if(jb)jb.onclick=async()=>{const c=$('#classCode').value.trim();if(c.length<6){toast('Een klascode heeft 6 tekens.');return}jb.disabled=true;const {data,error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:c});jb.disabled=false;if(error){toast(errText(error));return}toast(p.name+' zit nu in '+data.name+'.');RK=null;renderAdmin()};
+  const saveKid=async patch=>{const {error}=await sb.from('sprong_kids').update(patch).eq('id',p.remoteId);if(error){toast(errText(error));return}Object.assign(p,{maxRounds:patch.max_rounds??p.maxRounds,weekGoal:patch.week_goal_min??p.weekGoal,voorlezen:patch.voorlezen??p.voorlezen});toast('Opgeslagen.')};
+  const km=$('#kMax');if(km){km.onchange=e=>saveKid({max_rounds:+e.target.value});$('#kGoal').onchange=e=>saveKid({week_goal_min:+e.target.value});$('#kRead').onchange=e=>saveKid({voorlezen:e.target.checked})}
   const lv=$('#leaveBtn');if(lv)lv.onclick=async()=>{const {error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:''});if(error){toast(errText(error));return}RK=null;renderAdmin()};
 }
 function banner(){return sb?`<div class="panel acts"><div><b>Kijk mee op je eigen telefoon</b><div class="small">Maak een gratis ouder-account en koppel je kind. Je ziet dan overal wat je kind oefent.</div></div><button class="btn2 dark" data-tab="account">Account maken</button></div>`:''}
@@ -760,9 +860,11 @@ function renderAccount(B){
     <div class="set"><div><b>E-mail</b><div class="small">${esc(ME.user.email)}</div></div></div>
     <div class="set"><div><b>Soort account</b><div class="small">${ME.role==='leraar'?'Leraar':'Ouder'}</div></div></div>
     ${ME.role==='ouder'?`<div class="set"><div><b>Toetspas</b><div class="small">${ME.paid?'Actief':'Nog niet gekocht'}</div></div>${ME.paid?'':'<button class="btn2" data-tab="ouder">Bekijk</button>'}</div>`:''}
+    <div class="set"><div><b>Mijn gegevens downloaden</b><div class="small">Alles wat we over jou${ME.role==='ouder'?' en je kinderen':''} bewaren, in één bestand.</div></div><button class="btn2" id="expBtn">Download</button></div>
     <div class="set"><div><b>Uitloggen</b><div class="small">Op een tablet van je kind? Log uit als je klaar bent. Het kind blijft gekoppeld.</div></div><button class="btn2" id="outBtn">Uitloggen</button></div>
     <div class="set"><div><b>Account verwijderen</b><div class="small">Wist je account${ME.role==='ouder'?', je gekoppelde kinderen en al hun oefendata':' en je klassen'}. Dit kan niet ongedaan worden.</div></div><button class="btn2 red" id="delBtn">Verwijderen</button></div>
     <p class="small" style="margin-top:14px"><a href="privacy.html">Privacy en voorwaarden</a></p></div>`;
+    $('#expBtn').onclick=async e=>{e.target.disabled=true;const {data,error}=await sb.rpc('sprong_export_my_data');e.target.disabled=false;if(error){toast(errText(error));return}const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='toetskikker-mijn-gegevens.json';document.body.appendChild(a);a.click();a.remove();toast('Bestand gedownload.')};
     $('#outBtn').onclick=async()=>{await sb.auth.signOut();ME=null;RK=null;RC=null;RCK={};toast('Uitgelogd.');renderAdmin()};
     $('#delBtn').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer';return}b.disabled=true;const {error}=await sb.functions.invoke('sprong-delete-account',{body:{}});if(error){toast('Verwijderen lukte niet. Probeer het opnieuw.');b.disabled=false;return}S.profiles.forEach(p=>{delete p.key;delete p.remoteId});S.settings.paid=false;save();await sb.auth.signOut();ME=null;RK=null;RC=null;toast('Je account is verwijderd.');renderAdmin()};
     return}
@@ -772,7 +874,7 @@ function renderAccount(B){
     <label class="l2" for="fName">Voornaam (mag leeg)</label><input class="fld" id="fName" autocomplete="given-name" maxlength="60">`:''}
     <label class="l2" for="fMail">E-mail</label><input class="fld" id="fMail" type="email" autocomplete="email" inputmode="email">
     <label class="l2" for="fPass">Wachtwoord${reg?' (minimaal 8 tekens)':''}</label><input class="fld" id="fPass" type="password" autocomplete="${reg?'new-password':'current-password'}">
-    ${reg?'<label class="agree dark"><input type="checkbox" id="fAgree"> Ik ga akkoord met de <a href="privacy.html" target="_blank" rel="noopener">privacy en voorwaarden</a>.</label>':''}
+    ${reg?'<label class="agree dark"><input type="checkbox" id="fAgree"> Ik ben 18 jaar of ouder, ik ben ouder, verzorger of leraar, en ik ga akkoord met de <a href="privacy.html" target="_blank" rel="noopener">privacy en voorwaarden</a>.</label>':''}
     <button class="big" id="authBtn">${reg?'Account maken':'Inloggen'}</button>
     ${reg?'':'<button class="ghost" id="forgot" style="margin-top:8px">Wachtwoord vergeten?</button>'}
     <p class="small" style="margin-top:12px">Kinderen hebben geen account nodig. Alleen ouders en leraren loggen in.</p></div>`;
@@ -822,10 +924,10 @@ $('#pairCancel').onclick=()=>$('#pairModal').classList.remove('on');
 $('#pairGo').onclick=async e=>{
   const code=$('#pairIn').value.replace(/\s/g,'').toUpperCase();if(code.length!==8){$('#pairErr').textContent='Een koppelcode heeft 8 tekens.';return}
   e.target.disabled=true;const {data,error}=await sb.rpc('sprong_pair',{p_code:code});e.target.disabled=false;
-  if(error){$('#pairErr').textContent=errText(error);return}
+  if(error||data.error){$('#pairErr').textContent=data&&data.error==='too_many_attempts'?'Te vaak geprobeerd. Wacht een kwartier.':errText(error||{message:data.error});return}
   const m=data.meta;S.profiles=S.profiles.filter(p=>p.remoteId!==data.id);
   const log=(data.answers||[]).map(a=>({...a,t:+a.t}));const rounds=(data.rounds||[]).map(r=>({...r,t:+r.t}));
-  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
+  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
   S.profiles.push(p);save();$('#pairModal').classList.remove('on');sGood();cur=p.id;show('home');toast('Gekoppeld! Hoi '+p.name+'.');
 };
 $('#pairIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pairGo').click()});
