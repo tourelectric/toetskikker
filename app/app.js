@@ -164,7 +164,7 @@ LEZEN.push(
   ['woordbetekenis','Wat betekent "reflecterende kleding"?',['Kleding die licht terugkaatst','Kleding die warm houdt','Kleding met zakken','Oude kleding'],'Reflecterend betekent dat het licht terugkaatst, zodat je goed gezien wordt.']]}
 );
 
-if(location.hash==='#selftest')setTimeout(()=>{window.__go=s=>start(s)},0);
+if(location.hash==='#selftest')setTimeout(()=>{window.__go=s=>start(s);window.__texts=staticTexts},0);
 if(location.hash==='#selftest')window.__selftest=()=>{const bad=[];for(const k in GEN)for(let i=0;i<400;i++){const q=GEN[k]();if(q.kind){if(/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q]);continue}if(q.o.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q,q.a,q.o])}TAAL.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['taal',t[1],t[2]])});for(let i=0;i<3000;i++){const t=taalItem();if(!t||new Set(t[2]).size!==4||/undefined|NaN/.test(JSON.stringify(t)))bad.push(['tgen',JSON.stringify(t)])}for(let i=0;i<200;i++){const t=tikWoordQ();if(!t.words.includes(t.a))bad.push(['tik',t.zin])}LEZEN.forEach(l=>l.q.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['lezen',t[1]])}));return {bad:bad.slice(0,12),n:bad.length,gen:Object.keys(GEN).length,taal:TAAL.length,lezen:LEZEN.length,leesvragen:LEZEN.reduce((a,l)=>a+l.q.length,0)}};
 function bankQ(item,skill){const [s,q,o,u]=item;return{skill:s||skill,q,a:o[0],o:shuf(o.filter((v,i,arr)=>arr.indexOf(v)===i)),u}}
 /* ---------- inhoud uit content.js ---------- */
@@ -467,6 +467,7 @@ const R={
   const dow=((new Date().getDay()+6)%7)+1;const planDay=!p.planDays||p.planDays.includes(dow);
   const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;
   const txt=done?(hasPass(p)||limitFor(p)>1?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer!'):`${planDay?'Vandaag is een oefendag. ':''}Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
+  {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
   $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
@@ -502,6 +503,14 @@ $('#subjects').addEventListener('click',e=>{const b=e.target.closest('.subj');if
 $('#dailyBtn').onclick=()=>{sTap();start('mix')};
 $('#foutBtn').onclick=()=>{sTap();start('fout')};
 $('#instapBtn').onclick=()=>{sTap();start('instap')};
+/* ---------- meldingen op oefendagen ---------- */
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function enablePush(p){try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Meldingen staan uit. Je kunt ze later aanzetten in je browser.');return false}
+  const {data:key}=await sb.rpc('sprong_push_key');if(!key)return false;const reg=await navigator.serviceWorker.ready;
+  const b=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4));const arr=new Uint8Array([...b].map(c=>c.charCodeAt(0)));
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr});
+  const {data:ok}=await sb.rpc('sprong_push_subscribe',{p_key:p.key,p_sub:sub.toJSON()});if(ok){p.pushOn=true;save();toast('Top! Je krijgt een seintje op je oefendagen.');return true}}catch(e){toast('Meldingen aanzetten lukte niet op dit apparaat.')}return false}
+function pushCard(p){if(!sb||!p.key||!p.remind||p.pushOn||!canPush()||Notification.permission==='denied')return '';return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Je ouder wil je herinneren aan je sprong. Zet meldingen aan op dit apparaat.</span></div><button class="big" id="pushBtn" style="margin:0">Meldingen aanzetten</button></div>`}
 /* ---------- kikkerkast en minigame ---------- */
 const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150]];
 function openKast(){const p=P();const st=starsOf(p);
@@ -530,13 +539,21 @@ $('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKas
 $('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
-function speak(){const it=Q&&Q.items[Q.i];if(!it)return;try{const ss=window.speechSynthesis;ss.cancel();const txt=(it.passage?it.passage.t+'. '+it.passage.p+' ':'')+it.q+(it.type?'':' '+it.o.map((o,i)=>'ABCD'[i]+': '+o).join('. '));const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=ss.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+let AUD=new Set(),audEl=null;fetch('../audio/index.json').then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a)}).catch(()=>{});
+function speakSegs(segs){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(audEl){audEl.pause();audEl=null}
+  let i=0;const nextSeg=()=>{if(i>=segs.length)return;const s=segs[i++];const h=fnv(s);
+    if(AUD.has(h)){audEl=new Audio('../audio/'+h+'.mp3');audEl.onended=nextSeg;audEl.onerror=()=>{tts(s,nextSeg)};audEl.play().catch(()=>tts(s,nextSeg))}else tts(s,nextSeg)};
+  nextSeg()}
+function tts(txt,done){try{const ss=window.speechSynthesis;const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=ss.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;u.onend=done;ss.speak(u)}catch(e){done&&done()}}
+function speak(){const it=Q&&Q.items[Q.i];if(!it)return;const segs=[];if(it.passage)segs.push(it.passage.t+'. '+it.passage.p);segs.push(it.q);if(!it.type&&!it.oh&&!it.kind)it.o.forEach(o=>segs.push(o));speakSegs(segs)}
+const staticTexts=()=>{const out=[];LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
 let timerH=null;
 function start(sub){
   const items=makeRound(sub);if(!items.length)return;
   Q={sub,items,i:0,res:[],t0:Date.now(),qt:Date.now(),fast:0,exam:sub==='proef',tries:0,adapt:sub==='proef'&&toetsOf(P()).adapt};
   clearInterval(timerH);$('#timer').style.display='none';
-  if(Q.exam){Q.end=Date.now()+toetsOf(P()).min*60000;$('#timer').style.display='inline-flex';const tick=()=>{if(!Q||!Q.exam){clearInterval(timerH);return}const left=Math.max(0,Q.end-Date.now());$('#timer').textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');$('#timer').classList.toggle('low',left<300000);if(!left){clearInterval(timerH);finish()}};tick();timerH=setInterval(tick,1000)}
+  if(Q.exam&&S.settings.proefKlok!==false){Q.end=Date.now()+toetsOf(P()).min*60000;$('#timer').style.display='inline-flex';const tick=()=>{if(!Q||!Q.exam){clearInterval(timerH);return}const left=Math.max(0,Q.end-Date.now());$('#timer').textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');$('#timer').classList.toggle('low',left<300000);if(!left){clearInterval(timerH);finish()}};tick();timerH=setInterval(tick,1000)}
   show('quiz');renderQ();
 }
 function renderQ(){
@@ -554,7 +571,7 @@ function renderQ(){
     $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt${it.oh?' img':''}" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${it.oh?it.oh[i]:esc(o)}</span></button>`).join('');
   }
   $('#fb').className='fb';$('#nextBtn').style.display='none';$('#uitlegBtn').style.display='none';Q.qt=Date.now();Q.locked=false;
-  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(audEl){audEl.pause();audEl=null}
   if(P()&&(P().voorlezen||it.read))setTimeout(speak,250);
 }
 $('#opts').addEventListener('submit',e=>{e.preventDefault();const v=$('#typeIn').value.trim();if(!v)return;const it=Q.items[Q.i];answer(Math.abs(normNum(v)-normNum(it.a))<1e-6,v,null)});
@@ -619,7 +636,7 @@ function finish(){
   const pct=n/Math.max(1,tot);const st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
   p.rounds.push({t:Date.now(),sub:Q.sub,n,tot,stars:st,secs:Math.round((Date.now()-Q.t0)/1000)});
   $('#resExtra').innerHTML='';
-  if(Q.sub==='instap'){p.instapDone=true;const lv=levelOf(p);$('#resExtra').innerHTML=`<div class="panel resbox"><b>We weten nu waar je staat.</b><p>${lv===1?'We beginnen rustig en bouwen het stap voor stap op.':lv===2?'Je zit op een mooi niveau. We gaan je uitdagen.':'Sterk! Je krijgt meteen de pittige vragen.'}</p></div>`}
+  if(Q.sub==='instap'){p.instapDone=true;const lv=levelOf(p);$('#resExtra').innerHTML=`<div class="panel resbox"><b>We weten nu waar je staat.</b><p>${lv===1?'We beginnen rustig en bouwen het stap voor stap op.':lv===2?'Je zit op een mooi niveau. We gaan je uitdagen.':'Sterk! Je krijgt meteen de pittige vragen.'}</p></div>`+(ME?'':`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouder-account krijgen zij elke zondag een overzicht van wat je oefent, met een tip om thuis te helpen.</p><button class="btn2 dark" id="toOuder">Voor je ouder: account maken</button></div>`);setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{window.__gateTab='account';openGate()}},0)}
   if(Q.exam){
     const by={};Q.items.forEach((it,i)=>{const s=it.sub;(by[s]=by[s]||{n:0,ok:0});by[s].n++;if(Q.res[i])by[s].ok++});
     const sc={};for(const s in by)sc[s]=Math.round(by[s].ok/by[s].n*100);
@@ -651,7 +668,7 @@ function openUitleg(k,fromQuiz){
   if(extra){const ex=[];for(let i=0;i<3;i++){const q=skillQ(k);if(q)ex.push(q)}worked=`<h4>Voorgedaan</h4>${ex.map(q=>`<div class="worked"><b>${esc(q.q)}</b><div>Antwoord: <b>${esc(q.a)}</b></div><div class="small">${esc(q.u)}</div></div>`).join('')}`}
   $('#uxBody').innerHTML=`<button class="ghost" id="uxBack" style="padding:6px 0">← Alle uitleg</button><h3>${esc(u.titel)}</h3><p class="lead2">${esc(u.kort)}</p><ol class="steps">${u.stappen.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
    <h4>Probeer het zelf</h4><div class="worked"><b>${esc(v.q)}</b><div class="uxopts">${shuf(v.o).map(o=>`<button class="opt small-opt" data-ux="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="small" id="uxFb"></div></div>${worked}
-   ${extra?'':'<p class="small">Met de uitleglessen zie je bij elk onderdeel nog 3 voorgedane sommen. Vraag het aan je ouder.</p>'}
+   ${extra?'':'<p class="small">Met de toetspas zie je bij elk onderdeel nog 3 voorgedane sommen.</p>'}
    ${fromQuiz?'<button class="big" id="uxClose2">Terug naar de vraag</button>':`<button class="big" id="uxPractice" data-k="${k}">Oefen dit (8 vragen)</button>`}`;
   $('#uxModal').classList.add('on');$('#uxModal').scrollTop=0;
   $('#uxBody').querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>{const ok=b.dataset.ux===v.a;b.classList.add(ok?'ok':'no');$('#uxFb').textContent=(ok?'Goed! ':'Niet helemaal. ')+v.u;ok?sGood():sBad()});
@@ -682,9 +699,9 @@ $('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);return drawGate()}
   if(pinBuf.length<4)pinBuf+=k;drawGate();
   if(pinBuf.length===4)setTimeout(()=>{
-    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#gate').classList.remove('on');aTab=recovery?'account':'ouder';show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);pinBuf='';drawGate()}}
+    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);pinBuf='';drawGate()}}
     else if(pinStage==='new'){pinFirst=pinBuf;pinBuf='';pinStage='confirm';drawGate()}
-    else{if(pinBuf===pinFirst){S.settings.pin=pinBuf;save();$('#gate').classList.remove('on');aTab=recovery?'account':'ouder';show('admin')}else{$('#gErr').textContent='Niet hetzelfde. Begin opnieuw.';pinBuf='';pinStage='new';drawGate()}}
+    else{if(pinBuf===pinFirst){S.settings.pin=pinBuf;save();$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Niet hetzelfde. Begin opnieuw.';pinBuf='';pinStage='new';drawGate()}}
   },160)});
 $('#gCancel').onclick=()=>$('#gate').classList.remove('on');
 
@@ -721,7 +738,7 @@ async function loadMe(role,name){
   if(ME.paid){S.settings.paid=true;save()}
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
-function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,toets:k.toets||null,toetsDatum:k.toets_datum||null,planDays:k.plan_days,reward:k.reward,
+function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,toets:k.toets||null,toetsDatum:k.toets_datum||null,remind:!!k.remind,planDays:k.plan_days,reward:k.reward,
   log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.given||'',a:a.correct||''})),
   rounds:rnd.filter(r=>r.kid_id===k.id).map(r=>({t:Date.parse(r.t),sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}))}}
 async function loadKidsData(kids,days){
@@ -746,7 +763,7 @@ async function syncKid(p){
     const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
-    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
+    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     save();if(a.length<400&&r.length<100)break}}
   finally{syncing.delete(p.id)}
 }
@@ -756,13 +773,9 @@ function limitFor(p){return hasPass(p)?(p.maxRounds||S.settings.maxRounds):1}
 
 /* ---------- winkel, printen, reviews ---------- */
 const PRODUCTS=[
- {id:'toetspas',name:'Toetspas groep 7 en 8',price:24.95,desc:'Onbeperkt oefenen, proeftoetsen en alle onderdelen. Tot en met de doorstroomtoets.'},
- {id:'tafels',name:'Tafeldiploma',price:9.95,desc:'De tafels van 2 tot en met 10 snel uit je hoofd, met een printbaar diploma. Ook leuk voor broertjes en zusjes in groep 4 en 5.'},
- {id:'brugklas',name:'Brugklas-starter',price:14.95,desc:'Engelse basiswoorden en leren plannen. Voor een goede start op de middelbare school.'},
- {id:'zomer',name:'Zomerpakket',price:9.95,desc:'30 zomerdagen van 10 minuten. Zo zakt het niveau niet weg in de vakantie.'},
- {id:'print',name:'Printbare oefenboekjes',price:4.95,desc:'Onbeperkt oefenbladen printen per onderdeel, met antwoordenblad.'},
- {id:'uitleg',name:'Uitleglessen',price:7.95,desc:'Bij elk onderdeel 3 voorgedane sommen met uitleg, stap voor stap.'},
- {id:'alles',name:'Alles-in-één',price:49,desc:'Alle pakketten hierboven. Je bespaart €23,70.'}
+ {id:'toetspas',name:'Toetspas groep 7 en 8',price:24.95,desc:'Alles om te oefenen tot en met de doorstroomtoets: onbeperkt sprongen, proeftoetsen, uitleg met voorgedane sommen en printbare oefenbladen.'},
+ {id:'alles',name:'Alles-in-één',price:39,desc:'De toetspas plus het tafeldiploma, de brugklas-starter (Engels en plannen) en 30 zomerdagen tegen de zomerdip.'},
+ {id:'extra',name:'Uitbreiding',price:14.95,desc:'Heb je de toetspas al? Dan krijg je hiermee ook het tafeldiploma, de brugklas-starter en het zomerpakket.',needs:'toetspas'}
 ];
 const ownedAll=()=>new Set([...(ME&&ME.owned||[]),...(S.settings.owned||[])]);
 function shopPanel(){
@@ -772,7 +785,7 @@ function shopPanel(){
   const trialCard=left&&left<=2?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">Daarna blijft 1 sprong per dag gratis. Er wordt nooit automatisch iets afgeschreven. Wil je dat ${esc(trialKids[0].name)} onbeperkt blijft oefenen? Dan kun je hieronder de toetspas kopen.</div></div></div>`:'';
   return trialCard+`<div class="panel shop"><h3>Pakketten</h3>
   <p class="small" style="margin:-6px 0 12px">Eén keer betalen, geen abonnement, niets op te zeggen. Voor alle kinderen in je gezin. Prijzen inclusief btw. Niet tevreden? Binnen 14 dagen geld terug.${trialKids.length?` Proefperiode: nog ${Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5))} dagen alles gratis.`:''}</p>
-  <div class="prods">${PRODUCTS.map(pr=>{const have=pr.id==='alles'?['toetspas','tafels','brugklas','zomer','print','uitleg'].every(x=>own.has(x)):own.has(pr.id);return `<div class="prod${pr.id==='toetspas'?' main':''}${pr.id==='alles'?' best':''}"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">€${pr.price.toFixed(2).replace('.',',')}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('')}</div>
+  <div class="prods">${PRODUCTS.filter(pr=>pr.needs?own.has(pr.needs):!(pr.id==='alles'&&own.has('toetspas'))).map(pr=>{const have=pr.id==='alles'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):own.has(pr.id);return `<div class="prod${pr.id==='toetspas'?' main':''}${pr.id==='alles'?' best':''}"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">€${pr.price.toFixed(2).replace('.',',')}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('')}</div>
   ${parent?`<label class="agree dark"><input type="checkbox" id="agree"> Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen. De geld-terug-garantie van 14 dagen blijft gelden.</label>`:`<div class="acts" style="margin-top:12px"><div class="small">Log in als ouder om een pakket te kopen.</div><button class="btn2 dark" data-tab="account">Inloggen</button></div>`}</div>`;
 }
 function bindShop(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pay(b,b.dataset.buy))}
@@ -891,6 +904,8 @@ async function renderOuder(B,my){
        <label class="srow">Weekdoel <select id="kGoal">${[30,45,60,90,120,180].map(n=>`<option value="${n}" ${n==(p.weekGoal||60)?'selected':''}>${n} min</option>`).join('')}</select></label>
        <label class="srow">Vragen voorlezen <input type="checkbox" id="kRead" ${p.voorlezen?'checked':''}></label>
        <div class="srow" style="flex-wrap:wrap"><span>Oefendagen</span><span class="days" id="kDays">${['ma','di','wo','do','vr','za','zo'].map((d,i)=>`<button type="button" aria-pressed="${(p.planDays||[1,2,3,4,5]).includes(i+1)}" data-d="${i+1}">${d}</button>`).join('')}</span></div>
+       <label class="srow">Seintje op oefendagen <input type="checkbox" id="kRemind" ${p.remind?'checked':''}></label>
+       <div class="small" style="margin:-4px 0 8px">Heeft je kind om half vijf op een oefendag nog niet geoefend? Dan komt er één melding op het apparaat van je kind. Je kind moet meldingen daar één keer toestaan.</div>
        <label class="srow" style="flex-wrap:wrap">Welke toets maakt de school? <select id="kToets"><option value="">Weet ik nog niet</option>${Object.entries(TOETSEN).map(([k,v])=>`<option value="${k}" ${p.toets===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
        <label class="srow" style="flex-wrap:wrap">Datum van de toets <input class="fld" type="date" id="kDatum" min="2026-12-01" max="2032-12-31" value="${esc(p.toetsDatum||'')}" style="max-width:180px"></label>
        <div class="small" style="margin:-4px 0 8px">De proeftoets en het aftellen passen zich hierop aan. De datum hoor je van school.</div>
@@ -903,7 +918,7 @@ async function renderOuder(B,my){
   const pb=$('#pairBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;const {data,error}=await sb.rpc('sprong_make_pair_code',{p_kid:p.remoteId});pb.disabled=false;if(error){toast(errText(error));return}$('#pairOut').innerHTML=`<div class="code-big num">${esc(data.slice(0,4))} ${esc(data.slice(4))}</div><div class="small">30 minuten geldig, 1 keer te gebruiken.</div>`};
   const jb=$('#joinBtn');if(jb)jb.onclick=async()=>{const c=$('#classCode').value.trim();if(c.length<6){toast('Een klascode heeft 6 tekens.');return}jb.disabled=true;const {data,error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:c});jb.disabled=false;if(error){toast(errText(error));return}toast(p.name+' zit nu in '+data.name+'.');RK=null;renderAdmin()};
   const saveKid=async patch=>{const {error}=await sb.from('sprong_kids').update(patch).eq('id',p.remoteId);if(error){toast(errText(error));return}Object.assign(p,{maxRounds:patch.max_rounds??p.maxRounds,weekGoal:patch.week_goal_min??p.weekGoal,voorlezen:patch.voorlezen??p.voorlezen});toast('Opgeslagen.')};
-  const km=$('#kMax');if(km){$('#kDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const days=[...$('#kDays').querySelectorAll('[aria-pressed=true]')].map(x=>+x.dataset.d);p.planDays=days;saveKid({plan_days:days})};$('#kReward').onchange=e=>{p.reward=e.target.value.trim();saveKid({reward:p.reward||null})};$('#kToets').onchange=e=>{p.toets=e.target.value||null;saveKid({toets:p.toets})};$('#kDatum').onchange=e=>{p.toetsDatum=e.target.value||null;saveKid({toets_datum:p.toetsDatum})};km.onchange=e=>saveKid({max_rounds:+e.target.value});$('#kGoal').onchange=e=>saveKid({week_goal_min:+e.target.value});$('#kRead').onchange=e=>saveKid({voorlezen:e.target.checked})}
+  const km=$('#kMax');if(km){$('#kDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const days=[...$('#kDays').querySelectorAll('[aria-pressed=true]')].map(x=>+x.dataset.d);p.planDays=days;saveKid({plan_days:days})};$('#kReward').onchange=e=>{p.reward=e.target.value.trim();saveKid({reward:p.reward||null})};$('#kRemind').onchange=e=>{p.remind=e.target.checked;saveKid({remind:p.remind})};$('#kToets').onchange=e=>{p.toets=e.target.value||null;saveKid({toets:p.toets})};$('#kDatum').onchange=e=>{p.toetsDatum=e.target.value||null;saveKid({toets_datum:p.toetsDatum})};km.onchange=e=>saveKid({max_rounds:+e.target.value});$('#kGoal').onchange=e=>saveKid({week_goal_min:+e.target.value});$('#kRead').onchange=e=>saveKid({voorlezen:e.target.checked})}
   const lv=$('#leaveBtn');if(lv)lv.onclick=async()=>{const {error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:''});if(error){toast(errText(error));return}RK=null;renderAdmin()};
 }
 function banner(){return sb?`<div class="panel acts"><div><b>Kijk mee op je eigen telefoon</b><div class="small">Maak een gratis ouder-account en koppel je kind. Je ziet dan overal wat je kind oefent.</div></div><button class="btn2 dark" data-tab="account">Account maken</button></div>`:''}
@@ -990,6 +1005,7 @@ function renderInst(B){
     <h3>Instellingen op dit apparaat</h3>
     <div class="set"><div><b>Sprongen per dag</b><div class="small">Na dit aantal rondes krijgt je kind een pauze. Zonder toetspas na 7 dagen: 1 per dag.</div></div><select id="sMax">${[1,2,3,4,5,8].map(n=>`<option ${n==S.settings.maxRounds?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="set"><div><b>Geluid</b><div class="small">Piepjes bij goed en fout.</div></div><select id="sSnd"><option value="1" ${S.settings.sound?'selected':''}>Aan</option><option value="0" ${S.settings.sound?'':'selected'}>Uit</option></select></div>
+    <div class="set"><div><b>Klok bij de proeftoets</b><div class="small">Wordt je kind onrustig van een klok? Zet hem uit. De proeftoets blijft verder hetzelfde.</div></div><select id="sKlok"><option value="1" ${S.settings.proefKlok!==false?'selected':''}>Aan</option><option value="0" ${S.settings.proefKlok===false?'selected':''}>Uit</option></select></div>
     <div class="set"><div><b>Pincode wijzigen</b><div class="small">Je kiest bij de volgende keer openen een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
     <div class="set"><div><b>Back-up maken</b><div class="small">Kopieer alle voortgang van dit apparaat (JSON).</div></div><button class="btn2" id="sCopy">Kopieer</button></div>
     <div class="set" style="flex-wrap:wrap"><div><b>Back-up terugzetten</b><div class="small">Plak hier een back-up.</div></div><textarea id="sRest" rows="2" class="fld" style="font-size:14px"></textarea><button class="btn2" id="sRestBtn">Terugzetten</button></div>
@@ -997,7 +1013,7 @@ function renderInst(B){
     <p class="small" style="margin-top:16px">Privacy: zonder account blijft alles op dit apparaat. Met account staat de oefendata versleuteld opgeslagen bij Supabase in de EU (Ierland). Geen reclame, geen tracking, geen verkoop van gegevens. <a href="../privacy.html">Lees meer</a>.</p>
   </div>`;
   $('#sMax').onchange=e=>{S.settings.maxRounds=+e.target.value;save()};
-  $('#sSnd').onchange=e=>{S.settings.sound=e.target.value==='1';save()};
+  $('#sSnd').onchange=e=>{S.settings.sound=e.target.value==='1';save()};$('#sKlok').onchange=e=>{S.settings.proefKlok=e.target.value==='1';save();toast('Opgeslagen.')};
   $('#sPin').onclick=e=>{S.settings.pin=null;save();e.target.textContent='Gedaan'};
   $('#sCopy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S.profiles.map(({key,...r})=>r),null,1));e.target.textContent='Gekopieerd'}catch(err){e.target.textContent='Lukt niet'}};
   $('#sRestBtn').onclick=e=>{try{const a=JSON.parse($('#sRest').value);if(!Array.isArray(a))throw 0;a.forEach(p=>{if(p&&p.id&&p.name&&!S.profiles.find(x=>x.id===p.id))S.profiles.push({id:String(p.id),name:String(p.name).slice(0,14),c:COLORS.includes(p.c)?p.c:COLORS[0],groep:+p.groep||8,created:+p.created||Date.now(),log:Array.isArray(p.log)?p.log:[],rounds:Array.isArray(p.rounds)?p.rounds:[]})});save();renderAdmin()}catch(err){e.target.textContent='Klopt niet'}};
@@ -1018,7 +1034,7 @@ $('#pairGo').onclick=async e=>{
   if(error||data.error){$('#pairErr').textContent=data&&data.error==='too_many_attempts'?'Te vaak geprobeerd. Wacht een kwartier.':errText(error||{message:data.error});return}
   const m=data.meta;S.profiles=S.profiles.filter(p=>p.remoteId!==data.id);
   const log=(data.answers||[]).map(a=>({...a,t:+a.t}));const rounds=(data.rounds||[]).map(r=>({...r,t:+r.t}));
-  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,toets:m.toets||null,toetsDatum:m.toets_datum||null,owned:m.owned||[],planDays:m.plan_days,reward:m.reward,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
+  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,toets:m.toets||null,toetsDatum:m.toets_datum||null,remind:!!m.remind,owned:m.owned||[],planDays:m.plan_days,reward:m.reward,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
   S.profiles.push(p);save();$('#pairModal').classList.remove('on');sGood();cur=p.id;show('home');toast('Gekoppeld! Hoi '+p.name+'.');
 };
 $('#pairIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pairGo').click()});

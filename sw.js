@@ -1,11 +1,18 @@
 // Toetskikker: werkt ook offline. App-bestanden uit de cache, de pagina zelf eerst via het netwerk (voor updates).
-const C='toetskikker-v5';
+const C='toetskikker-v6';
 const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./supabase.min.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.hostname.endsWith('supabase.co'))return;
-  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./app/index.html')))));return}
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(u.origin===location.origin||u.hostname==='cdn.jsdelivr.net'||u.hostname.endsWith('gstatic.com')||u.hostname==='fonts.googleapis.com')){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})));
+  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./app/index.html'))));return}
+  // eerst uit de cache (snel), op de achtergrond verversen zodat een update de volgende keer klaarstaat
+  const ok=u.origin===location.origin||u.hostname.endsWith('gstatic.com')||u.hostname==='fonts.googleapis.com';
+  e.respondWith(caches.open(C).then(c=>c.match(e.request).then(hit=>{const net=fetch(e.request).then(res=>{if(res.ok&&ok)c.put(e.request,res.clone());return res}).catch(()=>hit);return hit||net})));
 });
+
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Toetskikker',body:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.title||'Toetskikker',{body:d.body||'',icon:'./icon-192.png',badge:'./icon-192.png',tag:'oefendag',data:{url:d.url||'./app/'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./app/',self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.startsWith(url)&&'focus' in w)return w.focus()}return clients.openWindow(url)}))});

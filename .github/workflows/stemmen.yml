@@ -1,0 +1,24 @@
+name: Voorleesstemmen maken
+on:
+  push:
+    branches: [main]
+    paths: ['tts/manifest.json', 'tts/make.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: stemmen
+jobs:
+  stemmen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q piper-tts
+      - run: python tts/make.py
+      - run: |
+          git config user.name "toetskikker-bot"
+          git config user.email "info@bouwmijnshop.nl"
+          git add audio
+          git diff --cached --quiet || (git commit -q -m "Voorleesbestanden bijgewerkt" && git push)
