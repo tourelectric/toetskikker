@@ -157,6 +157,25 @@ if (G && !reduce) {
   document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
 }
 
+
+/* ---------- kikker springt mee bij scrollen, spullen zweven ---------- */
+if (G && !reduce && window.ScrollTrigger) {
+  const hl = document.querySelector('.hopline');
+  if (hl) {
+    const f = hl.querySelector('.hfrog'), pads = [...hl.querySelectorAll('.hpad')];
+    const xs = () => pads.map(p => p.offsetLeft - pads[0].offsetLeft);
+    const tl = G.timeline({ scrollTrigger: { trigger: hl, start: 'top 85%', end: 'bottom 35%', scrub: .6 } });
+    [1, 2].forEach(i => {
+      tl.to(f, { x: () => xs()[i], duration: 1, ease: 'none' }, i - 1)
+        .to(f, { y: -70, duration: .5, ease: 'power2.out' }, i - 1)
+        .to(f, { y: 0, duration: .5, ease: 'power2.in' }, i - .5)
+        .fromTo(pads[i], { scaleY: 1 }, { scaleY: .7, duration: .12, yoyo: true, repeat: 1, transformOrigin: '50% 100%' }, i - .02);
+    });
+  }
+  G.utils.toArray('.floaty .fl').forEach((el, i) => G.to(el, { y: i % 2 ? -14 : 14, rotation: i % 2 ? 10 : -10, duration: 2 + i * .3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  G.utils.toArray('.gcard').forEach((c, i) => { const fr = c.querySelector('.fk'); c.addEventListener('mouseenter', () => window.Kikker && Kikker.hop(fr)); });
+}
+
 /* ---------- echte reviews (alleen goedgekeurd) ---------- */
 (async () => {
   try {

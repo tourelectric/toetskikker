@@ -15,7 +15,7 @@
     cape: ''
   };
   function svg(c = '#2E9E5B', s = 90, mood = 'blij', acc = '') {
-    const cape = acc === 'cape' ? '<path d="M22 50c-8 20-6 38 4 46h48c10-8 12-26 4-46z" fill="#F2613F"/>' : '';
+    const cape = acc === 'cape' ? '<path d="M16 42C0 64 2 86 8 98h84c6-12 8-34-8-56z" fill="#F2613F"/><path d="M16 42C6 60 6 80 10 96" stroke="#C94A2C" stroke-width="3" fill="none"/>' : '';
     const mouth = mood === 'oei'
       ? '<path class="fk-mouth" d="M40 66q10-6 20 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
       : '<path class="fk-mouth" d="M36 62q14 12 28 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';

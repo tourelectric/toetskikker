@@ -1,6 +1,6 @@
 // Toetskikker: werkt ook offline. App-bestanden uit de cache, de pagina zelf eerst via het netwerk (voor updates).
-const C='toetskikker-v6';
-const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./supabase.min.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js'];
+const C='toetskikker-v7';
+const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./supabase.min.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js','./fonts/fonts.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.hostname.endsWith('supabase.co'))return;
   if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./app/index.html'))));return}
   // eerst uit de cache (snel), op de achtergrond verversen zodat een update de volgende keer klaarstaat
-  const ok=u.origin===location.origin||u.hostname.endsWith('gstatic.com')||u.hostname==='fonts.googleapis.com';
+  const ok=u.origin===location.origin;
   e.respondWith(caches.open(C).then(c=>c.match(e.request).then(hit=>{const net=fetch(e.request).then(res=>{if(res.ok&&ok)c.put(e.request,res.clone());return res}).catch(()=>hit);return hit||net})));
 });
 
