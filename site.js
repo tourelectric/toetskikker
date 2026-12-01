@@ -167,13 +167,60 @@ if (G && !reduce && window.ScrollTrigger) {
     const tl = G.timeline({ scrollTrigger: { trigger: hl, start: 'top 85%', end: 'bottom 35%', scrub: .6 } });
     [1, 2].forEach(i => {
       tl.to(f, { x: () => xs()[i], duration: 1, ease: 'none' }, i - 1)
-        .to(f, { y: -70, duration: .5, ease: 'power2.out' }, i - 1)
+        .to(f, { y: -55, duration: .5, ease: 'power2.out' }, i - 1)
         .to(f, { y: 0, duration: .5, ease: 'power2.in' }, i - .5)
         .fromTo(pads[i], { scaleY: 1 }, { scaleY: .7, duration: .12, yoyo: true, repeat: 1, transformOrigin: '50% 100%' }, i - .02);
     });
   }
   G.utils.toArray('.floaty .fl').forEach((el, i) => G.to(el, { y: i % 2 ? -14 : 14, rotation: i % 2 ? 10 : -10, duration: 2 + i * .3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
   G.utils.toArray('.gcard').forEach((c, i) => { const fr = c.querySelector('.fk'); c.addEventListener('mouseenter', () => window.Kikker && Kikker.hop(fr)); });
+}
+
+
+/* ---------- bewegende plaatjes: school en fouten maken ---------- */
+if (G && !reduce && window.ScrollTrigger) {
+  const sc = document.querySelector('.sc-school');
+  if (sc) {
+    const w = sc.querySelector('.sc-walker'), wins = sc.querySelectorAll('.sb-win');
+    const tl = G.timeline({ scrollTrigger: { trigger: sc, start: 'top 80%' } });
+    tl.from(sc.querySelector('.sb-body'), { scaleY: 0, transformOrigin: '50% 100%', duration: .5, ease: 'back.out(1.6)' })
+      .from(sc.querySelector('.sb-roof'), { y: -60, opacity: 0, duration: .5, ease: 'bounce.out' }, '-=.1')
+      .from(sc.querySelector('.sb-door'), { scaleY: 0, transformOrigin: '50% 100%', duration: .3 })
+      .from(wins, { scale: 0, transformOrigin: '50% 50%', stagger: .12, duration: .3, ease: 'back.out(3)' })
+      .from(sc.querySelector('.sb-flag'), { y: 30, opacity: 0, duration: .5, ease: 'power2.out' })
+      .add(() => {
+        // kikker huppelt naar de deur, gaat naar binnen en komt terug
+        const hopTo = (x) => G.timeline().to(w, { x, duration: .45, ease: 'none' }).to(w, { y: -18, duration: .22, ease: 'power2.out' }, '<').to(w, { y: 0, duration: .23, ease: 'power2.in' }, '>-.01');
+        const walk = () => {
+          const door = sc.clientWidth * .45;
+          const t = G.timeline({ onComplete: () => G.delayedCall(1.5, walk) });
+          [door * .35, door * .7, door].forEach(x => t.add(hopTo(x)));
+          t.to(w, { scale: .6, opacity: 0, duration: .35 }).to(wins, { fill: '#FFE28A', duration: .3, stagger: .1 }, '<')
+           .set(w, { x: 0, scale: 1 }).to(w, { opacity: 1, duration: .3, delay: 1.2 }).to(wins, { fill: '#BFE9F2', duration: .4 }, '<');
+        };
+        walk();
+      });
+    G.to(sc.querySelector('.sb-flag'), { scaleX: .82, transformOrigin: '0% 50%', duration: .5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    G.to(sc.querySelectorAll('.sc-cloud'), { x: 24, duration: 6, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: 1.5 });
+    G.to(sc.querySelector('.sc-sun'), { scale: 1.12, transformOrigin: '50% 50%', duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  }
+  const sf = document.querySelector('.sc-fout');
+  if (sf) {
+    const hero = sf.querySelector('.sc-hero'), x = sf.querySelector('.sc-x'), v = sf.querySelector('.sc-v'), card = sf.querySelector('.sc-card');
+    G.from(hero, { x: -160, y: 40, rotation: -15, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: sf, start: 'top 80%' } });
+    G.to(hero, { y: -12, rotation: 3, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    const cape = hero.querySelector('.fk-all path');
+    if (cape) G.to(cape, { scaleX: .9, skewY: 4, transformOrigin: '50% 0%', duration: .35, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    G.to(sf.querySelectorAll('.sc-lines line'), { x: -14, opacity: .3, duration: .6, yoyo: true, repeat: -1, stagger: .15, ease: 'sine.inOut' });
+    const flip = G.timeline({ repeat: -1, repeatDelay: 1.2, delay: 1.5 });
+    flip.to(card, { scaleX: 0, transformOrigin: '50% 50%', duration: .2, ease: 'power2.in' })
+        .set(x, { opacity: 0 }).set(v, { opacity: 1 })
+        .to(card, { scaleX: 1, duration: .25, ease: 'back.out(2)' })
+        .call(() => window.Kikker && Kikker.hop(hero.querySelector('.fk')))
+        .to(card, { scale: 1.15, duration: .15, yoyo: true, repeat: 1 }, '+=.1')
+        .to({}, { duration: 1.6 })
+        .to(card, { scaleX: 0, duration: .2 }).set(v, { opacity: 0 }).set(x, { opacity: 1 }).to(card, { scaleX: 1, duration: .25 });
+  }
 }
 
 /* ---------- echte reviews (alleen goedgekeurd) ---------- */
