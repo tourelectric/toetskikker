@@ -1,0 +1,1 @@
+document.querySelectorAll('.q').forEach(q=>{const a=q.dataset.a,u=q.dataset.u,fb=q.querySelector('.fb');q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const ok=b.textContent===a;b.classList.add(ok?'ok':'no');fb.textContent=(ok?'Goed! ':'Niet helemaal. ')+u}))});
