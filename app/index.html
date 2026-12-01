@@ -117,6 +117,26 @@ input.t{width:100%;font:700 22px "Baloo 2";padding:14px 16px;border-radius:16px;
 .fb.on{display:flex;animation:in .25s both}
 #fbFrog{flex:none;width:52px}
 .trialc{display:flex;gap:14px;align-items:center;border:2px solid var(--sun);background:#FFF8E1}.trialf{flex:none}
+.qfig{display:flex;justify-content:center;margin:10px 0}.qimg{width:100%;max-width:300px;height:auto;background:#fff;border-radius:16px;padding:8px;border:2px solid var(--line)}.qimg.clock{max-width:170px}
+.opt.img{justify-content:flex-start}.opt.img svg{width:84px;height:84px}
+.doe{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}.doe .big{width:100%}
+.lijn{width:100%;max-width:520px;touch-action:none;cursor:pointer;background:#fff;border-radius:16px;border:2px solid var(--line)}
+.pizza{width:min(240px,70vw);height:auto;cursor:pointer}.pizza path{transition:fill .15s}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.ochip{font:800 22px "Baloo 2";min-width:84px;min-height:56px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;font-variant-numeric:tabular-nums}.ochip:disabled{opacity:.35}
+.chosen{min-height:48px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font:800 22px "Baloo 2";color:var(--pond)}.chosen i{font-style:normal;color:var(--soft);margin-right:6px}
+.doerow{display:flex;gap:10px;width:100%}.doerow .big{flex:1}
+.tikzin{font:700 24px/1.9 "Baloo 2";text-align:center}.tw{font:inherit;border:0;background:#fff;border-bottom:3px dashed var(--line);border-radius:8px;padding:0 6px;cursor:pointer}.tw.ok{background:#E3F4EA;border-color:var(--lily)}.tw.no{background:#FDEAE5;border-color:var(--coral)}
+.kast{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.kitem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;font:inherit}.kitem b{font:800 16px "Baloo 2"}.kitem small{color:var(--soft);font-weight:700}.kitem.on{border-color:var(--lily);background:#E3F4EA}.kitem:disabled{opacity:.5;cursor:default}
+.icon-btn.dark{background:var(--tint);color:var(--ink);font-size:26px;width:40px;height:40px}
+.minibox{max-width:520px;width:100%;padding:14px}.minitop{display:flex;align-items:center;gap:10px;margin-bottom:10px}.minitop h3{flex:1;font-size:22px}.mstat{font-weight:800;color:var(--soft)}.mstat b{color:var(--ink);font-size:20px}
+.minifield{position:relative;height:min(62vh,440px);border-radius:18px;overflow:hidden;background:linear-gradient(#BFE9F2,#8FD3E0 70%,#2E9E5B 70%,#2E9E5B);touch-action:manipulation;user-select:none}
+.mfrog{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}.tongue{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fly{position:absolute;width:52px;height:40px;border:0;background:none;padding:0;cursor:pointer}.fly svg{width:100%;height:100%}
+.miniend{text-align:center;padding:12px 0 0}.miniend b{font:800 26px "Baloo 2"}
+#starChip{cursor:pointer}
+.vdtop{display:flex;gap:12px;align-items:center;margin-bottom:10px}.vdtop b{font:800 22px "Baloo 2"}.vdsteps{padding-left:22px;margin:6px 0 12px}.vdsteps li{margin:6px 0;font-weight:700}
+.vdex{background:var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:14px}.vdex b{display:block;font:800 19px/1.3 "Baloo 2";margin:2px 0 6px}.vdex p{margin:0 0 6px}.vdans{color:var(--lilyd);font-weight:800}
+.lvpill{display:inline-block;font-size:11px;font-weight:800;background:var(--tint);color:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
 .homepeek{display:flex;justify-content:center;margin-top:18px;height:96px}
 .homepeek .fk-peek{width:96px;height:96px}
 .fb.good{background:color-mix(in srgb,var(--lily) 15%,var(--bg))}
@@ -314,7 +334,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
     <label class="l">Kies een kleur</label>
     <div class="swatches" id="swatches"></div>
     <label class="l">In welke groep zit je?</label>
-    <div class="seg" id="groepSeg"><button aria-pressed="false" data-g="6">Groep 6</button><button aria-pressed="false" data-g="7">Groep 7</button><button aria-pressed="true" data-g="8">Groep 8</button></div>
+    <div class="seg" id="groepSeg"><button aria-pressed="false" data-g="7">Groep 7</button><button aria-pressed="true" data-g="8">Groep 8</button></div>
     <button class="big" id="nSave" disabled>Klaar, springen!</button>
   </div></div>
 </section>
@@ -362,6 +382,7 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
     <div class="stars" id="resStars"></div>
     <p id="resP" style="font-size:18px;font-weight:700;color:var(--soft);max-width:32ch;margin:0 auto"></p>
     <div id="resExtra"></div>
+    <button class="big sun" id="miniBtn">Bonus: vang vliegjes</button>
     <button class="big" data-go="home">Naar mijn vijver</button>
   </div>
 </section>
@@ -386,7 +407,10 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
     <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="pairCancel">Annuleren</button>
   </div>
 </div>
-<div class="modal" id="proefModal" role="dialog" aria-modal="true" aria-labelledby="prT"><div class="box"><h3 id="prT">Proeftoets</h3><p>36 vragen in 45 minuten, net als de echte doorstroomtoets. Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.</p><button class="big" id="proefGo">Ik ben er klaar voor</button><button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="proefCancel">Later</button></div></div>
+<div class="modal" id="kast" role="dialog" aria-modal="true" aria-labelledby="kastT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h3 id="kastT" style="margin:0;flex:1">Kikkerkast</h3><button class="icon-btn dark" id="kastX" aria-label="Sluiten">&times;</button></div><div id="kastBody"></div></div></div>
+<div class="modal" id="mini" role="dialog" aria-modal="true" aria-labelledby="miniT"><div class="box minibox"><div class="minitop"><h3 id="miniT" style="margin:0">Vang de vliegjes</h3><span class="mstat">Gevangen <b class="num" id="miniScore">0</b></span><span class="mstat">Tijd <b class="num" id="miniTime">20</b></span><button class="icon-btn dark" id="miniX" aria-label="Stoppen">&times;</button></div><div class="minifield" id="miniField"></div><div class="miniend" id="miniEnd" hidden><b id="miniEndT"></b><p id="miniEndP"></p><button class="big" id="miniDone">Klaar</button></div></div></div>
+<div class="modal" id="voordoen" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box" id="vdBody"></div></div>
+<div class="modal" id="proefModal" role="dialog" aria-modal="true" aria-labelledby="prT"><div class="box"><h3 id="prT">Proeftoets</h3><p id="proefTxt">36 vragen in 45 minuten, net als de echte doorstroomtoets. Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.</p><button class="big" id="proefGo">Ik ben er klaar voor</button><button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="proefCancel">Later</button></div></div>
 <div class="modal ux" id="uxModal" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box uxbox"><button class="icon-btn uxx" id="uxX" aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="uxBody"></div></div></div>
 <div id="diploma" class="printable-dip"></div>
 <div id="printWrap"><div class="printbar"><button class="big sun" id="printGo" style="margin:0">Printen</button><button class="btn2" id="printClose">Sluiten</button></div><div id="printSheet"></div></div>

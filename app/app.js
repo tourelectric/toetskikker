@@ -16,7 +16,7 @@ const COLORS=['#2E9E5B','#F2613F','#FFC531','#2B7DE9','#9C5BD9','#E8559A'];
 const TOETS=new Date(2027,0,26);
 
 /* ---------- kikker ---------- */
-function frog(c='#2E9E5B',s=90,mood='blij'){return window.Kikker?Kikker.svg(c,s,mood):''}
+function frog(c='#2E9E5B',s=90,mood='blij',acc=''){return window.Kikker?Kikker.svg(c,s,mood,acc):''}
 const star=(f=true)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="${f?'#FFC531':'none'}" stroke="${f?'#E0A300':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const ICON={
  uitleg:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#E1F1F4"/><path d="M24 13a8 8 0 0 0-5 14.2V31h10v-3.8A8 8 0 0 0 24 13zM20 35h8" stroke="#0F6E7D" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -42,8 +42,8 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* ---------- vragen ---------- */
 function opts(ans,cands,fmt=x=>x){const out=[];const seen=new Set([fmt(ans)]);for(const c of shuf(cands)){const f=fmt(c);if(c>0&&!seen.has(f)&&out.length<3){seen.add(f);out.push(f)}}let k=1;while(out.length<3){const f=fmt(ans+k*(k%2?1:-1)*(Math.abs(ans)>20?5:1));if(!seen.has(f)&&ans+k>0){seen.add(f);out.push(f)}k++}return{a:fmt(ans),o:shuf([fmt(ans),...out])}}
 const GEN={
- procenten(){const base=pick([40,60,80,120,160,200,240,300,360,400,480]);const p=pick([10,20,25,50,75,5,30]);const a=base*p/100;const it=pick([['Een fiets kost',' Je krijgt '+p+'% korting. Hoeveel euro korting is dat?'],['Een spel kost',' Het wordt '+p+'% duurder. Hoeveel euro gaat de prijs omhoog?'],['Een jas kost',' In de uitverkoop krijg je '+p+'% korting. Hoeveel korting krijg je?']]);const r=opts(a,[a*2,a/2,base-a,p,a+10,base*p/10],eur);return{q:it[0]+' '+eur(base)+'.'+it[1],a:r.a,o:r.o,u:`${p}% is ${p} van de 100. Eerst 1%: ${eur(base)} gedeeld door 100 = ${eur(base/100)}. Keer ${p} = ${r.a}.`}},
- breuken(){const d=pick([3,4,5,6,8]);const n=rnd(1,d-1);const k=rnd(3,12);const b=d*k;const a=n*k;const r=opts(a,[k,b-a,a+k,n*d,b/n|0]);return{q:`Hoeveel is ${n}/${d} van ${b}?`,a:String(r.a),o:r.o.map(String),u:`Eerst 1/${d}: ${b} : ${d} = ${k}. Dan keer ${n}: ${k} × ${n} = ${a}.`}},
+ procenten(){const base=pick([40,60,80,120,160,200,240,300,360,400,480]);const p=pick(LV<=1?[10,50,25]:LV==2?[10,20,25,50,75]:[5,15,30,35,40,60,75]);const a=base*p/100;const it=pick([['Een fiets kost',' Je krijgt '+p+'% korting. Hoeveel euro korting is dat?'],['Een spel kost',' Het wordt '+p+'% duurder. Hoeveel euro gaat de prijs omhoog?'],['Een jas kost',' In de uitverkoop krijg je '+p+'% korting. Hoeveel korting krijg je?']]);const r=opts(a,[a*2,a/2,base-a,p,a+10,base*p/10],eur);return{q:it[0]+' '+eur(base)+'.'+it[1],a:r.a,o:r.o,u:`${p}% is ${p} van de 100. Eerst 1%: ${eur(base)} gedeeld door 100 = ${eur(base/100)}. Keer ${p} = ${r.a}.`}},
+ breuken(){const d=pick(LV<=1?[2,4,5]:LV==2?[3,4,5,6,8]:[6,7,8,9,12]);const n=rnd(1,d-1);const k=rnd(3,12);const b=d*k;const a=n*k;const r=opts(a,[k,b-a,a+k,n*d,b/n|0]);return{q:`Hoeveel is ${n}/${d} van ${b}?`,a:String(r.a),o:r.o.map(String),u:`Eerst 1/${d}: ${b} : ${d} = ${k}. Dan keer ${n}: ${k} × ${n} = ${a}.`}},
  kommagetallen(){const x=rnd(100,899)/100,y=rnd(11,99)/10;const a=x+y;const r=opts(a,[x+y/10,a+1,a-.1,a+.1,x+y*10/100+1],nl);return{q:`${nl(x)} + ${nl(y)} = ?`,a:r.a,o:r.o,u:`Zet de komma's onder elkaar: ${nl(x)} + ${nl(y)}. Tel eerst de honderdsten, dan de tienden, dan de hele getallen. Dat is ${r.a}.`}},
  verhoudingen(){const p=pick([2,4,5]);const q=pick([3,6,8,10].filter(v=>v!==p));const per=pick([50,75,100,150]);const g=p*per;const a=q*per;const it=pick(['gram pasta','ml melk','gram meel']);const r=opts(a,[g+q,g*q,a+per,g+(q-p)*10]);return{q:`Voor ${p} personen heb je ${g} ${it} nodig. Hoeveel heb je nodig voor ${q} personen?`,a:r.a+' '+it.split(' ')[0],o:r.o.map(v=>v+' '+it.split(' ')[0]),u:`Voor 1 persoon: ${g} : ${p} = ${per}. Voor ${q} personen: ${per} × ${q} = ${a}.`}},
  meten(){const c=pick([['km','m',1000,()=>rnd(12,95)/10],['kg','gram',1000,()=>rnd(11,59)/10],['liter','ml',1000,()=>rnd(2,19)/4],['m','cm',100,()=>rnd(11,89)/10]]);const v=c[3]();const a=v*c[2];const r=opts(a,[v*10,v*100,v*10000,a/10,a*10],nl);return{q:`${nl(v)} ${c[0]} = ... ${c[1]}`,a:r.a+' '+c[1],o:r.o.map(x=>x+' '+c[1]),u:`1 ${c[0]} = ${c[2]} ${c[1]}. Dus ${nl(v)} × ${c[2]} = ${r.a} ${c[1]}.`}},
@@ -164,14 +164,201 @@ LEZEN.push(
   ['woordbetekenis','Wat betekent "reflecterende kleding"?',['Kleding die licht terugkaatst','Kleding die warm houdt','Kleding met zakken','Oude kleding'],'Reflecterend betekent dat het licht terugkaatst, zodat je goed gezien wordt.']]}
 );
 
-if(location.hash==='#selftest')window.__selftest=()=>{const bad=[];for(const k in GEN)for(let i=0;i<400;i++){const q=GEN[k]();if(q.o.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q,q.a,q.o])}TAAL.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['taal',t[1],t[2]])});LEZEN.forEach(l=>l.q.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['lezen',t[1]])}));return {bad:bad.slice(0,12),n:bad.length,gen:Object.keys(GEN).length,taal:TAAL.length,lezen:LEZEN.length,leesvragen:LEZEN.reduce((a,l)=>a+l.q.length,0)}};
+if(location.hash==='#selftest')setTimeout(()=>{window.__go=s=>start(s)},0);
+if(location.hash==='#selftest')window.__selftest=()=>{const bad=[];for(const k in GEN)for(let i=0;i<400;i++){const q=GEN[k]();if(q.kind){if(/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q]);continue}if(q.o.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q,q.a,q.o])}TAAL.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['taal',t[1],t[2]])});for(let i=0;i<3000;i++){const t=taalItem();if(!t||new Set(t[2]).size!==4||/undefined|NaN/.test(JSON.stringify(t)))bad.push(['tgen',JSON.stringify(t)])}for(let i=0;i<200;i++){const t=tikWoordQ();if(!t.words.includes(t.a))bad.push(['tik',t.zin])}LEZEN.forEach(l=>l.q.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['lezen',t[1]])}));return {bad:bad.slice(0,12),n:bad.length,gen:Object.keys(GEN).length,taal:TAAL.length,lezen:LEZEN.length,leesvragen:LEZEN.reduce((a,l)=>a+l.q.length,0)}};
 function bankQ(item,skill){const [s,q,o,u]=item;return{skill:s||skill,q,a:o[0],o:shuf(o.filter((v,i,arr)=>arr.indexOf(v)===i)),u}}
 /* ---------- inhoud uit content.js ---------- */
 const TKC=window.TK_CONTENT||{uitleg:{},taal:[],lezen:[],engels:[],plannen:[]};
 TAAL.push(...TKC.taal);LEZEN.push(...TKC.lezen);
+/* ---------- taalgeneratoren: duizenden varianten in plaats van een vaste lijst ---------- */
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const uniq4=(a,others)=>{const out=[a];for(const o of shuf(others)){if(o&&!out.includes(o))out.push(o);if(out.length===4)break}return out};
+// zwakke werkwoorden: [hele werkwoord, stam]
+const WW=[['fietsen','fiets'],['werken','werk'],['maken','maak'],['spelen','speel'],['leren','leer'],['wonen','woon'],['bakken','bak'],['koken','kook'],['lachen','lach'],['praten','praat'],['zetten','zet'],['wachten','wacht'],['antwoorden','antwoord'],['landen','land'],['reizen','reis'],['leven','leef'],['verhuizen','verhuis'],['geloven','geloof'],['verven','verf'],['dansen','dans'],['missen','mis'],['poetsen','poets'],['stoppen','stop'],['hopen','hoop'],['pakken','pak'],['rennen','ren'],['bellen','bel'],['voetballen','voetbal'],['schaatsen','schaats'],['tekenen','teken'],['luisteren','luister'],['plakken','plak'],['knippen','knip'],['blaffen','blaf'],['huilen','huil'],['horen','hoor'],['rusten','rust'],['vertellen','vertel'],['beloven','beloof'],['verbranden','verbrand'],['gebruiken','gebruik'],['herhalen','herhaal'],['ontdekken','ontdek'],['bestellen','bestel'],['betalen','betaal'],['repareren','repareer'],['trainen','train'],['leggen','leg'],['zagen','zaag'],['plagen','plaag'],['noemen','noem'],['scoren','scoor'],['juichen','juich'],['verzamelen','verzamel'],['oefenen','oefen'],['proberen','probeer'],['verdienen','verdien'],['verwachten','verwacht'],['bereiken','bereik'],['bouwen','bouw'],['trouwen','trouw'],['hoesten','hoest'],['typen','typ'],['kloppen','klop'],['branden','brand'],['wassen','was'],['fotograferen','fotografeer'],['zwaaien','zwaai'],['schudden','schud'],['redden','red']];
+const KOF=['t','k','f','s','p','x'];
+const isKof=inf=>{const b=inf.replace(/en$/,'');return b.endsWith('ch')||KOF.includes(b.slice(-1))};
+const PREF=['be','ge','her','ver','ont','er'];
+const NOGE=new Set(['vertellen','beloven','verbranden','gebruiken','herhalen','ontdekken','bestellen','betalen','verzamelen','verdienen','verwachten','bereiken','verhuizen','geloven']);
+const hasPref=inf=>NOGE.has(inf);
+const SUBJ=['Mijn broer','Onze juf','De buurman','Mijn opa','Sanne','Het meisje','Mijn tante','De trainer','Ahmed','Onze buurvrouw'];
+const SUBJ_MV=['Wij','Mijn ouders','De kinderen','Jullie','Mijn vrienden'];
+function wwVorm(){
+  const [inf,st]=pick(WW);const kof=isKof(inf);const suf=kof?'te':'de';const wrong=kof?'de':'te';
+  const pref=hasPref(inf);const endTD=/[td]$/.test(st);
+  const deel=(pref?'':'ge')+st+(endTD?'':(kof?'t':'d'));
+  const hij=st.endsWith('t')?st:st+'t';
+  const kind=pick(LV<=1?['hij','inv','jij','hij']:LV==2?['hij','hij','inv','jij','vt','vtmv','vd','vd']:['vt','vtmv','vd','vd','inv']);
+  const S=pick(SUBJ),M=pick(SUBJ_MV);
+  if(kind==='hij'){const o=uniq4(hij,(st.endsWith('d')?[st,st.slice(0,-1)+'t',st.slice(0,-1)+'tt']:st.endsWith('t')?[st+'t',st.slice(0,-1)+'d',st+'dt']:[st,st+'d',st+'dt']).filter(x=>x!==hij));return['werkwoorden',`${S} ... elke week. (${inf})`,o,`${S} = hij of zij. Je schrijft de stam + t: ${st} + t = ${hij}.${st.endsWith('t')?' De stam eindigt al op een t, dus je schrijft maar één t.':''}`]}
+  if(kind==='inv'){const o=uniq4(cap(st),[cap(st+'t'),cap(st+'d'),cap(st+'dt')].filter(x=>x!==cap(st)));return['werkwoorden',`... jij morgen ook? (${inf})`,o,`Staat jij achter het werkwoord? Dan komt er geen t achter: ${st} jij.`]}
+  if(kind==='jij'){const o=uniq4(hij,(st.endsWith('d')?[st,st.slice(0,-1)+'t',st+'d']:st.endsWith('t')?[st+'t',st.slice(0,-1)+'d',st+'dt']:[st,st+'d',st+'dt']).filter(x=>x!==hij));return['werkwoorden',`Jij ... dat heel goed. (${inf})`,o,`Jij staat vóór het werkwoord, dus stam + t: ${hij}.`]}
+  if(kind==='vt'){const a=st+suf;const o=uniq4(a,[st+wrong,st+'t',st+'d',st+suf+'n']);return['werkwoorden',`${S} ... gisteren. (${inf})`,o,`Verleden tijd. Kijk naar de letter voor -en in ${inf}. ${kof?'Die zit in \'t kofschip, dus -te.':'Die zit niet in \'t kofschip, dus -de.'} Dat wordt ${a}.`]}
+  if(kind==='vtmv'){const a=st+suf+'n';const o=uniq4(a,[st+wrong+'n',st+suf,st+wrong,st+suf+'nd']);return['werkwoorden',`${M} ... vorige week. (${inf})`,o,`Verleden tijd, meer personen: ${st} + ${suf}n = ${a}.`]}
+  const alt=deel.replace(/[td]$/,m=>m==='t'?'d':'t');
+  const o=uniq4(deel,[alt,deel.endsWith('d')||deel.endsWith('t')?deel.replace(/[td]$/,'')+'dt':deel+'t',(pref?'ge':'')+deel,deel+'e']);
+  return['werkwoorden',`${S} heeft het al ... (${inf})`,o,`Voltooid deelwoord. Maak het werkwoord eerst in de verleden tijd: ${st+suf}. ${kof?'Met een t, dus het eindigt op een t.':'Met een d, dus het eindigt op een d.'}${endTD?' De stam eindigt al op '+st.slice(-1)+', dus er komt niets bij.':''}${pref?' Er staat al '+PREF.find(p=>inf.startsWith(p))+'- voor, dus geen ge-.':''} Zo schrijf je: ${deel}.`];
+}
+// spelling: lastige woorden, foute varianten worden met regels gemaakt
+const SPW=['vakantie','politie','cadeau','ambulance','eigenlijk','typisch','horloge','bibliotheek','enthousiast','chauffeur','restaurant','nieuwsgierig','gezellig','huiswerk','trein','fietsband','vrijdag','reis','geheim','pauze','computer','centrum','cijfer','circus','citroen','chocolade','machine','douche','journalist','garage','bureau','niveau','plateau','theater','thee','apotheek','familie','geschiedenis','muziek','fysiek','psycholoog','ritme','gymles','systeem','typen','baby','hobby','jury','pyjama','tijdschrift','wijk','eiland','meisje','feest','ijsje','kouwelijk','auto','pauw','vrouw','oud','koud','gauw','blauw','saus','dauw','prinses','informatie','traditie','situatie','positie','advertentie','stad','hond','paard','brood','wereld','tand','avond','zand','vriend','kinderen','sinterklaas','december','examen','chips','sjaal','ingewikkeld','verschrikkelijk','gelukkig','vreselijk','langzaam','ziekenhuis','tandarts','zwembad','rugzak','spannend','misschien','belangrijk','verjaardag','afscheid','schaduw','kampioen','camping','kassa','kolonie','kwartier','kwaliteit','onmiddellijk','natuurlijk','tegelijk','helemaal','meestal','iedereen','ieder','echter','behalve'];
+const SPRULES=[[/ij/,'ei'],[/ei/,'ij'],[/au/,'ou'],[/ou/,'au'],[/tie$/,'sie'],[/tie$/,'tsie'],[/c(?=[aou])/,'k'],[/c(?=[ei])/,'s'],[/ch/,'g'],[/g/,'ch'],[/y/,'ie'],[/y/,'i'],[/eau/,'o'],[/th/,'t'],[/sj/,'sh'],[/d$/,'t'],[/t$/,'d'],[/([bdfgklmnprst])\1/,'$1'],[/([aeiou])([bdfgklmnprst])([aeiou])/,'$1$2$2$3'],[/ie/,'i'],[/oe/,'ou'],[/ui/,'uy'],[/ee/,'e'],[/aa/,'a'],[/uw/,'w'],[/qu/,'kw'],[/kw/,'qu'],[/lijk$/,'luk'],[/ig$/,'ich'],[/isch$/,'ies'],[/sch/,'s']];
+function spellingQ(){
+  for(let tries=0;tries<20;tries++){
+    const w=pick(SPW);const v=[];for(const [re,to] of shuf(SPRULES)){if(re.test(w)){const x=w.replace(re,to);if(x!==w&&!v.includes(x))v.push(x)}if(v.length>=5)break}
+    if(v.length<3)continue;
+    const o=uniq4(w,v);if(o.length<4)continue;
+    return['spelling','Welk woord is goed geschreven?',o,`Het goede woord is ${w}. Lees het nog eens langzaam en let op de lastige letters.`];
+  }
+  return null;
+}
+const MEERV=[['auto','auto\'s','autos','autoos'],['foto','foto\'s','fotos','fotoos'],['baby','baby\'s','babys','babies'],['menu','menu\'s','menus','menuus'],['ski','ski\'s','skis','skies'],['pyjama','pyjama\'s','pyjamas','pyjamaas'],['opa','opa\'s','opas','opaas'],['radio','radio\'s','radios','radioos'],['hobby','hobby\'s','hobbys','hobbies'],['paraplu','paraplu\'s','paraplus','parapluus']];
+const VERKL=[['boom','boompje','boomtje','boompie'],['koning','koninkje','koningje','koningetje'],['ding','dingetje','dingje','dinkje'],['raam','raampje','raamtje','raamje'],['bloem','bloemetje','bloempje','bloemtje'],['ster','sterretje','stertje','sterrtje'],['bal','balletje','baltje','balletie'],['tafel','tafeltje','tafelje','tafelletje'],['pop','popje','poppetje','poptje'],['vis','visje','vissie','vistje']];
+function vormQ(){if(Math.random()<.5){const [w,a,...f]=pick(MEERV);return['spelling',`Wat is het meervoud van ${w}?`,uniq4(a,f.concat([w+'\'en',w+'s\''])),`Eindigt een woord op een a, i, o, u of y die je lang uitspreekt? Dan schrijf je een apostrof: ${a}.`]}const [w,a,...f]=pick(VERKL);return['spelling',`Wat is het verkleinwoord van ${w}?`,uniq4(a,f.concat([w+'je',w+'tje',w+'etje'])),`Het verkleinwoord van ${w} is ${a}.`]}
+// woordenschat: [woord, betekenis]
+const WS=[['aarzelen','twijfelen'],['noodzakelijk','echt nodig'],['voorzichtig','met zorg en oplettend'],['tijdelijk','voor een korte tijd'],['gemiddeld','niet veel en niet weinig'],['verbaasd','verrast door iets onverwachts'],['ijverig','hard werkend'],['nauwkeurig','heel precies'],['onzeker','niet zeker van jezelf'],['vrijwillig','omdat je het zelf wilt'],['verplicht','iets wat moet'],['beroemd','door heel veel mensen gekend'],['zeldzaam','iets wat je bijna nooit ziet'],['eerlijk','zonder te liegen'],['bezorgd','ongerust over iets'],['tevreden','blij met wat je hebt'],['geduldig','rustig kunnen wachten'],['koppig','niet van mening willen veranderen'],['verlegen','een beetje bang om op te vallen'],['opvallend','iets wat je snel ziet'],['ondiep','met weinig water eronder'],['gevaarlijk','met kans op een ongeluk'],['vermoeid','moe'],['dapper','moedig'],['somber','een beetje verdrietig'],['grappig','om te lachen'],['jaloers','iets willen wat een ander heeft'],['onzin','iets wat niet waar of niet logisch is'],['de oorzaak','waardoor iets gebeurt'],['het gevolg','wat er gebeurt door iets anders'],['de mening','wat iemand vindt'],['het feit','iets wat echt waar is'],['de hoofdstad','de belangrijkste stad van een land'],['de grens','de lijn tussen twee landen'],['het product','iets wat gemaakt is om te verkopen'],['de oplossing','het antwoord op een probleem'],['de regel','een afspraak waar je je aan houdt'],['de uitvinding','iets nieuws wat iemand heeft bedacht'],['de bewoner','iemand die ergens woont'],['het voorstel','een idee dat je aan anderen geeft'],['de afspraak','iets wat je samen hebt besloten'],['het verschil','waarin twee dingen niet gelijk zijn'],['de voorraad','wat je nog over hebt om te gebruiken'],['de toeschouwer','iemand die kijkt naar een wedstrijd of show'],['de buurt','de straten om je huis heen'],['het onderzoek','goed uitzoeken hoe iets zit'],['de omgeving','alles wat om je heen is'],['de overwinning','het winnen van een wedstrijd'],['het gebouw','een huis, school of kantoor'],['de vergadering','een overleg met een groep mensen'],['vergelijken','kijken waarin dingen gelijk of anders zijn'],['beweren','zeggen dat iets zo is'],['vermijden','ergens uit de buurt blijven'],['bevestigen','zeggen dat iets klopt'],['verzinnen','iets bedenken wat niet echt is'],['overleggen','samen praten om een besluit te nemen'],['herkennen','weten wie of wat het is omdat je het al eens zag'],['verspillen','iets weggooien of gebruiken zonder dat het nodig is'],['beschermen','zorgen dat er niets ergs gebeurt'],['vervangen','iets anders in de plaats zetten'],['bewaren','iets houden voor later'],['verbieden','zeggen dat iets niet mag'],['toestaan','zeggen dat iets wel mag'],['ontsnappen','wegkomen terwijl dat niet mocht'],['schatten','ongeveer uitrekenen of raden'],['verklaren','uitleggen waarom iets zo is'],['uitstellen','iets later doen dan gepland'],['opruimen','alles weer op zijn plek leggen'],['mopperen','klagen op een zeurende manier'],['fluisteren','heel zacht praten']];
+const UITDR=[['met de deur in huis vallen','meteen zeggen waar het om gaat'],['de knoop doorhakken','een besluit nemen'],['een oogje in het zeil houden','opletten'],['iemand in de maling nemen','iemand voor de gek houden'],['de kat uit de boom kijken','eerst afwachten wat er gebeurt'],['tussen de regels door lezen','begrijpen wat er niet letterlijk staat'],['door de mand vallen','betrapt worden op een leugen'],['zijn hand overspelen','te veel willen en daardoor alles verliezen'],['een appeltje te schillen hebben','nog iets uit te praten hebben'],['iets onder de knie hebben','iets goed kunnen'],['op hoge poten','boos en veeleisend'],['uit de lucht vallen','van niets weten'],['de kogel is door de kerk','het besluit is genomen'],['een gat in de lucht springen','heel blij zijn'],['voor spek en bonen meedoen','meedoen zonder dat het telt'],['iemand de les lezen','iemand flink toespreken'],['het hoofd koel houden','rustig blijven'],['iets aan de grote klok hangen','iets aan iedereen vertellen'],['hij is zo gek als een deur','hij doet heel raar'],['twee vliegen in één klap slaan','twee dingen tegelijk bereiken']];
+function woordQ(){
+  if(Math.random()<.3){const [u,b]=pick(UITDR);const f=shuf(UITDR.filter(x=>x[1]!==b)).slice(0,3).map(x=>x[1]);return['woordenschat',`Wat betekent "${u}"?`,[b,...f],`"${cap(u)}" betekent: ${b}.`]}
+  const [w,b]=pick(WS);const f=shuf(WS.filter(x=>x[1]!==b)).slice(0,3).map(x=>x[1]);
+  return['woordenschat',`Wat betekent "${w}"?`,[b,...f],`"${cap(w)}" betekent: ${b}.`];
+}
+// grammatica: zinnen uit losse delen
+const GO=[['de juf','De juf'],['mijn zus','Mijn zus'],['onze hond','Onze hond'],['de bakker','De bakker'],['Tim','Tim'],['het kleine meisje','Het kleine meisje'],['mijn oude opa','Mijn oude opa'],['de nieuwe buurman','De nieuwe buurman']];
+const GV=[['leest','een spannend boek','spannend'],['eet','een rode appel','rode'],['bouwt','een grote hut','grote'],['koopt','nieuwe schoenen','nieuwe'],['schrijft','een lange brief','lange'],['maakt','een mooie tekening','mooie'],['zoekt','de verloren sleutels','verloren'],['verft','het houten hek','houten'],['wast','de vieze auto','vieze']];
+const GB=['in de tuin','na school','op zaterdag','in de keuken','met een vriend','elke ochtend'];
+function grammaticaQ(){
+  const [o,O]=pick(GO);const [pv,lv,adj]=pick(GV);const b=pick(GB);const inv=Math.random()<.4;
+  const zin=inv?`${cap(b)} ${pv} ${o} ${lv}.`:`${O} ${pv} ${lv} ${b}.`;
+  const parts=[pv,O.replace(/^./,c=>inv?c.toLowerCase():c),lv,b];const oo=inv?o:O;
+  const k=pick(['pv','pv','ond','lv','bn']);
+  if(k==='pv')return['grammatica',`Wat is de persoonsvorm in: "${zin}"`,[pv,oo,lv,b],`Maak er een vraag van: ${cap(pv)} ${o} ${lv}? Het woord dat dan vooraan staat, is de persoonsvorm: ${pv}.`];
+  if(k==='ond')return['grammatica',`Wat is het onderwerp in: "${zin}"`,[oo,pv,lv,b],`Wie of wat ${pv} er? ${cap(o)}. Dat is het onderwerp.`];
+  if(k==='lv')return['grammatica',`Wat is het lijdend voorwerp in: "${zin}"`,[lv,oo,pv,b],`Vraag: wie of wat ${pv} ${o}? ${cap(lv)}. Dat is het lijdend voorwerp.`];
+  const zn=lv.split(' ').pop();return['grammatica',`Welk woord is een bijvoeglijk naamwoord in: "${zin}"`,[adj,pv,zn,b.split(' ').pop()],`Een bijvoeglijk naamwoord zegt iets over een zelfstandig naamwoord. ${cap(adj)} zegt iets over ${zn}.`];
+}
+// leestekens
+const LN=['Lisa','Daan','Noor','Milan','Fatima','Sem'],LS=['Utrecht','Maastricht','Groningen','Antwerpen','Parijs','Berlijn'],LD=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],LM=['januari','maart','mei','juli','oktober'];
+const LO=[['appels','peren','bananen'],['een jas','een muts','handschoenen'],['brood','kaas','melk'],['een pen','een liniaal','een gum'],['de tent','de slaapzak','een zaklamp']];
+function leestekenQ(){
+  const k=pick(['hl','hl','som','zei','vraag']);const n=pick(LN),s=pick(LS),d=pick(LD),m=pick(LM);
+  if(k==='hl'){const day=rnd(2,28);const a=`Op ${d} ${day} ${m} gaat ${n} naar ${s}.`;return['leestekens','Welke zin is goed geschreven?',[a,`Op ${cap(d)} ${day} ${cap(m)} gaat ${n} naar ${s}.`,`Op ${d} ${day} ${m} gaat ${n} naar ${s.toLowerCase()}.`,`op ${d} ${day} ${m} gaat ${n.toLowerCase()} naar ${s}.`],'Namen van mensen en plaatsen krijgen een hoofdletter. Dagen en maanden niet. En een zin begint met een hoofdletter.']}
+  if(k==='som'){const [x,y,z]=pick(LO);return['leestekens','Welke zin is goed?',[`Ik neem ${x}, ${y} en ${z} mee.`,`Ik neem ${x}, ${y}, en ${z} mee.`,`Ik neem ${x} ${y} en ${z} mee.`,`Ik neem, ${x}, ${y} en ${z} mee.`],'Bij een opsomming zet je komma\'s tussen de dingen. Voor "en" komt geen komma.']}
+  if(k==='zei'){const zin=pick(['Ga je mee naar buiten?','Ik heb honger.','Waar is mijn tas?','Wat een mooie dag!']);const z2=zin.toLowerCase();return['leestekens','Welke zin is goed?',[`${n} zei: "${zin}"`,`${n} zei "${z2}"`,`${n} zei: ${zin}`,`${n} zei, "${zin.slice(0,-1)}"`],'Na "zei" komt een dubbele punt. Wat iemand zegt, zet je tussen aanhalingstekens en begint met een hoofdletter.']}
+  const q=pick([['Hoe laat begint de film','?'],['Wat een spannende wedstrijd','!'],['Morgen gaan we naar opa','.'],['Heb jij mijn gum gezien','?'],['Pas op, de vloer is glad','!']]);const a=q[0]+q[1];const f=['?','!','.'].filter(x=>x!==q[1]).map(x=>q[0]+x);return['leestekens','Welk leesteken hoort aan het eind?',[a,...f,q[0].toLowerCase()+q[1]],q[1]==='?'?'Het is een vraag, dus een vraagteken.':q[1]==='!'?'Het is een uitroep of waarschuwing, dus een uitroepteken.':'Het is een gewone mededeling, dus een punt.']}
+const TGEN={werkwoorden:wwVorm,spelling:()=>Math.random()<.25?vormQ():spellingQ(),woordenschat:woordQ,grammatica:grammaticaQ,leestekens:leestekenQ};
+function taalItem(skill){const pp=typeof P==='function'?P():null;const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens']);if(TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}const pool=TAAL.filter(x=>!skill||x[0]===skill);return pick(pool.length?pool:TAAL)}
+
 const UITLEG=TKC.uitleg;
 for(const k in UITLEG){if(!SKILLNAME[k])SKILLNAME[k]=UITLEG[k].titel;if(!TIPS[k])TIPS[k]=UITLEG[k].ouder}
 Object.assign(SUBNAME,{tafels:'Tafels',brugklas:'Brugklas',zomer:'Zomer',proef:'Proeftoets',instap:'Instaptoets'});
+/* ---------- nieuwe vraagsoorten: plaatjes en doe-vragen ---------- */
+const INK='#11303A',POND='#0F6E7D',LILY='#2E9E5B',SUN='#FFC531',CORAL='#F2613F';
+const svgWrap=(w,h,inner,cls='qimg')=>`<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${inner}</svg>`;
+function clockSvg(h,m){const a=(m/60)*360,b=((h%12)/12)*360+m/2;let t='';for(let i=0;i<12;i++){const r=i*30*Math.PI/180;t+=`<line x1="${60+44*Math.sin(r)}" y1="${60-44*Math.cos(r)}" x2="${60+50*Math.sin(r)}" y2="${60-50*Math.cos(r)}" stroke="${INK}" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}
+  return svgWrap(120,120,`<circle cx="60" cy="60" r="56" fill="#fff" stroke="${POND}" stroke-width="5"/>${t}<line x1="60" y1="60" x2="${60+26*Math.sin(b*Math.PI/180)}" y2="${60-26*Math.cos(b*Math.PI/180)}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="${60+40*Math.sin(a*Math.PI/180)}" y2="${60-40*Math.cos(a*Math.PI/180)}" stroke="${CORAL}" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="${INK}"/>`,'qimg clock')}
+const tt=(h,m)=>String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+function gridSvg(cells,n,size=22,color=LILY,mirror=null){let s='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const on=cells.some(c=>c[0]===x&&c[1]===y);s+=`<rect x="${x*size+2}" y="${y*size+2}" width="${size-2}" height="${size-2}" rx="3" fill="${on?color:'#F3EEE2'}"/>`}if(mirror==='v')s+=`<line x1="${n*size+3}" y1="0" x2="${n*size+3}" y2="${n*size+4}" stroke="${CORAL}" stroke-width="3" stroke-dasharray="5 4"/>`;return s}
+Object.assign(GEN,{
+ klok(){const pm=Math.random()<.5;const h=pm?rnd(1,9):rnd(7,10),m=pick([0,5,10,15,20,25,30,35,40,45,50,55]);const add=pick([0,0,15,25,40,50]);let tm=h*60+m+add;const H=Math.floor(tm/60)%12||12,M=tm%60;
+const f=(hh,mm)=>tt(pm?(hh%12)+12:hh,mm);const a=f(H,M);
+   const c=[f(H,(M+30)%60),f((M/5)||12,(H*5)%60),f(H%12+1,M),f(H,(M+5)%60),f(H===1?12:H-1,M)].filter(x=>x!==a);
+   const q=add?`Kijk naar de klok. Het is ${pm?(h>=6?"'s avonds":"'s middags"):"'s ochtends"}. Hoe laat is het over ${add} minuten?`:`Kijk naar de klok. Het is ${pm?(h>=6?"'s avonds":"'s middags"):"'s ochtends"}. Hoe laat is het?`;
+   const cs=new Set(c);while(cs.size<3){const x=f(rnd(1,12),pick([0,10,15,20,30,40,45,50]));if(x!==a)cs.add(x)}
+   return{q,a,o:shuf([a,...shuf([...cs]).slice(0,3)]),u:`De korte wijzer wijst de uren aan, de lange wijzer de minuten.${add?' Tel er dan '+add+' minuten bij op.':''} Het is ${a}.`,svg:clockSvg(h,m)}},
+ grafiek(){const lab=pick([['ma','di','wo','do','vr'],['groep 4','groep 5','groep 6','groep 7','groep 8'],['jan','feb','mrt','apr','mei']]);const v=lab.map(()=>rnd(2,12)*5);const ttl=pick(['Verkochte ijsjes','Kinderen op de fiets','Geleende boeken']);
+   const mx=Math.max(...v);let bars='';v.forEach((x,i)=>{const h=x/60*110;bars+=`<rect x="${30+i*44}" y="${130-h}" width="30" height="${h}" rx="4" fill="${i%2?POND:LILY}"/><text x="${45+i*44}" y="146" font-size="11" text-anchor="middle" fill="${INK}">${lab[i]}</text>`});
+   let axis='';for(let y=0;y<=60;y+=20){const yy=130-y/60*110;axis+=`<line x1="24" y1="${yy}" x2="250" y2="${yy}" stroke="#E7E1D3"/><text x="18" y="${yy+4}" font-size="10" text-anchor="end" fill="${INK}">${y}</text>`}
+   const svg=svgWrap(260,152,`<text x="130" y="12" font-size="12" font-weight="700" text-anchor="middle" fill="${INK}">${ttl}</text>${axis}${bars}`,'qimg chart');
+   const k=pick(['max','diff','som']);
+   if(k==='max'){const i=v.indexOf(mx);const a=lab[i];return{q:'Bij welke staaf is het aantal het hoogst?',a,o:shuf([a,...shuf(lab.filter(x=>x!==a)).slice(0,3)]),u:`De hoogste staaf hoort bij ${a}: ${mx}.`,svg}}
+   let i=rnd(0,4),j=(i+rnd(1,4))%5;if(k==='diff'){const a=Math.abs(v[i]-v[j]);const r=opts(a,[a+5,a+10,Math.max(5,a-5),v[i]+v[j]]);return{q:`Hoeveel is het verschil tussen ${lab[i]} en ${lab[j]}?`,a:String(r.a),o:r.o.map(String),u:`${lab[i]} is ${v[i]}, ${lab[j]} is ${v[j]}. Het verschil is ${a}.`,svg}}
+   const s=v.reduce((p,c)=>p+c,0);const r=opts(s,[s+10,s-10,s+5,mx*5]);return{q:'Hoeveel is het bij elkaar opgeteld?',a:String(r.a),o:r.o.map(String),u:`Tel alle staven op: ${v.join(' + ')} = ${s}.`,svg}},
+ spiegel(){const n=4;let cells;do{cells=[];const k=rnd(4,6);while(cells.length<k){const c=[rnd(0,n-1),rnd(0,n-1)];if(!cells.some(d=>d[0]===c[0]&&d[1]===c[1]))cells.push(c)}}while(JSON.stringify(cells.map(c=>[n-1-c[0],c[1]]).sort())===JSON.stringify(cells.slice().sort()));
+   const mir=cells.map(c=>[n-1-c[0],c[1]]),flip=cells.map(c=>[c[0],n-1-c[1]]),rot=cells.map(c=>[n-1-c[1],c[0]]);
+   const S=c=>svgWrap(92,92,gridSvg(c,n),'optimg');const key=c=>c.map(x=>x.join('')).sort().join('|');
+   const uniq=[];[[mir,'A'],[cells,'B'],[flip,'C'],[rot,'D']].forEach(([c,k])=>{if(!uniq.some(u=>key(u[0])===key(c)))uniq.push([c,k])});if(uniq.length<4)return GEN.spiegel();
+   const order=shuf(uniq);return{q:'Spiegel de figuur in de stippellijn. Welke figuur krijg je?',a:'A',o:order.map(x=>x[1]),oh:order.map(x=>S(x[0])),u:'Bij spiegelen klap je de figuur om over de lijn. Wat links dicht bij de lijn zit, komt rechts dicht bij de lijn.',svg:svgWrap(100,92,gridSvg(cells,n,22,LILY,'v'))}},
+ blokken(){const w=rnd(2,3),d=rnd(2,3);const g=[];let s=0;for(let y=0;y<d;y++){const row=[];for(let x=0;x<w;x++){const v=rnd(0,3);row.push(v);s+=v}g.push(row)}if(s<3)return GEN.blokken();
+   let cells='';g.forEach((row,y)=>row.forEach((v,x)=>{cells+=`<rect x="${x*40+2}" y="${y*40+2}" width="38" height="38" rx="4" fill="${v?'#E3F4EA':'#F3EEE2'}" stroke="${LILY}" stroke-width="2"/><text x="${x*40+21}" y="${y*40+28}" font-size="18" font-weight="800" text-anchor="middle" fill="${INK}">${v}</text>`}));
+   const r=opts(s,[s+1,s-1,s+2,w*d]);return{q:'Dit is een bovenaanzicht van een blokkenbouwsel. Het getal zegt hoeveel blokjes er op elkaar staan. Hoeveel blokjes zijn het samen?',a:String(r.a),o:r.o.map(String),u:`Tel alle getallen op: ${g.flat().join(' + ')} = ${s}.`,svg:svgWrap(w*40+4,d*40+4,cells)}},
+ vooraanzicht(){const w=3,d=2;const g=[[rnd(0,3),rnd(1,3),rnd(0,3)],[rnd(0,3),rnd(0,3),rnd(1,3)]];
+   let cells='';g.forEach((row,y)=>row.forEach((v,x)=>{cells+=`<rect x="${x*40+2}" y="${y*40+2}" width="38" height="38" rx="4" fill="${v?'#E3F4EA':'#F3EEE2'}" stroke="${LILY}" stroke-width="2"/><text x="${x*40+21}" y="${y*40+28}" font-size="18" font-weight="800" text-anchor="middle" fill="${INK}">${v}</text>`}));
+   cells+=`<text x="62" y="102" font-size="11" text-anchor="middle" fill="${INK}">voorkant</text><path d="M62 106 l-6 8 h12z" fill="${CORAL}"/>`;
+   const front=[0,1,2].map(x=>Math.max(g[0][x],g[1][x]));const col=h=>{let s='';h.forEach((v,x)=>{for(let k=0;k<v;k++)s+=`<rect x="${x*22+2}" y="${68-(k+1)*22}" width="20" height="20" rx="3" fill="${POND}"/>`});return svgWrap(70,70,s,'optimg')};
+   const variants=[[front,'A'],[g[0],'B'],[g[1],'C'],[front.slice().reverse(),'D'],[front.map(v=>Math.min(3,v+1)),'E']];const uniq=[];variants.forEach(([h,k])=>{if(!uniq.some(u=>u[0].join()===h.join()))uniq.push([h,k])});if(uniq.length<4)return GEN.vooraanzicht();
+   const order=shuf(uniq.slice(0,4));return{q:'Dit is het bovenaanzicht van een blokkenbouwsel. Hoe ziet het eruit als je van voren kijkt?',a:'A',o:order.map(x=>x[1]),oh:order.map(x=>col(x[0])),u:'Van voren zie je per kolom de hoogste stapel. Kijk dus per kolom welk getal het grootst is.',svg:svgWrap(124,118,cells)}},
+ kaart(){const P=[['kerk','⛪'],['school','🏫'],['molen','🌬️'],['station','🚉'],['zwembad','🏊'],['bakker','🥖']];const L='ABCDE';const pts=shuf(P).slice(0,4).map(p=>({p,x:rnd(0,4),y:rnd(0,3)}));const seen=new Set();for(const t of pts){while(seen.has(t.x+','+t.y)){t.x=rnd(0,4);t.y=rnd(0,3)}seen.add(t.x+','+t.y)}
+   let s='';for(let x=0;x<5;x++)s+=`<text x="${34+x*40}" y="12" font-size="12" font-weight="800" text-anchor="middle" fill="${INK}">${L[x]}</text>`;for(let y=0;y<4;y++)s+=`<text x="7" y="${38+y*36}" font-size="12" font-weight="800" fill="${INK}">${y+1}</text>`;
+   for(let y=0;y<4;y++)for(let x=0;x<5;x++)s+=`<rect x="${14+x*40}" y="${18+y*36}" width="40" height="36" fill="#EAF6EF" stroke="#BFDCC9"/>`;
+   pts.forEach(t=>s+=`<text x="${34+t.x*40}" y="${44+t.y*36}" font-size="20" text-anchor="middle">${t.p[1]}</text>`);
+   const t=pick(pts);const a=L[t.x]+(t.y+1);const c=new Set();while(c.size<3){const v=L[rnd(0,4)]+rnd(1,4);if(v!==a)c.add(v)}c.delete(a);const alt=(t.y+1)+L[t.x];
+   return{q:`Op de kaart staan vakken met een letter en een cijfer. In welk vak staat de ${t.p[0]}?`,a,o:shuf([a,...[...c].slice(0,3)]),u:`Zoek eerst de kolom (letter) en dan de rij (cijfer). De ${t.p[0]} staat in vak ${a}.`,svg:svgWrap(220,166,s,'qimg map')}},
+ getallenlijn(){const mode=pick(LV<=1?['heel']:LV==2?['heel','komma','breuk']:['komma','breuk']);let min,max,target,label,step;
+   if(mode==='heel'){min=0;max=pick([100,200,1000]);step=max/20;target=step*rnd(1,19);label=String(target)}
+   else if(mode==='komma'){min=pick([0,1,2]);max=min+1;step=.05;target=Math.round((min+rnd(1,19)*.05)*100)/100;label=nl(target)}
+   else{min=0;max=1;const d=pick([4,5,8,10]);const n=rnd(1,d-1);step=1/(d*2);target=n/d;label=`${n}/${d}`}
+   return{kind:'lijn',q:`Sleep het bolletje naar ${label} op de getallenlijn.`,a:label,o:[label],min,max,target,step,u:`${label} ligt ${target>(min+max)/2?'voorbij':'voor'} het midden van ${typeof min==='number'?nl(min):min} en ${nl(max)}.`}},
+ ordenen(){const mode=pick(['komma','breuk','groot']);let items;
+   if(mode==='komma'){const s=new Set();while(s.size<4)s.add(Math.round(rnd(10,99)/(Math.random()<.5?10:100)*100)/100);items=[...s].sort((a,b)=>a-b).map(nl)}
+   else if(mode==='breuk'){const f=shuf([[1,2],[1,3],[1,4],[3,4],[2,3],[1,5],[2,5],[3,5],[1,8],[5,8]]).slice(0,4);const u=[];f.forEach(x=>{if(!u.some(y=>y[0]/y[1]===x[0]/x[1]))u.push(x)});if(u.length<4)return GEN.ordenen();items=u.sort((a,b)=>a[0]/a[1]-b[0]/b[1]).map(x=>x[0]+'/'+x[1])}
+   else{const s=new Set();while(s.size<4)s.add(rnd(1000,99999));items=[...s].sort((a,b)=>a-b).map(x=>x.toLocaleString('nl-NL'))}
+   return{kind:'volgorde',q:'Tik de getallen aan van klein naar groot.',a:items.join(' < '),o:[items.join(' < ')],items,u:`Van klein naar groot: ${items.join(' < ')}.`}}
+});
+Object.assign(SKILLNAME,{klok:'Klokkijken',grafiek:'Grafieken lezen',spiegel:'Spiegelen',blokken:'Blokkenbouwsels',vooraanzicht:'Aanzichten',kaart:'Kaartlezen',getallenlijn:'Getallenlijn',ordenen:'Getallen ordenen',pizza:'Breuken tekenen'});
+Object.assign(TIPS,{klok:'Laat je kind op een klok met wijzers zeggen hoe laat het is, en hoe laat het over een kwartier is.',grafiek:'Bekijk samen een grafiek in de krant of op het weerbericht en stel er vragen over.',spiegel:'Teken een half figuurtje op ruitjespapier en laat je kind de andere helft spiegelen.',blokken:'Bouw met blokjes of Lego een torentje en tel samen hoeveel blokjes het zijn.',vooraanzicht:'Bouw iets met blokjes en vraag: wat zie je als je er recht van voren naar kijkt?',kaart:'Zoek samen op een plattegrond een straat op met de letters en cijfers langs de rand.',getallenlijn:'Teken een lijn van 0 tot 1 en laat je kind 0,5 en 0,25 aanwijzen.',ordenen:'Schrijf vier prijzen op briefjes en laat je kind ze op volgorde leggen.'});
+// pizza: breuk inkleuren
+GEN.pizza=function(){const d=pick([3,4,6,8]);const n=rnd(1,d-1);return{kind:'pizza',q:`Kleur ${n}/${d} van de pizza. Tik op de stukken.`,a:`${n}/${d}`,o:[`${n}/${d}`],n,d,u:`De pizza heeft ${d} gelijke stukken. ${n}/${d} betekent ${n} van die ${d} stukken.`}};
+// woord aantikken in een zin (taal)
+function tikWoordQ(){const [o,O]=pick(GO);const [pv,lv,adj]=pick(GV);const b=pick(GB);const zin=`${O} ${pv} ${lv} ${b}.`;const words=zin.replace('.','').split(' ');const k=Math.random()<.6?'pv':'bn';const target=k==='pv'?pv:adj;
+  return{sub:'taal',skill:'grammatica',kind:'tik',q:k==='pv'?'Tik op de persoonsvorm.':'Tik op het bijvoeglijk naamwoord.',a:target,o:[target],words,zin,u:k==='pv'?`Maak er een vraag van: ${cap(pv)} ${o} ${lv}? Het woord vooraan is de persoonsvorm: ${pv}.`:`${cap(adj)} zegt iets over ${lv.split(' ').pop()}. Dat is een bijvoeglijk naamwoord.`}}
+// tekenen van de doe-vragen
+function renderKind(it){
+  const box=$('#opts');
+  if(it.kind==='lijn'){const W=300;it.pos=null;const ticks=[];const n=Math.round((it.max-it.min)/it.step);const major=it.step<.06?Math.round(n/ (it.max-it.min>1?it.max-it.min:2)):n/ (it.max>=100?4:2);
+    let t='';for(let i=0;i<=n;i++){const x=20+i*(W-40)/n;const big=i===0||i===n||(it.max<=1&&i===n/2);t+=`<line x1="${x}" y1="${big?36:42}" x2="${x}" y2="58" stroke="${INK}" stroke-width="${big?3:1.5}"/>`}
+    const lab=v=>typeof v==='number'?nl(v):v;t+=`<text x="20" y="80" font-size="14" font-weight="800" text-anchor="middle" fill="${INK}">${lab(it.min)}</text><text x="${W-20}" y="80" font-size="14" font-weight="800" text-anchor="middle" fill="${INK}">${lab(it.max)}</text>`;
+    box.innerHTML=`<div class="doe"><svg class="lijn" id="lijn" viewBox="0 0 ${W} 90"><line x1="20" y1="50" x2="${W-20}" y2="50" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${t}<g id="knob" transform="translate(20,50)"><circle r="13" fill="${SUN}" stroke="#D9A000" stroke-width="3"/></g></svg><p class="small">Sleep of tik op de lijn.</p><button class="big" id="doeOk" disabled>Controleer</button></div>`;
+    const svg=$('#lijn');const set=e=>{const r=svg.getBoundingClientRect();const x=Math.max(20,Math.min(W-20,(e.clientX-r.left)/r.width*W));const i=Math.round((x-20)/((W-40)/n));it.pos=it.min+i*it.step;$('#knob').setAttribute('transform',`translate(${20+i*(W-40)/n},50)`);$('#doeOk').disabled=false};
+    let drag=false;svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);set(e)});svg.addEventListener('pointermove',e=>{if(drag)set(e)});svg.addEventListener('pointerup',()=>drag=false);
+    $('#doeOk').onclick=()=>{const ok=Math.abs(it.pos-it.target)<it.step/2+1e-9;answer(ok,typeof it.pos==='number'?nl(Math.round(it.pos*1000)/1000):'',null)};return}
+  if(it.kind==='pizza'){it.on=new Set();const R=70;let s='';for(let i=0;i<it.d;i++){const a1=i/it.d*2*Math.PI-Math.PI/2,a2=(i+1)/it.d*2*Math.PI-Math.PI/2;s+=`<path data-sl="${i}" d="M80 80 L${80+R*Math.cos(a1)} ${80+R*Math.sin(a1)} A${R} ${R} 0 0 1 ${80+R*Math.cos(a2)} ${80+R*Math.sin(a2)}Z" fill="#FCE9C8" stroke="#C98A2B" stroke-width="3"/>`}
+    box.innerHTML=`<div class="doe"><svg class="pizza" viewBox="0 0 160 160">${s}</svg><p class="small" id="pzCount">0 van de ${it.d} stukken gekleurd</p><button class="big" id="doeOk">Controleer</button></div>`;
+    box.querySelectorAll('[data-sl]').forEach(p=>p.addEventListener('click',()=>{const i=+p.dataset.sl;if(it.on.has(i)){it.on.delete(i);p.setAttribute('fill','#FCE9C8')}else{it.on.add(i);p.setAttribute('fill',CORAL)}sTap();$('#pzCount').textContent=`${it.on.size} van de ${it.d} stukken gekleurd`}));
+    $('#doeOk').onclick=()=>answer(it.on.size===it.n,`${it.on.size}/${it.d}`,null);return}
+  if(it.kind==='volgorde'){it.pick=[];const sh=shuf(it.items);
+    box.innerHTML=`<div class="doe"><div class="chips">${sh.map(v=>`<button class="ochip" data-c="${esc(v)}">${esc(v)}</button>`).join('')}</div><div class="chosen" id="chosen" aria-live="polite"></div><div class="doerow"><button class="ghost" id="doeReset">Opnieuw</button><button class="big" id="doeOk" disabled>Controleer</button></div></div>`;
+    const draw=()=>{$('#chosen').innerHTML=it.pick.map((v,i)=>`<span>${i?'<i>&lt;</i>':''}${esc(v)}</span>`).join('');$('#doeOk').disabled=it.pick.length<it.items.length};
+    box.querySelectorAll('.ochip').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;it.pick.push(b.dataset.c);sTap();draw()});
+    $('#doeReset').onclick=()=>{it.pick=[];box.querySelectorAll('.ochip').forEach(b=>b.disabled=false);draw()};
+    $('#doeOk').onclick=()=>answer(it.pick.join('|')===it.items.join('|'),it.pick.join(' < '),null);return}
+  if(it.kind==='tik'){box.innerHTML=`<div class="doe"><p class="tikzin">${it.words.map(w=>`<button class="tw" data-w="${esc(w)}">${esc(w)}</button>`).join(' ')}.</p></div>`;
+    box.querySelectorAll('.tw').forEach(b=>b.onclick=()=>{if(Q.locked||b.disabled)return;const ok=b.dataset.w===it.a;b.classList.add(ok?'ok':'no');if(ok||Q.tries>0)box.querySelectorAll('.tw').forEach(x=>{if(x.dataset.w===it.a)x.classList.add('ok')});if(!ok)b.disabled=true;answer(ok,b.dataset.w,null)});return}
+}
+
+/* ---------- groeit mee: niveau per onderdeel, en een andere aanpak als het niet lukt ---------- */
+let LV=2;
+function skLv(p,k){const s=(p&&p.sk||{})[k];return s?s.lv:(p&&p.groep==7?1:2)}
+function skUpdate(p,it,ok,fast){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep==7?1:2,st:0,mi:0};
+  if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
+  else if(!ok){s.st=0;s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1)s.lv--;return'down'}}
+  return null}
+const ALT={breuken:'pizza',kommagetallen:'getallenlijn',breukkomma:'getallenlijn',afronden:'ordenen',negatief:'getallenlijn'};
+function altQ(p,it){const prev=LV;LV=1;let q=null;
+  if(GEN[ALT[it.skill]])q={sub:'rekenen',skill:ALT[it.skill],...GEN[ALT[it.skill]]()};
+  else if(GEN[it.skill])q={sub:'rekenen',skill:it.skill,...GEN[it.skill]()};
+  else if(TGEN[it.skill])q={sub:'taal',...bankQ(taalItem(it.skill))};
+  else if(it.passage){q={...it,o:shuf(it.o)};q.read=true}
+  else q=skillQ(it.skill);
+  LV=prev;if(!q)return null;q.type=false;q.voordoen={skill:it.skill,u:it.u,q:it.q,a:it.a};q.alt=true;return q}
+function openVoordoen(v,done){const U=UITLEG[v.skill];const p=P();
+  const steps=U?U.stappen:[];const ex=U&&U.voorbeeld?U.voorbeeld:{q:v.q,a:v.a,u:v.u};
+  $('#vdBody').innerHTML=`<div class="vdtop">${frog(p.c,70,'blij',p.outfit||'')}<div><b>Ik doe het even voor</b><div class="small">Kijk mee, daarna probeer jij het.</div></div></div>
+   ${steps.length?`<ol class="vdsteps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+   <div class="vdex"><div class="small">Voorbeeld</div><b>${esc(ex.q)}</b><p>${esc(ex.u||'')}</p><div class="vdans">Antwoord: <b>${esc(ex.a)}</b></div></div>
+   <button class="big" id="vdGo">Nu ik</button>`;
+  $('#voordoen').classList.add('on');
+  const G=window.gsap;if(G&&!matchMedia('(prefers-reduced-motion: reduce)').matches){G.from('#vdBody .vdsteps li',{opacity:0,x:-16,duration:.35,stagger:.45,ease:'power2.out'});G.from('#vdBody .vdex',{opacity:0,y:12,duration:.4,delay:.35+steps.length*.45})}
+  $('#vdGo').onclick=()=>{$('#voordoen').classList.remove('on');done()}}
+const lvFromPct=p=>p>=85?3:p>=60?2:1;
 const REKEN=Object.keys(GEN);
 const BASIC=['kommagetallen','geld','tijd','meten','afronden','tabel','vermenigvuldigen','delen','gemiddelde'];
 const XGEN={
@@ -180,9 +367,11 @@ const XGEN={
 };
 function skillQ(k){
   if(GEN[k]){return{sub:'rekenen',skill:k,...GEN[k]()}}
+  if(k==='grammatica'&&Math.random()<.2)return tikWoordQ();
   if(k==='tafels')return{sub:'tafels',skill:'tafels',...XGEN.tafels()};
   if(k==='engels')return{sub:'brugklas',skill:'engels',...XGEN.engels()};
   if(k==='plannen')return{sub:'brugklas',...bankQ(pick(TKC.plannen))};
+  if(TGEN[k])return{sub:'taal',...bankQ(taalItem(k))};
   const t=TAAL.filter(x=>x[0]===k);if(t.length)return{sub:'taal',...bankQ(pick(t))};
   const L=LEZEN.filter(x=>x.q.some(q=>q[0]===k));if(L.length){const tx=pick(L);return{sub:'lezen',passage:tx,...bankQ(pick(tx.q.filter(q=>q[0]===k)))}}
   return null;
@@ -190,11 +379,13 @@ function skillQ(k){
 function findBank(q){const t=TAAL.find(x=>x[1]===q);if(t)return{sub:'taal',...bankQ(t)};for(const tx of LEZEN){const it=tx.q.find(x=>x[1]===q);if(it)return{sub:'lezen',passage:tx,...bankQ(it)}}const pl=TKC.plannen.find(x=>x[1]===q);if(pl)return{sub:'brugklas',...bankQ(pl)};return null}
 function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.no>0).sort((a,b)=>b[1].no/b[1].n-a[1].no/a[1].n).slice(0,3).map(x=>x[0])}
 function levelOf(p){const l=(p.log||[]).filter(x=>x.sub==='rekenen').slice(-60);if(l.length<10)return p.groep>=8?2:1;const a=l.filter(x=>x.ok).length/l.length;let lv=a>=.8?3:a>=.6?2:1;if(p.groep<8&&lv===3&&a<.9)lv=2;return lv}
-function pickReken(p){const w=p?weakSkills(p).filter(x=>GEN[x]):[];if(w.length&&Math.random()<.35)return pick(w);const lv=p?levelOf(p):2;const adv=REKEN.filter(k=>!BASIC.includes(k));if(lv===1)return Math.random()<.75?pick(BASIC):pick(adv);if(lv===2)return Math.random()<.5?pick(BASIC):pick(adv);return Math.random()<.25?pick(BASIC):pick(adv)}
+const G8ONLY=['negatief','schaal','inhoud','vooraanzicht','breukkomma'];
+function pickReken(p){const k=pickReken0(p);if(p&&p.groep==7&&levelOf(p)<3&&G8ONLY.includes(k))return pick(BASIC);return k}
+function pickReken0(p){const w=p?weakSkills(p).filter(x=>GEN[x]):[];if(w.length&&Math.random()<.35)return pick(w);const lv=p?levelOf(p):2;const adv=REKEN.filter(k=>!BASIC.includes(k));if(lv===1)return Math.random()<.75?pick(BASIC):pick(adv);if(lv===2)return Math.random()<.5?pick(BASIC):pick(adv);return Math.random()<.25?pick(BASIC):pick(adv)}
 const typeable=a=>/^[€\s]*-?[\d.]+(,\d+)?(\s?[a-z°²%]+.*)?$/i.test(a)&&!/:/.test(a);
 const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))};
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
-function rekenQ(p,k){const g=GEN[k]();const q={sub:'rekenen',skill:k,...g};const lv=p?levelOf(p):2;if(typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
+function rekenQ(p,k){LV=p?skLv(p,k):2;const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
 function longText(){const L=LEZEN.filter(x=>x.lang);return L.length?pick(L):pick(LEZEN)}
 function srsDue(p){const now=Date.now();return Object.values(p.srs||{}).filter(x=>x.due<=now)}
 function makeRound(sub,n=10){
@@ -207,17 +398,18 @@ function makeRound(sub,n=10){
   if(sub==='tafels'){const weakT=tafelWeak(p);for(let i=0;i<20;i++)out.push({sub:'tafels',skill:'tafels',...XGEN.tafels(weakT.length&&Math.random()<.5?pick(weakT):rnd(2,10))});return out}
   if(sub==='brugklas'){for(let i=0;i<n;i++)out.push(i%3===2?skillQ('plannen'):skillQ('engels'));return out}
   if(sub==='proef'){
-    shuf(REKEN).slice(0,16).forEach(k=>out.push(rekenQ(null,k)));
-    shuf(TAAL).slice(0,12).forEach(t=>out.push({sub:'taal',...bankQ(t)}));
-    const lt=longText();lt.q.forEach(it=>out.push({sub:'lezen',passage:lt,...bankQ(it)}));
-    shuf(LEZEN.filter(x=>x!==lt&&!x.lang)).slice(0,3).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));
+    const TV=toetsOf(p);
+    shuf(REKEN).slice(0,TV.r).forEach(k=>out.push(rekenQ(null,k)));
+    for(let i=0;i<TV.t;i++)out.push({sub:'taal',...bankQ(taalItem())});
+    const longs=shuf(LEZEN.filter(x=>x.lang)).slice(0,TV.lang);longs.forEach(lt=>lt.q.forEach(it=>out.push({sub:'lezen',passage:lt,...bankQ(it)})));
+    shuf(LEZEN.filter(x=>!longs.includes(x)&&!x.lang)).slice(0,TV.kort).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));
     out.forEach(q=>q.type=false);return out;
   }
-  if(sub==='instap'){shuf(BASIC).slice(0,3).concat(shuf(REKEN.filter(k=>!BASIC.includes(k))).slice(0,3)).forEach(k=>out.push(rekenQ(null,k)));shuf(TAAL).slice(0,3).forEach(t=>out.push({sub:'taal',...bankQ(t)}));shuf(LEZEN).slice(0,3).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));out.forEach(q=>q.type=false);return out}
+  if(sub==='instap'){shuf(BASIC).slice(0,3).concat(shuf(REKEN.filter(k=>!BASIC.includes(k))).slice(0,3)).forEach(k=>out.push(rekenQ(null,k)));for(let i=0;i<3;i++)out.push({sub:'taal',...bankQ(taalItem())});shuf(LEZEN).slice(0,3).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));out.forEach(q=>q.type=false);return out}
   if(sub.startsWith('skill:')){const k=sub.slice(6);for(let i=0;i<8;i++){const q=GEN[k]?rekenQ(p,k):skillQ(k);if(q)out.push(q)}return out}
   const add=s=>{
     if(s==='rekenen')out.push(rekenQ(p,pickReken(p)));
-    if(s==='taal'){const wt=p?weakSkills(p).filter(x=>TAAL.some(t=>t[0]===x)):[];const pool=(wt.length&&Math.random()<.35)?TAAL.filter(t=>wt.includes(t[0])):TAAL;out.push({sub:s,...bankQ(pick(pool))})}
+    if(s==='taal'){const wt=p?weakSkills(p).filter(x=>TAAL.some(t=>t[0]===x)):[];if(Math.random()<.12)out.push(tikWoordQ());else out.push({sub:s,...bankQ(taalItem(wt.length&&Math.random()<.35?pick(wt):null))})}
     if(s==='lezen'){const t=Math.random()<.2?longText():pick(LEZEN.filter(x=>!x.lang));out.push({sub:s,passage:t,...bankQ(pick(t.q))})}
   };
   const pattern=sub==='zomer'?['rekenen','taal','rekenen','lezen','taal']:['rekenen','rekenen','taal','lezen'];
@@ -237,17 +429,20 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
 const P=()=>S.profiles.find(p=>p.id===cur);
 const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).length;
 const starsOf=p=>(p.rounds||[]).reduce((a,r)=>a+r.stars,0);
-const daysLeft=()=>Math.max(0,Math.ceil((TOETS-new Date())/864e5));
+const toetsDate=p=>p&&p.toetsDatum?new Date(p.toetsDatum+'T09:00:00'):TOETS;
+const daysLeft=p=>Math.max(0,Math.ceil((toetsDate(p||(typeof P==='function'?P():null))-new Date())/864e5));
+const TOETSEN={cito:{n:'Leerling in beeld (Cito)',r:16,t:12,lang:1,kort:3,min:45},iep:{n:'IEP-doorstroomtoets',r:14,t:10,lang:2,kort:0,min:45},route8:{n:'Route 8',r:16,t:10,lang:1,kort:2,min:40,adapt:true},dia:{n:'Dia-doorstroomtoets',r:14,t:14,lang:1,kort:2,min:45},doe:{n:'DOE-toets',r:16,t:12,lang:1,kort:3,min:45}};
+const toetsOf=p=>TOETSEN[p&&p.toets]||TOETSEN.cito;
 
 const R={
  welkom(){
   $('#heroScene').innerHTML=scene();
-  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84)}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`;
+  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`;
  },
  home(){
   const p=P();if(!p)return show('welkom');
   $('#hiName').textContent='Hoi '+p.name+'!';
-  const d=daysLeft();$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
+  const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
   $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
   soundIcon();
   $('#path').innerHTML=pathSVG(p);
@@ -272,7 +467,7 @@ const R={
   const dow=((new Date().getDay()+6)%7)+1;const planDay=!p.planDays||p.planDays.includes(dow);
   const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;
   const txt=done?(hasPass(p)||limitFor(p)>1?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer!'):`${planDay?'Vandaag is een oefendag. ':''}Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
-  {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96);delete hp.dataset.shown;delete hp.dataset.t}}
+  {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
   $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
@@ -285,7 +480,7 @@ function pathSVG(p){
   s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
   pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#3DBB70':'rgba(255,255,255,.17)'}"/>`;if(i===9)s+=`<text x="${x}" y="${y-46}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="26">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
   const [fx,fy]=pts[Math.min(pos,9)];
-  s+=`<g transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100).replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
+  s+=`<g transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
   s+=`<text x="745" y="30" text-anchor="end" fill="#fff" opacity=".85" font-family="Nunito" font-weight="800" font-size="24">Level ${lvl+1} · ${pos} van 10</text>`;
   return s;
 }
@@ -307,16 +502,41 @@ $('#subjects').addEventListener('click',e=>{const b=e.target.closest('.subj');if
 $('#dailyBtn').onclick=()=>{sTap();start('mix')};
 $('#foutBtn').onclick=()=>{sTap();start('fout')};
 $('#instapBtn').onclick=()=>{sTap();start('instap')};
-$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='proef'){$('#proefModal').classList.add('on');return}start(a)});
+/* ---------- kikkerkast en minigame ---------- */
+const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150]];
+function openKast(){const p=P();const st=starsOf(p);
+  $('#kastBody').innerHTML=`<p class="small" style="margin:0 0 12px">Je hebt <b class="num">${st}</b> sterren. Met sterren maak je nieuwe spullen voor je kikker vrij.</p><div class="kast">${[['','Niks',0],...KAST].map(([k,n,c])=>{const open=st>=c;const on=(p.outfit||'')===k;return `<button class="kitem${on?' on':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${on}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(on?'Aan':'Kies'):`<span class="num">${c}</span> sterren`}</small></button>`}).join('')}</div>`;
+  $('#kast').classList.add('on');
+  $('#kastBody').querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{if(b.disabled)return;p.outfit=b.dataset.o||'';save();sGood();openKast();R.home();const f=b.closest('.kast')&&$('#kastBody').querySelector(`.kitem[data-o="${p.outfit}"] .fk`);if(f&&window.Kikker)Kikker.hop(f)})}
+$('#kastX').onclick=()=>$('#kast').classList.remove('on');
+// minigame: vliegjes vangen
+let MG=null;
+function openMini(){const p=P();const box=$('#miniField');box.innerHTML=`<div class="mfrog">${frog(p.c,96,'blij',p.outfit||'')}</div><svg class="tongue" id="tongue"><line id="tline" x1="0" y1="0" x2="0" y2="0" stroke="#F2613F" stroke-width="7" stroke-linecap="round"/></svg>`;
+  $('#mini').classList.add('on');$('#miniScore').textContent='0';$('#miniTime').textContent='20';$('#miniEnd').hidden=true;
+  MG={n:0,left:20,flies:[]};const G=window.gsap;const W=box.clientWidth,H=box.clientHeight;
+  const spawn=()=>{if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';f.setAttribute('aria-label','Vliegje');f.innerHTML='<svg viewBox="0 0 40 30"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#11303A"/><circle cx="16" cy="16" r="2" fill="#fff"/><circle cx="24" cy="16" r="2" fill="#fff"/></svg>';
+    const x0=Math.random()*(W-60),y0=Math.random()*(H*.55);f.style.left=x0+'px';f.style.top=y0+'px';box.appendChild(f);
+    if(G){const tw=G.to(f,{x:()=>(Math.random()-.5)*200,y:()=>(Math.random()-.5)*120,duration:1.2+Math.random(),repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'});f._tw=tw}
+    f.onpointerdown=e=>{e.preventDefault();if(f._got||!MG)return;f._got=true;const r=f.getBoundingClientRect(),br=box.getBoundingClientRect();const fx=r.left+r.width/2-br.left,fy=r.top+r.height/2-br.top;const ox=W/2,oy=H-70;const l=$('#tline');l.setAttribute('x1',ox);l.setAttribute('y1',oy);
+      if(G){G.fromTo(l,{attr:{x2:ox,y2:oy}},{attr:{x2:fx,y2:fy},duration:.09,yoyo:true,repeat:1,ease:'power2.out'});G.to(f,{scale:0,duration:.15,delay:.09,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});const fr=box.querySelector('.mfrog .fk');fr&&Kikker.hop(fr)}else f.remove();
+      MG.n++;$('#miniScore').textContent=MG.n;tone(880+MG.n*20,.05);setTimeout(spawn,250)};
+    setTimeout(()=>{if(f.isConnected&&!f._got){if(G)G.to(f,{opacity:0,duration:.3,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});else f.remove();spawn()}},2600+Math.random()*1200)};
+  for(let i=0;i<3;i++)setTimeout(spawn,i*400);
+  MG.timer=setInterval(()=>{if(!MG)return;MG.left--;$('#miniTime').textContent=MG.left;if(MG.left<=0){clearInterval(MG.timer);box.querySelectorAll('.fly').forEach(f=>{f._tw&&f._tw.kill();f.remove()});const best=Math.max(p.miniBest||0,MG.n);const rec=MG.n>(p.miniBest||0)&&MG.n>0;p.miniBest=best;save();$('#miniEnd').hidden=false;$('#miniEndT').textContent=`Je ving ${MG.n} ${MG.n===1?'vliegje':'vliegjes'}!`;$('#miniEndP').textContent=rec?'Nieuw record!':`Je record is ${best}.`;if(rec)sGood()}},1000)}
+function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').innerHTML='';$('#mini').classList.remove('on')}
+$('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#miniDone').onclick=closeMini;
+$('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
+
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 function speak(){const it=Q&&Q.items[Q.i];if(!it)return;try{const ss=window.speechSynthesis;ss.cancel();const txt=(it.passage?it.passage.t+'. '+it.passage.p+' ':'')+it.q+(it.type?'':' '+it.o.map((o,i)=>'ABCD'[i]+': '+o).join('. '));const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=ss.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
 let timerH=null;
 function start(sub){
   const items=makeRound(sub);if(!items.length)return;
-  Q={sub,items,i:0,res:[],t0:Date.now(),qt:Date.now(),fast:0,exam:sub==='proef',tries:0};
+  Q={sub,items,i:0,res:[],t0:Date.now(),qt:Date.now(),fast:0,exam:sub==='proef',tries:0,adapt:sub==='proef'&&toetsOf(P()).adapt};
   clearInterval(timerH);$('#timer').style.display='none';
-  if(Q.exam){Q.end=Date.now()+45*60000;$('#timer').style.display='inline-flex';const tick=()=>{if(!Q||!Q.exam){clearInterval(timerH);return}const left=Math.max(0,Q.end-Date.now());$('#timer').textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');$('#timer').classList.toggle('low',left<300000);if(!left){clearInterval(timerH);finish()}};tick();timerH=setInterval(tick,1000)}
+  if(Q.exam){Q.end=Date.now()+toetsOf(P()).min*60000;$('#timer').style.display='inline-flex';const tick=()=>{if(!Q||!Q.exam){clearInterval(timerH);return}const left=Math.max(0,Q.end-Date.now());$('#timer').textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');$('#timer').classList.toggle('low',left<300000);if(!left){clearInterval(timerH);finish()}};tick();timerH=setInterval(tick,1000)}
   show('quiz');renderQ();
 }
 function renderQ(){
@@ -325,16 +545,17 @@ function renderQ(){
   $('#qTag').textContent=(SUBNAME[it.sub]||'')+' · '+(SKILLNAME[it.skill]||'');
   $('#qPassage').innerHTML=it.passage?`<div class="passage${it.passage.lang?' long':''}"><b>${esc(it.passage.t)}</b><br>${esc(it.passage.p).replace(/\n\n/g,'<br><br>')}</div>`:'';
   $('#qText').textContent=it.q;
-  if(it.type){
+  if(it.svg)$('#qPassage').insertAdjacentHTML('beforeend',`<div class="qfig">${it.svg}</div>`);
+  if(it.kind){renderKind(it)}else if(it.type){
     const u=unitOf(it.a);
     $('#opts').innerHTML=`<form class="typeq" id="typeForm"><label class="sr" for="typeIn">Jouw antwoord</label><div class="typerow">${/^€/.test(it.a)?'<span class="unit">€</span>':''}<input id="typeIn" class="t num" inputmode="decimal" autocomplete="off" placeholder="Typ je antwoord">${u?`<span class="unit">${esc(u)}</span>`:''}</div><button class="big" type="submit">Controleer</button><button class="ghost" type="button" id="toChoice">Liever kiezen uit 4 antwoorden</button></form>`;
     setTimeout(()=>{const i=$('#typeIn');if(i)i.focus()},60);
   }else{
-    $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+    $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt${it.oh?' img':''}" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${it.oh?it.oh[i]:esc(o)}</span></button>`).join('');
   }
   $('#fb').className='fb';$('#nextBtn').style.display='none';$('#uitlegBtn').style.display='none';Q.qt=Date.now();Q.locked=false;
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
-  if(P()&&P().voorlezen)setTimeout(speak,250);
+  if(P()&&(P().voorlezen||it.read))setTimeout(speak,250);
 }
 $('#opts').addEventListener('submit',e=>{e.preventDefault();const v=$('#typeIn').value.trim();if(!v)return;const it=Q.items[Q.i];answer(Math.abs(normNum(v)-normNum(it.a))<1e-6,v,null)});
 $('#opts').addEventListener('click',e=>{
@@ -354,22 +575,27 @@ function answer(ok,given,btn){
     p.srs=p.srs||{};const key=it.passage||TAAL.some(t=>t[1]===it.q)||TKC.plannen.some(t=>t[1]===it.q)?'b:'+it.q:'g:'+it.skill;
     if(!ok)p.srs[key]={k:key,skill:it.skill,sub:it.sub,q:key[0]==='b'?it.q:null,due:Date.now()+864e5,step:0};
     else if(it.srs&&p.srs[it.srs]){const s=p.srs[it.srs];s.step++;if(s.step>=3)delete p.srs[it.srs];else s.due=Date.now()+[1,3,7][s.step]*864e5}
+    const lvr=Q.exam||it.alt?null:skUpdate(p,it,ok,fast);
+    if(lvr==='up')setTimeout(()=>toast('Dit gaat goed! Het wordt een beetje moeilijker.'),400);
+    if(lvr==='down'){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}
     save();
   }
+  if(Q.adapt){const nx=Q.items[Q.i+1];if(nx&&nx.sub==='rekenen'){const adv=REKEN.filter(k=>!BASIC.includes(k));Q.items[Q.i+1]={...rekenQ(null,ok?pick(adv):pick(BASIC)),type:false}}}
   if(Q.exam){Q.locked=true;sTap();setTimeout(()=>{if(Q&&Q.exam)next()},180);return}
   // eerste fout: hint en nog een kans
   if(!ok&&Q.tries===0&&!Q.ff[Q.i]){
     Q.tries=1;sBad();buzz(30);
-    if(btn){btn.classList.add('no');btn.disabled=true}else{const i=$('#typeIn');i.classList.add('shake');i.select()}
-    $('#fbFrog').innerHTML=frog(p.c,52,'oei');fkAnim('#fbFrog',false);$('#fbT').textContent='Kijk nog eens';$('#fbP').textContent='Hint: '+hintFor(it);$('#fb').className='fb on hint';
+    if(btn){btn.classList.add('no');btn.disabled=true}else if($('#typeIn')){const i=$('#typeIn');i.classList.add('shake');i.select()}
+    $('#fbFrog').innerHTML=frog(p.c,52,'oei',p.outfit||'');fkAnim('#fbFrog',false);$('#fbT').textContent='Kijk nog eens';$('#fbP').textContent='Hint: '+hintFor(it);$('#fb').className='fb on hint';
     return;
   }
   Q.locked=true;
   if(btn||!it.type)document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===it.a)x.classList.add('ok');else if(x===btn)x.classList.add('no');else x.classList.add('dim')});
-  else{const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
+  else if($('#typeIn')){const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
+  if(it.kind)$('#opts').querySelectorAll('button').forEach(b=>b.disabled=true);
   const firstOk=Q.res[Q.i];
   if(ok){sGood();buzz(15)}else{sBad();buzz([30,40,30])}
-  $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei');fkAnim('#fbFrog',ok);
+  $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
   $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt!'):'Bijna! Zo zit het:';
   $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
   if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan!';
@@ -380,12 +606,13 @@ function answer(ok,given,btn){
   $('#nextBtn').focus({preventScroll:true});
   const idx=Q.i;if(ok&&firstOk&&Q.fast<3)setTimeout(()=>{if(Q&&Q.locked&&Q.i===idx)next()},1100);
 }
-function next(){sTap();if(Q.i<Q.items.length-1){Q.i++;renderQ()}else finish()}
+function next(){sTap();if(Q.i<Q.items.length-1){Q.i++;const it=Q.items[Q.i];renderQ();if(it.voordoen&&!it.vdShown){it.vdShown=true;openVoordoen(it.voordoen,()=>{})}}else finish()}
 $('#nextBtn').onclick=next;
 $('#uitlegBtn').onclick=()=>{const it=Q&&Q.items[Q.i];if(it)openUitleg(it.skill,true)};
 $('#speakBtn').onclick=()=>{sTap();speak()};
 $('#qClose').onclick=()=>{sTap();if(Q&&Q.exam&&!Q.confirmStop){Q.confirmStop=true;toast('Tik nog een keer om de proeftoets te stoppen.');return}clearInterval(timerH);Q=null;show('home')};
 function finish(){
+  {const mb=$('#miniBtn');if(mb)mb.style.display=(Q&&(Q.exam||Q.sub==='instap'))?'none':''}
   clearInterval(timerH);$('#timer').style.display='none';
   const p=P();const tot=Q.items.length;
   const n=Q.res.filter((r,i)=>r&&!(Q.ff&&Q.ff[i])).length;
@@ -402,7 +629,7 @@ function finish(){
   }
   if(Q.sub==='tafels'&&!tafelWeak(p).length&&!p.diploma){p.diploma=Date.now();setTimeout(()=>openDiploma(p),900)}
   save();
-  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei');fkAnim('#resFrog',pct>=.4,350);
+  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei',p.outfit||'');fkAnim('#resFrog',pct>=.4,350);
   $('#resT').textContent=Q.exam?'Proeftoets klaar!':st===3?'Super sprong!':st===2?'Mooi gedaan!':st===1?'Goed geoefend!':'Knap dat je het probeert!';
   $('#resScore').textContent=n+' / '+tot;
   $('#resStars').innerHTML=[0,1,2].map(i=>`<span style="color:var(--line)">${star(i<st).replace('<svg ',`<svg style="animation-delay:${i*.18}s" `)}</span>`).join('');
@@ -436,7 +663,7 @@ $('#uxBody').addEventListener('click',e=>{const b=e.target.closest('.uxitem');if
 $('#uxX').onclick=()=>$('#uxModal').classList.remove('on');
 /* diploma */
 function openDiploma(p){
-  $('#diploma').innerHTML=`<div class="dip"><div class="dipb">${frog(p.c,110)}<div class="diph">Tafeldiploma</div><div>Dit diploma is voor</div><div class="dipn">${esc(p.name)}</div><div>omdat ${p.name.length>12?'je':'jij'} alle tafels van 2 tot en met 10 goed kent.</div><div class="dipd">${new Date(p.diploma||Date.now()).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}</div><div class="dips">Toetskikker</div></div></div><div class="dipact"><button class="big sun" id="dipPrint">Printen</button><button class="ghost" id="dipClose">Sluiten</button></div>`;
+  $('#diploma').innerHTML=`<div class="dip"><div class="dipb">${frog(p.c,110,'blij',p.outfit||'')}<div class="diph">Tafeldiploma</div><div>Dit diploma is voor</div><div class="dipn">${esc(p.name)}</div><div>omdat ${p.name.length>12?'je':'jij'} alle tafels van 2 tot en met 10 goed kent.</div><div class="dipd">${new Date(p.diploma||Date.now()).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}</div><div class="dips">Toetskikker</div></div></div><div class="dipact"><button class="big sun" id="dipPrint">Printen</button><button class="ghost" id="dipClose">Sluiten</button></div>`;
   document.body.classList.add('show-diploma');
   $('#dipPrint').onclick=()=>window.print();$('#dipClose').onclick=()=>document.body.classList.remove('show-diploma');
   [0,1,2,3].forEach(i=>tone(523+i*130,.18,i*.15));
@@ -494,7 +721,7 @@ async function loadMe(role,name){
   if(ME.paid){S.settings.paid=true;save()}
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
-function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,planDays:k.plan_days,reward:k.reward,
+function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,toets:k.toets||null,toetsDatum:k.toets_datum||null,planDays:k.plan_days,reward:k.reward,
   log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.given||'',a:a.correct||''})),
   rounds:rnd.filter(r=>r.kid_id===k.id).map(r=>({t:Date.parse(r.t),sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}))}}
 async function loadKidsData(kids,days){
@@ -519,7 +746,7 @@ async function syncKid(p){
     const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
-    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
+    if(data){p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     save();if(a.length<400&&r.length<100)break}}
   finally{syncing.delete(p.id)}
 }
@@ -586,7 +813,7 @@ function alertsFor(p,s){
   const a=[];const last=s.last;
   if(!last||Date.now()-last>7*864e5)a.push(`${esc(p.name)} heeft ${last?'al meer dan een week':'nog'} niet geoefend.`);
   if(s.guess>=3)a.push(`${esc(p.name)} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.`);
-  const avg=(s.ready.rekenen+s.ready.taal+s.ready.lezen)/3;if(p.groep==8&&daysLeft()>0&&daysLeft()<=21&&avg<60)a.push(`De toets is over ${daysLeft()} dagen en de toetsklaar-meter staat nog laag. Elke dag een korte sprong helpt.`);
+  const avg=(s.ready.rekenen+s.ready.taal+s.ready.lezen)/3;if(p.groep==8&&daysLeft(p)>0&&daysLeft(p)<=21&&avg<60)a.push(`De toets is over ${daysLeft(p)} dagen en de toetsklaar-meter staat nog laag. Elke dag een korte sprong helpt.`);
   return a.length?`<div class="alerts">${a.map(x=>`<div class="alert">${x}</div>`).join('')}</div>`:'';
 }
 const refLevel=v=>v>=75?'2F/1S in zicht':v>=50?'Op weg naar 2F/1S':'Eerst 1F stevig maken';
@@ -612,13 +839,13 @@ function kidDetail(p,who){
   ${planPanel(p,s,who)}
   <div class="panel" style="margin-top:14px"><h3>Toetsklaar-meter</h3><p class="small" style="margin:-6px 0 10px">Schatting op basis van hoeveel goed is en hoeveel onderdelen al geoefend zijn. Geen echte toetsuitslag.</p>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div><div class="small" style="margin:-4px 0 6px">${refLevel(s.ready[k])}</div>`).join('')}<p class="small">1F is het basisniveau, 2F/1S het streefniveau aan het eind van groep 8.</p>${proefList(p)}</div>
   <div class="grid2">
-    <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?`<p class="small" style="margin:-6px 0 6px">Tik op een vaardigheid voor uitleg${who==='ouder'?' hoe je het thuis uitlegt':''}.</p>`+s.skills.map(x=>`<details class="skd"><summary class="row"><span>${esc(SKILLNAME[x.k]||x.k)}</span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></summary>${UITLEG[x.k]?`<div class="skx"><p><b>${who==='ouder'?'Zo leg je het uit':'Kern'}:</b> ${esc(UITLEG[x.k].ouder)}</p><ol>${UITLEG[x.k].stappen.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}</details>`).join(''):'<div class="empty">Nog geen gegevens</div>'}</div>
+    <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?`<p class="small" style="margin:-6px 0 6px">Tik op een vaardigheid voor uitleg${who==='ouder'?' hoe je het thuis uitlegt':''}.</p>`+s.skills.map(x=>`<details class="skd"><summary class="row"><span>${esc(SKILLNAME[x.k]||x.k)} <small class="lvpill">niveau ${lvFromPct(x.p)}</small></span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></summary>${UITLEG[x.k]?`<div class="skx"><p><b>${who==='ouder'?'Zo leg je het uit':'Kern'}:</b> ${esc(UITLEG[x.k].ouder)}</p><ol>${UITLEG[x.k].stappen.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}</details>`).join(''):'<div class="empty">Nog geen gegevens</div>'}</div>
     <div class="panel"><h3>Wat ${nm} deed</h3>${(p.log||[]).length?`<ul class="log">${p.log.slice(-40).reverse().map(x=>`<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${ago(x.t)}</small></li>`).join('')}</ul>`:'<div class="empty">Nog niets gedaan</div>'}</div>
   </div>`;
 }
 function proefList(p){const r=(p.rounds||[]).filter(x=>x.sub==='proef').slice(-5).reverse();if(!r.length)return '';return `<h3 style="margin-top:14px">Proeftoetsen</h3><ul class="plan">${r.map(x=>`<li>${new Date(x.t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}: <b class="num">${Math.round(x.n/x.tot*100)}%</b> goed (${x.n} van ${x.tot})</li>`).join('')}</ul>`}
 function planPanel(p,s,who){
-  const goal=p.weekGoal||60,pct=Math.min(100,Math.round(s.mins/goal*100));const dl=daysLeft();
+  const goal=p.weekGoal||60,pct=Math.min(100,Math.round(s.mins/goal*100));const dl=daysLeft(p);
   const focus=s.skills.filter(x=>x.n>=3&&x.p<75).slice(0,3).map(x=>SKILLNAME[x.k]||x.k);
   const untried=[...Object.keys(GEN),'werkwoorden','spelling','leestekens','woordenschat','grammatica'].filter(k=>!(p.log||[]).some(x=>x.skill===k)).slice(0,2).map(k=>SKILLNAME[k]||k);
   const R=34,C=2*Math.PI*R;
@@ -664,6 +891,9 @@ async function renderOuder(B,my){
        <label class="srow">Weekdoel <select id="kGoal">${[30,45,60,90,120,180].map(n=>`<option value="${n}" ${n==(p.weekGoal||60)?'selected':''}>${n} min</option>`).join('')}</select></label>
        <label class="srow">Vragen voorlezen <input type="checkbox" id="kRead" ${p.voorlezen?'checked':''}></label>
        <div class="srow" style="flex-wrap:wrap"><span>Oefendagen</span><span class="days" id="kDays">${['ma','di','wo','do','vr','za','zo'].map((d,i)=>`<button type="button" aria-pressed="${(p.planDays||[1,2,3,4,5]).includes(i+1)}" data-d="${i+1}">${d}</button>`).join('')}</span></div>
+       <label class="srow" style="flex-wrap:wrap">Welke toets maakt de school? <select id="kToets"><option value="">Weet ik nog niet</option>${Object.entries(TOETSEN).map(([k,v])=>`<option value="${k}" ${p.toets===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
+       <label class="srow" style="flex-wrap:wrap">Datum van de toets <input class="fld" type="date" id="kDatum" min="2026-12-01" max="2032-12-31" value="${esc(p.toetsDatum||'')}" style="max-width:180px"></label>
+       <div class="small" style="margin:-4px 0 8px">De proeftoets en het aftellen passen zich hierop aan. De datum hoor je van school.</div>
        <label class="srow" style="flex-wrap:wrap">Beloning bij weekdoel <input class="fld" id="kReward" maxlength="60" placeholder="Bijv. samen pannenkoeken bakken" value="${esc(p.reward||'')}" style="flex:1;min-width:180px"></label></div>
    </div>`;
   B.innerHTML=`${online?'':banner()}<div class="kidsel">${list.map(k=>`<button aria-pressed="${k.id===aKid}" data-k="${esc(k.id)}">${frog(k.c,32)}${esc(k.name)}${!k.remote&&online?' <small class="dev">dit apparaat</small>':''}</button>`).join('')}</div>${acts}${kidDetail(p,'ouder')}${shopPanel()}${printPanel()}${reviewPanel()}`;
@@ -673,7 +903,7 @@ async function renderOuder(B,my){
   const pb=$('#pairBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;const {data,error}=await sb.rpc('sprong_make_pair_code',{p_kid:p.remoteId});pb.disabled=false;if(error){toast(errText(error));return}$('#pairOut').innerHTML=`<div class="code-big num">${esc(data.slice(0,4))} ${esc(data.slice(4))}</div><div class="small">30 minuten geldig, 1 keer te gebruiken.</div>`};
   const jb=$('#joinBtn');if(jb)jb.onclick=async()=>{const c=$('#classCode').value.trim();if(c.length<6){toast('Een klascode heeft 6 tekens.');return}jb.disabled=true;const {data,error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:c});jb.disabled=false;if(error){toast(errText(error));return}toast(p.name+' zit nu in '+data.name+'.');RK=null;renderAdmin()};
   const saveKid=async patch=>{const {error}=await sb.from('sprong_kids').update(patch).eq('id',p.remoteId);if(error){toast(errText(error));return}Object.assign(p,{maxRounds:patch.max_rounds??p.maxRounds,weekGoal:patch.week_goal_min??p.weekGoal,voorlezen:patch.voorlezen??p.voorlezen});toast('Opgeslagen.')};
-  const km=$('#kMax');if(km){$('#kDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const days=[...$('#kDays').querySelectorAll('[aria-pressed=true]')].map(x=>+x.dataset.d);p.planDays=days;saveKid({plan_days:days})};$('#kReward').onchange=e=>{p.reward=e.target.value.trim();saveKid({reward:p.reward||null})};km.onchange=e=>saveKid({max_rounds:+e.target.value});$('#kGoal').onchange=e=>saveKid({week_goal_min:+e.target.value});$('#kRead').onchange=e=>saveKid({voorlezen:e.target.checked})}
+  const km=$('#kMax');if(km){$('#kDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const days=[...$('#kDays').querySelectorAll('[aria-pressed=true]')].map(x=>+x.dataset.d);p.planDays=days;saveKid({plan_days:days})};$('#kReward').onchange=e=>{p.reward=e.target.value.trim();saveKid({reward:p.reward||null})};$('#kToets').onchange=e=>{p.toets=e.target.value||null;saveKid({toets:p.toets})};$('#kDatum').onchange=e=>{p.toetsDatum=e.target.value||null;saveKid({toets_datum:p.toetsDatum})};km.onchange=e=>saveKid({max_rounds:+e.target.value});$('#kGoal').onchange=e=>saveKid({week_goal_min:+e.target.value});$('#kRead').onchange=e=>saveKid({voorlezen:e.target.checked})}
   const lv=$('#leaveBtn');if(lv)lv.onclick=async()=>{const {error}=await sb.rpc('sprong_join_class',{p_kid:p.remoteId,p_code:''});if(error){toast(errText(error));return}RK=null;renderAdmin()};
 }
 function banner(){return sb?`<div class="panel acts"><div><b>Kijk mee op je eigen telefoon</b><div class="small">Maak een gratis ouder-account en koppel je kind. Je ziet dan overal wat je kind oefent.</div></div><button class="btn2 dark" data-tab="account">Account maken</button></div>`:''}
@@ -692,7 +922,7 @@ async function renderLeraar(B,my){
   B.querySelector('.kidsel').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){aClass=b.dataset.c;aStudent=null;renderAdmin()}};
   $('#newClassBtn').onclick=async()=>{const n=$('#newClass').value.trim();if(!n){toast('Geef de klas een naam.');return}const {data,error}=await sb.rpc('sprong_create_class',{p_name:n});if(error){toast(errText(error));return}aClass=data.id;RC=null;renderAdmin()};
   const cc=$('#copyCode');if(cc)cc.onclick=async()=>{const txt=`Beste ouders, onze klas oefent voor de doorstroomtoets met Toetskikker (reclamevrij, toetskikker.nl). Wilt u dat ik de oefenresultaten van uw kind kan zien? Log in op toetskikker.nl, kies uw kind en vul bij Klas deze code in: ${cl.code}. Ik zie alleen de bijnaam en de resultaten.`;try{await navigator.clipboard.writeText(txt);toast('Tekst gekopieerd.')}catch(e){toast('Kopiëren lukt niet. De code is '+cl.code)}};
-  B.querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{aStudent=tr.dataset.s;const p=rows.find(r=>r.id===aStudent);$('#student').innerHTML=`<h2 style="font-size:26px;margin:22px 0 8px">${frog(p.c,36)} ${esc(p.name)}</h2>`+kidDetail(p,'leraar');$('#student').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  B.querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{aStudent=tr.dataset.s;const p=rows.find(r=>r.id===aStudent);$('#student').innerHTML=`<h2 style="font-size:26px;margin:22px 0 8px">${frog(p.c,36,'blij',p.outfit||'')} ${esc(p.name)}</h2>`+kidDetail(p,'leraar');$('#student').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 function classTable(rows,demo){
   const R=rows.map(r=>({id:r.id,name:r.name,s:r.s||statsFor(r)}));
@@ -763,7 +993,7 @@ function renderInst(B){
     <div class="set"><div><b>Pincode wijzigen</b><div class="small">Je kiest bij de volgende keer openen een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
     <div class="set"><div><b>Back-up maken</b><div class="small">Kopieer alle voortgang van dit apparaat (JSON).</div></div><button class="btn2" id="sCopy">Kopieer</button></div>
     <div class="set" style="flex-wrap:wrap"><div><b>Back-up terugzetten</b><div class="small">Plak hier een back-up.</div></div><textarea id="sRest" rows="2" class="fld" style="font-size:14px"></textarea><button class="btn2" id="sRestBtn">Terugzetten</button></div>
-    ${S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,36)}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan een account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Van dit apparaat halen</button></div>`).join('')}
+    ${S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,36,'blij',p.outfit||'')}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan een account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Van dit apparaat halen</button></div>`).join('')}
     <p class="small" style="margin-top:16px">Privacy: zonder account blijft alles op dit apparaat. Met account staat de oefendata versleuteld opgeslagen bij Supabase in de EU (Ierland). Geen reclame, geen tracking, geen verkoop van gegevens. <a href="../privacy.html">Lees meer</a>.</p>
   </div>`;
   $('#sMax').onchange=e=>{S.settings.maxRounds=+e.target.value;save()};
@@ -788,7 +1018,7 @@ $('#pairGo').onclick=async e=>{
   if(error||data.error){$('#pairErr').textContent=data&&data.error==='too_many_attempts'?'Te vaak geprobeerd. Wacht een kwartier.':errText(error||{message:data.error});return}
   const m=data.meta;S.profiles=S.profiles.filter(p=>p.remoteId!==data.id);
   const log=(data.answers||[]).map(a=>({...a,t:+a.t}));const rounds=(data.rounds||[]).map(r=>({...r,t:+r.t}));
-  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,owned:m.owned||[],planDays:m.plan_days,reward:m.reward,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
+  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,toets:m.toets||null,toetsDatum:m.toets_datum||null,owned:m.owned||[],planDays:m.plan_days,reward:m.reward,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
   S.profiles.push(p);save();$('#pairModal').classList.remove('on');sGood();cur=p.id;show('home');toast('Gekoppeld! Hoi '+p.name+'.');
 };
 $('#pairIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pairGo').click()});

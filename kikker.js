@@ -6,11 +6,20 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const g = () => W.gsap;
 
-  function svg(c = '#2E9E5B', s = 90, mood = 'blij') {
+  const ACC = {
+    pet: '<path d="M30 22c4-14 36-14 40 0z" fill="#F2613F"/><path d="M66 21c8 0 14 1 16 4H64z" fill="#C94A2C"/><circle cx="50" cy="10" r="3" fill="#C94A2C"/>',
+    bril: '<g><circle cx="31" cy="34" r="11" fill="#11303A" opacity=".88"/><circle cx="69" cy="34" r="11" fill="#11303A" opacity=".88"/><path d="M42 33h16" stroke="#11303A" stroke-width="3"/><path d="M25 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M63 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>',
+    strik: '<path d="M50 84l-14-7v14zM50 84l14-7v14z" fill="#E8559A"/><circle cx="50" cy="84" r="4" fill="#C23C7C"/>',
+    koptel: '<path d="M18 36a32 30 0 0 1 64 0" stroke="#2B7DE9" stroke-width="6" fill="none"/><rect x="11" y="32" width="12" height="18" rx="5" fill="#2B7DE9"/><rect x="77" y="32" width="12" height="18" rx="5" fill="#2B7DE9"/>',
+    kroon: '<path d="M32 22l4-16 8 9 6-11 6 11 8-9 4 16z" fill="#FFC531" stroke="#D99A00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.5" fill="#F2613F"/>',
+    cape: ''
+  };
+  function svg(c = '#2E9E5B', s = 90, mood = 'blij', acc = '') {
+    const cape = acc === 'cape' ? '<path d="M22 50c-8 20-6 38 4 46h48c10-8 12-26 4-46z" fill="#F2613F"/>' : '';
     const mouth = mood === 'oei'
       ? '<path class="fk-mouth" d="M40 66q10-6 20 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
       : '<path class="fk-mouth" d="M36 62q14 12 28 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><g class="fk-all"><ellipse cx="50" cy="62" rx="38" ry="28" fill="${c}"/><ellipse cx="50" cy="70" rx="24" ry="14" fill="#fff" opacity=".28"/><circle cx="31" cy="34" r="15" fill="${c}"/><circle cx="69" cy="34" r="15" fill="${c}"/><circle cx="31" cy="33" r="9" fill="#fff"/><circle cx="69" cy="33" r="9" fill="#fff"/><g class="fk-pup"><circle cx="32" cy="34" r="4.5" fill="#11303A"/><circle cx="70" cy="34" r="4.5" fill="#11303A"/><circle cx="33.5" cy="32" r="1.6" fill="#fff"/><circle cx="71.5" cy="32" r="1.6" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/><ellipse cx="69" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/></g><circle cx="24" cy="58" r="4" fill="#FF8A8A" opacity=".55"/><circle cx="76" cy="58" r="4" fill="#FF8A8A" opacity=".55"/>${mouth}</g></svg>`;
+    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><g class="fk-all">${cape}<ellipse cx="50" cy="62" rx="38" ry="28" fill="${c}"/><ellipse cx="50" cy="70" rx="24" ry="14" fill="#fff" opacity=".28"/><circle cx="31" cy="34" r="15" fill="${c}"/><circle cx="69" cy="34" r="15" fill="${c}"/><circle cx="31" cy="33" r="9" fill="#fff"/><circle cx="69" cy="33" r="9" fill="#fff"/><g class="fk-pup"><circle cx="32" cy="34" r="4.5" fill="#11303A"/><circle cx="70" cy="34" r="4.5" fill="#11303A"/><circle cx="33.5" cy="32" r="1.6" fill="#fff"/><circle cx="71.5" cy="32" r="1.6" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/><ellipse cx="69" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/></g><circle cx="24" cy="58" r="4" fill="#FF8A8A" opacity=".55"/><circle cx="76" cy="58" r="4" fill="#FF8A8A" opacity=".55"/>${mouth}${ACC[acc] || ''}</g></svg>`;
   }
 
   const next = new WeakMap();
