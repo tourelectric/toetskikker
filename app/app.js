@@ -614,7 +614,7 @@ function verhaalNext(p){const r=p.readStories||[];return VERHALEN.find(v=>!r.inc
 const REEKS_PRIJS={3:'ster',7:'zwem',14:'vlinder',30:'bloem'};
 function afterRound(p){
   const s=streakOf(p),firstToday=(p.rounds||[]).filter(r=>isToday(r.t)).length===1;p.unlocked=p.unlocked||[];p.celebrated=p.celebrated||[];
-  if(firstToday&&[3,7,14,30,50,100].includes(s)&&!p.celebrated.includes(s)){p.celebrated.push(s);const acc=REEKS_PRIJS[s]&&!p.unlocked.includes(REEKS_PRIJS[s])?REEKS_PRIJS[s]:'';if(acc)p.unlocked.push(acc);save();setTimeout(()=>cele(`${s} dagen op rij!`,acc?`Wat een reeks! Je kikker krijgt iets nieuws. Je vindt het ook in de kikkerkast.`:`Wat een reeks! Je krijgt <b>5 extra sterren</b>.`,acc),1600);if(!acc){p.bonus=(p.bonus||0)+5;save()}return}
+  if(firstToday&&[3,7,14,30,50,100].includes(s)&&!p.celebrated.includes(s)){p.celebrated.push(s);const acc=REEKS_PRIJS[s]&&!p.unlocked.includes(REEKS_PRIJS[s])?REEKS_PRIJS[s]:'';if(acc)p.unlocked.push(acc);save();setTimeout(()=>cele(`${s} dagen op rij!`,acc?`Wat een reeks! Je kikker krijgt iets nieuws. Je vindt het ook in je Kikkerhuis.`:`Wat een reeks! Je krijgt <b>5 extra sterren</b>.`,acc),1600);if(!acc){p.bonus=(p.bonus||0)+5;save()}return}
   const dn=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;
   if(dn>0&&dn%10===0&&!(p.chests||[]).includes(dn)){p.chests=[...(p.chests||[]),dn];const acc=CHEST.find(a=>!p.unlocked.includes(a));if(acc)p.unlocked.push(acc);else p.bonus=(p.bonus||0)+10;save();const ch=HOOFD[(dn/10-1)%HOOFD.length];setTimeout(()=>cele('Schatkist gevonden!',`Je hebt hoofdstuk "${esc(ch)}" uitgespeeld. ${acc?'In de kist zit iets nieuws voor je kikker.':'In de kist zitten <b>10 extra sterren</b>.'}`,acc),1600)}
 }
@@ -625,7 +625,7 @@ const HELP={
  route:['Je route over de vijver','Elk blad is een sprong. Na 10 sprongen is het hoofdstuk uit en vind je een schatkist met iets nieuws voor je kikker.'],
  reeks:['Dagen op rij','Oefen elke dag en je vlammetje groeit. Mis je een dag? Dan gebruikt je kikker een slaapblad en blijft je reeks staan.'],
  slaap:['Slaapblad','Elke week krijg je een slaapblad, je kunt er 2 bewaren. Oefen je een dag niet, dan doet je kikker een dutje en houd je je reeks.'],
- sterren:['Sterren en kikkerkast','Per sprong verdien je 1 tot 3 sterren. Tik hier om je kikker spullen te geven: hoedjes, brillen, vleugels en nieuwe kleuren.'],
+ sterren:['Sterren en Kikkerhuis','Per sprong verdien je 1 tot 3 sterren. Tik hier om spullen te kopen en te verzamelen in je verzamelalbum.'],
  opdrachten:['Opdrachten van vandaag','Elke dag 3 kleine opdrachten. Haal je ze alle 3, dan krijg je 3 extra sterren. Morgen staan er nieuwe klaar.'],
  uitdaging:['Weekuitdaging','Eén opdracht voor de hele week. Haal je hem, dan krijg je de badge Uitdager.'],
  badges:['Badges','Prijzen die je kunt verdienen. Grijs betekent: nog niet gehaald. Tik op een badge om te zien hoe je hem krijgt.'],
@@ -734,43 +734,87 @@ async function enablePush(p){try{const perm=await Notification.requestPermission
   const {data:ok}=await sb.rpc('sprong_push_subscribe',{p_key:p.key,p_sub:sub.toJSON()});if(ok){p.pushOn=true;save();toast('Top! Je krijgt een seintje op je oefendagen.');return true}}catch(e){toast('Meldingen aanzetten lukte niet op dit apparaat.')}return false}
 function pushCard(p){if(!sb||!p.key||!p.remind||p.pushOn||!canPush()||Notification.permission==='denied')return '';return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Je ouder wil je herinneren aan je sprong. Zet meldingen aan op dit apparaat.</span></div><button class="big" id="pushBtn" style="margin:0">Meldingen aanzetten</button></div>`}
 /* ---------- kikkerkast en minigame ---------- */
-// [sleutel, naam, sterren, maanden lid, vrijgespeeld via, vak]
-const KAST=[
- ['pet','Petje',10,0,'','hoofd'],['feest','Feesthoedje',35,0,'','hoofd'],['koptel','Koptelefoon',60,0,'','hoofd'],['konijn','Konijnenoren',75,0,'','hoofd'],['koks','Koksmuts',120,0,'','hoofd'],['cowboy','Cowboyhoed',140,0,'','hoofd'],['kroon','Kroon',150,0,'','hoofd'],['heks','Heksenhoed',180,0,'','hoofd'],['tiara','Tiara',220,0,'','hoofd'],['viking','Vikinghelm',260,0,'','hoofd'],['muts','Wintermuts',0,1,'','hoofd'],['hoed','Afstudeerhoed',0,0,'kist','hoofd'],['bloem','Bloem',0,0,'kist','hoofd'],['ster','Ster',0,0,'reeks','hoofd'],
- ['leesbril','Leesbril',15,0,'','ogen'],['bril','Zonnebril',25,0,'','ogen'],['hartjes','Hartjesbril',70,0,'','ogen'],['sterbril','Sterrenbril',95,0,'','ogen'],['ooglap','Piratenooglap',110,0,'','ogen'],['zwem','Zwembril',0,0,'reeks','ogen'],
- ['strik','Strik',40,0,'','nek'],['stropdas','Stropdas',50,0,'','nek'],['ketting','Gouden ketting',130,0,'','nek'],['vlinder','Vlinderdas',0,0,'reeks','nek'],['sjaal','Sjaal',0,3,'','nek'],['medaille','Ledenmedaille',0,6,'','nek'],
- ['pixelbril','Pixelbril',65,0,'','ogen'],['gamerset','Gamer-headset',85,0,'','hoofd'],['blokhoed','Blokkenhoed',100,0,'','hoofd'],['voetbal','Voetbal',40,0,'','extra'],['rugzak','Rugzak',45,0,'','extra'],['ballon','Ballon',55,0,'','extra'],['cape','Cape',90,0,'','extra'],['vleugels','Vleugels',300,0,'','extra'],['taart','Verjaardagstaart',0,0,'jarig','extra']];
+/* ---------- Kikkerhuis: verzamelalbum per thema, aankleden, shirt en kleur ---------- */
+// [sleutel, naam, vak, prijs in sterren, hoe te krijgen ('' = kopen), thema]
+const ITEMS=[
+ ['pet','Petje','hoofd',10,'','basis'],['leesbril','Leesbril','ogen',15,'','basis'],['bril','Zonnebril','ogen',25,'','basis'],['strik','Strik','nek',30,'','basis'],['rugzak','Rugzak','extra',35,'','basis'],['koks','Koksmuts','hoofd',60,'','basis'],
+ ['feest','Feesthoedje','hoofd',25,'','feest'],['ballon','Ballon','extra',30,'','feest'],['hartjes','Hartjesbril','ogen',45,'','feest'],['sterbril','Sterrenbril','ogen',60,'','feest'],['taart','Verjaardagstaart','extra',0,'jarig','feest'],
+ ['voetbal','Voetbal','extra',30,'','sport'],['koptel','Koptelefoon','hoofd',45,'','sport'],['zwem','Zwembril','ogen',0,'reeks','sport'],['oranjeshirt','Eigen shirt','shirt',50,'shirt','sport'],
+ ['pixelbril','Pixelbril','ogen',50,'','gamer'],['gamerset','Gamer-headset','hoofd',70,'','gamer'],['blokhoed','Blokkenhoed','hoofd',90,'','gamer'],
+ ['cowboy','Cowboyhoed','hoofd',80,'','avontuur'],['ooglap','Piratenooglap','ogen',70,'','avontuur'],['viking','Vikinghelm','hoofd',140,'','avontuur'],['cape','Cape','extra',90,'','avontuur'],['vleugels','Vleugels','extra',220,'','avontuur'],
+ ['stropdas','Stropdas','nek',40,'','chic'],['ketting','Gouden ketting','nek',100,'','chic'],['kroon','Kroon','hoofd',120,'','chic'],['tiara','Tiara','hoofd',150,'','chic'],['vlinder','Vlinderdas','nek',0,'reeks','chic'],
+ ['gewei','Rendiergewei','hoofd',20,'','winter'],['kerstsjaal','Kerstsjaal','nek',20,'','winter'],['oorwarmers','Oorwarmers','hoofd',30,'','winter'],['sneeuwbal','Sneeuwbal','extra',15,'','winter'],['muts','Wintermuts','hoofd',0,'leden:1','winter'],['sjaal','Sjaal','nek',0,'leden:3','winter'],
+ ['narrenkap','Narrenkap','hoofd',30,'','carnaval'],['clownsneus','Clownsneus','ogen',15,'','carnaval'],['verenmasker','Verenmasker','ogen',40,'','carnaval'],
+ ['konijn','Konijnenoren','hoofd',30,'','lente'],['paasei','Paasei','extra',15,'','lente'],['kuiken','Kuikentje','hoofd',35,'','lente'],['bloem','Bloem','hoofd',0,'kist','lente'],
+ ['oranjepruik','Oranje pruik','hoofd',25,'','koning'],['vlaggetje','Vlaggetje','extra',15,'','koning'],
+ ['zonnehoed','Zonnehoed','hoofd',25,'','zomer'],['zwemband','Zwemband','extra',20,'','zomer'],['ijsje','IJsje','extra',15,'','zomer'],
+ ['herfstblad','Herfstblad','hoofd',15,'','herfst'],['regenhoed','Regenhoed','hoofd',30,'','herfst'],['paraplu','Paraplu','extra',25,'','herfst'],
+ ['pompoen','Pompoenhoed','hoofd',25,'','halloween'],['heks','Heksenhoed','hoofd',40,'','halloween'],['vleermuis','Vleermuis','hoofd',30,'','halloween'],
+ ['hoed','Afstudeerhoed','hoofd',0,'kist','bijzonder'],['ster','Ster','hoofd',0,'reeks','bijzonder'],['medaille','Ledenmedaille','nek',0,'leden:6','bijzonder']];
+// [id, naam, kleur, van, tot (MM-DD) of null = altijd, korte uitleg]
+const THEMAS=[
+ ['winter','Winter','#7EC8FF','12-01','02-28','Alleen in de winter'],['carnaval','Carnaval','#E53935','01-25','02-20','Alleen rond carnaval'],['lente','Lente en Pasen','#FFB3CF','03-15','04-30','Alleen in de lente'],['koning','Koningsdag','#FF7A00','04-20','05-05','Alleen rond Koningsdag'],
+ ['zomer','Zomer','#FFC531','06-15','08-31','Alleen in de zomer'],['herfst','Herfst','#E8792B','09-22','11-30','Alleen in de herfst'],['halloween','Halloween','#7B5CE0','10-15','11-05','Alleen rond Halloween'],
+ ['basis','Basis','#2FC468',null,null,'Altijd te koop'],['feest','Feest','#E8559A',null,null,'Altijd te koop'],['sport','Sport','#17964A',null,null,'Altijd te koop'],['gamer','Gamer','#5B3FC4',null,null,'Altijd te koop'],['avontuur','Avontuur','#8A5A2B',null,null,'Altijd te koop'],['chic','Chic','#C7A400',null,null,'Altijd te koop'],['bijzonder','Bijzonder','#0B4A57',null,null,'Verdien je met reeksen, kisten en lidmaatschap']];
 const KLEUREN=[['#2FC468','Lichtgroen',20],['#FF8A5B','Mango',40],['#FF7AB8','Roze',60],['#00B5B8','Turquoise',80],['#8E5CE6','Paars',100],['#4A5A63','Nacht',140],['#C7A400','Goud',250]];
-const VAKKEN={seizoen:'Seizoen',hoofd:'Hoofd',ogen:'Ogen',nek:'Nek',extra:'Extra',shirt:'Shirt',kleur:'Kleur'};
-// seizoensspullen: gratis te halen in hun periode, daarna voor altijd van jou
-const SEIZOEN=[['gewei','Rendiergewei','hoofd','12-01','01-06','Kerst'],['kerstsjaal','Kerstsjaal','nek','12-01','01-06','Kerst'],['narrenkap','Narrenkap','hoofd','01-25','02-20','Carnaval'],['paasei','Paasei','extra','03-15','04-15','Pasen'],['oranjepruik','Oranje pruik','hoofd','04-20','05-05','Koningsdag'],['zonnehoed','Zonnehoed','hoofd','06-15','08-31','Zomer'],['zwemband','Zwemband','extra','06-15','08-31','Zomer'],['herfstblad','Herfstblad','hoofd','09-22','11-30','Herfst'],['pompoen','Pompoenhoed','hoofd','10-15','11-05','Halloween']];
 const MAANDEN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const md=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const seasonOpen=([,,,f,t])=>{const n=md(new Date());return f<=t?n>=f&&n<=t:n>=f||n<=t};
+const thOpen=th=>{if(!th||!th[3])return true;const n=md(new Date()),f=th[3],t=th[4];return f<=t?n>=f&&n<=t:n>=f||n<=t};
+const thOf=k=>THEMAS.find(t=>t[0]===((ITEMS.find(i=>i[0]===k)||[])[5]));
 const SHIRTKL=['E53935','FFFFFF','0E2A33','2B7DE9','FFC531','17964A','FF7A00','7B5CE0','8B1A1A','6EC6FF'];
-const slotOf=k=>k.startsWith('shirt_')?'shirt':((KAST.find(x=>x[0]===k)||[])[5]||(SEIZOEN.find(x=>x[0]===k)||[])[2]||'extra');
-let kastTab=null;
+const slotOf=k=>k.startsWith('shirt_')?'shirt':((ITEMS.find(x=>x[0]===k)||[])[2]||'extra');
 const outfitArr=p=>String(p.outfit||'').split('+').filter(Boolean);
-function openKast(){const p=P();const st=starsOf(p);const on=outfitArr(p);if(!kastTab)kastTab=SEIZOEN.some(it=>seasonOpen(it)&&!(p.unlocked||[]).includes(it[0]))?'seizoen':'hoofd';
-  const shirtNow=outfitArr(p).find(x=>x.startsWith('shirt_'))||'shirt_'+(p.shirtC||['E53935','FFFFFF']).join('_');
-  const items=kastTab==='seizoen'?SEIZOEN.map(it=>{const [k,n,,f,,lab]=it;const mine=(p.unlocked||[]).includes(k),open=seasonOpen(it),isOn=on.includes(k);return `<button class="kitem${isOn?' on':''} seiz${open&&!mine?' nu':''}" data-o="${k}" ${mine||open?'':'disabled'} aria-pressed="${isOn}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${mine?(isOn?'Aan · tik om af te doen':'Van jou · kies'):open?'Nu gratis! Tik om te pakken':`${lab} · terug in ${MAANDEN[+f.slice(0,2)-1]}`}</small></button>`}).join('')+`<button class="kitem seiz bday" data-bday="1">${frog(p.c,74,'blij','taart+feest')}<b>Verjaardag</b><small>${(p.unlocked||[]).includes('taart')?'Taart is van jou':'Ben je vandaag jarig? Tik hier'}</small></button>`
-   :kastTab==='shirt'?(()=>{const [,a1,a2]=shirtNow.split('_');const pick=(row,cur)=>`<div class="spick" data-row="${row}">${SHIRTKL.map(c=>`<button class="sw2${c===cur?' on':''}" data-c="${c}" style="background:#${c}" aria-label="Kleur ${c}"></button>`).join('')}</div>`;const has=st>=50;return `<div class="shirtbox"><div class="shirtprev">${frog(p.c,120,'blij',shirtNow)}</div><div><b>Maak je eigen shirt</b><p class="small" style="margin:4px 0 8px">Kies de kleuren van je favoriete club of land.</p><div class="small">Shirt</div>${pick(1,a1)}<div class="small">Midden en kraag</div>${pick(2,a2)}<button class="big sun" id="shirtGo" ${has?'':'disabled'} style="margin-top:10px">${outfitArr(p).includes(shirtNow)?'Shirt uittrekken':has?'Shirt aantrekken':'Vanaf 50 sterren'}</button></div></div>`})()
-   :kastTab==='kleur'?[['__base','Je eigen kleur',0],...KLEUREN].map(([k,n,c])=>{const col=k==='__base'?(p.baseC||p.c):k;const open=k==='__base'||st>=c;const isOn=p.c===col;return `<button class="kitem${isOn?' on':''}" data-col="${col}" ${open?'':'disabled'} aria-pressed="${isOn}">${frog(col,74,'blij',p.outfit||'')}<b>${n}</b><small>${open?(isOn?'Aan':'Kies'):`<span class="num">${c}</span> sterren`}</small></button>`}).join('')
-   :KAST.filter(x=>x[5]===kastTab).map(([k,n,c,mm,u])=>{const open=u?(p.unlocked||[]).includes(k):mm?(p.memberMonths||0)>=mm:st>=c;const isOn=on.includes(k);
-     return `<button class="kitem${isOn?' on':''}${mm?' leden':''}${u?' bijzonder':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${isOn}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(isOn?'Aan · tik om af te doen':'Kies'):u?(u==='reeks'?'Bij een lange reeks':u==='jarig'?'Op je verjaardag':'Uit een schatkist'):mm?`Na ${mm} ${mm===1?'maand':'maanden'} lid`:`Nog <span class="num">${c-st}</span> sterren`}</small>${!open&&!u&&!mm?`<i class="kbar"><i style="width:${Math.min(100,st/c*100)}%"></i></i>`:''}</button>`}).join('');
-  const nxt=KAST.filter(x=>!x[3]&&!x[4]&&x[2]>st).sort((x,y)=>x[2]-y[2])[0];
-  $('#kastBody').innerHTML=`<div class="kprev">${frog(p.c,120,'blij',p.outfit||'')}<div><p class="small" style="margin:0">Je hebt <b class="num">${st}</b> sterren. Spullen blijven van jou, je sterren raak je niet kwijt. Je kunt van elk vak één ding tegelijk dragen.</p>${nxt?`<p class="small" style="margin:6px 0 0"><b>Volgende:</b> ${esc(nxt[1])} bij <span class="num">${nxt[2]}</span> sterren</p>`:''}</div></div>
-   <div class="ktabs" role="tablist">${Object.entries(VAKKEN).map(([k,n])=>`<button role="tab" aria-selected="${k===kastTab}" data-tab="${k}">${n}</button>`).join('')}</div><div class="kast">${items}</div>`;
-  $('#kast').classList.add('on');
-  $('#kastBody').querySelectorAll('.ktabs button').forEach(b=>b.onclick=()=>{kastTab=b.dataset.tab;sTap();openKast()});
-  $('#kastBody').querySelectorAll('.spick .sw2').forEach(b=>b.onclick=()=>{const row=+b.closest('.spick').dataset.row;const [,a1,a2]=shirtNow.split('_');const nw=row===1?[b.dataset.c,a2]:[a1,b.dataset.c];p.shirtC=nw;let arr=outfitArr(p);if(arr.some(x=>x.startsWith('shirt_'))){arr=arr.filter(x=>!x.startsWith('shirt_'));arr.push('shirt_'+nw.join('_'));p.outfit=arr.join('+')}save();sTap();openKast();R.home()});
-  {const sg=$('#shirtGo');if(sg)sg.onclick=()=>{let arr=outfitArr(p);if(arr.includes(shirtNow))arr=arr.filter(x=>x!==shirtNow);else{arr=arr.filter(x=>slotOf(x)!=='shirt');arr.push(shirtNow)}p.outfit=arr.join('+');save();sGood();openKast();R.home()}}
-  $('#kastBody').querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{if(b.disabled)return;
-    if(b.dataset.bday){if((p.unlocked||[]).includes('taart')&&Date.now()-(p.bdayT||0)<300*864e5){toast('Je taart staat al in je kast. Fijne dag!');return}p.unlocked=[...new Set([...(p.unlocked||[]),'taart'])];p.bdayT=Date.now();save();$('#kast').classList.remove('on');cele('Hoera, gefeliciteerd!','Je kikker heeft een taart voor je gebakken. Je vindt hem in de kast bij Extra.','taart');return}
-    if(b.classList.contains('seiz')&&!(p.unlocked||[]).includes(b.dataset.o)){p.unlocked=[...(p.unlocked||[]),b.dataset.o];save();$('#kast').classList.remove('on');cele('Nieuw seizoensspulletje!','Dit hoort bij deze tijd van het jaar. Het blijft voor altijd van jou.',b.dataset.o);return}
-    if(b.dataset.col){if(!p.baseC)p.baseC=p.c;p.c=b.dataset.col}
-    else{const k=b.dataset.o,slot=slotOf(k);let arr=outfitArr(p);if(arr.includes(k))arr=arr.filter(x=>x!==k);else{arr=arr.filter(x=>slotOf(x)!==slot);arr.push(k)}p.outfit=arr.join('+')}
-    save();sGood();openKast();R.home();const f=$('#kastBody .kprev .fk');if(f&&window.Kikker)Kikker.hop(f)})}
+const balanceOf=p=>Math.max(0,starsOf(p)-(p.spent||0));
+function walletInit(p){if(p.walletV===1)return;const st=starsOf(p);const old=[...(p.unlocked||[])];
+  // wie al spullen had volgens het oude systeem, houdt die gratis
+  const OLDPRICE={pet:10,bril:25,strik:40,koptel:60,cape:90,kroon:150,feest:35,konijn:75,koks:120,cowboy:140,heks:180,tiara:220,viking:260,leesbril:15,hartjes:70,sterbril:95,ooglap:110,stropdas:50,ketting:130,rugzak:45,ballon:55,vleugels:300,pixelbril:65,gamerset:85,blokhoed:100,voetbal:40};
+  Object.entries(OLDPRICE).forEach(([k,c])=>{if(st>=c)old.push(k)});if(st>=50)old.push('oranjeshirt');
+  p.owned=[...new Set([...(p.owned||[]),...old])];p.spent=0;p.walletV=1;save()}
+function ownsItem(p,it){const [k,,,,how]=it;if((p.owned||[]).includes(k)||(p.unlocked||[]).includes(k))return true;if(how&&how.startsWith('leden:'))return(p.memberMonths||0)>=+how.split(':')[1];return false}
+function themeStats(p,th){const its=ITEMS.filter(i=>i[5]===th[0]);return{n:its.length,have:its.filter(i=>ownsItem(p,i)).length}}
+let kastView='album',kastTheme=null,kastSlot='hoofd';
+function itemCard(p,it){const [k,n,slot,price,how]=it;const th=thOf(k),mine=ownsItem(p,it),on=outfitArr(p).includes(k)||(k==='oranjeshirt'&&outfitArr(p).some(x=>x.startsWith('shirt_')));const bal=balanceOf(p);
+  let state,lbl;if(mine){state='mine';lbl=k==='oranjeshirt'?'Van jou · maak hem bij Shirt':on?'Aan · tik om af te doen':'Van jou · tik om aan te doen'}
+  else if(how==='kist'){state='lock';lbl='Zit in een schatkist'}else if(how==='reeks'){state='lock';lbl='Bij een lange reeks'}else if(how==='jarig'){state='bday';lbl='Op je verjaardag'}else if(how&&how.startsWith('leden')){state='lock';lbl=`Na ${how.split(':')[1]} maand${how.split(':')[1]==='1'?'':'en'} lid`}
+  else if(!thOpen(th)){state='season';lbl=`Te koop vanaf ${+th[3].slice(3)} ${MAANDEN[+th[3].slice(0,2)-1]}`}
+  else{state=bal>=price?'buy':'save';lbl=bal>=price?`Koop voor <b class="num">${price}</b>`:`Nog <b class="num">${price-bal}</b> sterren sparen`}
+  return `<button class="kitem st-${state}${on?' on':''}" data-o="${k}" data-state="${state}" aria-pressed="${on}">${state==='season'?`<span class="sil">${frog('#9AA8AE',74,'blij',k)}</span>`:frog(p.c,74,'blij',k==='oranjeshirt'?'shirt_FF7A00_FFFFFF':k)}<b>${n}</b><small>${lbl}</small>${state==='buy'?'<i class="kbuy">Kopen</i>':''}${state==='save'?`<i class="kbar"><i style="width:${Math.min(100,bal/price*100)}%"></i></i>`:''}</button>`}
+function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=outfitArr(p);
+  const shirtNow=on.find(x=>x.startsWith('shirt_'))||'shirt_'+(p.shirtC||['E53935','FFFFFF']).join('_');
+  let body='';
+  if(kastView==='album'&&!kastTheme){
+    const rank=th=>th[3]?(thOpen(th)?0:2):1;const cards=[...THEMAS].sort((a,b)=>rank(a)-rank(b)).map(th=>{const {n,have}=themeStats(p,th),open=thOpen(th),seas=!!th[3];const cover=ITEMS.find(i=>i[5]===th[0]);return `<button class="thcard${seas&&open?' nu':''}${have===n?' vol':''}" data-th="${th[0]}" style="--tc:${th[2]}"><span class="thf">${frog(seas&&!open&&!have?'#9AA8AE':p.c,64,'blij',cover[0]==='oranjeshirt'?'shirt_FF7A00_FFFFFF':cover[0])}</span><span class="tht"><b>${th[1]}</b><small>${seas?(open?'Nu te koop!':th[5]):th[5]}</small><i class="thbar"><i style="width:${have/n*100}%"></i></i><em class="num">${have} van ${n}</em></span>${have===n?'<span class="thdone">Compleet!</span>':''}</button>`}).join('');
+    body=`<p class="small kintro">Verzamel spullen per thema. Seizoensspullen koop je alleen in hun eigen tijd van het jaar. Wat je hebt, houd je voor altijd.</p><div class="thgrid">${cards}</div>`;
+  }else if(kastView==='album'){const th=THEMAS.find(t=>t[0]===kastTheme);const {n,have}=themeStats(p,th);
+    body=`<div class="thhead" style="--tc:${th[2]}"><button class="ghost thback" data-back="1">← Album</button><div><b>${th[1]}</b><small>${th[3]?(thOpen(th)?'Nu te koop! ':'')+th[5]+(th[3]?` (${+th[3].slice(3)} ${MAANDEN[+th[3].slice(0,2)-1]} tot ${+th[4].slice(3)} ${MAANDEN[+th[4].slice(0,2)-1]})`:''):th[5]}</small></div><em class="num">${have}/${n}</em></div>
+      <div class="kast">${ITEMS.filter(i=>i[5]===th[0]).map(i=>itemCard(p,i)).join('')}</div>${have===n?'<p class="small" style="text-align:center;margin-top:10px">Je hebt dit thema compleet! Je kreeg er 10 extra sterren voor.</p>':''}`;
+  }else if(kastView==='aan'){const mineIt=ITEMS.filter(i=>ownsItem(p,i)&&i[2]===kastSlot&&i[0]!=='oranjeshirt');
+    body=`<div class="ktabs sub">${[['hoofd','Hoofd'],['ogen','Ogen'],['nek','Nek'],['extra','Extra']].map(([k,n])=>`<button data-slot="${k}" aria-selected="${k===kastSlot}">${n}</button>`).join('')}</div><div class="kast">${mineIt.length?mineIt.map(i=>itemCard(p,i)).join(''):'<p class="small" style="grid-column:1/-1">Hier heb je nog niks. Kijk in het album wat je kunt kopen.</p>'}</div>`;
+  }else if(kastView==='shirt'){const [,a1,a2]=shirtNow.split('_');const has=ownsItem(p,ITEMS.find(i=>i[0]==='oranjeshirt'));const pick=(row,cur)=>`<div class="spick" data-row="${row}">${SHIRTKL.map(c=>`<button class="sw2${c===cur?' on':''}" data-c="${c}" style="background:#${c}" aria-label="Kleur"></button>`).join('')}</div>`;
+    body=`<div class="shirtbox"><div class="shirtprev">${frog(p.c,120,'blij',shirtNow)}</div><div><b>Maak je eigen shirt</b><p class="small" style="margin:4px 0 8px">Kies de kleuren van je favoriete club of land.</p><div class="small">Shirt</div>${pick(1,a1)}<div class="small">Midden en kraag</div>${pick(2,a2)}<button class="big sun" id="shirtGo" style="margin-top:10px" ${!has&&bal<50?'disabled':''}>${!has?(bal>=50?'Koop het shirt voor 50':'Spaar 50 sterren voor een shirt'):on.includes(shirtNow)?'Shirt uittrekken':'Shirt aantrekken'}</button></div></div>`;
+  }else{body=`<div class="kast">${[['__base','Je eigen kleur',0],...KLEUREN].map(([k,n,c])=>{const col=k==='__base'?(p.baseC||p.c):k;const mine=k==='__base'||(p.owned||[]).includes('kleur'+k);const isOn=p.c===col;return `<button class="kitem${isOn?' on':''} st-${mine?'mine':bal>=c?'buy':'save'}" data-col="${col}" data-price="${c}" data-mine="${mine?1:''}">${frog(col,74,'blij',p.outfit||'')}<b>${n}</b><small>${mine?(isOn?'Aan':'Van jou · kies'):bal>=c?`Koop voor <b class="num">${c}</b>`:`Nog <b class="num">${c-bal}</b> sterren`}</small></button>`}).join('')}</div>`}
+  $('#kastBody').innerHTML=`<div class="kprev">${frog(p.c,110,'blij',p.outfit||'')}<div><div class="kwallet"><span>${star()}</span><b class="num">${bal}</b> sterren te besteden</div><p class="small" style="margin:6px 0 0">Verdien sterren met sprongen, opdrachten en verhalen. Haal je een thema compleet, dan krijg je 10 sterren extra.</p></div></div>
+   <div class="ktabs" role="tablist">${[['album','Verzamelalbum'],['aan','Aankleden'],['shirt','Shirt'],['kleur','Kleur']].map(([k,n])=>`<button role="tab" data-view="${k}" aria-selected="${k===kastView}">${n}</button>`).join('')}</div>${body}`;
+  $('#kastT').textContent='Kikkerhuis';$('#kast').classList.add('on');
+  const B=$('#kastBody');
+  B.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{kastView=b.dataset.view;kastTheme=null;sTap();openKast()});
+  B.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{kastSlot=b.dataset.slot;sTap();openKast()});
+  B.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{kastTheme=b.dataset.th;sTap();openKast();B.scrollTop=0;$('#kast .box').scrollTop=0});
+  B.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{kastTheme=null;sTap();openKast()});
+  B.querySelectorAll('.spick .sw2').forEach(b=>b.onclick=()=>{const row=+b.closest('.spick').dataset.row;const [,a1,a2]=shirtNow.split('_');const nw=row===1?[b.dataset.c,a2]:[a1,b.dataset.c];p.shirtC=nw;let arr=outfitArr(p);if(arr.some(x=>x.startsWith('shirt_'))){arr=arr.filter(x=>!x.startsWith('shirt_'));arr.push('shirt_'+nw.join('_'));p.outfit=arr.join('+')}save();sTap();openKast();R.home()});
+  {const sg=$('#shirtGo');if(sg)sg.onclick=()=>{const it=ITEMS.find(i=>i[0]==='oranjeshirt');if(!ownsItem(p,it)){if(balanceOf(p)<50)return;p.spent=(p.spent||0)+50;p.owned=[...(p.owned||[]),'oranjeshirt'];SFX.munt()}let arr=outfitArr(p);if(arr.includes(shirtNow))arr=arr.filter(x=>x!==shirtNow);else{arr=arr.filter(x=>slotOf(x)!=='shirt');arr.push(shirtNow)}p.outfit=arr.join('+');save();sGood();openKast();R.home()}}
+  B.querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{
+    if(b.dataset.col){const c=+b.dataset.price;if(!b.dataset.mine){if(balanceOf(p)<c){toast('Nog even sparen!');return}p.spent=(p.spent||0)+c;p.owned=[...(p.owned||[]),'kleur'+b.dataset.col];SFX.munt()}if(!p.baseC)p.baseC=p.c;p.c=b.dataset.col;save();openKast();R.home();return}
+    const k=b.dataset.o,stt=b.dataset.state,it=ITEMS.find(i=>i[0]===k);
+    if(stt==='season'){toast('Dit spulletje is alleen te koop in zijn eigen seizoen. '+b.querySelector('small').textContent+'.');return}
+    if(stt==='lock'||stt==='save'){toast(b.querySelector('small').textContent.replace(/<[^>]+>/g,''));return}
+    if(stt==='bday'){if(Date.now()-(p.bdayT||0)<300*864e5&&(p.unlocked||[]).includes('taart')){toast('Fijne dag! Je taart staat al in je huis.');return}p.unlocked=[...new Set([...(p.unlocked||[]),'taart'])];p.bdayT=Date.now();save();$('#kast').classList.remove('on');cele('Hoera, gefeliciteerd!','Je kikker heeft een taart voor je gebakken.','taart');return}
+    if(stt==='buy'){p.spent=(p.spent||0)+it[3];p.owned=[...(p.owned||[]),k];save();SFX.munt();
+      const th=THEMAS.find(t=>t[0]===it[5]);const {n,have}=themeStats(p,th);p.thDone=p.thDone||[];
+      if(have===n&&!p.thDone.includes(th[0])){p.thDone.push(th[0]);p.bonus=(p.bonus||0)+10;save();$('#kast').classList.remove('on');cele(`Thema ${th[1]} compleet!`,'Je hebt alle spullen van dit thema verzameld. Je krijgt <b>10 extra sterren</b>.',k);return}
+      $('#kast').classList.remove('on');cele('Gekocht!',`${esc(it[1])} is nu van jou. Je vindt hem ook bij Aankleden.`,k);return}
+    if(k==='oranjeshirt'){kastView='shirt';openKast();return}
+    const slot=slotOf(k);let arr=outfitArr(p);if(arr.includes(k))arr=arr.filter(x=>x!==k);else{arr=arr.filter(x=>slotOf(x)!==slot);arr.push(k)}p.outfit=arr.join('+');save();sGood();openKast();R.home();const f=$('#kastBody .kprev .fk');if(f&&window.Kikker)Kikker.hop(f)})}
 $('#kastX').onclick=()=>$('#kast').classList.remove('on');
 // minigame: vliegjes vangen
 let MG=null;

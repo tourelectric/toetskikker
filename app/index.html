@@ -441,6 +441,21 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 .shirtbox{grid-column:1/-1;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;background:#F4F1E8;border-radius:20px;padding:14px}.shirtbox>div:last-child{flex:1;min-width:220px}
 .spick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sw2{width:30px;height:30px;border-radius:50%;border:2px solid #D9D2C2;cursor:pointer}.sw2.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #17964A}
 .ktabs button{padding:7px 12px}
+
+.kwallet{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;color:var(--ink);box-shadow:0 2px 0 var(--line)}.kwallet span svg{width:20px;height:20px;display:block}.kwallet b{font:800 20px "Baloo 2",Nunito,sans-serif;color:#B07800}
+.kintro{margin:0 0 12px}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.thcard{position:relative;display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid var(--line);border-left:8px solid var(--tc);border-radius:18px;padding:10px 12px;cursor:pointer;color:var(--ink);transition:transform .15s}.thcard:hover{transform:translateY(-2px)}
+.thcard.nu{background:#FFF8E1;border-color:#FFC531;border-left-color:var(--tc);animation:kpul 1.8s ease-in-out infinite}.thcard.vol{background:#E9F8EE}
+.thf{flex:none}.tht{flex:1;min-width:0}.tht b{display:block;font:800 17px/1.15 "Baloo 2",Nunito,sans-serif}.tht small{display:block;font-weight:700;color:var(--soft);font-size:12px}.thcard.nu .tht small{color:#B33A1E}
+.thbar{display:block;height:6px;border-radius:9px;background:#EEE9DD;margin:6px 0 2px;overflow:hidden}.thbar i{display:block;height:100%;background:var(--tc);border-radius:9px}.tht em{font-style:normal;font-weight:800;font-size:12px;color:var(--soft)}
+.thdone{position:absolute;top:-9px;right:10px;background:#17964A;color:#fff;font:800 11px Nunito,sans-serif;padding:3px 9px;border-radius:999px}
+.thhead{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--tc) 16%,#fff);border-radius:16px;padding:8px 12px;margin-bottom:12px}.thhead b{display:block;font:800 20px "Baloo 2",Nunito,sans-serif}.thhead small{color:var(--soft);font-weight:700}.thhead>div{flex:1}.thhead em{font-style:normal;font:800 20px "Baloo 2",Nunito,sans-serif}
+.thback{padding:6px 10px}
+.kitem.st-buy{border-color:#FFC531;background:#FFFCF0}.kitem .kbuy{display:block;margin:6px auto 0;width:max-content;font-style:normal;background:#FFC531;color:#3A2A00;font:800 13px "Baloo 2",Nunito,sans-serif;padding:4px 12px;border-radius:999px;box-shadow:0 2px 0 #C99300}
+.kitem.st-season,.kitem.st-lock,.kitem.st-save{opacity:.85}.kitem.st-season .sil svg{filter:grayscale(1) brightness(1.1);opacity:.55}
+.kitem.st-mine{background:#fff}.kitem.on{background:#E9F8EE}
+.ktabs.sub{position:static;padding:0;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -490,7 +505,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
       <div class="hi"><h2 id="hiName"></h2><div class="sub" id="hiSub"></div></div>
       <span class="sp"></span>
       <button class="chip num streak" id="streakChip" data-help="reeks"></button>
-      <button class="chip num" id="starChip" aria-label="Sterren en kikkerkast"></button>
+      <button class="chip num" id="starChip" aria-label="Sterren en Kikkerhuis"></button>
       <button class="icon-btn" id="soundBtn" aria-label="Geluid aan of uit"></button>
     </div></div>
     <div class="wrap wide hlay">
@@ -559,7 +574,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
     <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="pairCancel">Annuleren</button>
   </div>
 </div>
-<div class="modal" id="kast" role="dialog" aria-modal="true" aria-labelledby="kastT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h3 id="kastT" style="margin:0;flex:1">Kikkerkast</h3><button class="icon-btn dark" id="kastX" aria-label="Sluiten">&times;</button></div><div id="kastBody"></div></div></div>
+<div class="modal" id="kast" role="dialog" aria-modal="true" aria-labelledby="kastT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h3 id="kastT" style="margin:0;flex:1">Kikkerhuis</h3><button class="icon-btn dark" id="kastX" aria-label="Sluiten">&times;</button></div><div id="kastBody"></div></div></div>
 <div class="modal" id="mini" role="dialog" aria-modal="true" aria-labelledby="miniT"><div class="box minibox"><div class="minitop"><h3 id="miniT" style="margin:0">Vang de vliegjes</h3><span class="mstat">Gevangen <b class="num" id="miniScore">0</b></span><span class="mstat">Tijd <b class="num" id="miniTime">20</b></span><button class="icon-btn dark" id="miniX" aria-label="Stoppen">&times;</button></div><div class="minifield" id="miniField"></div><div class="miniend" id="miniEnd" hidden><b id="miniEndT"></b><p id="miniEndP"></p><button class="big" id="miniDone">Klaar</button></div></div></div>
 <div class="modal" id="voordoen" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box" id="vdBody"></div></div>
 <div class="modal" id="proefModal" role="dialog" aria-modal="true" aria-labelledby="prT"><div class="box"><h3 id="prT">Proeftoets</h3><p id="proefTxt">36 vragen in 45 minuten, net als de echte doorstroomtoets. Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.</p><button class="big" id="proefGo">Ik ben er klaar voor</button><button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="proefCancel">Later</button></div></div>
