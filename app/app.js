@@ -447,7 +447,7 @@ function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggl
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;sTap();const v=g.dataset.go;if(v==='gate')return openGate();show(v)});
 const P=()=>S.profiles.find(p=>p.id===cur);
 const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).length;
-const starsOf=p=>(p.rounds||[]).reduce((a,r)=>a+(r.stars||0),0);
+const starsOf=p=>(p.rounds||[]).reduce((a,r)=>a+(r.stars||0),0)+(p.bonus||0);
 const toetsDate=p=>p&&p.toetsDatum?new Date(p.toetsDatum+'T09:00:00'):TOETS;
 const daysLeft=p=>Math.max(0,Math.ceil((toetsDate(p||(typeof P==='function'?P():null))-new Date())/864e5));
 const TOETSEN={cito:{n:'Leerling in beeld (Cito)',r:16,t:12,lang:1,kort:3,min:45},iep:{n:'IEP-doorstroomtoets',r:14,t:10,lang:2,kort:0,min:45},route8:{n:'Route 8',r:16,t:10,lang:1,kort:2,min:40,adapt:true},dia:{n:'Dia-doorstroomtoets',r:14,t:14,lang:1,kort:2,min:45},amn:{n:'AMN-doorstroomtoets',r:15,t:12,lang:1,kort:2,min:45},doe:{n:'DOE-toets',r:16,t:12,lang:1,kort:3,min:45}};
@@ -460,6 +460,7 @@ const R={
  },
  home(){
   const p=P();if(!p)return show('welkom');
+  freezeTick(p);
   $('#hiName').textContent='Hoi '+p.name+'!';
   const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
   $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
@@ -470,7 +471,8 @@ const R={
   const st3=n=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="${i<n?'#FFC531':'#E5E0D4'}"/></svg>`).join('');
   $('#subjects').innerHTML=['rekenen','taal','lezen'].map(s=>`<button class="subj" data-sub="${s}">${ICON[s]}<b>${SUBNAME[s]}</b><span class="lv num">Level ${lvS(s)}</span><div class="meter" aria-label="${inLv(s)} van 25 naar het volgende level"><i style="width:${inLv(s)/25*100}%"></i></div><span class="stz" aria-label="${stS(s)} van 3 sterren">${st3(stS(s))}</span></button>`).join('');
   {const sk=streakOf(p);$('#streakChip').innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z" fill="#FF5A36"/><path d="M12 13c1 1 2 2 2 3.5a2 2 0 0 1-4 0c0-1 .8-2 2-3.5z" fill="#FFC531"/></svg>${sk}`;$('#streakChip').setAttribute('aria-label',sk+' dagen op rij')}
-  {const dn=(p.rounds||[]).length;$('#lvlTag').textContent=`Level ${Math.floor(dn/10)+1} · ${dn%10} van 10`}
+  {const ch=chapterOf(p);$('#lvlTag').innerHTML=`Hoofdstuk ${ch.lvl+1}<span class="lname">: ${esc(ch.name)}</span> · ${ch.pos} van 10`}
+  {const fl=frogLine(p);const hp2=$('#homePeek');if(hp2)hp2.dataset.kwaak=fl;const sy=$('#frogSay');if(sy){sy.textContent=fl;sy.classList.remove('show');clearTimeout(sy._t);sy._t=setTimeout(()=>sy.classList.add('show'),700);clearTimeout(sy._h);sy._h=setTimeout(()=>sy.classList.remove('show'),7500)}}
   const rt=roundsToday(p),mx=limitFor(p),done=rt>=mx;
   const first=!(p.log||[]).length&&!p.instapDone;
   $('#instapCard').style.display=first?'flex':'none';
@@ -482,6 +484,7 @@ const R={
   const tiles=[];
   if(p.groep<=7||(p.games||{}).verkeer!=null)tiles.push(`<button class="tile" data-act="verkeer"><span class="ti"><svg viewBox="0 0 48 48"><path d="M24 4l20 36H4z" fill="#D7261E"/><path d="M24 14l12 22H12z" fill="#fff"/><circle cx="24" cy="29" r="4" fill="#0E2A33"/></svg></span><b>Verkeersexamen</b><small>Borden en regels</small></button>`);
   tiles.push(`<button class="tile spel" data-act="spellen"><span class="ti"><svg viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="22" rx="11" fill="#FFC531"/><path d="M15 20v10M10 25h10" stroke="#0E2A33" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="22" r="2.6" fill="#FF5A36"/><circle cx="37" cy="28" r="2.6" fill="#17964A"/></svg></span><b>Spellen</b><small>Tafels, breuken, d/t</small></button>`);
+  {const v=verhaalNext(p);tiles.push(`<button class="tile verhaal" data-act="verhaal" data-id="${v.id}"><span class="ti"><svg viewBox="0 0 48 48"><path d="M6 10c6-2 12-2 18 2v28c-6-4-12-4-18-2z" fill="#7B5CE0"/><path d="M42 10c-6-2-12-2-18 2v28c6-4 12-4 18-2z" fill="#9C7DF0"/><path d="M11 18h8M11 24h8M29 18h8M29 24h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Verhalen</b><small>${esc(v.titel)}</small></button>`)}
   tiles.push(`<button class="tile" data-act="uitleg"><span class="ti">${ICON.uitleg}</span><b>Uitleg</b><small>Hoe werkt het?</small></button>`);
   {const th=themaNu();if(th){const open=hasPass(p);tiles.push(`<button class="tile thema" data-act="${open?'thema':'themaLock'}" style="--tc:${th.kleur}"><span class="ti"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${th.kleur}" opacity=".15"/><path d="M24 10l3.6 8.4 9 .8-6.8 6 2 8.8L24 29.4 16.2 34l2-8.8-6.8-6 9-.8z" fill="${th.kleur}"/></svg></span><b>${esc(th.naam)}</b><small>${open?'Maandthema':'Voor leden'}</small></button>`)}}
   if(hasPass(p))tiles.push(`<button class="tile" data-act="proef" ${proefToday?'disabled':''}><span class="ti">${ICON.proef}</span><b>Proeftoets</b><small>${proefToday?'Morgen weer':'Zoals de echte toets'}</small></button>`);
@@ -503,7 +506,7 @@ const R={
 
 /* ---------- reeks, weekuitdaging, badges ---------- */
 const dayOf=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
-function streakOf(p){const days=new Set((p.rounds||[]).map(r=>dayOf(r.t)));let n=0,d=dayOf(Date.now());if(!days.has(d))d-=864e5;while(days.has(d)){n++;d-=864e5}return n}
+function streakOf(p){const days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),fr=new Set(p.frozen||[]);let n=0,d=dayOf(Date.now());if(!days.has(d))d=dayOf(d-12*36e5);let g=0;while((days.has(d)||fr.has(d))&&g++<400){if(days.has(d))n++;d=dayOf(d-12*36e5)}return n}
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d}
 const CHAL=[
  {t:'Beantwoord 40 rekenvragen goed',f:l=>l.filter(x=>x.ok&&x.sub==='rekenen').length,n:40},
@@ -525,14 +528,95 @@ const BADGES=[
  ['pizza','Pizzabakker','Haal 8 bij Breukenpizza',p=>((p.games||{}).pizza||0)>=8,BIC('#E0A04A','<path d="M30 30V14a16 16 0 0 1 16 16z" fill="#FF5A36"/>')],
  ['regen','Spellingheld','Haal 15 bij Woordenregen',p=>((p.games||{}).regen||0)>=15,BIC('#7EC8FF','<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#1A6FB8">dt</text>')],
  ['uitdaging','Uitdager','Haal een weekuitdaging',p=>(p.chalDone||[]).length>=1,BIC('#E8559A','<path d="M30 20l3 7 7 .5-5.5 4.5 2 7L30 35l-6.5 4 2-7L20 27.5l7-.5z" fill="#E8559A"/>')]];
+/* ---------- motivatie: slaapblad, dagopdrachten, hoofdstukken, kisten, vieringen, verhalen, gezinsrace ---------- */
+const todayKey=()=>dayOf(Date.now());
+const isToday=t=>dayOf(t)===todayKey();
+function party(n=70){const G=window.gsap;if(!G||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#FFC531','#2FC468','#FF5A36','#7EC8FF','#E8559A','#fff'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.background=cs[i%cs.length];d.style.left=(40+Math.random()*20)+'vw';document.body.appendChild(d);G.fromTo(d,{y:'60vh',x:0,rotate:0,opacity:1},{y:-80-Math.random()*300,x:(Math.random()-.5)*700,rotate:Math.random()*720,duration:.9+Math.random()*.5,ease:'power2.out',onComplete:()=>G.to(d,{y:'+=520',opacity:0,duration:1.4,ease:'power1.in',onComplete:()=>d.remove()})})}}
+function cele(title,text,acc,btn){const p=P();let m=$('#cele');if(!m){m=document.createElement('div');m.id='cele';m.className='cele';document.body.appendChild(m)}
+  m.innerHTML=`<div class="celeb" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="celef">${frog(p.c,140,'blij',acc||p.outfit||'')}</div><h2>${esc(title)}</h2><p>${text}</p><div class="celeacts">${acc?`<button class="big sun" data-c="wear">Zet hem op!</button><button class="ghost" data-c="x">Later</button>`:`<button class="big sun" data-c="x">${esc(btn||'Top!')}</button>`}</div></div>`;
+  m.classList.add('on');party();SFX.level();const f=m.querySelector('.fk');if(f&&window.Kikker)setTimeout(()=>Kikker.hop(f),300);
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='wear'&&acc){p.outfit=acc;save()}m.classList.remove('on');if(document.querySelector('#v-home.on,#v-home.active'))R.home()}}
+// 1. slaapblad (reeksbevriezer): 1 per week, maximaal 2. Mis je een dag, dan slaapt je kikker en blijft je reeks staan.
+function freezeTick(p){
+  const wk=Math.floor(weekStart()/6048e5);if(p.frzWk!==wk){p.freezes=Math.min(2,(p.freezes==null?0:p.freezes)+1);p.frzWk=wk}
+  p.frozen=p.frozen||[];const days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),fr=new Set(p.frozen),t=todayKey();
+  if(!days.size)return;const last=Math.max(...[...days,...fr].filter(d=>d<t));if(!isFinite(last))return;
+  const gap=[];for(let d=last+864e5;d<t;d+=864e5){const dd=dayOf(d+3*36e5);if(!days.has(dd)&&!fr.has(dd))gap.push(dd)}
+  if(gap.length&&gap.length<=(p.freezes||0)){p.frozen=[...p.frozen,...gap].slice(-30);p.freezes-=gap.length;save();setTimeout(()=>toast(`Je kikker sliep ${gap.length===1?'een dag':gap.length+' dagen'} op een slaapblad. Je reeks blijft staan!`),800)}
+}
+// 3. hoofdstukken op de vijver
+const HOOFD=['De vijver','Het riet','De waterlelies','De beek','De waterval','Het eiland','De molen','De rivier','Het meer','De zee'];
+const CHEST=['hoed','bloem','vlinder','zwem','ster'];
+function chapterOf(p){const dn=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;const lvl=Math.floor(dn/10);return{lvl,pos:dn%10,name:HOOFD[lvl%HOOFD.length]}}
+// 4. dagopdrachten
+const QUESTS=[
+ {t:'Maak 1 sprong',f:p=>(p.rounds||[]).filter(r=>isToday(r.t)).length,n:1},
+ {t:'Beantwoord 10 vragen goed',f:p=>(p.log||[]).filter(x=>x.ok&&isToday(x.t)).length,n:10},
+ {t:'5 goed op rij',f:p=>{let b=0,c=0;(p.log||[]).filter(x=>isToday(x.t)).forEach(x=>{c=x.ok?c+1:0;b=Math.max(b,c)});return b},n:5},
+ {t:'Oefen 2 verschillende vakken',f:p=>new Set((p.log||[]).filter(x=>isToday(x.t)&&['rekenen','taal','lezen'].includes(x.sub)).map(x=>x.sub)).size,n:2},
+ {t:'Haal 3 sterren in een sprong',f:p=>(p.rounds||[]).some(r=>isToday(r.t)&&r.stars>=3)?1:0,n:1},
+ {t:'Oefen 8 minuten',f:p=>Math.floor((p.log||[]).filter(x=>isToday(x.t)).reduce((a,x)=>a+(x.ms||0),0)/60000),n:8},
+ {t:'Speel een spel',f:p=>p.gameDay&&isToday(p.gameDay)?1:0,n:1},
+ {t:'Lees een verhaal',f:p=>(p.rounds||[]).some(r=>isToday(r.t)&&r.sub==='verhaal')?1:0,n:1}];
+function questsOf(p){const d=new Date();const seed=d.getFullYear()*400+d.getMonth()*32+d.getDate();const idx=[0];let k=seed;while(idx.length<3){k=(k*9301+49297)%233280;const i=1+k%(QUESTS.length-1);if(!idx.includes(i))idx.push(i)}return idx.map(i=>({...QUESTS[i],v:Math.min(QUESTS[i].n,QUESTS[i].f(p))}))}
+function questCard(p){const q=questsOf(p),all=q.every(x=>x.v>=x.n);
+  if(all&&p.questDay!==todayKey()){p.questDay=todayKey();p.bonus=(p.bonus||0)+3;save();setTimeout(()=>cele('Alle opdrachten gehaald!','Je krijgt <b>3 extra sterren</b>. Morgen staan er nieuwe opdrachten klaar.'),700)}
+  return `<div class="pcard quests"><h4>Opdrachten van vandaag</h4>${q.map(x=>`<div class="qst${x.v>=x.n?' done':''}"><span class="qck" aria-hidden="true">${x.v>=x.n?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span class="qt">${esc(x.t)}</span><span class="qn num">${x.v}/${x.n}</span></div>`).join('')}<small>${all?'Allemaal gehaald! +3 sterren':'Haal ze alle 3 voor 3 extra sterren'}</small></div>`}
+// 7. gezinsrace (alleen kinderen op dit apparaat)
+function familyCard(){if(S.profiles.length<2)return '';const w=weekStart();const rows=S.profiles.map(k=>({k,n:(k.log||[]).filter(x=>x.ok&&x.t>=w).length})).sort((a,b)=>b.n-a.n);
+  return `<div class="pcard fam"><h4>Gezinsrace deze week</h4>${rows.map((r,i)=>`<div class="famr${r.k.id===cur?' me':''}"><b class="num">${i+1}</b>${frog(r.k.c,34,'blij',r.k.outfit||'')}<span>${esc(r.k.name)}</span><em class="num">${r.n} goed</em></div>`).join('')}<small>Elke maandag begint de race opnieuw.</small></div>`}
+// 5. de kikker praat (met een knipoog)
+function frogLine(p){const s=streakOf(p),h=new Date().getHours(),q=questsOf(p).filter(x=>x.v<x.n).length,rt=(p.rounds||[]).filter(r=>isToday(r.t)).length;
+  const L=[];if(!rt){L.push(h<12?'Goeiemorgen! Mijn blad is nog koud. Spring je mee?':h<18?'Kwaak! Ik zit hier al de hele middag te wachten.':'Nog even een sprong voor het slapen?');if(s>=2)L.push(`${s} dagen op rij! Laat ons niet in het water vallen.`)}
+  else{L.push(rt>=2?'Wat een sprongen vandaag. Mijn pootjes tintelen!':'Lekker gesprongen! Ik heb er een vlieg van gevangen.');if(q)L.push(`Nog ${q} ${q===1?'opdracht':'opdrachten'} en ik krijg extra sterren. Help je mee?`)}
+  if((p.freezes||0)>0&&s>=3)L.push(`Ik heb ${p.freezes} ${p.freezes===1?'slaapblad':'slaapbladen'}. Mis je een dag, dan doe ik een dutje.`);
+  return L[Math.floor(Math.random()*L.length)]}
+// 6. verhalen voor begrijpend lezen
+const VERHALEN=[
+ {id:'v1',titel:'Kiki en de verdwenen vlieg',tekst:['Kiki de kikker zat elke ochtend op hetzelfde blad. Daar kwam altijd om acht uur een dikke vlieg langs. Maar vandaag bleef het stil.','Kiki keek naar links en naar rechts. Toen zag ze dat de wind het blad naar de andere kant van de vijver had geblazen. Ze zat helemaal niet op haar vaste plek!','Snel sprong ze terug, van blad naar blad. Precies om acht uur zoemde de vlieg voorbij. Kiki lachte. "Niet de vlieg was verdwenen," dacht ze, "maar ik."'],
+  vragen:[{q:'Waarom kwam de vlieg niet langs?',o:['De vlieg was ziek','Kiki zat op een andere plek','Het was te laat','De vlieg was bang'],a:1,s:'conclusie',u:'Lees de tweede alinea: de wind had het blad weggeblazen.'},
+   {q:'Naar wie verwijst "ze" in "Toen zag ze dat de wind..."?',o:['De vlieg','De wind','Kiki','De vijver'],a:2,s:'verwijswoord',u:'Kijk welk dier in de zin ervoor iets doet.'},
+   {q:'Wat is de hoofdgedachte van dit verhaal?',o:['Vliegen zijn lekker','Kiki dacht dat de vlieg weg was, maar zij was zelf verplaatst','De wind is gevaarlijk','Kikkers kunnen goed springen'],a:1,s:'hoofdgedachte',u:'Waar gaat het hele verhaal over, niet één stukje?'},
+   {q:'Hoe voelde Kiki zich aan het eind?',o:['Boos','Bang','Vrolijk','Moe'],a:2,s:'woordbetekenis',u:'In de laatste alinea staat wat Kiki doet.'}]},
+ {id:'v2',titel:'De brug van riet',tekst:['In het riet woonden twee families: de kikkers aan de ene kant van de beek en de eenden aan de andere kant. Ze praatten bijna nooit met elkaar, want de beek was te breed om over te steken.','Op een dag stelde Bram, de jongste kikker, voor om samen een brug te bouwen. De eenden waren eerst niet enthousiast. "Wij kunnen toch gewoon zwemmen?" zeiden ze.','Maar toen de eendjes zagen dat de kleinste eendjes de stroming niet aankonden, hielpen ze mee. Na drie dagen stond er een stevige brug van riet. Sindsdien vieren de families elk jaar samen het bruggenfeest.'],
+  vragen:[{q:'Waarom praatten de families bijna nooit met elkaar?',o:['Ze hadden ruzie','De beek was te breed','Ze spraken een andere taal','Ze woonden ver weg'],a:1,s:'conclusie',u:'Het staat in de eerste alinea, na het woord "want".'},
+   {q:'Wat betekent "niet enthousiast" in dit verhaal?',o:['Heel blij','Niet zo zin in','Heel boos','Erg moe'],a:1,s:'woordbetekenis',u:'Lees wat de eenden daarna zeggen.'},
+   {q:'Waardoor gingen de eenden toch helpen?',o:['Bram gaf ze eten','De kleine eendjes konden de stroming niet aan','Het ging regenen','De kikkers dreigden'],a:1,s:'conclusie',u:'Kijk naar het begin van de laatste alinea.'},
+   {q:'Wat is het doel van deze tekst?',o:['Informeren over bruggen','Je overhalen om te zwemmen','Een verhaal vertellen dat leert dat samenwerken helpt','Uitleggen hoe riet groeit'],a:2,s:'tekstdoel',u:'Is dit een verhaal, een uitleg of reclame?'}]},
+ {id:'v3',titel:'Het geheim van de oude molen',tekst:['Achter de vijver stond een oude molen. De wieken draaiden al jaren niet meer. Iedereen zei dat er een spook woonde, omdat je er \'s nachts gekraak hoorde.','Saar de kikker geloofde dat niet. Op een avond nam ze een lampje mee en sloop naar binnen. Het gekraak werd harder. Haar hart bonsde in haar keel.','In de hoek vond ze geen spook, maar een uilenfamilie met drie jonge uilen. Het gekraak kwam van de oude vloer waarop ze heen en weer liepen. Saar vertelde het de volgende ochtend aan iedereen. Nu gaan de kikkers er overdag op bezoek.'],
+  vragen:[{q:'Waarom dachten de dieren dat er een spook woonde?',o:['Ze zagen een wit laken','Ze hoorden \'s nachts gekraak','De wieken draaiden vanzelf','Er brandde licht'],a:1,s:'conclusie',u:'In de eerste alinea staat de reden na "omdat".'},
+   {q:'Wat betekent "haar hart bonsde in haar keel"?',o:['Ze had keelpijn','Ze was erg zenuwachtig','Ze was heel blij','Ze moest hoesten'],a:1,s:'woordbetekenis',u:'Hoe voel je je als je ergens alleen in het donker naar binnen sluipt?'},
+   {q:'Is dit een feit of een mening: "Er woont een spook in de molen."?',o:['Een feit, het is waar','Een mening, het blijkt niet waar te zijn'],a:1,s:'feitmening',u:'Wat vond Saar uiteindelijk in de molen?'},
+   {q:'Wat gebeurde er eerst?',o:['Saar vond de uilen','Saar vertelde het aan iedereen','Saar sloop met een lampje naar binnen','De kikkers gingen op bezoek'],a:2,s:'volgorde',u:'Zet de gebeurtenissen op een rij.'}]}];
+function openVerhaal(id){const p=P();const v=VERHALEN.find(x=>x.id===id)||VERHALEN[0];let m=$('#story');if(!m){m=document.createElement('div');m.id='story';m.className='story';document.body.appendChild(m)}
+  let i=-1,ok=0,tries=0;const t0=Date.now();
+  const draw=()=>{if(i<0){m.innerHTML=`<div class="storyb"><button class="icon-btn sx" aria-label="Sluiten">×</button><div class="stag">Verhaal</div><h2>${esc(v.titel)}</h2><div class="stxt">${v.tekst.map(x=>`<p>${esc(x)}</p>`).join('')}</div><button class="big sun" data-s="go">Ik heb het gelezen</button></div>`}
+    else if(i<v.vragen.length){const q=v.vragen[i];m.innerHTML=`<div class="storyb"><button class="icon-btn sx" aria-label="Sluiten">×</button><div class="stag">Vraag ${i+1} van ${v.vragen.length}</div><h3>${esc(q.q)}</h3><div class="sopts">${q.o.map((o,k)=>`<button class="sopt" data-k="${k}">${esc(o)}</button>`).join('')}</div><details class="sback"><summary>Lees het verhaal nog eens</summary>${v.tekst.map(x=>`<p>${esc(x)}</p>`).join('')}</details><div class="sfb" id="sfb"></div></div>`}
+    else{const st=ok>=4?3:ok>=3?2:ok>=2?1:0;p.rounds.push({t:Date.now(),sub:'verhaal',n:ok,tot:v.vragen.length,stars:st,secs:Math.round((Date.now()-t0)/1000)});(p.readStories=p.readStories||[]).includes(v.id)||p.readStories.push(v.id);save();syncKid&&syncKid(p);
+      m.innerHTML=`<div class="storyb" style="text-align:center"><div class="celef">${frog(p.c,110,'blij',p.outfit||'')}</div><h2>${ok===v.vragen.length?'Alles goed!':'Verhaal uit!'}</h2><p class="num">${ok} van ${v.vragen.length} goed in één keer</p><div class="stars3">${[0,1,2].map(k=>star(k<st)).join('')}</div><button class="big sun" data-s="x">Terug naar de vijver</button></div>`;if(st>=2)party(40);SFX.level()}};
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('sx')||b.dataset.s==='x'){m.classList.remove('on');R.home();return}
+    if(b.dataset.s==='go'){i=0;tries=0;sTap();draw();return}
+    if(b.classList.contains('sopt')){const q=v.vragen[i],k=+b.dataset.k;if(k===q.a){b.classList.add('ok');if(!tries)ok++;p.log.push({t:Date.now(),sub:'lezen',skill:q.s,ok:!tries,ms:15000});sGood();m.querySelectorAll('.sopt').forEach(x=>x.disabled=true);$('#sfb').innerHTML='<b>Goed zo!</b>';setTimeout(()=>{i++;tries=0;draw()},900)}else{b.classList.add('no');b.disabled=true;tries++;sBad&&sBad();$('#sfb').innerHTML='<b>Kijk nog eens.</b> '+esc(q.u)}}};
+  draw();m.classList.add('on');window.TKStat&&TKStat.event('verhaal')}
+function verhaalNext(p){const r=p.readStories||[];return VERHALEN.find(v=>!r.includes(v.id))||VERHALEN[(r.length)%VERHALEN.length]}
+// 8. vieringen bij de reeks en kisten na een hoofdstuk (aanroepen na een sprong)
+const REEKS_PRIJS={3:'ster',7:'zwem',14:'vlinder',30:'bloem'};
+function afterRound(p){
+  const s=streakOf(p),firstToday=(p.rounds||[]).filter(r=>isToday(r.t)).length===1;p.unlocked=p.unlocked||[];p.celebrated=p.celebrated||[];
+  if(firstToday&&[3,7,14,30,50,100].includes(s)&&!p.celebrated.includes(s)){p.celebrated.push(s);const acc=REEKS_PRIJS[s]&&!p.unlocked.includes(REEKS_PRIJS[s])?REEKS_PRIJS[s]:'';if(acc)p.unlocked.push(acc);save();setTimeout(()=>cele(`${s} dagen op rij!`,acc?`Wat een reeks! Je kikker krijgt iets nieuws. Je vindt het ook in de kikkerkast.`:`Wat een reeks! Je krijgt <b>5 extra sterren</b>.`,acc),1600);if(!acc){p.bonus=(p.bonus||0)+5;save()}return}
+  const dn=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;
+  if(dn>0&&dn%10===0&&!(p.chests||[]).includes(dn)){p.chests=[...(p.chests||[]),dn];const acc=CHEST.find(a=>!p.unlocked.includes(a));if(acc)p.unlocked.push(acc);else p.bonus=(p.bonus||0)+10;save();const ch=HOOFD[(dn/10-1)%HOOFD.length];setTimeout(()=>cele('Schatkist gevonden!',`Je hebt hoofdstuk "${esc(ch)}" uitgespeeld. ${acc?'In de kist zit iets nieuws voor je kikker.':'In de kist zitten <b>10 extra sterren</b>.'}`,acc),1600)}
+}
+
 function progCard(p){
   const s=streakOf(p);if(s>(p.bestStreak||0))p.bestStreak=s;
   const ws=weekStart(),days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),today=dayOf(Date.now());
-  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;return`<span><i class="${days.has(d)?'on':''} ${d===today?'now':''}"></i>${n}</span>`}).join('');
+  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;return`<span><i class="${days.has(d)?'on':(p.frozen||[]).includes(d)?'frozen':''} ${d===today?'now':''}"></i>${n}</span>`}).join('');
   const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];setTimeout(()=>{toast('Weekuitdaging gehaald!');SFX.level()},600)}
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
   if(nw.length){p.badges=got;save();const b=BADGES.find(x=>x[0]===nw[0]);setTimeout(()=>{toast('Nieuwe badge: '+b[1]);SFX.level()},900)}
-  return`<div class="prog"><div class="pcard"><h4><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij</h4><div class="wdays">${wd}</div></div>
+  const fz=p.freezes||0;
+  return`<div class="prog">${questCard(p)}<div class="pcard"><h4><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij</h4><div class="wdays">${wd}</div><div class="frz" title="Mis je een dag, dan slaapt je kikker op een slaapblad en blijft je reeks staan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div></div>${familyCard()}
    <div class="pcard"><h4>Weekuitdaging</h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div>
    <div class="badges" role="list">${BADGES.map(b=>`<button class="bdg ${got.includes(b[0])?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(b[1])}${got.includes(b[0])?', gehaald':', nog niet gehaald'}">${b[4]}${esc(b[1])}</button>`).join('')}</div></div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
@@ -573,11 +657,11 @@ function animScene(){
   G.from('#profiles .prof',{y:24,opacity:0,duration:.45,stagger:.08,ease:'back.out(1.6)',clearProps:'all'});
 }
 function pathSVG(p){
-  const done=(p.rounds||[]).length;const lvl=Math.floor(done/10);const pos=done%10;
+  const done=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;const lvl=Math.floor(done/10);const pos=done%10;
   const pts=[];for(let i=0;i<10;i++){const row=i<5?0:1;const c=row?9-i:i;pts.push([90+c*145,row?205:95])}
   let s='';const d='M'+pts.map(q=>q.join(' ')).join(' L');
   s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
-  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#2FC468':'#2B6772'}"/>`;if(i===9)s+=`<text x="${x}" y="${y+54}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="22">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
+  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#2FC468':'#2B6772'}"/>`;if(i===9)s+=`<g class="chest" transform="translate(${x-22},${y-50})"><rect x="2" y="16" width="40" height="26" rx="5" fill="#B5722E"/><path d="M2 22c0-12 40-12 40 0v4H2z" fill="#D08A3E"/><rect x="2" y="24" width="40" height="5" fill="#FFC531"/><rect x="18" y="22" width="8" height="11" rx="2" fill="#FFC531" stroke="#B07800" stroke-width="1.5"/></g>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
   const [fx,fy]=pts[Math.min(pos,9)];
   s+=`<g transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
   return s;
@@ -611,9 +695,9 @@ async function enablePush(p){try{const perm=await Notification.requestPermission
   const {data:ok}=await sb.rpc('sprong_push_subscribe',{p_key:p.key,p_sub:sub.toJSON()});if(ok){p.pushOn=true;save();toast('Top! Je krijgt een seintje op je oefendagen.');return true}}catch(e){toast('Meldingen aanzetten lukte niet op dit apparaat.')}return false}
 function pushCard(p){if(!sb||!p.key||!p.remind||p.pushOn||!canPush()||Notification.permission==='denied')return '';return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Je ouder wil je herinneren aan je sprong. Zet meldingen aan op dit apparaat.</span></div><button class="big" id="pushBtn" style="margin:0">Meldingen aanzetten</button></div>`}
 /* ---------- kikkerkast en minigame ---------- */
-const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150],['muts','Wintermuts',0,1],['sjaal','Sjaal',0,3],['medaille','Ledenmedaille',0,6]];
+const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150],['muts','Wintermuts',0,1],['sjaal','Sjaal',0,3],['medaille','Ledenmedaille',0,6],['ster','Ster',0,0,'reeks'],['zwem','Zwembril',0,0,'reeks'],['vlinder','Vlinderdas',0,0,'reeks'],['bloem','Bloem',0,0,'kist'],['hoed','Afstudeerhoed',0,0,'kist']];
 function openKast(){const p=P();const st=starsOf(p);
-  $('#kastBody').innerHTML=`<p class="small" style="margin:0 0 12px">Je hebt <b class="num">${st}</b> sterren. Met sterren maak je nieuwe spullen voor je kikker vrij. De blauwe spullen krijg je als je ouder lid blijft.</p><div class="kast">${[['','Niks',0],...KAST].map(([k,n,c,mm])=>{const open=mm?(p.memberMonths||0)>=mm:st>=c;const on=(p.outfit||'')===k;return `<button class="kitem${on?' on':''}${mm?' leden':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${on}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(on?'Aan':'Kies'):mm?`Na ${mm} ${mm===1?'maand':'maanden'} lid`:`<span class="num">${c}</span> sterren`}</small></button>`}).join('')}</div>`;
+  $('#kastBody').innerHTML=`<p class="small" style="margin:0 0 12px">Je hebt <b class="num">${st}</b> sterren. Met sterren maak je nieuwe spullen voor je kikker vrij. De blauwe spullen krijg je als je ouder lid blijft.</p><div class="kast">${[['','Niks',0],...KAST].map(([k,n,c,mm,u])=>{const open=u?(p.unlocked||[]).includes(k):mm?(p.memberMonths||0)>=mm:st>=c;const on=(p.outfit||'')===k;return `<button class="kitem${on?' on':''}${mm?' leden':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${on}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(on?'Aan':'Kies'):u?(u==='reeks'?'Bij een lange reeks':'Uit een schatkist'):mm?`Na ${mm} ${mm===1?'maand':'maanden'} lid`:`<span class="num">${c}</span> sterren`}</small></button>`}).join('')}</div>`;
   $('#kast').classList.add('on');
   $('#kastBody').querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{if(b.disabled)return;p.outfit=b.dataset.o||'';save();sGood();openKast();R.home();const f=b.closest('.kast')&&$('#kastBody').querySelector(`.kitem[data-o="${p.outfit}"] .fk`);if(f&&window.Kikker)Kikker.hop(f)})}
 $('#kastX').onclick=()=>$('#kast').classList.remove('on');
@@ -635,7 +719,7 @@ function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').inne
 $('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#miniDone').onclick=closeMini;
 $('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
 
-$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='spellen'){window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verkeer'){window.TKStat&&TKStat.event('verkeer');return window.TKVerkeer&&TKVerkeer.open()}if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='verhaal')return openVerhaal(b.dataset.id);if(a==='spellen'){window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verkeer'){window.TKStat&&TKStat.event('verkeer');return window.TKVerkeer&&TKVerkeer.open()}if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -753,6 +837,7 @@ function finish(){
   const rt=roundsToday(p);
   $('#resP').textContent=Q.exam?'Bekijk hieronder waar je staat.':rt>=limitFor(p)?'Dat was je laatste sprong voor vandaag. Morgen kun je weer verder.':'Je kikker springt een blaadje verder.';
   st>=3?SFX.level():[0,1,2].slice(0,st).forEach(i=>setTimeout(SFX.munt,i*180));
+  if(!Q.exam&&Q.sub!=='instap'){const perfect=n===tot&&tot>=5;const mins=Math.max(1,Math.round((Date.now()-Q.t0)/60000));$('#resExtra').insertAdjacentHTML('afterbegin',`${perfect?'<div class="perfect">Perfecte sprong! Alles in één keer goed.</div>':''}<div class="rstats"><div><b class="num">${Math.round(pct*100)}%</b><span>goed</span></div><div><b class="num">${mins}</b><span>${mins===1?'minuut':'minuten'}</span></div><div><b class="num">${streakOf(p)}</b><span>dagen op rij</span></div></div>`+questCard(p).replace('pcard quests','pcard quests rq'));if(perfect||st>=3)setTimeout(()=>party(perfect?90:50),500);afterRound(p)}
   Q=null;show('res');syncKid(p);
 }
 /* uitleg */

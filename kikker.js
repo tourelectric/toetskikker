@@ -7,6 +7,11 @@
   const g = () => W.gsap;
 
   const ACC = {
+    hoed: '<path d="M22 20l28-12 28 12-28 10z" fill="#0E2A33"/><path d="M36 24v8c8 4 20 4 28 0v-8" fill="#0E2A33"/><path d="M74 20v14" stroke="#FFC531" stroke-width="3"/><circle cx="74" cy="36" r="3" fill="#FFC531"/>',
+    bloem: '<g transform="translate(72 18)"><circle r="5" cx="0" cy="-7" fill="#FF8AB8"/><circle r="5" cx="7" cy="-2" fill="#FF8AB8"/><circle r="5" cx="4" cy="6" fill="#FF8AB8"/><circle r="5" cx="-4" cy="6" fill="#FF8AB8"/><circle r="5" cx="-7" cy="-2" fill="#FF8AB8"/><circle r="4" fill="#FFC531"/></g>',
+    vlinder: '<path d="M50 84l-13-8v16zM50 84l13-8v16z" fill="#2B7DE9"/><circle cx="50" cy="84" r="4" fill="#1A5FBF"/><circle cx="42" cy="82" r="1.6" fill="#fff"/><circle cx="58" cy="86" r="1.6" fill="#fff"/>',
+    ster: '<path d="M50 2l3.6 7.4 8.2 1.2-6 5.8 1.4 8.2L50 20.8l-7.3 3.8 1.4-8.2-6-5.8 8.2-1.2z" fill="#FFC531" stroke="#E0A300" stroke-width="1.5"/>',
+    zwem: '<g><ellipse cx="31" cy="34" rx="12" ry="10" fill="#7EC8FF" opacity=".55" stroke="#FF5A36" stroke-width="3"/><ellipse cx="69" cy="34" rx="12" ry="10" fill="#7EC8FF" opacity=".55" stroke="#FF5A36" stroke-width="3"/><path d="M43 34h14" stroke="#FF5A36" stroke-width="3"/></g>',
     pet: '<path d="M30 22c4-14 36-14 40 0z" fill="#FF5A36"/><path d="M66 21c8 0 14 1 16 4H64z" fill="#C9401F"/><circle cx="50" cy="10" r="3" fill="#C9401F"/>',
     bril: '<g><circle cx="31" cy="34" r="11" fill="#0E2A33" opacity=".88"/><circle cx="69" cy="34" r="11" fill="#0E2A33" opacity=".88"/><path d="M42 33h16" stroke="#0E2A33" stroke-width="3"/><path d="M25 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M63 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>',
     strik: '<path d="M50 84l-14-7v14zM50 84l14-7v14z" fill="#E8559A"/><circle cx="50" cy="84" r="4" fill="#C23C7C"/>',

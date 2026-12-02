@@ -396,6 +396,27 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
  #v-welkom .prof{width:190px;box-shadow:0 14px 30px rgba(14,42,51,.14)}
  #v-welkom .prof:hover{transform:translateY(-6px) rotate(-1deg)}
 }
+
+/* motivatie */
+.say{position:absolute;left:50%;top:10px;transform:translate(-50%,-6px) scale(.9);max-width:min(70%,340px);background:#fff;color:#0E2A33;font:800 14px/1.3 Nunito,sans-serif;padding:9px 13px;margin-top:34px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:3;text-align:center}.say.show{opacity:1;transform:translate(-50%,0) scale(1)}.say::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+@media(max-width:999px){.say{display:none}.htop .chip{padding:6px 10px;font-size:15px}.htop .icon-btn{width:40px;height:40px}.htop .hi h2{font-size:20px}.lvlTag .lname{display:none}}
+.conf{position:fixed;top:0;width:10px;height:14px;border-radius:3px;z-index:9999;pointer-events:none}
+.cele{position:fixed;inset:0;background:rgba(8,40,48,.6);display:grid;place-items:center;z-index:900;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;padding:20px}.cele.on{opacity:1;visibility:visible}
+.celeb{background:#fff;border-radius:30px;padding:26px 24px 22px;max-width:380px;width:100%;text-align:center;transform:scale(.9);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.cele.on .celeb{transform:scale(1)}.celeb h2{font-size:30px;margin:8px 0 6px;color:#0B4A57}.celeb p{color:var(--soft);margin:0 0 16px}.celef{display:grid;place-items:center}.celeacts{display:grid;gap:8px}
+.story{position:fixed;inset:0;background:#F8F6F0;z-index:880;overflow:auto;opacity:0;visibility:hidden;transition:opacity .2s}.story.on{opacity:1;visibility:visible}
+.storyb{position:relative;max-width:640px;margin:0 auto;padding:30px 20px 40px}.storyb .sx{position:absolute;right:16px;top:20px;background:var(--tint);font-size:24px;color:var(--ink)}
+.stag{display:inline-block;background:#F1ECFF;color:#5B3FC4;font:800 13px Nunito,sans-serif;padding:5px 12px;border-radius:999px}.storyb h2{font-size:32px;margin:10px 0 14px}.storyb h3{font-size:24px;margin:12px 0 14px}
+.stxt p{font-size:19px;line-height:1.65;margin:0 0 14px}
+.sopts{display:grid;gap:10px}.sopt{text-align:left;font:800 17px Nunito,sans-serif;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--ink)}.sopt.ok{background:#2FC468;border-color:#17964A;color:#fff}.sopt.no{background:#FFE4DC;border-color:#FF5A36;color:#B33A1E}
+.sback{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px}.sback p{font-size:16px}.sfb{margin-top:12px;font-weight:700;min-height:1.5em}.stars3{display:flex;justify-content:center;gap:6px;margin:10px 0 18px}.stars3 svg{width:40px;height:40px}
+.quests .qst{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}.quests .qst:last-of-type{border:0}.qck{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--line);flex:none;display:grid;place-items:center}.qst.done .qck{background:#2FC468;border-color:#2FC468}.qck svg{width:15px;height:15px}.qt{flex:1;font-weight:800;color:var(--ink);white-space:normal}.qst.done .qt{color:var(--soft);text-decoration:line-through}.qn{font-weight:800;color:var(--soft)}.quests small{display:block;margin-top:6px;color:var(--soft)}
+.frz{display:flex;align-items:center;gap:6px;margin-top:10px;font-weight:800;color:#2B7DE9;font-size:14px;flex-wrap:wrap;white-space:normal}.frz small{width:100%;color:var(--soft);font-weight:700;font-size:12px}
+.wdays i.frozen{background:#CFE8FF!important;box-shadow:inset 0 0 0 2px #7EC8FF}
+.fam .famr{display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:800;color:var(--ink)}.fam .famr.me{color:#17964A}.fam .famr em{margin-left:auto;font-style:normal;color:var(--soft)}.fam small{color:var(--soft)}
+.perfect{background:linear-gradient(90deg,#FFC531,#FF8A5B);color:#3A2A00;font:800 20px "Baloo 2",Nunito,sans-serif;text-align:center;border-radius:18px;padding:12px;margin:6px 0 12px;animation:pp .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pp{from{transform:scale(.7);opacity:0}}
+.rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.rstats div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}.rstats b{display:block;font:800 26px "Baloo 2",Nunito,sans-serif;color:#0B4A57}.rstats span{font-size:13px;font-weight:700;color:var(--soft)}
+.pcard.rq{margin-bottom:12px}
+.tile.verhaal .ti{background:#F1ECFF}
 </style>
 </head>
 <body>
@@ -450,7 +471,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
     </div></div>
     <div class="wrap wide hlay">
       <div class="hmain">
-        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
+        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
         <div class="instap" id="instapCard" style="display:none"><div><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
         <p class="note" id="homeNote"></p>

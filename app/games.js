@@ -56,7 +56,7 @@
   const flash = c => { const f = gm.querySelector('#gFlash'); f.style.background = c; G() && !reduce ? G().fromTo(f, { opacity: .35 }, { opacity: 0, duration: .4 }) : 0; };
   const prof = () => T().P();
   const rec = k => ((prof() || {}).games || {})[k] || 0;
-  const setRec = (k, v) => { const p = prof(); if (!p) return false; p.games = p.games || {}; const nw = v > (p.games[k] || 0); if (nw) p.games[k] = v; T().save(); return nw; };
+  const setRec = (k, v) => { const p = prof(); if (!p) return false; p.games = p.games || {}; p.gameDay = Date.now(); const nw = v > (p.games[k] || 0); if (nw) p.games[k] = v; T().save(); return nw; };
   const timerStat = (sec, extra = '') => { stat.innerHTML = `<span id="gScore">0</span><span id="gTime">${sec}</span>${extra}`; };
   const startTimer = (sec, onEnd) => { run.left = sec; run.timer = setInterval(() => { if (!run) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
   const score = n => { const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } };
