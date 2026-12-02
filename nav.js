@@ -49,3 +49,15 @@ if (mb && mm) {
   const set = () => ds.forEach(d => { if (mq.matches) d.open = true; });
   set(); mq.addEventListener && mq.addEventListener('change', set);
 })();
+
+/* uitklapmenu's in de bovenbalk (klik voor touch, Escape sluit) */
+(function () {
+  const dds = [...document.querySelectorAll('.nav .dd')]; if (!dds.length) return;
+  const close = ex => dds.forEach(d => { if (d !== ex) { d.classList.remove('open'); d.querySelector('.ddb').setAttribute('aria-expanded', 'false'); } });
+  dds.forEach(d => d.querySelector('.ddb').addEventListener('click', e => {
+    e.stopPropagation(); const on = !d.classList.contains('open'); close(d);
+    d.classList.toggle('open', on); e.currentTarget.setAttribute('aria-expanded', on);
+  }));
+  document.addEventListener('click', e => { if (!e.target.closest('.nav .dd')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); } });
+})();

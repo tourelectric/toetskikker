@@ -27,7 +27,7 @@ if (canvas) {
 
     // water: glad en glanzend, met zwembadlijntjes erop
     const wGeo = MOB() ? new THREE.PlaneGeometry(40, 30, 50, 36) : new THREE.PlaneGeometry(60, 40, 90, 60); wGeo.rotateX(-Math.PI / 2);
-    const water = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({ color: '#22B3C0', roughness: MOB() ? .45 : .18, metalness: MOB() ? .05 : .15 }));
+    const water = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({ color: '#22B3C0', roughness: .45, metalness: .05 }));
     scene.add(water);
     const base = wGeo.attributes.position.array.slice();
     const cTex = tex((g, w) => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.lineCap = 'round';
@@ -78,6 +78,7 @@ if (canvas) {
 
     // de kikker
     const F = build({ color: '#3DD47A', acc: 'pet' });
+    let lookHold = 0;
     const frog = new THREE.Group(); frog.add(F.root); const body = F.body;
     frog.scale.setScalar(1.55);
     scene.add(frog);
@@ -111,9 +112,9 @@ if (canvas) {
         x = fx + side * ((mobile ? 2.1 : 2.6) + Math.random() * 1.3); z = fz - .8 + Math.random() * 1.8; y = 1.9 + Math.random() * 1.3;
         pv.set(x, y, z).project(cam);
         const face = Math.abs(pv.x - fv.x) > (mobile ? .34 : .17) || pv.y - fv.y > .42;
-        const free = !bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.y - y, o.position.z - z) < 1.5);
+        const free = !bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.y - y, o.position.z - z) < 2.3);
         const inText = !mobile && x < 3.4;
-        ok = face && free && !inText && (mobile || pv.x > .34) && Math.abs(pv.x) < (mobile ? .72 : .86) && pv.y < (mobile ? .7 : .82) && pv.y > -.6;
+        ok = face && free && !inText && (mobile || pv.x > .34) && Math.abs(pv.x) < (mobile ? .62 : .86) && pv.y < (mobile ? .7 : .82) && pv.y > -.6;
       }
       b.position.set(x, y, z); b.userData.y0 = y;
     };
@@ -239,7 +240,7 @@ if (canvas) {
       const loop = () => G.delayedCall(2.6 + Math.random() * 1.6, () => {
         const live = bubbles.filter(b => b.userData.alive);
         if (live.length && Math.random() < .65) { const near = live.sort((a, b) => a.position.distanceTo(frog.position) - b.position.distanceTo(frog.position))[0]; catchBubble(near); }
-        else { const r = Math.random(); if (r < .35) F.wave(); else if (r < .62) F.happy(); else if (r < .85) F.kwaak(); else F.wink(); }
+        else { const r = Math.random(); if (r < .35) { F.st.look.set(0, .2); lookHold = performance.now() + 2200; F.wave(); } else if (r < .62) F.happy(); else if (r < .85) F.kwaak(); else F.wink(); }
         loop();
       });
       G.delayedCall(2.2, loop);
@@ -308,7 +309,7 @@ if (canvas) {
         dfly.position.set(x, y, z); dfly.rotation.y = Math.PI + Math.cos(k * 7) * .4;
         wings.forEach(w => { w.rotation.x = w.userData.s * (1.45 + Math.sin(t * 60) * .5); });
         // de kikker volgt de libelle met zijn ogen
-        if (!busy) { v3.copy(dfly.position).sub(frog.position); F.st.look.set(Math.max(-1, Math.min(1, v3.x / 5)), Math.max(-1, Math.min(1, (v3.y - 2) / 4))); }
+        if (!busy && performance.now() > lookHold) { v3.copy(dfly.position).sub(frog.position); F.st.look.set(Math.max(-1, Math.min(1, v3.x / 5)), Math.max(-1, Math.min(1, (v3.y - 2) / 4))); }
       } else if (now - lastMove < 2500) F.st.look.set(mx * 2, -my * 2);
       else F.st.look.set(Math.sin(t * .55) * .8 + Math.sin(t * 1.3) * .2, Math.sin(t * .37) * .4);
       frog.position.y = onPad.position.y + .1 + st.yOff;
