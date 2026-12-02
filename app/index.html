@@ -472,6 +472,12 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 .pdelta{font-size:12px;font-weight:800;border-radius:999px;padding:1px 6px;margin-left:4px}.pdelta.up{background:#e7f6ec;color:#0F7438}.pdelta.dn{background:#fdeae5;color:#B3341A}.pweak{display:grid;gap:8px;margin-top:10px}.pweak .btn2{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}.pweak .num{font-size:13px;opacity:.7}
 
 .svoice{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px}
+
+/* minder tegelijk op het thuisscherm */
+.meer{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 16px}.meer summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;font:800 18px "Baloo 2",Nunito,sans-serif}.meer summary::-webkit-details-marker{display:none}.meer summary i{width:10px;height:10px;border-right:3px solid var(--soft);border-bottom:3px solid var(--soft);transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}.meer[open] summary i{transform:rotate(-135deg)}.meer[open]{padding-bottom:16px}
+@media(min-width:1000px){.meer{display:none}}
+.pcard .hlp,.hsec .hlp,[data-help="weekdoel"]{display:none!important}
+.toast{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transform:translate(-50%,-30px)!important}.toast.on{transform:translate(-50%,0)!important}
 </style>
 </head>
 <body>
@@ -540,7 +546,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
     <h3 class="hsec">Kies zelf <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3>
     <div class="subjects" id="subjects"></div>
     <div class="tiles" id="tiles"></div>
-    <div id="progSlot" style="margin-top:18px"></div>
+    <details class="meer" id="progMore"><summary><span id="progSum">Jouw voortgang</span><i aria-hidden="true"></i></summary><div id="progSlot" style="margin-top:12px"></div></details>
   </div>
 </section>
 

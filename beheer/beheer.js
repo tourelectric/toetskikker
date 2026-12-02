@@ -123,8 +123,9 @@
       </div>
 
       <h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2><div class="card" id="revs"><p class="empty">Laden...</p></div>
-      <h2>Herroepingen</h2><div class="card" id="herr"><p class="empty">Laden...</p></div>`;
-    loadReviews(); loadHerr();
+      <h2>Herroepingen</h2><div class="card" id="herr"><p class="empty">Laden...</p></div>
+      <h2>Wat de app leert van de antwoorden</h2><div class="card" id="items"><p class="empty">Laden...</p></div>`;
+    loadReviews(); loadHerr(); loadItems();
   }
 
   async function loadReviews() {
@@ -133,6 +134,19 @@
     el.innerHTML = data.map(r => `<div class="rev"><div><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${new Date(r.created_at).toLocaleDateString('nl-NL')}</small><p style="margin:4px 0 0">${E(r.text)}</p></div>
       ${r.approved ? '<button data-id="' + r.id + '" data-v="0">Verbergen</button>' : '<button data-id="' + r.id + '" data-v="1">Tonen op site</button>'}<button data-id="${r.id}" data-v="x">Verwijderen</button></div>`).join('');
     el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'x' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; return; } await sb.rpc('sprong_admin_review_set', { p_id: +b.dataset.id, p_ok: b.dataset.v === 'x' ? null : b.dataset.v === '1' }); loadReviews(); };
+  }
+
+  async function loadItems() {
+    const { data } = await sb.rpc('sprong_admin_items', { p_days: 30 }); const el = $('#items'); if (!el) return;
+    if (!data || data.error) { el.innerHTML = '<p class="empty">Ophalen lukte niet.</p>'; return; }
+    const rij = (r, extra) => `<div class="rev"><div><b>${E(r.vorm)}</b><br><small class="empty">${E(r.skill || r.sub || '')} · ${nf(r.n)} keer gemaakt${r.kids ? ' door ' + nf(r.kids) + ' kinderen' : ''} · ${r.pct}% goed · ${r.sec} sec${extra ? ' · ' + extra : ''}</small></div></div>`;
+    const blok = (titel, uitleg, lijst, f) => `<h3 style="margin:14px 0 2px">${titel}</h3><p class="empty" style="margin:0 0 6px">${uitleg}</p>${lijst.length ? lijst.map(f).join('') : '<p class="empty">Niets gevonden.</p>'}`;
+    if (!data.antwoorden) { el.innerHTML = '<p class="empty">Nog geen antwoorden van kinderen met een account. Zodra er geoefend wordt, zie je hier welke vragen te moeilijk of te makkelijk zijn. Een vraag telt mee vanaf 8 antwoorden van 3 kinderen. Gokken telt niet mee.</p>'; return; }
+    el.innerHTML = `<p class="empty" style="margin:0">Laatste ${data.days} dagen, ${nf(data.antwoorden)} antwoorden. De cijfers in een vraag zijn vervangen door #, zodat dezelfde soort som bij elkaar staat.</p>`
+      + blok('Te moeilijk of onduidelijk', 'Minder dan 40% goed. Kijk of de vraag klopt en of de uitleg helpt.', data.moeilijk, r => rij(r, r.fout ? 'meest gekozen fout: ' + E(r.fout) : ''))
+      + blok('Te makkelijk', '97% of meer goed. Deze vraag leert een kind weinig.', data.makkelijk, r => rij(r))
+      + blok('Kost veel tijd', 'Gemiddeld een minuut of langer.', data.traag, r => rij(r))
+      + blok('Per onderdeel, moeilijkste eerst', 'Hoeveel procent goed over alle kinderen.', data.skills, r => `<div class="rev"><div><b>${E(r.skill)}</b> <small class="empty">${E(r.sub || '')} · ${nf(r.n)} antwoorden · ${r.pct}% goed</small></div></div>`);
   }
 
   async function loadHerr() {
