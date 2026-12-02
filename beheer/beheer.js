@@ -123,9 +123,12 @@
       </div>
 
       <h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2><div class="card" id="revs"><p class="empty">Laden...</p></div>
+      <h2>Meespringpas</h2><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button id="meeCopy" hidden>Kopieer</button></div>
       <h2>Herroepingen</h2><div class="card" id="herr"><p class="empty">Laden...</p></div>
       <h2>Wat de app leert van de antwoorden</h2><div class="card" id="items"><p class="empty">Laden...</p></div>`;
     loadReviews(); loadHerr(); loadItems();
+    $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
+    $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
   }
 
   async function loadReviews() {

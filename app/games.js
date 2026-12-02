@@ -16,6 +16,7 @@
 .gm .gst{display:flex;gap:8px}.gm .gst span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font:800 16px "Baloo 2";font-variant-numeric:tabular-nums}
 .gm .gbody{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:16px;min-height:0}
 .gwrap{width:100%;max-width:760px;margin:auto;padding-bottom:30px}.gintro{color:#d7eef0;font-weight:700;margin:0 0 4px}.gsec{color:#fff;font:800 20px "Baloo 2",Nunito,sans-serif;margin:18px 0 8px}
+.gcalm{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 14px;margin:0 0 6px;color:#fff;cursor:pointer;font-weight:700;font-size:15px;width:100%}.gcalm input{width:24px;height:24px;accent-color:#FFC531;flex:none}.gcalm b{font:800 17px "Baloo 2";margin-right:6px}.gcalm:has(:focus-visible){outline:3px solid #FFC531}
 .gpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}@media(max-width:760px){.gpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gpick button{border:0;border-radius:22px;padding:18px 14px 16px;cursor:pointer;color:#0E2A33;text-align:left;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .12s;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px}.gtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
 .gpick button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
@@ -83,7 +84,8 @@
   const rec = k => ((prof() || {}).games || {})[k] || 0;
   const setRec = (k, v) => { const p = prof(); if (!p) return false; p.games = p.games || {}; p.gameDay = Date.now(); const nw = v > (p.games[k] || 0); if (nw) p.games[k] = v; T().save(); return nw; };
   const timerStat = (sec, extra = '') => { stat.innerHTML = `<span id="gScore">0</span><span id="gTime">${sec}</span>${extra}`; };
-  const startTimer = (sec, onEnd) => { run.left = sec; run.timer = setInterval(() => { if (!run) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
+  const calm = () => { try { return localStorage.getItem('tk-rustig') === '1'; } catch (e) { return false; } };
+  const startTimer = (sec, onEnd) => { if (calm()) sec *= 2; run.left = sec; run.timer = setInterval(() => { if (!run) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
   const score = n => { const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } };
 
   function end(key, name, n, unit) {
@@ -178,7 +180,7 @@
     stop(); run = { n: 0, miss: 0, tw: [] }; title.textContent = 'Woordenregen';
     stat.innerHTML = `<span id="gScore">0</span><span id="gLife">❤❤❤</span>`;
     body.innerHTML = '<div class="rain" id="rn"></div><div class="water"></div><div class="dkeys" id="dk"><button data-k="d">d</button><button data-k="t">t</button><button data-k="dt">dt</button></div>';
-    const rn = body.querySelector('#rn'); let cur = null; let speed = 7.5; const deck = shuf(WOORDEN); let di = 0;
+    const rn = body.querySelector('#rn'); let cur = null; let speed = calm() ? 13 : 7.5; const deck = shuf(WOORDEN); let di = 0;
     const lose = () => { run.miss++; D.getElementById('gLife').textContent = '❤❤❤'.slice(0, Math.max(0, 3 - run.miss)) || '·'; if (run.miss >= 3) { setTimeout(() => end('regen', 'Woordenregen', run.n, run.n === 1 ? 'woord goed' : 'woorden goed'), 500); return true; } return false; };
     const drop = () => {
       if (!run || run.dead) return;
@@ -192,7 +194,7 @@
       const b = e.target.closest('button'); if (!b || !cur || !run) return;
       const c = cur; cur = null; c.tw && c.tw.kill();
       const u = c.el.querySelector('u');
-      if (b.dataset.k === c.ans) { u.textContent = c.ans; u.style.color = '#17964A'; u.style.borderColor = '#17964A'; run.n++; score(run.n); T().SFX.combo(run.n); speed = Math.max(3.2, speed - .25); G() && !reduce ? G().to(c.el, { y: '-=40', scale: 1.15, opacity: 0, duration: .45, delay: .25, onComplete: () => c.el.remove() }) : c.el.remove(); run.to = setTimeout(drop, 650); }
+      if (b.dataset.k === c.ans) { u.textContent = c.ans; u.style.color = '#17964A'; u.style.borderColor = '#17964A'; run.n++; score(run.n); T().SFX.combo(run.n); speed = Math.max(calm() ? 8 : 3.2, speed - (calm() ? .1 : .25)); G() && !reduce ? G().to(c.el, { y: '-=40', scale: 1.15, opacity: 0, duration: .45, delay: .25, onComplete: () => c.el.remove() }) : c.el.remove(); run.to = setTimeout(drop, 650); }
       else { u.textContent = c.ans; T().SFX.fout(); flash('#FF5A36'); G() && !reduce && G().fromTo(c.el, { x: -8 }, { x: 0, duration: .4, ease: 'elastic.out(1,.3)' }); if (!lose()) { run.to = setTimeout(() => { c.el.remove(); drop(); }, 1300); } }
     };
     drop();
@@ -223,7 +225,7 @@
     stat.innerHTML = '<span id="gScore">0</span><span id="gLives">♥♥♥</span>';
     body.innerHTML = `<div class="kd" id="kd"><div class="kdq" id="kdq"></div><div class="kdlanes">${[0, 1, 2].map(i => `<div class="kdl" data-l="${i}"></div>`).join('')}</div><div class="kdfrog" id="kdf">${T().frog(prof() ? prof().c : '#17964A', 64, 'blij', prof() ? prof().outfit || '' : '')}</div><div class="kdhint">Tik op een baan of gebruik ↑ ↓</div></div>`;
     const kd = body.querySelector('#kd'), fEl = body.querySelector('#kdf'), qEl = body.querySelector('#kdq');
-    let lane = 1, score = 0, lives = 3, speed = 1, cur = null, items = [], last = performance.now(), dead = false, lvl = 0;
+    let lane = 1, score = 0, lives = 3, speed = calm() ? .55 : 1, cur = null, items = [], last = performance.now(), dead = false, lvl = 0;
     const H = () => kd.clientHeight, laneY = l => (l + .5) * (H() - 60) / 3 + 60;
     const setLane = l => { lane = Math.max(0, Math.min(2, l)); G() && !reduce ? G().to(fEl, { top: laneY(lane) - 40, duration: .18, ease: 'power2.out' }) : (fEl.style.top = (laneY(lane) - 40) + 'px'); T().SFX.tik(); };
     fEl.style.top = (laneY(1) - 40) + 'px';
@@ -231,7 +233,7 @@
     const ok = t => cur.okSet ? cur.okSet.includes(t) : t === cur.ok;
     const hit = it => {
       items.forEach(i => i.el.remove()); items = [];
-      if (ok(it.t)) { score++; lvl = Math.floor(score / 5); speed = 1 + score * .06; score_(score); T().SFX.goed(); flash('rgba(47,196,104,.6)'); G() && G().fromTo(fEl, { y: 0 }, { y: -26, duration: .18, yoyo: true, repeat: 1 }); }
+      if (ok(it.t)) { score++; lvl = Math.floor(score / 5); speed = calm() ? .55 + score * .015 : 1 + score * .06; score_(score); T().SFX.goed(); flash('rgba(47,196,104,.6)'); G() && G().fromTo(fEl, { y: 0 }, { y: -26, duration: .18, yoyo: true, repeat: 1 }); }
       else { lives--; D.getElementById('gLives').textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives); T().SFX.fout(); flash('rgba(255,90,54,.6)'); qEl.innerHTML = `<b>${cur.q}</b><small>Goed was: ${cur.okSet ? cur.okSet.join(' of ') : cur.ok}</small>`; if (lives <= 0) { dead = true; setTimeout(() => end('dash', 'Kikkerdash', score, score === 1 ? 'goed antwoord' : 'goede antwoorden'), 900); return; } }
       R.to = setTimeout(() => !R.dead && spawn(), ok(it.t) ? 250 : 1100);
     };
@@ -377,8 +379,9 @@
     stop(); title.textContent = 'Spellen'; stat.innerHTML = '';
     const tile = ([k, g]) => `<button data-g="${k}" style="background:${g.kleur}"><span class="gtop">${g.icon}${k !== 'vlieg' && rec(k) ? `<span class="rec">Record ${rec(k)}</span>` : ''}</span><b>${g.naam}</b><small>${g.sub}</small></button>`;
     const sec = (t, v) => { const l = Object.entries(GAMES).filter(([k, g]) => v.includes(g.vak)); return l.length ? `<h3 class="gsec">${t}</h3><div class="gpick">${l.map(tile).join('')}</div>` : ''; };
-    body.innerHTML = '<div class="gwrap"><p class="gintro">Kies een spel. Onder elke naam staat wat je doet.</p>' + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
+    body.innerHTML = '<div class="gwrap"><p class="gintro">Kies een spel. Onder elke naam staat wat je doet.</p><label class="gcalm"><input type="checkbox" id="gCalm"' + (calm() ? ' checked' : '') + '><span><b>Rustig aan</b> Langzamer en twee keer zo veel tijd</span></label>' + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
     G() && !reduce && G().from(body.querySelectorAll('.gpick button'), { y: 16, opacity: 0, duration: .3, stagger: .04, ease: 'power2.out', clearProps: 'transform,opacity' });
+    body.querySelector('#gCalm').onchange = e => { try { localStorage.setItem('tk-rustig', e.target.checked ? '1' : '0'); } catch (x) {} T().SFX.tik(); };
     body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
 
