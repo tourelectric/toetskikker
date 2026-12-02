@@ -589,7 +589,7 @@ function renderNew(){$('#newFrog').innerHTML=frog(draft.c,130);$('#swatches').in
 $('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;sTap();draft.c=b.dataset.c;renderNew()});
 $('#groepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();draft.groep=+b.dataset.g;renderNew()});
 $('#nName').addEventListener('input',e=>$('#nSave').disabled=e.target.value.trim().length<2);
-$('#nSave').onclick=()=>{const p={id:'k'+Date.now().toString(36),name:$('#nName').value.trim(),c:draft.c,groep:draft.groep,created:Date.now(),log:[],rounds:[]};S.profiles.push(p);save();cur=p.id;sGood();show('home')};
+$('#nSave').onclick=()=>{window.TKStat&&TKStat.event('kid_new');const p={id:'k'+Date.now().toString(36),name:$('#nName').value.trim(),c:draft.c,groep:draft.groep,created:Date.now(),log:[],rounds:[]};S.profiles.push(p);save();cur=p.id;sGood();show('home')};
 
 /* quiz */
 let Q=null;
@@ -630,7 +630,7 @@ function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').inne
 $('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#miniDone').onclick=closeMini;
 $('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
 
-$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='spellen')return window.TKGames&&TKGames.open();if(a==='verkeer')return window.TKVerkeer&&TKVerkeer.open();if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='spellen'){window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verkeer'){window.TKStat&&TKStat.event('verkeer');return window.TKVerkeer&&TKVerkeer.open()}if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -723,6 +723,7 @@ $('#uitlegBtn').onclick=()=>{const it=Q&&Q.items[Q.i];if(it)openUitleg(it.skill,
 $('#speakBtn').onclick=()=>{sTap();speak()};
 $('#qClose').onclick=()=>{sTap();if(Q&&Q.exam&&!Q.confirmStop){Q.confirmStop=true;toast('Tik nog een keer om de proeftoets te stoppen.');return}clearInterval(timerH);Q=null;show('home')};
 function finish(){
+  window.TKStat&&TKStat.event(Q&&Q.exam?'proef_done':Q&&Q.sub==='instap'?'instap_done':'round_done');
   {const mb=$('#miniBtn');if(mb)mb.style.display=(Q&&(Q.exam||Q.sub==='instap'))?'none':''}
   clearInterval(timerH);$('#timer').style.display='none';
   const p=P();const tot=Q.items.length;
@@ -907,6 +908,7 @@ function bindShop(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick
 async function subAct(btn,action,months){
   if(action==='start'){const ag=$('#agree');if(!ag||!ag.checked){toast('Vink eerst het vakje onder de pakketten aan.');ag&&ag.focus();return}}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
+  window.TKStat&&TKStat.event('sub_'+action);
   const {data,error}=await sb.functions.invoke('sprong-sub',{body:{action,months,back:location.href.split('#')[0]}});
   if(error||!data){let msg='Dat lukt nu niet. Probeer het later opnieuw of mail info@bouwmijnshop.nl.';try{const j=await error.context.json();if(j.error==='betalen_niet_ingesteld')msg='Betalen staat nog niet aan.';if(j.error==='al_lid')msg='Je bent al lid.'}catch(e){}toast(msg);btn.disabled=false;btn.textContent=old;return}
   if(data.checkout){location.href=data.checkout;return}
@@ -917,6 +919,7 @@ async function subAct(btn,action,months){
 async function pay(btn,product='toetspas'){
   const ag=$('#agree');if(!ag||!ag.checked){toast('Vink eerst het vakje onder de pakketten aan.');ag&&ag.focus();return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
+  window.TKStat&&TKStat.event('pay_'+product);
   const {data,error}=await sb.functions.invoke('sprong-pay',{body:{back:location.href.split('#')[0],product}});
   if(error||!data||!data.checkout){let msg='Betalen lukt nu niet. Probeer het later opnieuw.';try{const j=await error.context.json();if(j.error==='betalen_niet_ingesteld')msg='Betalen staat nog niet aan. Probeer het binnenkort opnieuw.';if(j.error==='al_betaald')msg='Dit pakket heb je al.'}catch(e){}toast(msg);btn.disabled=false;btn.textContent=old;return}
   location.href=data.checkout;
@@ -1120,7 +1123,7 @@ function renderAccount(B){
     if(reg&&pw.length<8){toast('Kies een wachtwoord van minimaal 8 tekens.');return}
     if(reg&&!$('#fAgree').checked){toast('Ga eerst akkoord met de voorwaarden.');return}
     b.disabled=true;
-    if(reg){const name=$('#fName').value.trim();const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{data:{app:'sprong',role:authRole,name},emailRedirectTo:location.href.split('#')[0]}});b.disabled=false;
+    if(reg){window.TKStat&&TKStat.event('signup');const name=$('#fName').value.trim();const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{data:{app:'sprong',role:authRole,name},emailRedirectTo:location.href.split('#')[0]}});b.disabled=false;
       if(error){toast(errText(error));return}
       if(!data.session){B.innerHTML=`<div class="panel form"><h3>Check je mail</h3><p>We stuurden een bevestigingsmail naar <b>${esc(mail)}</b>. Klik op de link en log daarna hier in.</p><button class="btn2" id="toLogin">Naar inloggen</button></div>`;$('#toLogin').onclick=()=>{authMode='login';renderAccount(B)};return}
       await loadMe(authRole,name)}

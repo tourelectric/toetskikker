@@ -1,0 +1,155 @@
+/* Toetskikker beheer: cijfers over site, app, kinderen, geld en reviews. */
+(function () {
+  const sb = supabase.createClient('https://kkigybjlqkebbcwziqae.supabase.co', 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM', { auth: { persistSession: true, autoRefreshToken: true } });
+  const $ = s => document.querySelector(s), main = $('#main');
+  const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = n => (+n || 0).toLocaleString('nl-NL');
+  const eur = n => '€' + (+n || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  let days = 30, timer = null;
+
+  const PAGE = { '/': 'Homepage', '/app/': 'App', '/groep-7/': 'Groep 7', '/groep-8/': 'Groep 8', '/doorstroomtoets/': 'Doorstroomtoets', '/leraren/': 'Leraren', '/oefenen/': 'Uitleg' };
+  const EV = { kid_new: 'Kind aangemaakt', round_done: 'Sprong afgerond', instap_done: 'Instaptoets gedaan', proef_done: 'Proeftoets gedaan', signup: 'Account aangemaakt', spellen: 'Spellen geopend', verkeer: 'Verkeersexamen geopend', install: 'App geïnstalleerd', mini_start: 'Mini-sprong gestart (site)', mini_done: 'Mini-sprong afgemaakt (site)', 'pay_maand': 'Betalen: maandpas', 'pay_toetspas': 'Betalen: toetspas', 'pay_jaar': 'Betalen: jaarpas', 'pay_cadeau': 'Betalen: cadeaubon', sub_start: 'Abonnement gestart', sub_pause: 'Abonnement gepauzeerd', sub_cancel: 'Abonnement opgezegd', sub_resume: 'Abonnement hervat', gift_redeem: 'Cadeaubon ingewisseld' };
+  const SUB = { rekenen: 'Rekenen', taal: 'Taal', lezen: 'Lezen', proef: 'Proeftoets', instap: 'Instaptoets', tafels: 'Tafels', brugklas: 'Brugklas', zomer: 'Zomer', fout: 'Lastige vragen', thema: 'Maandthema' };
+
+  function login(msg) {
+    $('#seg').hidden = true; $('#out').hidden = true;
+    main.innerHTML = `<form class="login" id="lf"><h2 style="margin-top:0">Inloggen voor beheer</h2><p class="empty">Gebruik je ouderaccount van Toetskikker.</p>
+      <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required><label for="pw">Wachtwoord</label><input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn">Inloggen</button><div class="msg" id="lm">${E(msg || '')}</div></form>`;
+    $('#lf').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value }); if (error) { $('#lm').textContent = 'Inloggen lukt niet. Klopt je e-mail en wachtwoord?'; return; } start(); };
+  }
+
+  function claim() {
+    main.innerHTML = `<div class="login"><h2 style="margin-top:0">Nog geen beheerder</h2><p>Ben jij de eigenaar van Toetskikker? Klik dan hieronder. Dit kan maar één keer en alleen in de eerste week.</p><button class="btn" id="cl">Ik ben de eigenaar</button><div class="msg" id="cm"></div></div>`;
+    $('#cl').onclick = async () => { const { data, error } = await sb.rpc('sprong_claim_admin'); const m = error ? 'Er ging iets mis.' : data.error === 'taken' ? 'Er is al een beheerder.' : data.error === 'closed' ? 'Aanmelden als beheerder kan niet meer.' : data.error === 'confirm' ? 'Bevestig eerst je e-mailadres via de mail die je kreeg.' : data.error ? 'Log eerst in.' : ''; if (m) { $('#cm').textContent = m; return; } start(); };
+  }
+
+  const bars = (rows, label, val, fmt = nf, max) => {
+    if (!rows || !rows.length) return '<p class="empty">Nog geen gegevens.</p>';
+    const m = max || Math.max(...rows.map(r => +r[val] || 0), 1);
+    return '<div class="bars">' + rows.map(r => `<div class="bar"><span class="t" title="${E(label(r))}"><i style="width:${Math.max(2, (+r[val] || 0) / m * 100)}%"></i>${E(label(r))}</span><b>${fmt(r[val])}</b></div>`).join('') + '</div>';
+  };
+
+  function chart(rows) {
+    if (!rows || !rows.length) return '';
+    const W = 760, H = 210, P = { l: 34, r: 10, t: 10, b: 26 };
+    const mx = Math.max(4, ...rows.map(r => Math.max(r.bezoekers, r.app, r.sprongen)));
+    const x = i => P.l + (rows.length === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (rows.length - 1));
+    const y = v => H - P.b - v / mx * (H - P.t - P.b);
+    const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${rows.map((r, i) => x(i) + ',' + y(r[k])).join(' ')}"/>`;
+    const bw = Math.max(2, (W - P.l - P.r) / rows.length * .55);
+    const grid = [0, .5, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="#ECE7DC"/><text x="${P.l - 6}" y="${y(mx * f) + 4}" text-anchor="end" font-size="11" fill="#8A9BA0">${Math.round(mx * f)}</text>`).join('');
+    const step = Math.ceil(rows.length / 8);
+    const xl = rows.map((r, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8A9BA0">${new Date(r.dag).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</text>`).join('');
+    const sp = rows.map((r, i) => `<rect x="${x(i) - bw / 2}" y="${y(r.sprongen)}" width="${bw}" height="${H - P.b - y(r.sprongen)}" rx="2" fill="#FFC531" opacity=".55"><title>${r.dag}: ${r.sprongen} sprongen</title></rect>`).join('');
+    const dots = rows.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.bezoekers)}" r="3" fill="#0B4A57"><title>${r.dag}: ${r.bezoekers} bezoekers, ${r.app} in de app</title></circle>`).join('');
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bezoekers, app en sprongen per dag">${grid}${sp}${line('app', '#17964A')}${line('bezoekers', '#0B4A57')}${dots}${xl}</svg>
+      <div class="legend"><span><i style="background:#0B4A57"></i>Bezoekers</span><span><i style="background:#17964A"></i>In de app</span><span><i style="background:#FFC531"></i>Sprongen</span></div>`;
+  }
+
+  function tips(s) {
+    const t = [], f = s.trechter;
+    if (f.site > 30 && f.app / f.site < .15) t.push(`Maar ${pct(f.app, f.site)} van de bezoekers opent de app. Test een andere kop of knoptekst bovenaan.`);
+    if (f.app > 20 && f.kind / f.app < .4) t.push(`Van wie de app opent, maakt ${pct(f.kind, f.app)} een kind aan. Maak die eerste stap korter.`);
+    if (f.account > 5 && f.betaald / f.account < .1) t.push(`${pct(f.betaald, f.account)} van de nieuwe accounts betaalt. Herinner ouders op dag 5 van de proefweek.`);
+    const mob = (s.apparaten || []).find(a => a.dev === 'mobiel'), tot = (s.apparaten || []).reduce((a, b) => a + b.n, 0);
+    if (mob && tot > 20 && mob.n / tot > .6) t.push(`${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
+    if (s.oefenen && s.oefenen.antwoorden > 50 && s.oefenen.gokken / s.oefenen.antwoorden > .15) t.push('Veel snelle antwoorden. Kinderen gokken vaak; misschien zijn de vragen te moeilijk of de beloning te snel.');
+    if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) t.push(`Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Goed onderwerp voor een uitlegpagina of filmpje.`);
+    if (s.overig.reviews_wachten) t.push(`${s.overig.reviews_wachten} review(s) wachten op goedkeuring, onderaan deze pagina.`);
+    if (!t.length) t.push('Nog te weinig gegevens voor tips. Na een paar dagen bezoek verschijnen hier aanwijzingen.');
+    return '<ul>' + t.map(x => `<li>${E(x)}</li>`).join('') + '</ul>';
+  }
+
+  async function load() {
+    const { data: s, error } = await sb.rpc('sprong_admin_stats', { p_days: days });
+    if (error || !s) { main.innerHTML = '<p class="msg">Cijfers ophalen lukte niet.</p>'; return; }
+    if (s.error === 'forbidden') return claim();
+    const f = s.trechter, g = s.geld, o = s.oefenen || {}, k = s.kinderen, a = s.accounts;
+    const lbl = days === 1 ? 'vandaag' : `${days} dagen`;
+    const steps = [['Bezoek site', f.site], ['Opent app', f.app], ['Maakt kind', f.kind], ['Maakt sprong', f.sprong], ['Account', f.account], ['Betaalt', f.betaald]];
+    const fm = Math.max(1, ...steps.map(x => x[1]));
+    main.innerHTML = `
+      <div class="kpis">
+        <div class="k live"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
+        <div class="k"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small>${nf(s.today.views)} pagina's</small></div>
+        <div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app</small></div>
+        <div class="k"><span>Sprongen ${lbl}</span><b>${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden</small></div>
+        <div class="k"><span>Actieve kinderen (7 dagen)</span><b>${nf(k.actief7)}</b><small>van ${nf(k.totaal)} gekoppeld</small></div>
+        <div class="k"><span>Omzet ${lbl}</span><b>${eur(g.omzet_periode)}</b><small>totaal ${eur(g.omzet_totaal)}</small></div>
+        <div class="k"><span>Maandomzet leden (MRR)</span><b>${eur(g.mrr)}</b><small>${nf(g.actief)} actieve leden</small></div>
+        <div class="k"><span>Accounts</span><b>${nf(a.totaal)}</b><small>+${nf(a.nieuw)} in ${lbl}</small></div>
+      </div>
+      <div class="upd" id="upd">Bijgewerkt om ${new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}. Nu online ververst elke 30 seconden.</div>
+
+      <h2>Per dag</h2><div class="card">${chart(s.reeks)}</div>
+
+      <h2>Van bezoek naar betalen</h2>
+      <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}</small></div>`).join('')}</div>
+      <p class="empty" style="margin:10px 0 0">Elke stap telt unieke bezoekers per dag. Het percentage is ten opzichte van de stap erboven.</p></div>
+
+      <div class="tips" style="margin-top:14px"><h3>Wat valt op</h3>${tips(s)}</div>
+
+      <h2>Bezoekers</h2>
+      <div class="grid2">
+        <div class="card"><h3>Meest bekeken pagina's</h3>${bars(s.paginas, r => PAGE[r.name] || r.name, 'n')}</div>
+        <div class="card"><h3>Waar komen ze vandaan</h3>${bars(s.bronnen, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
+        <div class="card"><h3>Apparaat</h3>${bars(s.apparaten, r => r.dev, 'n')}</div>
+        <div class="card"><h3>Waar wordt op geklikt</h3>${bars(s.klikken, r => r.name, 'n')}</div>
+      </div>
+
+      <h2>In de app</h2>
+      <div class="grid2">
+        <div class="card"><h3>Wat doen ze</h3>${bars(s.gebeurtenissen, r => EV[r.name] || r.name, 'n')}</div>
+        <div class="card"><h3>Oefenen</h3><div class="bars">
+          <div class="bar"><span class="t">Antwoorden</span><b>${nf(o.antwoorden)}</b></div><div class="bar"><span class="t">Goed</span><b>${o.goed ?? '–'}%</b></div>
+          <div class="bar"><span class="t">Snel gegokt</span><b>${nf(o.gokken)}</b></div><div class="bar"><span class="t">Minuten geoefend</span><b>${nf(o.min)}</b></div></div>
+          <h3 style="margin-top:14px">Populairste onderdelen</h3>${bars(s.onderdelen, r => SUB[r.sub] || r.sub, 'n')}</div>
+        <div class="card"><h3>Lastigste vaardigheden</h3>${bars(s.lastig, r => r.skill + ' (' + r.n + ' antwoorden)', 'goed', v => v + '% goed', 100)}</div>
+        <div class="card"><h3>Kinderen en leraren</h3><div class="bars">
+          <div class="bar"><span class="t">Kinderen gekoppeld aan een account</span><b>${nf(k.totaal)}</b></div><div class="bar"><span class="t">Groep 7 / groep 8</span><b>${nf(k.groep7)} / ${nf(k.groep8)}</b></div>
+          <div class="bar"><span class="t">In een klas</span><b>${nf(k.in_klas)}</b></div><div class="bar"><span class="t">Leraren / klassen</span><b>${nf(a.leraren)} / ${nf(s.overig.klassen)}</b></div>
+          <div class="bar"><span class="t">Meldingen aan</span><b>${nf(s.overig.push)}</b></div><div class="bar"><span class="t">Weekoverzicht per mail</span><b>${nf(s.overig.weekmail)}</b></div></div></div>
+      </div>
+
+      <h2>Geld</h2>
+      <div class="grid2">
+        <div class="card"><h3>Leden</h3><div class="bars">
+          <div class="bar"><span class="t">Actief</span><b>${nf(g.actief)}</b></div><div class="bar"><span class="t">Gepauzeerd</span><b>${nf(g.gepauzeerd)}</b></div>
+          <div class="bar"><span class="t">Opgezegd</span><b>${nf(g.opgezegd)}</b></div><div class="bar"><span class="t">Toetspassen</span><b>${nf(g.toetspas)}</b></div>
+          <div class="bar"><span class="t">Terugbetaald</span><b>${nf(g.terugbetaald)}</b></div></div></div>
+        <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
+      </div>
+
+      <h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2><div class="card" id="revs"><p class="empty">Laden...</p></div>`;
+    loadReviews();
+  }
+
+  async function loadReviews() {
+    const { data } = await sb.rpc('sprong_admin_reviews'); const el = $('#revs'); if (!el) return;
+    if (!Array.isArray(data) || !data.length) { el.innerHTML = '<p class="empty">Nog geen reviews. Ouders kunnen een review geven in het ouderdeel van de app.</p>'; return; }
+    el.innerHTML = data.map(r => `<div class="rev"><div><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${new Date(r.created_at).toLocaleDateString('nl-NL')}</small><p style="margin:4px 0 0">${E(r.text)}</p></div>
+      ${r.approved ? '<button data-id="' + r.id + '" data-v="0">Verbergen</button>' : '<button data-id="' + r.id + '" data-v="1">Tonen op site</button>'}<button data-id="${r.id}" data-v="x">Verwijderen</button></div>`).join('');
+    el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'x' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; return; } await sb.rpc('sprong_admin_review_set', { p_id: +b.dataset.id, p_ok: b.dataset.v === 'x' ? null : b.dataset.v === '1' }); loadReviews(); };
+  }
+
+  async function live() {
+    const { data } = await sb.rpc('sprong_admin_stats', { p_days: 1 });
+    if (data && !data.error) { const k = document.querySelector('.k.live'); if (k) { k.querySelector('b').textContent = nf(data.online); k.querySelector('small').textContent = nf(data.online_app) + ' in de app'; } }
+  }
+
+  async function start() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return login();
+    const { data: isA } = await sb.rpc('sprong_is_admin');
+    $('#out').hidden = false;
+    if (!isA) return claim();
+    $('#seg').hidden = false;
+    await load();
+    clearInterval(timer); timer = setInterval(() => { if (!document.hidden) live(); }, 30000);
+  }
+  $('#seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); load(); };
+  $('#out').onclick = async () => { await sb.auth.signOut(); clearInterval(timer); login(); };
+  start();
+})();
