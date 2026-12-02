@@ -27,7 +27,7 @@ if (canvas) {
 
     // water: glad en glanzend, met zwembadlijntjes erop
     const wGeo = MOB() ? new THREE.PlaneGeometry(40, 30, 50, 36) : new THREE.PlaneGeometry(60, 40, 90, 60); wGeo.rotateX(-Math.PI / 2);
-    const water = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({ color: '#22B3C0', roughness: .18, metalness: .15 }));
+    const water = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({ color: '#22B3C0', roughness: MOB() ? .45 : .18, metalness: MOB() ? .05 : .15 }));
     scene.add(water);
     const base = wGeo.attributes.position.array.slice();
     const cTex = tex((g, w) => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.lineCap = 'round';
@@ -50,16 +50,17 @@ if (canvas) {
     const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.absarc(0, 0, 1, .35, Math.PI * 2 - .05, false); shape.lineTo(0, 0);
     const padGeo = new THREE.ExtrudeGeometry(shape, { depth: .08, bevelEnabled: true, bevelSize: .04, bevelThickness: .03, bevelSegments: 2, curveSegments: 40 });
     padGeo.rotateX(-Math.PI / 2);
-    const petal = new THREE.SphereGeometry(.16, 12, 8);
+    const petal = new THREE.SphereGeometry(.16, 12, 8); const flowers = [];
     const PADS = [[1.6, 3.4, 1.5], [5, .3, 2.05], [8.6, 3.2, 1.45], [4.4, -3.8, 1.25], [9.8, -1.9, 1.5], [-2.6, 4.2, 1.2], [12, 1.8, 1.2]];
     PADS.forEach(([x, z, s], i) => {
       const m = new THREE.Mesh(padGeo, LEAF[i % 2]);
       m.scale.setScalar(s); m.position.set(x, .05, z); m.rotation.y = (i * 1.7 + 2.6) % 6.28;
       m.userData = { x, z, s, ph: i * .9, dip: 0 }; scene.add(m); pads.push(m);
+      if (i % 2 === 0) { const dm = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshStandardMaterial({ color: '#E9FCFF', roughness: .05, metalness: .2, transparent: true, opacity: .9 })); dm.position.set(-.35, .14, .25); dm.scale.set(1 / s, .6 / s, 1 / s); m.add(dm); const dm2 = dm.clone(); dm2.position.set(-.15, .14, .42); dm2.scale.multiplyScalar(.6); m.add(dm2); }
       if (i === 2 || i === 4) {
-        const fl = new THREE.Group(); fl.position.set(.5, .14, -.35); fl.scale.setScalar(1.1 / s); m.add(fl);
+        const fl = new THREE.Group(); fl.position.set(.5, .14, -.35); fl.scale.setScalar(1.1 / s); m.add(fl); fl.userData.pet = []; flowers.push(fl);
         const pc = i === 2 ? '#FFB3C7' : '#FFFFFF';
-        for (let k = 0; k < 8; k++) { const p = new THREE.Mesh(petal, new THREE.MeshStandardMaterial({ color: pc, roughness: .5 })); const a = k / 8 * Math.PI * 2; p.position.set(Math.cos(a) * .17, .08, Math.sin(a) * .17); p.scale.set(.8, 1.4, .5); p.rotation.set(Math.sin(a) * .7, -a, Math.cos(a) * .7); fl.add(p); }
+        for (let k = 0; k < 8; k++) { const p = new THREE.Mesh(petal, new THREE.MeshStandardMaterial({ color: pc, roughness: .5 })); const a = k / 8 * Math.PI * 2; p.position.set(Math.cos(a) * .17, .08, Math.sin(a) * .17); p.scale.set(.8, 1.4, .5); p.rotation.set(Math.sin(a) * .7, -a, Math.cos(a) * .7); p.userData.a = a; fl.add(p); fl.userData.pet.push(p); }
         const hart = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshStandardMaterial({ color: '#FFC531' })); hart.position.y = .14; fl.add(hart);
       }
     });
@@ -104,7 +105,7 @@ if (canvas) {
       const fx = frog.position.x, fz = frog.position.z, mobile = innerWidth < 760;
       let x, z, tries = 0;
       do { const ang = -Math.PI * .85 + Math.random() * Math.PI * .7, r = (mobile ? 1.9 : 2.3) + Math.random() * 1.1; x = fx + Math.sin(ang + Math.PI) * r; z = fz + Math.abs(Math.cos(ang)) * r * .8; tries++; }
-      while ((x < (mobile ? fx - 3.2 : 1.6) || (mobile && x > fx + 3.2) || bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.z - z) < 1.5)) && tries < 25);
+      while ((x < (mobile ? fx - 3.2 : 1.6) || (mobile && x > fx + 3.2) || bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.z - z) < (mobile ? 2 : 1.5))) && tries < 25);
       b.position.set(x, 2.3 + Math.random() * 1.2, Math.min(4.5, z)); b.userData.y0 = b.position.y;
     };
     const spawn = b => {
@@ -133,7 +134,7 @@ if (canvas) {
     [[.12, 1], [.12, -1], [-.02, 1], [-.02, -1]].forEach(([x, s]) => { const w = new THREE.Mesh(new THREE.PlaneGeometry(.18, .55), wingMat); w.geometry.translate(0, .28, 0); w.position.set(x, .02, 0); w.rotation.x = s * 1.45; w.userData.s = s; dfly.add(w); wings.push(w); });
     dfly.scale.setScalar(1.3); dfly.visible = false;
     const dPath = { t: 0, on: false };
-    const flyDragon = () => { if (!G || reduce) return; dfly.visible = true; dPath.on = true; G.fromTo(dPath, { t: 0 }, { t: 1, duration: 9, ease: 'none', onComplete: () => { dfly.visible = false; dPath.on = false; G.delayedCall(6 + Math.random() * 6, flyDragon); } }); };
+    const flyDragon = () => { if (!G || reduce) return; dfly.visible = true; dPath.on = true; dPath.tw = G.fromTo(dPath, { t: 0 }, { t: 1, duration: 9, ease: 'none', onComplete: () => { dfly.visible = false; dPath.on = false; G.delayedCall(6 + Math.random() * 6, flyDragon); } }); };
 
     // visje dat af en toe springt
     const fish = new THREE.Group(); scene.add(fish); fish.visible = false;
@@ -144,7 +145,7 @@ if (canvas) {
     const jumpFish = () => {
       if (!G || reduce) return;
       const x = MOB() ? frog.position.x + (Math.random() < .5 ? -2.5 : 2.5) : 6 + Math.random() * 6, z = MOB() ? frog.position.z - 1.5 - Math.random() : -1 - Math.random() * 3, dir = Math.random() < .5 ? 1 : -1;
-      fish.visible = true; fish.position.set(x, -.3, z); fish.rotation.set(0, dir > 0 ? 0 : Math.PI, .9 * dir);
+      fish.visible = true; fish.position.set(x, -.3, z); if (!busy) setTimeout(() => F.surprised(), 250); fish.rotation.set(0, dir > 0 ? 0 : Math.PI, .9 * dir);
       ripple(x, z, 1.6); drops(x, z, 6, .9); sPlons();
       G.timeline({ onComplete: () => { fish.visible = false; ripple(x + dir * 1.6, z, 1.6); drops(x + dir * 1.6, z, 6, .8); G.delayedCall(7 + Math.random() * 6, jumpFish); } })
         .to(fish.position, { x: x + dir * 1.6, duration: .9, ease: 'none' }, 0)
@@ -152,6 +153,24 @@ if (canvas) {
         .to(fish.rotation, { z: -.9 * dir, duration: .9, ease: 'none' }, 0);
     };
 
+
+    // waterjuffers: twee kleine die om elkaar heen dansen
+    const mkDamsel = c => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(.025, .4, 4, 6), new THREE.MeshStandardMaterial({ color: c, roughness: .3, metalness: .4 })); b.rotation.z = Math.PI / 2; g.add(b); const w = []; [[.06, 1], [.06, -1], [-.04, 1], [-.04, -1]].forEach(([x, s]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.1, .32), wingMat); m.geometry.translate(0, .16, 0); m.position.set(x, .01, 0); m.rotation.x = s * 1.45; m.userData.s = s; g.add(m); w.push(m); }); g.userData.w = w; scene.add(g); return g; };
+    const damsels = [mkDamsel('#E83E5C'), mkDamsel('#22C7D6')];
+    // schaatsenrijders: glijden met kleine kringetjes
+    const striders = [];
+    for (let i = 0; i < 3; i++) { const g = new THREE.Group(); const bd = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshBasicMaterial({ color: '#173A44' })); bd.scale.set(1.8, .6, .8); g.add(bd); const lm = new THREE.LineBasicMaterial({ color: '#173A44' }); [[.18, .2], [.18, -.2], [-.2, .24], [-.2, -.24]].forEach(([x, z]) => { g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, -.03, z)]), lm)); }); g.position.set(3 + i * 2.5, .14, 2 - i * 1.6); g.userData.home = g.position.clone(); scene.add(g); striders.push(g); }
+    const zip = (g, far) => { if (!G || reduce || g.userData.busy) return; g.userData.busy = true; const a = Math.random() * Math.PI * 2, r = far ? 2.2 : .7 + Math.random() * .8, h = g.userData.home; let x = g.position.x + Math.cos(a) * r, z = g.position.z + Math.sin(a) * r; if (Math.hypot(x - h.x, z - h.z) > 2.5) { x = h.x; z = h.z; } g.rotation.y = -a; G.to(g.position, { x, z, duration: far ? .35 : .5, ease: 'power3.out', onComplete: () => { g.userData.busy = false; ripple(x, z, .5); } }); };
+    // visschaduwen onder het water
+    const shadowMat = new THREE.MeshBasicMaterial({ color: '#0A4F5A', transparent: true, opacity: .32, depthWrite: false });
+    const fishShadows = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.CircleGeometry(.3, 16), shadowMat); m.scale.set(1.8, .7, 1); m.rotation.x = -Math.PI / 2; m.position.y = .03; m.userData = { cx: 6 + i * 2.5, cz: -1 + i * 2, r: 1.6 + i * .6, sp: .25 + i * .1, ph: i * 2 }; scene.add(m); return m; });
+    // tijd van de dag: avond en nacht krijgen een warme gloed en vuurvliegjes
+    const hr = new Date().getHours(), evening = hr >= 18 && hr < 22, night = hr >= 22 || hr < 6, morning = hr >= 6 && hr < 10;
+    if (evening || night) { scene.background = new THREE.Color(night ? '#0B3F57' : '#126F86'); scene.fog.color.set(night ? '#1F5D77' : '#E79A6E'); sun.color.set(night ? '#9EC3FF' : '#FFB070'); sun.intensity = night ? .8 : 1.4; water.material.color.set(night ? '#16708A' : '#1E9AAE'); }
+    else if (morning) { sun.color.set('#FFF7E6'); scene.fog.color.set('#9FE0E6'); }
+    const flies = [];
+    if (evening || night) { const fTex = tex((g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,240,140,1)'); r.addColorStop(.3, 'rgba(255,220,90,.6)'); r.addColorStop(1, 'rgba(255,220,90,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }, 64, 64);
+      for (let i = 0; i < 18; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.45); s.userData = { x: 1 + Math.random() * 12, y: .8 + Math.random() * 2.6, z: -4 + Math.random() * 8, ph: Math.random() * 6, sp: .3 + Math.random() * .5 }; scene.add(s); flies.push(s); } }
     let onPad = pads[1]; const st = { yOff: 0 };
     frog.position.set(onPad.userData.x, 0, onPad.userData.z);
     let busy = false;
@@ -180,7 +199,7 @@ if (canvas) {
             .to(b.scale, { x: .01, y: .01, duration: .18 }, '<').call(() => { tongue.visible = false; });
         })
         .to(body.scale, { x: 1, y: 1, z: 1, duration: .3, ease: 'elastic.out(1,.5)' }, '+=.45')
-        .call(() => F.kwaak(), null, '<')
+        .call(() => (Math.random() < .5 ? F.kwaak() : F.happy()), null, '<')
         .to(frog.rotation, { y: 0, duration: .45, ease: 'power2.inOut' }, '+=.25');
       return true;
     }
@@ -195,13 +214,14 @@ if (canvas) {
       G.timeline({ onComplete: () => { busy = false; F.st.busy = false; onPad = to; G.to(frog.rotation, { y: 0, duration: .4 }); } })
         .to(frog.rotation, { y: clampY(Math.atan2(dx, Math.max(.3, dz))), duration: .25, ease: 'power2.inOut' })
         .to(body.scale, { x: 1.15, y: .72, z: 1.15, duration: .14, ease: 'power2.in' })
+        .call(() => F.leap())
         .addLabel('jump')
         .to(frog.position, { x: to.userData.x, z: to.userData.z, duration: .62, ease: 'none' }, 'jump')
         .to(st, { yOff: 2.1, duration: .31, ease: 'power2.out' }, 'jump')
         .to(st, { yOff: 0, duration: .31, ease: 'power2.in' }, 'jump+=0.31')
         .to(body.scale, { x: .9, y: 1.18, z: .9, duration: .2, ease: 'power2.out' }, 'jump')
         .to(body.scale, { x: 1, y: 1, z: 1, duration: .2 }, 'jump+=0.3')
-        .call(() => { ripple(to.userData.x, to.userData.z); drops(to.userData.x, to.userData.z); to.userData.dip = 1; G.to(to.userData, { dip: 0, duration: .8, ease: 'elastic.out(1,.35)' }); }, null, 'jump+=0.62')
+        .call(() => { ripple(to.userData.x, to.userData.z); drops(to.userData.x, to.userData.z); to.userData.dip = 1; G.to(to.userData, { dip: 0, duration: .8, ease: 'elastic.out(1,.35)' }); pads.forEach(n => { if (n === to) return; const dx = n.position.x - to.position.x, dz = n.position.z - to.position.z, d = Math.hypot(dx, dz); if (d < 4.2) { n.userData.dip = .35; G.to(n.userData, { dip: 0, duration: 1, ease: 'elastic.out(1,.4)' }); G.fromTo(n.position, { x: n.userData.x + dx / d * .25, z: n.userData.z + dz / d * .25 }, { x: n.userData.x, z: n.userData.z, duration: 1.4, ease: 'elastic.out(1,.5)' }); } }); }, null, 'jump+=0.62')
         .to(body.scale, { x: 1.18, y: .78, z: 1.18, duration: .08 }, 'jump+=0.62')
         .to(body.scale, { x: 1, y: 1, z: 1, duration: .5, ease: 'elastic.out(1,.4)' });
     }
@@ -236,19 +256,23 @@ if (canvas) {
       const hitB = ray.intersectObjects(bubbles.filter(b => b.userData.alive))[0];
       if (hitB) { if (!catchBubble(hitB.object)) sPop(); return; }
       if (ray.intersectObject(fish, true).length && fish.visible) { sPlons(); return; }
+      if (dfly.visible && ray.intersectObject(dfly, true).length) { if (dPath.tw) dPath.tw.timeScale(4); F.surprised(); note(1200, .2, 0, 'sine', .03, 2400); return; }
+      const fh = ray.intersectObjects(flowers, true)[0]; if (fh) { let f = fh.object; while (f && !flowers.includes(f)) f = f.parent; if (f && G) { G.fromTo(f.rotation, { y: 0 }, { y: Math.PI * 2, duration: .8, ease: 'back.out(1.5)' }); G.fromTo(f.scale, { x: f.scale.x * 1.3, y: f.scale.y * 1.3, z: f.scale.z * 1.3 }, { x: f.scale.x, y: f.scale.y, z: f.scale.z, duration: .6, ease: 'elastic.out(1,.4)' }); burst(fh.point); F.happy(); note(880, .1, 0, 'triangle', .04); note(1320, .16, .08, 'triangle', .04); } return; }
+      const sh = ray.intersectObjects(striders, true)[0]; if (sh) { let g = sh.object; while (g && !striders.includes(g)) g = g.parent; if (g) { zip(g, true); note(1500, .06, 0, 'sine', .03); } return; }
       if (!ray.intersectObject(frog, true).length) { const hit = ray.intersectObject(water)[0]; if (hit) { ripple(hit.point.x, hit.point.z, 1.4); sPlons(); } return; }
-      if (!busy) [F.cheer, F.kwaak, F.wave][Math.floor(Math.random() * 3)]();
+      if (!busy) [F.cheer, F.kwaak, F.wave, F.wink][Math.floor(Math.random() * 4)]();
       sKwaak(); ripple(frog.position.x, frog.position.z); bubble(r, 'Kwaak!');
     });
     hero.addEventListener('pointermove', e => { setNdc(e); hero.style.cursor = (ray.intersectObject(frog, true).length || ray.intersectObjects(bubbles).length) ? 'pointer' : ''; });
     try { if (!sessionStorage.getItem('tk-hint') && !reduce) setTimeout(() => { sessionStorage.setItem('tk-hint', 1); bubble(canvas.getBoundingClientRect(), 'Tik op mij of op een bubbel!'); }, 3200); } catch (e) {}
 
-    let lookY = 0;
+    let lookY = 0; const tgt = new THREE.Vector3(5, 0, .3);
     const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; frog.scale.setScalar(w < 760 ? 1.25 : 1.35); cam.fov = w < 760 ? 34 : 40; cam.updateProjectionMatrix(); };
     new ResizeObserver(resize).observe(canvas); resize();
-    let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+    if (MOB()) { tgt.set(frog.position.x, 0, frog.position.z); cam.position.set(tgt.x, 5.6, tgt.z + 7.4); }
+    let mx = 0, my = 0, lastMove = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; lastMove = performance.now(); }, { passive: true });
     let visible = true; new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
-    const clock = new THREE.Clock(), v3 = new THREE.Vector3(), tgt = new THREE.Vector3(5, 0, .3);
+    const clock = new THREE.Clock(), v3 = new THREE.Vector3();
     let slow = 0, frames = 0, acc = 0, last = performance.now();
     const frame = () => {
       requestAnimationFrame(frame); if (!visible || document.hidden) return;
@@ -263,17 +287,24 @@ if (canvas) {
       pads.forEach(m => { const u = m.userData; m.position.y = .06 + Math.sin(t * 1.2 + u.ph) * .05 - u.dip * .12; m.rotation.z = Math.sin(t + u.ph) * .03; m.rotation.x = Math.cos(t * .8 + u.ph) * .03; });
       reeds.forEach(r => { r.rotation.z = Math.sin(t * 1.1 + r.userData.ph) * .05; r.rotation.x = Math.cos(t * .9 + r.userData.ph) * .03; });
       bubbles.forEach(b => { if (b.userData.alive) b.position.y = b.userData.y0 + Math.sin(t * 1.4 + b.userData.ph) * .15; });
+      const dcx = MOB() ? frog.position.x + 2 : 11.5, dcz = MOB() ? frog.position.z - 1.5 : -2.4;
+      damsels.forEach((d, i) => { const a = t * (1.6 + i * .3) + i * Math.PI; d.position.set(dcx + Math.cos(a) * (.9 + Math.sin(t * .8) * .3), 1.6 + Math.sin(t * 2.3 + i) * .35, dcz + Math.sin(a) * .7); d.rotation.y = -a + (i ? Math.PI : 0); d.userData.w.forEach(w => { w.rotation.x = w.userData.s * (1.45 + Math.sin(t * 70 + i) * .5); }); });
+      if (!reduce && Math.random() < .012) zip(striders[Math.floor(Math.random() * striders.length)]);
+      fishShadows.forEach(m => { const u = m.userData, a = t * u.sp + u.ph; m.position.x = u.cx + Math.cos(a) * u.r; m.position.z = u.cz + Math.sin(a) * u.r * .6; m.rotation.z = -a - Math.PI / 2; });
+      flies.forEach(f => { const u = f.userData; f.position.set(u.x + Math.sin(t * u.sp + u.ph) * .8, u.y + Math.sin(t * u.sp * 1.7 + u.ph) * .3, u.z + Math.cos(t * u.sp + u.ph) * .6); f.material.opacity = .3 + Math.max(0, Math.sin(t * 2 + u.ph * 3)) * .7; });
+      flowers.forEach((f, i) => { const open = .55 + Math.sin(t * .35 + i * 2) * .35; f.userData.pet.forEach(p => { const a = p.userData.a; p.rotation.x = Math.sin(a) * open; p.rotation.z = Math.cos(a) * open; }); });
       if (dPath.on) {
         const k = dPath.t, x = MOB() ? frog.position.x + 4 - k * 8 : 13 - k * 16, z = (MOB() ? frog.position.z - 1 : -2.5) + Math.sin(k * 7) * 1.8, y = 2.6 + Math.sin(k * 11) * .6;
         dfly.position.set(x, y, z); dfly.rotation.y = Math.PI + Math.cos(k * 7) * .4;
         wings.forEach(w => { w.rotation.x = w.userData.s * (1.45 + Math.sin(t * 60) * .5); });
         // de kikker volgt de libelle met zijn ogen
         if (!busy) { v3.copy(dfly.position).sub(frog.position); F.st.look.set(Math.max(-1, Math.min(1, v3.x / 5)), Math.max(-1, Math.min(1, (v3.y - 2) / 4))); }
-      } else F.st.look.set(mx * 2, -my * 2);
+      } else if (now - lastMove < 2500) F.st.look.set(mx * 2, -my * 2);
+      else F.st.look.set(Math.sin(t * .55) * .8 + Math.sin(t * 1.3) * .2, Math.sin(t * .37) * .4);
       frog.position.y = onPad.position.y + .1 + st.yOff;
       glow.position.x += (frog.position.x - glow.position.x) * .05; glow.position.z += (frog.position.z - glow.position.z) * .05;
       F.update(t);
-      if (MOB()) { tgt.x += (frog.position.x - tgt.x) * .05; tgt.z += (frog.position.z - tgt.z) * .05; cam.position.x += (tgt.x - cam.position.x) * .05; cam.position.y += (6.2 - cam.position.y) * .05; cam.position.z += (tgt.z + 9.5 - cam.position.z) * .05; cam.lookAt(tgt.x, 1.4, tgt.z); }
+      if (MOB()) { tgt.x += (frog.position.x - tgt.x) * .05; tgt.z += (frog.position.z - tgt.z) * .05; cam.position.x += (tgt.x - cam.position.x) * .05; cam.position.y += (5.6 - cam.position.y) * .05; cam.position.z += (tgt.z + 7.4 - cam.position.z) * .05; cam.lookAt(tgt.x, .9, tgt.z - .4); }
       else { cam.position.x += (mx * 1.4 - cam.position.x) * .03; cam.position.y += (8 - my * 1 - cam.position.y) * .03; cam.position.z += (13 - cam.position.z) * .05; cam.lookAt(0, 0, 0); }
       renderer.render(scene, cam);
     };

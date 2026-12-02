@@ -67,6 +67,8 @@ export function build(opts = {}) {
     const ch = new THREE.Mesh(S(.08, 12, 8), new THREE.MeshBasicMaterial({ color: '#FF6F91', transparent: true, opacity: .75 })); ch.position.set(s * .5, -.02, .55); ch.scale.set(1.3, .7, .4); head.add(ch); });
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.32, .06, .6), new THREE.Vector3(-.15, -.1, .7), new THREE.Vector3(.15, -.1, .7), new THREE.Vector3(.32, .06, .6)]);
   const mouth = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .03, 8), mInk); head.add(mouth);
+  const mouthO = new THREE.Mesh(new THREE.TorusGeometry(.07, .028, 8, 20), mInk); mouthO.position.set(0, -.07, .7); mouthO.visible = false; head.add(mouthO);
+  const sac = new THREE.Mesh(S(.22, 24, 16), toon(shade(col, .32))); sac.position.set(0, .5, .55); sac.scale.set(1, .55, .5); body.add(sac);
   // accessoire: pet met de klep naar voren en het kikkeroog als logo
   if (opts.acc === 'pet') {
     const cap = new THREE.Group(); cap.position.set(0, .74, -.18); head.add(cap);
@@ -82,7 +84,7 @@ export function build(opts = {}) {
   const st = { look: new THREE.Vector2(), busy: false };
   const sq = (sx, sy, d, ease = 'power2.out') => ({ x: sx, y: sy, z: sx, duration: d, ease });
   const api = {
-    root, body, head, arms, shadow, st, mouth,
+    root, body, head, arms, shadow, st, mouth, feet,
     blink(twice) {
       const g = G(); if (!g) return; const tl = g.timeline();
       lids.forEach(l => tl.to(l.rotation, { x: 2.4, duration: .07, ease: 'power2.in' }, 0).to(l.rotation, { x: l.userData.base, duration: .12 }, .09));
@@ -91,6 +93,7 @@ export function build(opts = {}) {
     // licht in- en uitademen, kop volgt de vinger
     update(t) {
       if (!reduce && !st.busy) { const b = Math.sin(t * 2.2) * .025; body.scale.set(1 + b, 1 - b, 1 + b); }
+      if (!reduce && !st.sacBusy) { const k = .55 + Math.max(0, Math.sin(t * 3.1)) * .12; sac.scale.set(1 + (k - .55) * .6, k, .5 + (k - .55)); }
       head.rotation.y += (st.look.x * .45 - head.rotation.y) * .08;
       head.rotation.x += (-st.look.y * .25 - head.rotation.x) * .08;
       pupils.forEach(p => { p.position.x += (st.look.x * .07 - p.position.x) * .15; p.position.y += (st.look.y * .06 + .01 - p.position.y) * .15; });
@@ -127,7 +130,32 @@ export function build(opts = {}) {
       g.timeline().to(head.rotation, { z: .25, duration: .15 }).to(head.rotation, { z: -.25, duration: .25, yoyo: true, repeat: 2, ease: 'sine.inOut' }).to(head.rotation, { z: 0, duration: .2 });
       g.to(arms.map(a => a.rotation), { z: i => i ? -1.6 : 1.6, duration: .2, yoyo: true, repeat: 1 });
     },
+    leap() {
+      const g = G(); if (!g || reduce) return;
+      g.timeline().to(feet.map(f => f.position), { z: -.25, y: .02, duration: .12 }).to(feet.map(f => f.scale), { z: 2, duration: .12 }, '<')
+        .to(feet.map(f => f.position), { z: .28, y: .08, duration: .35, ease: 'power2.out' }).to(feet.map(f => f.scale), { z: 1.5, duration: .35 }, '<');
+      g.timeline().to(arms.map(a => a.rotation), { x: -1.2, duration: .2 }).to(arms.map(a => a.rotation), { x: .6, duration: .25, delay: .2 }).to(arms.map(a => a.rotation), { x: 0, duration: .35 });
+    },
+    surprised(d = .9) {
+      const g = G(); if (!g || reduce) return;
+      mouth.visible = false; mouthO.visible = true;
+      g.timeline({ onComplete: () => { mouth.visible = true; mouthO.visible = false; } })
+        .to(pupils.map(p => p.scale), { x: .6, y: .7, duration: .12 }, 0).to(head.scale, { x: 1.2, y: 1.24, z: 1.2, duration: .15, ease: 'back.out(3)' }, 0)
+        .to(lids.map(l => l.rotation), { x: -.4, duration: .12 }, 0)
+        .to(pupils.map(p => p.scale), { x: .9, y: 1.05, duration: .3 }, d).to(head.scale, { x: 1.12, y: 1.12, z: 1.12, duration: .3 }, d).to(lids.map(l => l.rotation), { x: i => lids[i].userData.base, duration: .3 }, d);
+    },
+    wink() {
+      const g = G(); if (!g || reduce) return; const l = lids[1];
+      g.timeline().to(l.rotation, { x: 2.4, duration: .09 }).to(l.rotation, { x: l.userData.base, duration: .16, delay: .35 });
+      g.fromTo(head.rotation, { z: 0 }, { z: -.15, duration: .2, yoyo: true, repeat: 1 });
+    },
+    happy() {
+      const g = G(); if (!g || reduce) return;
+      g.timeline().to(lids.map(l => l.rotation), { x: 1.1, duration: .15 }).to(lids.map(l => l.rotation), { x: i => lids[i].userData.base, duration: .3, delay: .6 });
+      g.fromTo(head.rotation, { z: -.12 }, { z: .12, duration: .18, yoyo: true, repeat: 3, ease: 'sine.inOut', onComplete: () => head.rotation.z = 0 });
+    },
     kwaak() {
+      const g0 = G(); if (g0 && !reduce) { st.sacBusy = true; g0.timeline({ onComplete: () => st.sacBusy = false }).to(sac.scale, { x: 1.8, y: 1.5, z: 1.3, duration: .14, ease: 'back.out(3)' }).to(sac.scale, { x: 1, y: .55, z: .5, duration: .3, delay: .12 }); }
       const g = G(); if (!g || reduce) return;
       g.timeline().to(body.scale, sq(1.2, .76, .09)).to(body.scale, sq(.92, 1.14, .14, 'back.out(3)')).to(body.scale, sq(1, 1, .4, 'elastic.out(1,.4)'));
       api.blink();
