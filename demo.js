@@ -14,7 +14,7 @@
   root.innerHTML = `
     <div class="dtop"><div class="ddots">${Q.map(() => '<i></i>').join('')}</div><span class="dstar"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="#FFC531"/></svg><b>0</b></span></div>
     <div class="dbody"><small class="dvak"></small><p class="dq"></p><div class="dans"></div><div class="dhint" hidden><span class="dfrog">${FROG}</span><p></p></div></div>
-    <div class="dend" hidden><span class="dfrog big">${FROG}</span><b>Sprong klaar!</b><p>3 van de 3 goed. Morgen weer een sprong.</p><a href="${root.dataset.app || 'app/'}" class="dgo">Zelf proberen</a></div>
+    <div class="dend" hidden><span class="dfrog big">${FROG}</span><b>Sprong klaar!</b><p>3 van de 3 goed. Morgen weer een sprong.</p><a href="${(root.dataset.app || 'app/') + '#probeer'}" class="dgo">Speel nu een echte sprong</a></div>
     <span class="dfinger" aria-hidden="true"></span><span class="dtap" aria-hidden="true">Tik om zelf te spelen</span>`;
   const $ = s => root.querySelector(s);
   const ans = $('.dans'), hint = $('.dhint'), finger = $('.dfinger'), star = $('.dstar b'), dots = root.querySelectorAll('.ddots i');
