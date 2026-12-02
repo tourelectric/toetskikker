@@ -15,3 +15,13 @@ if (mb && mm) {
 }
 
 })();
+
+// aftellen naar de doorstroomtoets in het menu, met een korte telanimatie
+(function () {
+  const c = document.querySelector('.mcount'); if (!c) return;
+  const d = Math.ceil((new Date(c.dataset.date + 'T08:00:00') - new Date()) / 864e5);
+  if (d < 1 || d > 300) return;
+  c.hidden = false; const b = c.querySelector('.mcd'); b.textContent = d;
+  const btn = document.getElementById('menuBtn');
+  if (btn && window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) btn.addEventListener('click', () => { const o = { v: Math.max(0, d - 20) }; gsap.to(o, { v: d, duration: .9, delay: .25, ease: 'power2.out', onUpdate: () => b.textContent = Math.round(o.v) }); gsap.from(c, { y: 20, opacity: 0, duration: .45, delay: .2, ease: 'back.out(1.7)' }); });
+})();

@@ -183,7 +183,7 @@ if (canvas) {
         .to(frog.rotation, { y: 0, duration: .45, ease: 'power2.inOut' }, '+=.25');
       return true;
     }
-    const canUse = p => { const mobile = innerWidth < 760; const dz = p.userData.z - onPad.userData.z; return p !== onPad && dz > -2.5 && (mobile || p.userData.x > 1) && Math.abs(p.userData.z) < 4.5 && p.userData.x < 11; };
+    const canUse = p => { const mobile = innerWidth < 760; const dz = p.userData.z - onPad.userData.z; return p !== onPad && dz > -2.5 && (mobile || (p.userData.x > 3 && p.userData.z < 2.2)) && Math.abs(p.userData.z) < 4.5 && p.userData.x < 11; };
     function hop() {
       if (!G || reduce || busy) return;
       const d = p => Math.hypot(p.userData.x - onPad.userData.x, p.userData.z - onPad.userData.z);
@@ -243,7 +243,7 @@ if (canvas) {
     try { if (!sessionStorage.getItem('tk-hint') && !reduce) setTimeout(() => { sessionStorage.setItem('tk-hint', 1); bubble(canvas.getBoundingClientRect(), 'Tik op mij of op een bubbel!'); }, 3200); } catch (e) {}
 
     let lookY = 0;
-    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w < 700 ? 17 : 13; lookY = w < 700 ? 4.8 : 0; frog.scale.setScalar(w < 700 ? 1.15 : 1.55); cam.updateProjectionMatrix(); };
+    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w < 700 ? 17 : 13; lookY = w < 700 ? 4.8 : 0; frog.scale.setScalar(w < 700 ? 1.15 : 1.35); cam.updateProjectionMatrix(); };
     new ResizeObserver(resize).observe(canvas); resize();
     let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
     let visible = true; new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
