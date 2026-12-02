@@ -304,6 +304,30 @@ body.show-print #printWrap{display:block;position:fixed;inset:0;background:#fff;
 .pa li{margin:0 0 6px}.pa span{color:#555;font-size:13px}.pbreak{margin-top:30px}
 @media print{body>*:not(#printWrap):not(#diploma){display:none!important}body.show-print #printWrap,body.show-diploma #diploma{position:static;display:block;padding:0}.printbar,.dipact{display:none!important}.pbreak{break-before:page}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.sgrp{font:800 13px Nunito;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:18px 0 0}
+.set>div:first-child{flex:1;min-width:0}
+.tgl{flex:none;width:58px;height:34px;border-radius:999px;border:0;background:#D9D2C3;position:relative;cursor:pointer;transition:background .2s}
+.tgl i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.tgl[aria-checked="true"]{background:var(--green,#2E9E5B)}.tgl[aria-checked="true"] i{transform:translateX(24px)}
+.step{flex:none;display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
+.step button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;font:800 22px/1 Nunito;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.step button:active{transform:translateY(2px);box-shadow:none}.step b{min-width:28px;text-align:center;font:800 22px "Baloo 2";display:inline-block}
+details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}details.adv summary{font-weight:800;cursor:pointer}
+.pill{white-space:nowrap}
+.pwrap{position:relative}.pwrap .fld{padding-right:84px}.pwrap .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font:800 14px Nunito;color:var(--pond);cursor:pointer;padding:8px}
+.why{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}.why li{display:flex;gap:8px;align-items:flex-start;font-size:15px}.why li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:#E3F4EA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E9E5B' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.emptykid{display:flex;align-items:center;gap:18px;background:#fff;border:2px dashed var(--line);border-radius:22px;padding:18px 20px;margin:18px 0}
+.emptykid div{flex:1}.emptykid b{font:800 20px "Baloo 2";display:block}.emptykid .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.hero svg.scene .fk{cursor:pointer}
+.prof.add.first{grid-column:1/-1;display:flex;align-items:center;gap:18px;text-align:left;border:2px solid #CFE9DA;background:#fff;padding:18px 20px;max-width:560px;box-shadow:0 10px 24px -18px rgba(17,48,58,.5)}
+.prof.add.first .egg{flex:none;animation:eggw 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.prof.add.first .ft{flex:1}.prof.add.first b{font:800 22px/1.1 "Baloo 2";color:var(--ink);display:block}.prof.add.first small{display:block;margin-top:4px;font-size:15px;color:var(--soft);font-weight:600}
+.prof.add.first .go{flex:none;font:800 18px "Baloo 2";background:#2E9E5B;color:#fff;border-radius:999px;padding:10px 20px;box-shadow:0 4px 0 #1F7A43}
+@keyframes eggw{0%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(5deg)}30%{transform:rotate(0)}}
+@media (max-width:520px){.prof.add.first{flex-wrap:wrap}.prof.add.first .go{width:100%;text-align:center}}
+@media (prefers-reduced-motion:reduce){.prof.add.first .egg{animation:none}}
 </style>
 <script src="stack.js"></script>
 <link rel="stylesheet" href="../kikker.css">

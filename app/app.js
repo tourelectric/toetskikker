@@ -438,8 +438,8 @@ const toetsOf=p=>TOETSEN[p&&p.toets]||TOETSEN.cito;
 
 const R={
  welkom(){
-  $('#heroScene').innerHTML=scene();
-  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`;
+  $('#heroScene').innerHTML=scene();setTimeout(animScene,30);
+  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(pick(COLORS),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies een naam en een kleur. Daarna begin je met je eerste sprong.</small></span><span class="go">Start</span></button>`);
  },
  home(){
   const p=P();if(!p)return show('welkom');
@@ -476,7 +476,43 @@ const R={
  },
  admin(){renderAdmin()}
 };
-function scene(){let s='<rect width="760" height="150" fill="none"/>';const pads=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];pads.forEach(([x,y,r],i)=>{s+=`<ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#3DBB70':'#2E9E5B'}"/>`});const cs=S.profiles.length?S.profiles.map(p=>p.c):['#2E9E5B','#F2613F','#FFC531'];cs.slice(0,4).forEach((c,i)=>{const [x,y]=pads[i+(i>1?1:0)]||pads[i];s+=`<g transform="translate(${x-34},${y-70})">${frog(c,68).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`.replace('<g transform',`<g transform`)});return s.replace(/<g transform="translate\(([^)]+)\)">/g,'<g transform="translate($1) scale(.68)">')}
+const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
+function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+  PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#3DBB70':'#2E9E5B'}"/></g>`});
+  s+='<g class="fly" opacity="0"><ellipse cx="0" cy="0" rx="3.2" ry="2.6" fill="#11303A"/><ellipse class="wg" cx="-2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/><ellipse class="wg" cx="2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/></g>';
+  const cs=S.profiles.length?S.profiles.map(p=>[p.c,p.outfit||'']):[['#2E9E5B',''],['#F2613F',''],['#FFC531','']];
+  const spots=[0,1,3,4];
+  cs.slice(0,4).forEach(([c,o],i)=>{const pi=spots[i],[x,y]=PADS[pi];s+=`<g class="hf" data-pad="${pi}" transform="translate(${x-23},${y-44})"><g class="hfa">${frog(c,46,'blij',o).replace('<svg class="fk"','<svg class="fk" data-kwaak="'+(S.profiles[i]?esc(S.profiles[i].name)+'!':'Kwaak!')+'"')}</g></g>`});
+  return s}
+let SCN=null;
+function animScene(){
+  if(SCN){SCN.forEach(t=>t&&t.kill&&t.kill());clearTimeout(SCN.t)}SCN=[];
+  const G=window.gsap,sv=$('#heroScene');if(!G||!sv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  sv.querySelectorAll('.lp').forEach((g,i)=>{SCN.push(G.to(g,{y:3,duration:1.6+i*.35,yoyo:true,repeat:-1,ease:'sine.inOut',delay:i*.2}));
+    const r=g.querySelector('.rip');G.set(r,{transformOrigin:'50% 50%'});SCN.push(G.fromTo(r,{scale:.85,opacity:.9},{scale:1.35,opacity:0,duration:2.6,repeat:-1,delay:i*.7,ease:'sine.out'}))});
+  const frogs=[...sv.querySelectorAll('.hf')];
+  frogs.forEach(f=>{const a=f.querySelector('.hfa');SCN.push(G.to(a,{scaleY:.96,scaleX:1.02,transformOrigin:'50% 100%',duration:1.2+Math.random()*.6,yoyo:true,repeat:-1,ease:'sine.inOut'}))});
+  // vlieg
+  const fly=sv.querySelector('.fly');G.set(fly,{opacity:1,x:-20,y:30});
+  SCN.push(G.to(fly.querySelectorAll('.wg'),{scaleY:.2,transformOrigin:'50% 100%',duration:.05,yoyo:true,repeat:-1}));
+  const flyLoop=()=>{const y0=20+Math.random()*30;SCN.push(G.timeline({onComplete:()=>{SCN.t=setTimeout(flyLoop,3000+Math.random()*5000)}})
+    .set(fly,{x:-20,y:y0}).to(fly,{x:780,duration:7,ease:'none'},0).to(fly,{y:y0+18,duration:.9,yoyo:true,repeat:7,ease:'sine.inOut'},0))};flyLoop();
+  // springen naar een vrij blad
+  const hop=f=>{if(f._busy)return;const used=frogs.map(x=>+x.dataset.pad),free=PADS.map((_,i)=>i).filter(i=>!used.includes(i));if(!free.length)return;
+    const from=+f.dataset.pad,to=free.sort((x,y)=>Math.abs(x-from)-Math.abs(y-from))[0],dx=PADS[to][0]-PADS[from][0],dy=PADS[to][1]-PADS[from][1];
+    f._busy=1;f.dataset.pad=to;const a=f.querySelector('.hfa'),cx=+(G.getProperty(a,'x'))||0,cy=+(G.getProperty(a,'y'))||0;
+    G.timeline({onComplete:()=>{f._busy=0;const r=sv.querySelector(`.lp[data-i="${to}"] .rip`);G.fromTo(r,{scale:.7,opacity:1},{scale:1.5,opacity:0,duration:.8,ease:'power2.out'});G.fromTo(sv.querySelector(`.lp[data-i="${to}"]`),{y:5},{y:0,duration:.6,ease:'elastic.out(1,.4)'})}})
+     .to(a,{scaleY:.8,scaleX:1.12,duration:.12,ease:'power2.in'})
+     .to(a,{x:cx+dx,duration:.6,ease:'power1.inOut'},'>')
+     .to(a,{y:cy+dy-55,scaleY:1.12,scaleX:.92,duration:.3,ease:'power2.out'},'<')
+     .to(a,{y:cy+dy,scaleY:1,scaleX:1,duration:.3,ease:'power2.in'},'>')
+     .to(a,{scaleY:.85,scaleX:1.1,duration:.08,yoyo:true,repeat:1})};
+  sv._hop=hop;sv.onclick=e=>{const f=e.target.closest('.hf');if(f){hop(f);tone(520,.06);tone(780,.08,.09)}};
+  const idle=()=>{const f=frogs[Math.floor(Math.random()*frogs.length)];if(f){const fk=f.querySelector('.fk');Math.random()<.45?hop(f):window.Kikker&&Kikker.blink(fk)}SCN.t=setTimeout(idle,2600+Math.random()*2400)};
+  SCN.t=setTimeout(idle,1400);
+  G.from(frogs.map(f=>f.querySelector('.hfa')),{y:-30,opacity:0,duration:.6,stagger:.12,ease:'bounce.out'});
+  G.from('#profiles .prof',{y:24,opacity:0,duration:.45,stagger:.08,ease:'back.out(1.6)',clearProps:'all'});
+}
 function pathSVG(p){
   const done=(p.rounds||[]).length;const lvl=Math.floor(done/10);const pos=done%10;
   const pts=[];for(let i=0;i<10;i++){const row=i<5?0:1;const c=row?9-i:i;pts.push([90+c*145,row?205:95])}
@@ -923,7 +959,7 @@ async function renderOuder(B,my){
   const remote=online?RK:[];const rids=new Set(remote.map(r=>r.remoteId));
   const local=S.profiles.filter(p=>!p.remoteId||!rids.has(p.remoteId)||!online);
   const list=online?[...remote,...local.filter(p=>!p.remoteId||!rids.has(p.remoteId))]:local;
-  if(!list.length){B.innerHTML=`${online?'':banner()}<div class="empty">Nog geen kinderen. Laat je kind op dit apparaat een kikker maken, of koppel een ander apparaat met een koppelcode.</div>${shopPanel()}${printPanel()}${reviewPanel()}`;bindShop();bindReview();document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>openPrint(b.dataset.print,''));return}
+  if(!list.length){B.innerHTML=`${online?'':banner()}<div class="emptykid">${frog('#2E9E5B',72,'blij','')}<div><b>Nog geen kind toegevoegd</b><span class="small">Laat je kind hier een eigen kikker maken. Oefent je kind op een ander apparaat? Koppel het met de code uit dat apparaat.</span><div class="acts2"><button class="btn2 dark" id="ekAdd">Kind toevoegen</button><button class="btn2" id="ekPair">Ik heb een koppelcode</button></div></div></div>${shopPanel()}${printPanel()}${reviewPanel()}`;bindShop();bindReview();document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>openPrint(b.dataset.print,''));$('#ekAdd').onclick=()=>{show('welkom');setTimeout(()=>$('#addProf')&&$('#addProf').click(),60)};$('#ekPair').onclick=()=>{show('welkom');setTimeout(()=>$('#pairOpen').click(),60)};return}
   if(!list.find(p=>p.id===aKid))aKid=list[0].id;
   const p=list.find(x=>x.id===aKid);
   const isLocal=!p.remote;
@@ -1003,7 +1039,7 @@ function renderAccount(B){
     <p class="small" style="margin-top:14px"><a href="../privacy.html">Privacy en voorwaarden</a></p></div>`;
     $('#expBtn').onclick=async e=>{e.target.disabled=true;const {data,error}=await sb.rpc('sprong_export_my_data');e.target.disabled=false;if(error){toast(errText(error));return}const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='toetskikker-mijn-gegevens.json';document.body.appendChild(a);a.click();a.remove();toast('Bestand gedownload.')};
     const wm=$('#wkMail');if(wm)wm.onchange=async e=>{const {error}=await sb.from('sprong_accounts').update({weekly_mail:e.target.checked}).eq('id',ME.user.id);if(error){toast(errText(error));return}ME.weekly=e.target.checked;toast(e.target.checked?'Je krijgt het weekoverzicht.':'Geen weekoverzicht meer.')};
-    const rc=$('#refCopy');if(rc)rc.onclick=async()=>{const t=`Wij oefenen voor de doorstroomtoets met Toetskikker: reclamevrij, geen abonnement. Probeer het 7 dagen gratis op toetskikker.nl en vul bij Account mijn code ${ME.ref} in.`;try{await navigator.clipboard.writeText(t);toast('Bericht gekopieerd. Plak het in WhatsApp.')}catch(e){toast('Je code is '+ME.ref)}};
+    const rc=$('#refCopy');if(rc)rc.onclick=async()=>{const t=`Wij oefenen voor de doorstroomtoets met Toetskikker: zonder reclame, €4,95 per maand. Probeer het 7 dagen gratis op toetskikker.nl en vul bij Account mijn code ${ME.ref} in.`;try{await navigator.clipboard.writeText(t);toast('Bericht gekopieerd. Plak het in WhatsApp.')}catch(e){toast('Je code is '+ME.ref)}};
     const rb=$('#refBtn');if(rb)rb.onclick=async()=>{const {data,error}=await sb.rpc('sprong_set_referrer',{p_code:$('#refIn').value});if(error||data.error){toast(data&&data.error==='bad_code'?'Deze code bestaat niet.':data&&data.error==='too_late'?'Een code invullen kan alleen in de eerste 30 dagen.':errText(error||{}));return}ME.referred=true;toast('Code opgeslagen. Dank je!');renderAdmin()};
     $('#outBtn').onclick=async()=>{await sb.auth.signOut();ME=null;RK=null;RC=null;RCK={};toast('Uitgelogd.');renderAdmin()};
     $('#delBtn').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer';return}b.disabled=true;const {error}=await sb.functions.invoke('sprong-delete-account',{body:{}});if(error){toast('Verwijderen lukte niet. Probeer het opnieuw.');b.disabled=false;return}S.profiles.forEach(p=>{delete p.key;delete p.remoteId});S.settings.paid=false;save();await sb.auth.signOut();ME=null;RK=null;RC=null;toast('Je account is verwijderd.');renderAdmin()};
@@ -1013,11 +1049,13 @@ function renderAccount(B){
     ${reg?`<label class="l2">Ik ben</label><div class="seg small-seg" id="roleSeg"><button aria-pressed="${authRole==='ouder'}" data-r="ouder">Ouder</button><button aria-pressed="${authRole==='leraar'}" data-r="leraar">Leraar</button></div>
     <label class="l2" for="fName">Voornaam (mag leeg)</label><input class="fld" id="fName" autocomplete="given-name" maxlength="60">`:''}
     <label class="l2" for="fMail">E-mail</label><input class="fld" id="fMail" type="email" autocomplete="email" inputmode="email">
-    <label class="l2" for="fPass">Wachtwoord${reg?' (minimaal 8 tekens)':''}</label><input class="fld" id="fPass" type="password" autocomplete="${reg?'new-password':'current-password'}">
-    ${reg?'<label class="agree dark"><input type="checkbox" id="fAgree"> Ik ben 18 jaar of ouder, ik ben ouder, verzorger of leraar, en ik ga akkoord met de <a href="../privacy.html" target="_blank" rel="noopener">privacy en voorwaarden</a>.</label>':''}
+    <label class="l2" for="fPass">Wachtwoord${reg?' (minimaal 8 tekens)':''}</label><div class="pwrap"><input class="fld" id="fPass" type="password" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="eye" id="eyeBtn" aria-label="Wachtwoord tonen">Toon</button></div>
+    ${reg?'<label class="agree dark"><input type="checkbox" id="fAgree"><span>Ik ben 18 jaar of ouder, ik ben ouder, verzorger of leraar, en ik ga akkoord met de <a href="../privacy.html" target="_blank" rel="noopener">privacy en voorwaarden</a>.</span></label>':''}
     <button class="big" id="authBtn">${reg?'Account maken':'Inloggen'}</button>
     ${reg?'':'<button class="ghost" id="forgot" style="margin-top:8px">Wachtwoord vergeten?</button>'}
+    ${reg?`<ul class="why"><li>Je ziet op je eigen telefoon hoe je kind oefent</li><li>Voortgang staat veilig, ook als de tablet kapotgaat</li><li>Lid worden of de toetspas kopen</li></ul>`:''}
     <p class="small" style="margin-top:12px">Kinderen hebben geen account nodig. Alleen ouders en leraren loggen in.</p></div>`;
+  $('#eyeBtn').onclick=e=>{const f=$('#fPass'),sh=f.type==='password';f.type=sh?'text':'password';e.currentTarget.textContent=sh?'Verberg':'Toon'};
   $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b){authMode=b.dataset.m;renderAccount(B)}};
   const rs=$('#roleSeg');if(rs)rs.onclick=e=>{const b=e.target.closest('button');if(b){authRole=b.dataset.r;rs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
   const fg=$('#forgot');if(fg)fg.onclick=async()=>{const m=$('#fMail').value.trim();if(!m){toast('Vul eerst je e-mail in.');return}await sb.auth.resetPasswordForEmail(m,{redirectTo:location.href.split('#')[0]});toast('Als dit adres bestaat, krijg je een mail.')};
@@ -1035,19 +1073,28 @@ function renderAccount(B){
     RK=null;RC=null;aTab=ME&&ME.role==='leraar'?'leraar':'ouder';toast('Ingelogd.');renderAdmin()};
 }
 function renderInst(B){
+  const mx=S.settings.maxRounds||3;
+  const tg=(id,on,lbl)=>`<button class="tgl" id="${id}" role="switch" aria-checked="${on}" aria-label="${lbl}"><i></i></button>`;
   B.innerHTML=`<div class="panel form">
     <h3>Instellingen op dit apparaat</h3>
-    <div class="set"><div><b>Sprongen per dag</b><div class="small">Na dit aantal rondes krijgt je kind een pauze. Zonder lidmaatschap of toetspas: na 7 dagen 1 per dag.</div></div><select id="sMax">${[1,2,3,4,5,8].map(n=>`<option ${n==S.settings.maxRounds?'selected':''}>${n}</option>`).join('')}</select></div>
-    <div class="set"><div><b>Geluid</b><div class="small">Piepjes bij goed en fout.</div></div><select id="sSnd"><option value="1" ${S.settings.sound?'selected':''}>Aan</option><option value="0" ${S.settings.sound?'':'selected'}>Uit</option></select></div>
-    <div class="set"><div><b>Klok bij de proeftoets</b><div class="small">Wordt je kind onrustig van een klok? Zet hem uit. De proeftoets blijft verder hetzelfde.</div></div><select id="sKlok"><option value="1" ${S.settings.proefKlok!==false?'selected':''}>Aan</option><option value="0" ${S.settings.proefKlok===false?'selected':''}>Uit</option></select></div>
-    <div class="set"><div><b>Pincode wijzigen</b><div class="small">Je kiest bij de volgende keer openen een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
-    <div class="set"><div><b>Back-up maken</b><div class="small">Kopieer alle voortgang van dit apparaat (JSON).</div></div><button class="btn2" id="sCopy">Kopieer</button></div>
-    <div class="set" style="flex-wrap:wrap"><div><b>Back-up terugzetten</b><div class="small">Plak hier een back-up.</div></div><textarea id="sRest" rows="2" class="fld" style="font-size:14px"></textarea><button class="btn2" id="sRestBtn">Terugzetten</button></div>
-    ${S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,36,'blij',p.outfit||'')}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan een account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Van dit apparaat halen</button></div>`).join('')}
-    <p class="small" style="margin-top:16px">Privacy: zonder account blijft alles op dit apparaat. Met account staat de oefendata versleuteld opgeslagen bij Supabase in de EU (Ierland). Geen reclame, geen tracking, geen verkoop van gegevens. <a href="../privacy.html">Lees meer</a>.</p>
+    <div class="sgrp">Oefenen</div>
+    <div class="set"><div><b>Sprongen per dag</b><div class="small">Een sprong duurt ongeveer 10 minuten. Daarna krijgt je kind een pauze tot morgen.</div></div><div class="step" role="group" aria-label="Sprongen per dag"><button id="sMin" aria-label="Minder">−</button><b id="sMax" class="num">${mx}</b><button id="sPlus" aria-label="Meer">+</button></div></div>
+    <div class="set"><div><b>Geluid</b><div class="small">Geluidjes bij goed en fout, en de stem die voorleest.</div></div>${tg('sSnd',!!S.settings.sound,'Geluid')}</div>
+    <div class="set"><div><b>Klok bij de proeftoets</b><div class="small">Wordt je kind onrustig van een klok? Zet hem uit.</div></div>${tg('sKlok',S.settings.proefKlok!==false,'Klok bij de proeftoets')}</div>
+    <div class="sgrp">Kinderen op dit apparaat</div>
+    ${S.profiles.length?S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,40,'blij',p.outfit||'')}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan je account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Weghalen</button></div>`).join(''):'<p class="small" style="margin:6px 0 4px">Nog geen kinderen op dit apparaat.</p>'}
+    <div class="sgrp">Veiligheid</div>
+    <div class="set"><div><b>Pincode voor ouders</b><div class="small">Hiermee blijven kopen en instellingen voor je kind dicht. Na wijzigen kies je bij de volgende keer een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
+    <details class="adv"><summary>Back-up zonder account</summary>
+    <p class="small">Heb je geen account? Kopieer de voortgang en plak hem op een ander apparaat. Met een account gaat dit vanzelf.</p>
+    <div class="set" style="border:0"><div><b>Voortgang kopiëren</b></div><button class="btn2" id="sCopy">Kopieer</button></div>
+    <textarea id="sRest" rows="2" class="fld" style="font-size:14px" placeholder="Plak hier een back-up" aria-label="Back-up plakken"></textarea><button class="btn2" id="sRestBtn" style="margin-top:8px">Terugzetten</button></details>
+    <p class="small" style="margin-top:16px">Zonder account blijft alles op dit apparaat. Met account staat de oefendata versleuteld in de EU (Ierland). Geen reclame, geen tracking, geen verkoop van gegevens. <a href="../privacy.html">Lees meer</a>.</p>
   </div>`;
-  $('#sMax').onchange=e=>{S.settings.maxRounds=+e.target.value;save()};
-  $('#sSnd').onchange=e=>{S.settings.sound=e.target.value==='1';save()};$('#sKlok').onchange=e=>{S.settings.proefKlok=e.target.value==='1';save();toast('Opgeslagen.')};
+  const setMx=d=>{const v=Math.max(1,Math.min(8,(S.settings.maxRounds||3)+d));S.settings.maxRounds=v;save();$('#sMax').textContent=v;window.gsap&&gsap.fromTo('#sMax',{scale:1.35},{scale:1,duration:.3,ease:'back.out(3)'})};
+  $('#sMin').onclick=()=>setMx(-1);$('#sPlus').onclick=()=>setMx(1);
+  const flip=(id,fn)=>{$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);fn(on);save()}};
+  flip('#sSnd',on=>{S.settings.sound=on;on&&tone(660,.08)});flip('#sKlok',on=>{S.settings.proefKlok=on});
   $('#sPin').onclick=e=>{S.settings.pin=null;save();e.target.textContent='Gedaan'};
   $('#sCopy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S.profiles.map(({key,...r})=>r),null,1));e.target.textContent='Gekopieerd'}catch(err){e.target.textContent='Lukt niet'}};
   $('#sRestBtn').onclick=e=>{try{const a=JSON.parse($('#sRest').value);if(!Array.isArray(a))throw 0;a.forEach(p=>{if(p&&p.id&&p.name&&!S.profiles.find(x=>x.id===p.id))S.profiles.push({id:String(p.id),name:String(p.name).slice(0,14),c:COLORS.includes(p.c)?p.c:COLORS[0],groep:+p.groep||8,created:+p.created||Date.now(),log:Array.isArray(p.log)?p.log:[],rounds:Array.isArray(p.rounds)?p.rounds:[]})});save();renderAdmin()}catch(err){e.target.textContent='Klopt niet'}};
