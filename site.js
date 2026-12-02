@@ -1,6 +1,5 @@
 // Toetskikker website: 3D-vijver met springende kikker (Three.js + GSAP)
-import * as THREE from './vendor/three.module.min.js';
-import { build } from './frog3d.js';
+// de 3D-vijver is vervangen door een rustige hero in de stijl van de app
 document.body.classList.remove('no-js');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduce) document.body.classList.add('reduce');
