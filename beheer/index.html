@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,system-ui,sans-serif}
 header{background:var(--pond);color:#fff;position:sticky;top:0;z-index:5}
 .hw{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.lg{font:800 22px "Baloo 2",Nunito,sans-serif;letter-spacing:-.4px}.lg b{color:#7EE2A3}.lg small{font:700 13px Nunito;opacity:.7;margin-left:8px;letter-spacing:0}
+.lg{font:800 24px/1 "Baloo 2",Nunito,sans-serif;letter-spacing:-.5px;color:#fff;text-decoration:none;display:inline-flex;align-items:center}.lg .lgeye{width:.92em;height:.92em;margin:0 .02em}.lg b{color:#7EE2A3}.lg small{font:700 13px Nunito;opacity:.7;margin-left:8px;letter-spacing:0}
 .seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;margin-left:auto}
 .seg button{border:0;background:none;color:#fff;font:800 14px Nunito;padding:7px 13px;border-radius:999px;cursor:pointer}.seg button[aria-pressed=true]{background:#fff;color:var(--pond)}
 .out{border:0;background:rgba(255,255,255,.12);color:#fff;font:800 13px Nunito;border-radius:999px;padding:8px 12px;cursor:pointer}
@@ -47,7 +47,7 @@ svg.chart{width:100%;height:220px;display:block}
 </style>
 </head>
 <body>
-<header><div class="hw"><div class="lg">toets<b>kikker</b><small>beheer</small></div><div class="seg" id="seg" hidden><button data-d="1">Vandaag</button><button data-d="7">7 dagen</button><button data-d="30" aria-pressed="true">30 dagen</button><button data-d="90">90 dagen</button></div><button class="out" id="out" hidden>Uitloggen</button></div></header>
+<header><div class="hw"><a class="lg" href="/" aria-label="toetskikker, naar de site">t<svg class="fk lgeye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<b>kikker</b><small>beheer</small></a><div class="seg" id="seg" hidden><button data-d="1">Vandaag</button><button data-d="7">7 dagen</button><button data-d="30" aria-pressed="true">30 dagen</button><button data-d="90">90 dagen</button></div><button class="out" id="out" hidden>Uitloggen</button></div></header>
 <main id="main"><p class="empty">Laden...</p></main>
 <script src="/supabase.min.js"></script>
 <script src="/beheer/beheer.js"></script>
