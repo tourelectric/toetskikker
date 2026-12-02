@@ -25,3 +25,12 @@ if (mb && mm) {
   const btn = document.getElementById('menuBtn');
   if (btn && window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) btn.addEventListener('click', () => { const o = { v: Math.max(0, d - 20) }; gsap.to(o, { v: d, duration: .9, delay: .25, ease: 'power2.out', onUpdate: () => b.textContent = Math.round(o.v) }); gsap.from(c, { y: 20, opacity: 0, duration: .45, delay: .2, ease: 'back.out(1.7)' }); });
 })();
+
+/* kerstbalk: tot en met 6 januari, weg te klikken */
+(function () {
+  const b = document.getElementById('xbar'); if (!b) return;
+  let hide = false; try { hide = localStorage.getItem('tk-xbar') === '2026'; } catch (e) {}
+  if (hide || Date.now() > Date.parse('2027-01-07T00:00:00+01:00') || location.pathname.indexOf('/cadeau') === 0) return;
+  b.hidden = false;
+  b.querySelector('.xclose').addEventListener('click', () => { b.hidden = true; try { localStorage.setItem('tk-xbar', '2026'); } catch (e) {} });
+})();
