@@ -275,7 +275,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}tr.click:focus-
 .reward{display:block;margin-top:8px;font-size:15px;color:var(--ink)}
 .timer{background:var(--tint);border-radius:999px;padding:6px 12px;font-weight:800;min-width:72px;justify-content:center}.timer.low{background:color-mix(in srgb,var(--coral) 25%,var(--card));color:var(--coral)}
 .prog{font-weight:800;color:var(--soft);font-size:14px;white-space:nowrap}.pbar{flex:1;height:10px;background:var(--tint);border-radius:9px;overflow:hidden;margin-left:10px}.pbar i{display:block;height:100%;background:var(--sun);transition:width .3s}
-.passage.long{max-height:46vh}
+.passage.long{max-height:46vh}.passage.clip{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent)}.passage.open{max-height:none;overflow:visible}.pmore{display:block;width:100%;margin:6px 0 2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}.pmore:active{transform:translateY(1px)}
 .typeq{display:grid;gap:10px}.typerow{display:flex;align-items:center;gap:8px}.typerow .t{font-size:28px;text-align:center}.unit{font:800 22px "Baloo 2";color:var(--soft)}
 .typeq .big{margin-top:4px}.okin{border-color:var(--lily)!important;background:color-mix(in srgb,var(--lily) 14%,var(--card))!important}.noin{border-color:var(--coral)!important}
 .shake{animation:shake .35s}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -502,7 +502,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
     <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Code gekregen?</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Voor ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div>
-    <p class="small" style="text-align:center;margin:-24px 0 32px">Toetskikker is een handelsnaam van BouwMijnShop.nl · Stephanusstraat 21, 6363 BM Wijnandsrade · KvK 95665293 · btw NL005168650B28 · <a href="mailto:hallo@toetskikker.nl" style="color:inherit">hallo@toetskikker.nl</a><br><a href="../privacy.html" style="color:inherit">Privacy</a> · <a href="../voorwaarden/" style="color:inherit">Voorwaarden</a> · <a href="../veiligheid/" style="color:inherit">Veiligheid</a></p>
+    <p class="small" style="text-align:center;margin:-24px 0 32px">Toetskikker is een handelsnaam van BouwMijnShop.nl · Stephanusstraat 21, 6363 BM Wijnandsrade · KvK 95665293 · btw NL005168650B28 · hallo@toetskikker.nl<br><a href="../privacy.html" style="color:inherit">Privacy</a> · <a href="../voorwaarden/" style="color:inherit">Voorwaarden</a> · <a href="../veiligheid/" style="color:inherit">Veiligheid</a></p>
   </div>
 </section>
 
