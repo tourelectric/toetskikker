@@ -476,6 +476,8 @@ const R={
   // extra tegels
   const proefToday=(p.rounds||[]).some(r=>r.sub==='proef'&&dayKey(r.t)===dayKey(Date.now()));
   const tiles=[];
+  if(p.groep<=7||(p.games||{}).verkeer!=null)tiles.push(`<button class="tile" data-act="verkeer"><span class="ti"><svg viewBox="0 0 48 48"><path d="M24 4l20 36H4z" fill="#D7261E"/><path d="M24 14l12 22H12z" fill="#fff"/><circle cx="24" cy="29" r="4" fill="#0E2A33"/></svg></span><b>Verkeersexamen</b><small>Borden en regels</small></button>`);
+  tiles.push(`<button class="tile spel" data-act="spellen"><span class="ti"><svg viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="22" rx="11" fill="#FFC531"/><path d="M15 20v10M10 25h10" stroke="#0E2A33" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="22" r="2.6" fill="#FF5A36"/><circle cx="37" cy="28" r="2.6" fill="#17964A"/></svg></span><b>Spellen</b><small>Tafels, breuken, d/t</small></button>`);
   tiles.push(`<button class="tile" data-act="uitleg"><span class="ti">${ICON.uitleg}</span><b>Uitleg</b><small>Hoe werkt het?</small></button>`);
   {const th=themaNu();if(th){const open=hasPass(p);tiles.push(`<button class="tile thema" data-act="${open?'thema':'themaLock'}" style="--tc:${th.kleur}"><span class="ti"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${th.kleur}" opacity=".15"/><path d="M24 10l3.6 8.4 9 .8-6.8 6 2 8.8L24 29.4 16.2 34l2-8.8-6.8-6 9-.8z" fill="${th.kleur}"/></svg></span><b>${esc(th.naam)}</b><small>${open?'Maandthema':'Voor leden'}</small></button>`)}}
   if(hasPass(p))tiles.push(`<button class="tile" data-act="proef" ${proefToday?'disabled':''}><span class="ti">${ICON.proef}</span><b>Proeftoets</b><small>${proefToday?'Morgen weer':'Zoals de echte toets'}</small></button>`);
@@ -489,10 +491,46 @@ const R={
   const txt=done?(hasPass(p)||limitFor(p)>1?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer!'):`${planDay?'Vandaag is een oefendag. ':''}Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
   {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
+  {const ps=$('#progSlot');ps.innerHTML=progCard(p);ps.onclick=e=>{const b=e.target.closest('.bdg');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();toast(b.classList.contains('off')?d[2]:d[1]+': gehaald!')};window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
   $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
 };
+
+/* ---------- reeks, weekuitdaging, badges ---------- */
+const dayOf=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
+function streakOf(p){const days=new Set((p.rounds||[]).map(r=>dayOf(r.t)));let n=0,d=dayOf(Date.now());if(!days.has(d))d-=864e5;while(days.has(d)){n++;d-=864e5}return n}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d}
+const CHAL=[
+ {t:'Beantwoord 40 rekenvragen goed',f:l=>l.filter(x=>x.ok&&x.sub==='rekenen').length,n:40},
+ {t:'Beantwoord 40 taalvragen goed',f:l=>l.filter(x=>x.ok&&x.sub==='taal').length,n:40},
+ {t:'Oefen op 4 verschillende dagen',f:(l,p,w)=>new Set((p.rounds||[]).filter(r=>r.t>=w).map(r=>dayOf(r.t))).size,n:4},
+ {t:'Beantwoord 30 leesvragen goed',f:l=>l.filter(x=>x.ok&&x.sub==='lezen').length,n:30},
+ {t:'Maak 6 sprongen deze week',f:(l,p,w)=>(p.rounds||[]).filter(r=>r.t>=w).length,n:6}];
+function chalOf(p){const w=weekStart(),c=CHAL[Math.floor(w/6048e5)%CHAL.length],l=(p.log||[]).filter(x=>x.t>=w);return{...c,v:Math.min(c.n,c.f(l,p,w))}}
+const BIC=(c,inner)=>`<svg viewBox="0 0 60 60"><path d="M30 3l7 5 9-1 3 8 8 5-3 9 3 9-8 5-3 8-9-1-7 5-7-5-9 1-3-8-8-5 3-9-3-9 8-5 3-8 9 1z" fill="${c}"/><circle cx="30" cy="30" r="17" fill="#fff" opacity=".9"/>${inner}</svg>`;
+const BADGES=[
+ ['eerste','Eerste sprong','Maak je eerste sprong',p=>(p.rounds||[]).length>=1,BIC('#2FC468','<path d="M22 31l6 6 11-13" stroke="#17964A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')],
+ ['reeks3','3 dagen op rij','Oefen 3 dagen achter elkaar',p=>streakOf(p)>=3||(p.bestStreak||0)>=3,BIC('#FF8A5B','<text x="30" y="36" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#FF5A36">3</text>')],
+ ['reeks7','Week vol','Oefen 7 dagen achter elkaar',p=>streakOf(p)>=7||(p.bestStreak||0)>=7,BIC('#FF5A36','<text x="30" y="36" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#FF5A36">7</text>')],
+ ['honderd','100 goed','Beantwoord 100 vragen goed',p=>(p.log||[]).filter(x=>x.ok).length>=100,BIC('#FFC531','<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#B07800">100</text>')],
+ ['duizend','1000 goed','Beantwoord 1000 vragen goed',p=>(p.log||[]).filter(x=>x.ok).length>=1000,BIC('#9C5BD9','<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="11" fill="#6B35A8">1000</text>')],
+ ['alles','Allrounder','Oefen rekenen, taal en lezen',p=>['rekenen','taal','lezen'].every(s=>(p.log||[]).some(x=>x.sub===s)),BIC('#2B7DE9','<circle cx="24" cy="27" r="3" fill="#2B7DE9"/><circle cx="36" cy="27" r="3" fill="#FF5A36"/><circle cx="30" cy="36" r="3" fill="#17964A"/>')],
+ ['proef','Proeftoets','Maak een proeftoets',p=>(p.rounds||[]).some(r=>r.sub==='proef'),BIC('#0B4A57','<path d="M22 22h16v18H22z" fill="none" stroke="#0B4A57" stroke-width="3"/><path d="M26 28h8M26 33h6" stroke="#0B4A57" stroke-width="3" stroke-linecap="round"/>')],
+ ['tafel','Tafelkampioen','Haal 15 bij Tafelrace',p=>((p.games||{}).tafel||0)>=15,BIC('#FFC531','<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#B07800">7×8</text>')],
+ ['pizza','Pizzabakker','Haal 8 bij Breukenpizza',p=>((p.games||{}).pizza||0)>=8,BIC('#E0A04A','<path d="M30 30V14a16 16 0 0 1 16 16z" fill="#FF5A36"/>')],
+ ['regen','Spellingheld','Haal 15 bij Woordenregen',p=>((p.games||{}).regen||0)>=15,BIC('#7EC8FF','<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#1A6FB8">dt</text>')],
+ ['uitdaging','Uitdager','Haal een weekuitdaging',p=>(p.chalDone||[]).length>=1,BIC('#E8559A','<path d="M30 20l3 7 7 .5-5.5 4.5 2 7L30 35l-6.5 4 2-7L20 27.5l7-.5z" fill="#E8559A"/>')]];
+function progCard(p){
+  const s=streakOf(p);if(s>(p.bestStreak||0))p.bestStreak=s;
+  const ws=weekStart(),days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),today=dayOf(Date.now());
+  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;return`<span><i class="${days.has(d)?'on':''} ${d===today?'now':''}"></i>${n}</span>`}).join('');
+  const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];setTimeout(()=>{toast('Weekuitdaging gehaald!');SFX.level()},600)}
+  const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
+  if(nw.length){p.badges=got;save();const b=BADGES.find(x=>x[0]===nw[0]);setTimeout(()=>{toast('Nieuwe badge: '+b[1]);SFX.level()},900)}
+  return`<div class="prog"><div class="pcard"><h4><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij</h4><div class="wdays">${wd}</div></div>
+   <div class="pcard"><h4>Weekuitdaging</h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div>
+   <div class="badges" role="list">${BADGES.map(b=>`<button class="bdg ${got.includes(b[0])?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(b[1])}${got.includes(b[0])?', gehaald':', nog niet gehaald'}">${b[4]}${esc(b[1])}</button>`).join('')}</div></div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
 function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
   PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#2FC468':'#17964A'}"/></g>`});
@@ -592,7 +630,7 @@ function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').inne
 $('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#miniDone').onclick=closeMini;
 $('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
 
-$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='spellen')return window.TKGames&&TKGames.open();if(a==='verkeer')return window.TKVerkeer&&TKVerkeer.open();if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -1143,4 +1181,5 @@ $('#printGo').onclick=()=>window.print();$('#printClose').onclick=()=>document.b
 /* start */
 show('welkom');syncAll();{const bt=document.getElementById('boot');if(bt){const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const wait=Math.max(0,(app?1100:350)-performance.now());setTimeout(()=>{bt.classList.add('weg');setTimeout(()=>bt.remove(),400)},wait)}}if(location.hash==='#account'||location.hash==='#ouder'){if(location.hash==='#account')aTab='account';history.replaceState(null,'',location.pathname);setTimeout(openGate,50)}if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast(ME.sub&&ME.sub.status==='active'?'Welkom als lid!':'Je toetspas is actief!');syncAll()}}},3000)}}).catch(()=>{})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+window.TKG={P,save,frog,SFX,toast,openMini,tafelWeak};
 }
