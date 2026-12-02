@@ -22,7 +22,7 @@ const OUT = new THREE.MeshBasicMaterial({ color: '#0E2A33', side: THREE.BackSide
 export function build(opts = {}) {
   const col = opts.color || '#2FC468';
   const mBody = toon(col), mDark = toon(shade(col, -.14)), mLight = toon(shade(col, .18));
-  const mWhite = toon('#ffffff'), mInk = new THREE.MeshBasicMaterial({ color: '#0E2A33' });
+  const mWhite = new THREE.MeshBasicMaterial({ color: '#ffffff' }), mInk = new THREE.MeshBasicMaterial({ color: '#0E2A33' });
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
   root.add(body); body.add(head);
   const add = (geo, mat, parent, pos, scl = [1, 1, 1], outline = .035) => {
@@ -42,30 +42,37 @@ export function build(opts = {}) {
     add(new THREE.CapsuleGeometry(.1, .28, 6, 12), mDark, arm, [0, -.16, 0], [1, 1, 1], .03);
     arm.rotation.z = s * .5; arm.userData.s = s; arms.push(arm);
   });
-  // kop met ogen bovenop
-  head.position.set(0, .7, 0);
+  // kop met grote, wakkere ogen
+  head.position.set(0, .7, 0); head.scale.setScalar(1.12);
   const pupils = [], lids = [];
   [-1, 1].forEach(s => {
-    add(S(.3), mBody, head, [s * .36, .38, .02]);
-    const eye = add(S(.21, 32, 24), mWhite, head, [s * .36, .42, .2], [1, 1, 1], .02);
-    const pup = new THREE.Mesh(S(.1, 20, 14), mInk); pup.position.set(0, .01, .15); pup.scale.set(.9, 1.05, .6); eye.add(pup);
-    const gl = new THREE.Mesh(S(.035, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff' })); gl.position.set(.04, .05, .07); pup.add(gl);
+    add(S(.34), mBody, head, [s * .37, .4, .02]);
+    const eye = add(S(.25, 32, 24), mWhite, head, [s * .37, .44, .2], [1, 1.05, 1], .02);
+    const pup = new THREE.Mesh(S(.125, 20, 14), mInk); pup.position.set(0, .01, .205); pup.scale.set(.9, 1.05, .6); eye.add(pup);
+    const gl = new THREE.Mesh(S(.045, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff' })); gl.position.set(.05, .06, .08); pup.add(gl);
+    const gl2 = new THREE.Mesh(S(.02, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff' })); gl2.position.set(-.04, -.05, .08); pup.add(gl2);
     pupils.push(pup);
-    // half dichte bovenleden: de stoere blik
-    const lidGeo = new THREE.SphereGeometry(.222, 32, 16, 0, Math.PI * 2, 0, Math.PI * .3);
-    const lid = new THREE.Mesh(lidGeo, mBody); lid.position.copy(eye.position); lid.rotation.x = .42; head.add(lid);
-    lid.userData.base = .42; lids.push(lid);
+    // dun ooglid, alleen voor knipperen en een klein beetje karakter
+    const lidGeo = new THREE.SphereGeometry(.262, 32, 16, 0, Math.PI * 2, 0, Math.PI * .2);
+    const lid = new THREE.Mesh(lidGeo, mBody); lid.position.copy(eye.position); lid.rotation.x = .18; head.add(lid);
+    lid.userData.base = .18; lids.push(lid);
   });
-  // neusgaten en scheve grijns
-  [-1, 1].forEach(s => { const n = new THREE.Mesh(S(.025, 8, 6), mInk); n.position.set(s * .1, .12, .68); head.add(n); });
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.26, .02, .62), new THREE.Vector3(-.08, -.08, .7), new THREE.Vector3(.14, -.06, .7), new THREE.Vector3(.3, .05, .6)]);
-  const mouth = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .028, 8), mInk); head.add(mouth);
-  // accessoire
+  // glimlichtje op de kop, zoals bij speelgoed
+  const gloss = new THREE.Mesh(S(.16, 16, 10), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .45 }));
+  gloss.position.set(-.42, .82, .42); gloss.scale.set(1.3, .5, .3); gloss.rotation.z = .55; body.add(gloss);
+  // wangetjes, neusgaten en een brede lach
+  [-1, 1].forEach(s => { const n = new THREE.Mesh(S(.025, 8, 6), mInk); n.position.set(s * .1, .14, .7); head.add(n);
+    const ch = new THREE.Mesh(S(.08, 12, 8), new THREE.MeshBasicMaterial({ color: '#FF6F91', transparent: true, opacity: .75 })); ch.position.set(s * .5, -.02, .55); ch.scale.set(1.3, .7, .4); head.add(ch); });
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.32, .06, .6), new THREE.Vector3(-.15, -.1, .7), new THREE.Vector3(.15, -.1, .7), new THREE.Vector3(.32, .06, .6)]);
+  const mouth = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .03, 8), mInk); head.add(mouth);
+  // accessoire: pet met de klep naar voren en het kikkeroog als logo
   if (opts.acc === 'pet') {
-    const cap = new THREE.Group(); cap.position.set(0, .62, .02); head.add(cap);
-    add(new THREE.SphereGeometry(.42, 32, 16, 0, Math.PI * 2, 0, Math.PI * .5), toon('#FF5A36'), cap, [0, 0, 0], [1.05, .7, 1]);
-    add(new THREE.CylinderGeometry(.34, .34, .04, 32, 1, false, 0, Math.PI), toon('#C9401F'), cap, [0, 0, .12], [1, 1, 1.3], .02).rotation.y = -Math.PI / 2;
-    cap.rotation.set(-.15, .25, .05);
+    const cap = new THREE.Group(); cap.position.set(0, .74, -.18); head.add(cap);
+    add(new THREE.SphereGeometry(.34, 32, 16, 0, Math.PI * 2, 0, Math.PI * .5), toon('#FF5A36'), cap, [0, 0, 0], [1.1, .8, 1]);
+    const vis = add(new THREE.CylinderGeometry(.3, .3, .035, 32, 1, false, 0, Math.PI), toon('#E04424'), cap, [0, .01, .18], [1, 1, 1.25], .02); vis.rotation.y = Math.PI / 2;
+    const logo = new THREE.Mesh(new THREE.CircleGeometry(.075, 24), new THREE.MeshBasicMaterial({ color: '#fff' })); logo.position.set(0, .14, .3); logo.rotation.x = -.5; cap.add(logo);
+    const ld = new THREE.Mesh(new THREE.CircleGeometry(.036, 16), mInk); ld.position.z = .002; logo.add(ld);
+    cap.rotation.set(-.35, 0, 0);
   }
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(.8, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .18 }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; shadow.scale.set(1.2, 1, 1); root.add(shadow);
@@ -73,10 +80,10 @@ export function build(opts = {}) {
   const st = { look: new THREE.Vector2(), busy: false };
   const sq = (sx, sy, d, ease = 'power2.out') => ({ x: sx, y: sy, z: sx, duration: d, ease });
   const api = {
-    root, body, head, arms, shadow, st,
+    root, body, head, arms, shadow, st, mouth,
     blink(twice) {
       const g = G(); if (!g) return; const tl = g.timeline();
-      lids.forEach(l => tl.to(l.rotation, { x: 2.2, duration: .07, ease: 'power2.in' }, 0).to(l.rotation, { x: l.userData.base, duration: .12 }, .09));
+      lids.forEach(l => tl.to(l.rotation, { x: 2.4, duration: .07, ease: 'power2.in' }, 0).to(l.rotation, { x: l.userData.base, duration: .12 }, .09));
       if (twice) g.delayedCall(.3, () => api.blink());
     },
     // licht in- en uitademen, kop volgt de vinger
@@ -84,7 +91,7 @@ export function build(opts = {}) {
       if (!reduce && !st.busy) { const b = Math.sin(t * 2.2) * .025; body.scale.set(1 + b, 1 - b, 1 + b); }
       head.rotation.y += (st.look.x * .45 - head.rotation.y) * .08;
       head.rotation.x += (-st.look.y * .25 - head.rotation.x) * .08;
-      pupils.forEach(p => { p.position.x += (st.look.x * .06 - p.position.x) * .15; p.position.y += (st.look.y * .05 + .01 - p.position.y) * .15; });
+      pupils.forEach(p => { p.position.x += (st.look.x * .07 - p.position.x) * .15; p.position.y += (st.look.y * .06 + .01 - p.position.y) * .15; });
     },
     hop(h = .9) {
       const g = G(); if (!g || reduce) return g && g.timeline(); st.busy = true;
