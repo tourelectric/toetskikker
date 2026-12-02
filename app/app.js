@@ -433,7 +433,7 @@ const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).
 const starsOf=p=>(p.rounds||[]).reduce((a,r)=>a+(r.stars||0),0);
 const toetsDate=p=>p&&p.toetsDatum?new Date(p.toetsDatum+'T09:00:00'):TOETS;
 const daysLeft=p=>Math.max(0,Math.ceil((toetsDate(p||(typeof P==='function'?P():null))-new Date())/864e5));
-const TOETSEN={cito:{n:'Leerling in beeld (Cito)',r:16,t:12,lang:1,kort:3,min:45},iep:{n:'IEP-doorstroomtoets',r:14,t:10,lang:2,kort:0,min:45},route8:{n:'Route 8',r:16,t:10,lang:1,kort:2,min:40,adapt:true},dia:{n:'Dia-doorstroomtoets',r:14,t:14,lang:1,kort:2,min:45},doe:{n:'DOE-toets',r:16,t:12,lang:1,kort:3,min:45}};
+const TOETSEN={cito:{n:'Leerling in beeld (Cito)',r:16,t:12,lang:1,kort:3,min:45},iep:{n:'IEP-doorstroomtoets',r:14,t:10,lang:2,kort:0,min:45},route8:{n:'Route 8',r:16,t:10,lang:1,kort:2,min:40,adapt:true},dia:{n:'Dia-doorstroomtoets',r:14,t:14,lang:1,kort:2,min:45},amn:{n:'AMN-doorstroomtoets',r:15,t:12,lang:1,kort:2,min:45},doe:{n:'DOE-toets',r:16,t:12,lang:1,kort:3,min:45}};
 const toetsOf=p=>TOETSEN[p&&p.toets]||TOETSEN.cito;
 
 const R={
