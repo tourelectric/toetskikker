@@ -256,8 +256,8 @@
     'een of twee medeklinkers': ['bomen', 'bommen', 'manen', 'mannen', 'lopen', 'poppen', 'raken', 'takken', 'regen', 'zeggen'],
     'f of v, s of z': ['vis', 'fiets', 'vos', 'fruit', 'zon', 'soep', 'zee', 'vuur', 'feest', 'zuster']
   };
-  const speak = w => { try { const u = new SpeechSynthesisUtterance(w); u.lang = 'nl-NL'; u.rate = .85; const v = window.TKVoice ? TKVoice() : null; if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } };
-  const canSpeak = () => 'speechSynthesis' in window;
+  const speak = w => { if (T().say) { try { T().say(w); return true; } catch (e) {} } try { const u = new SpeechSynthesisUtterance(w); u.lang = 'nl-NL'; u.rate = .85; const v = window.TKVoice ? TKVoice() : null; if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } };
+  const canSpeak = () => 'speechSynthesis' in window || !!T().say;
   function dictee() {
     stop(); title.textContent = 'Dictee'; stat.innerHTML = ''; const p = prof();
     const mine = (p && p.myWords) || [];
@@ -382,5 +382,5 @@
     body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
 
-  window.TKGames = { open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
+  window.TKGames = { words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
 })();

@@ -122,8 +122,9 @@
         <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
       </div>
 
-      <h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2><div class="card" id="revs"><p class="empty">Laden...</p></div>`;
-    loadReviews();
+      <h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2><div class="card" id="revs"><p class="empty">Laden...</p></div>
+      <h2>Herroepingen</h2><div class="card" id="herr"><p class="empty">Laden...</p></div>`;
+    loadReviews(); loadHerr();
   }
 
   async function loadReviews() {
@@ -132,6 +133,14 @@
     el.innerHTML = data.map(r => `<div class="rev"><div><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${new Date(r.created_at).toLocaleDateString('nl-NL')}</small><p style="margin:4px 0 0">${E(r.text)}</p></div>
       ${r.approved ? '<button data-id="' + r.id + '" data-v="0">Verbergen</button>' : '<button data-id="' + r.id + '" data-v="1">Tonen op site</button>'}<button data-id="${r.id}" data-v="x">Verwijderen</button></div>`).join('');
     el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'x' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; return; } await sb.rpc('sprong_admin_review_set', { p_id: +b.dataset.id, p_ok: b.dataset.v === 'x' ? null : b.dataset.v === '1' }); loadReviews(); };
+  }
+
+  async function loadHerr() {
+    const { data } = await sb.rpc('sprong_admin_withdrawals'); const el = $('#herr'); if (!el) return;
+    if (!Array.isArray(data) || !data.length) { el.innerHTML = '<p class="empty">Nog geen herroepingen.</p>'; return; }
+    el.innerHTML = data.map(r => `<div class="rev"><div><b>${E(r.ref)}</b> · ${E(r.product)} · ${E(r.name)} · <a href="mailto:${E(r.email)}">${E(r.email)}</a> <small class="empty">${new Date(r.created_at).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })}${r.bought_on ? ' · gekocht ' + new Date(r.bought_on).toLocaleDateString('nl-NL') : ''}</small>${r.note ? `<p style="margin:4px 0 0">${E(r.note)}</p>` : ''}</div>
+      <button data-id="${r.id}" data-v="${r.handled ? 0 : 1}">${r.handled ? 'Terugbetaald, ongedaan maken' : 'Markeer als terugbetaald'}</button></div>`).join('');
+    el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; await sb.rpc('sprong_admin_withdrawal_set', { p_id: +b.dataset.id, p_done: b.dataset.v === '1' }); loadHerr(); };
   }
 
   async function live() {
