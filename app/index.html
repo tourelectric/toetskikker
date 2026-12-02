@@ -352,7 +352,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 #boot.weg{opacity:0;transform:scale(1.04);pointer-events:none}
 #boot .bf{animation:bhop 1.1s cubic-bezier(.3,0,.3,1) infinite;transform-origin:50% 100%}
 #boot .bs{width:60px;height:12px;border-radius:50%;background:#17964A;opacity:.22;margin-top:-14px;animation:bsh 1.1s cubic-bezier(.3,0,.3,1) infinite}
-#boot .bw{font:800 40px/1 "Baloo 2",Nunito,system-ui,sans-serif;color:#0E2A33;margin-top:8px;letter-spacing:-.5px;display:inline-flex;align-items:center}#boot .bw span{color:#17964A}#boot .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible}
+.bw{display:inline-flex;align-items:center;letter-spacing:-.4px;line-height:1}.bw>span{color:#17964A}.bw .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible;flex:none}#boot .bw{font:800 40px/1 "Baloo 2",Nunito,system-ui,sans-serif;color:#0E2A33;margin-top:8px;letter-spacing:-.5px;display:inline-flex;align-items:center}#boot .bw span{color:#17964A}#boot .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible}
 #boot .bl{display:flex;gap:8px;margin-top:6px}#boot .bl i{width:10px;height:10px;border-radius:50%;background:#17964A;opacity:.25;animation:bdot 1.1s ease-in-out infinite}
 #boot .bl i:nth-child(2){animation-delay:.18s}#boot .bl i:nth-child(3){animation-delay:.36s}
 @keyframes bootout{to{opacity:0;visibility:hidden}}
@@ -455,7 +455,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 <section class="view adm" id="v-admin">
   <div class="atop"><div class="wrap">
     <button class="icon-btn" style="background:var(--tint)" data-go="welkom" aria-label="Terug naar kinderen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="atitle"><h1>Toetskikker</h1><div class="small" id="who"></div></div><span class="sp"></span>
+    <div class="atitle"><h1 aria-label="Toetskikker"><span class="bw" aria-hidden="true">t<svg class="fk bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<span>kikker</span></span></h1><div class="small" id="who"></div></div><span class="sp"></span>
     <div class="tabs" id="aTabs"><button aria-pressed="true" data-t="ouder">Ouder</button><button aria-pressed="false" data-t="leraar">Leraar</button><button aria-pressed="false" data-t="account">Account</button><button aria-pressed="false" data-t="inst">Instellingen</button></div>
   </div></div>
   <div class="awrap" id="aBody"></div>
