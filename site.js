@@ -436,3 +436,17 @@ if (G && !reduce && window.ScrollTrigger) {
   }
 }
 
+
+/* ---------- eigen groeicijfers: pas zichtbaar bij genoeg kinderen ---------- */
+(async () => {
+  try {
+    const r = await fetch('https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/sprong_public_growth', { method: 'POST', headers: { apikey: 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM', 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok) return; const g = await r.json();
+    if (!g || g.n < 30 || g.later <= g.start || g.vooruit < 50) return;
+    const sec = document.getElementById('bewijs'); if (!sec) return;
+    document.getElementById('bewPct').textContent = g.vooruit + '%';
+    document.getElementById('bewKop').textContent = 'gaat vooruit binnen vier weken';
+    document.getElementById('bewTxt').textContent = 'Van de ' + g.n + ' kinderen die minstens vier weken oefenden, had ' + g.vooruit + '% daarna meer vragen goed. Gemiddeld ging het van ' + g.start + '% naar ' + g.later + '% goed, terwijl de vragen moeilijker werden.';
+    sec.hidden = false;
+  } catch (e) {}
+})();
