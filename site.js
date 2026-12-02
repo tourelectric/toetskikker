@@ -33,7 +33,7 @@ if (canvas) {
     const cTex = tex((g, w) => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.lineCap = 'round';
       for (let i = 0; i < 46; i++) { const x = Math.random() * w, y = Math.random() * w, r = 18 + Math.random() * 34; g.beginPath(); for (let k = 0; k <= 7; k++) { const a = k / 7 * Math.PI * 2, rr = r * (.7 + Math.random() * .5); const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * .8; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); } }, 256, 256);
     cTex.wrapS = cTex.wrapT = THREE.RepeatWrapping; cTex.repeat.set(7, 5);
-    const caust = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ map: cTex, transparent: true, opacity: .055, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const caust = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ map: cTex, transparent: true, opacity: .028, depthWrite: false, blending: THREE.AdditiveBlending }));
     caust.rotation.x = -Math.PI / 2; caust.position.y = .16; scene.add(caust);
 
     // lichtvlek onder de kikker
@@ -51,7 +51,7 @@ if (canvas) {
     const padGeo = new THREE.ExtrudeGeometry(shape, { depth: .08, bevelEnabled: true, bevelSize: .04, bevelThickness: .03, bevelSegments: 2, curveSegments: 40 });
     padGeo.rotateX(-Math.PI / 2);
     const petal = new THREE.SphereGeometry(.16, 12, 8); const flowers = [];
-    const PADS = [[1.6, 3.4, 1.5], [5, .3, 2.05], [8.6, 3.2, 1.45], [4.4, -3.8, 1.25], [9.8, -1.9, 1.5], [-2.6, 4.2, 1.2], [12, 1.8, 1.2]];
+    const PADS = [[9.2, -2.6, 1.35], [4.9, .4, 2.25], [9.4, 2.9, 1.3], [12.6, .1, 1.05]];
     PADS.forEach(([x, z, s], i) => {
       const m = new THREE.Mesh(padGeo, LEAF[i % 2]);
       m.scale.setScalar(s); m.position.set(x, .05, z); m.rotation.y = (i * 1.7 + 2.6) % 6.28;
@@ -68,7 +68,7 @@ if (canvas) {
     // riet aan de rechterkant
     const reeds = [];
     const reedMat = new THREE.MeshStandardMaterial({ color: '#1E7F45', roughness: .7 }), catMat = new THREE.MeshStandardMaterial({ color: '#8A5A2B', roughness: .8 });
-    [[13.5, -3, 3.6], [14.2, -2.2, 4.4], [12.8, -3.8, 3], [14.8, -3.4, 3.9], [13.9, -4.4, 3.3]].forEach(([x, z, h], i) => {
+    [[16.2, -5.2, 3.6], [16.9, -4.6, 4.2], [17.4, -5.6, 3.4]].forEach(([x, z, h], i) => {
       const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
       const st2 = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, h, 6), reedMat); st2.position.y = h / 2; g.add(st2);
       if (i % 2 === 0) { const ct = new THREE.Mesh(new THREE.CapsuleGeometry(.11, .5, 4, 8), catMat); ct.position.y = h - .2; g.add(ct); }
@@ -101,12 +101,21 @@ if (canvas) {
     const COLORS = ['#FFC531', '#FFFFFF', '#FF8A5B', '#7EC8FF', '#B9F5C9'];
     const bubTex = (txt, c) => tex((g, w) => { g.fillStyle = c; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, Math.PI * 2); g.fill(); g.lineWidth = 6; g.strokeStyle = '#0E2A33'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(w * .34, w * .3, w * .14, w * .07, -.6, 0, Math.PI * 2); g.fill(); g.fillStyle = '#0E2A33'; g.font = `800 ${txt.length > 3 ? 44 : 58}px "Baloo 2", Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, w / 2 + 4); }, 160, 160);
     const bubbles = []; let li = 0;
+    const pv = new THREE.Vector3(), fv = new THREE.Vector3();
     const place = b => {
       const fx = frog.position.x, fz = frog.position.z, mobile = innerWidth < 760;
-      let x, z, tries = 0;
-      do { const ang = -Math.PI * .85 + Math.random() * Math.PI * .7, r = (mobile ? 1.9 : 2.3) + Math.random() * 1.1; x = fx + Math.sin(ang + Math.PI) * r; z = fz + Math.abs(Math.cos(ang)) * r * .8; tries++; }
-      while ((x < (mobile ? fx - 3.2 : 1.6) || (mobile && x > fx + 3.2) || bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.z - z) < (mobile ? 2 : 1.5))) && tries < 25);
-      b.position.set(x, 2.3 + Math.random() * 1.2, Math.min(4.5, z)); b.userData.y0 = b.position.y;
+      fv.set(fx, 2.1, fz).project(cam);
+      let x, z, y, ok = false, tries = 0;
+      while (!ok && tries++ < 40) {
+        const side = Math.random() < (mobile ? .5 : .7) ? 1 : -1;
+        x = fx + side * ((mobile ? 2.1 : 2.6) + Math.random() * 1.3); z = fz - .8 + Math.random() * 1.8; y = 1.9 + Math.random() * 1.3;
+        pv.set(x, y, z).project(cam);
+        const face = Math.abs(pv.x - fv.x) > (mobile ? .34 : .17) || pv.y - fv.y > .42;
+        const free = !bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.y - y, o.position.z - z) < 1.5);
+        const inText = !mobile && x < 3.4;
+        ok = face && free && !inText && (mobile || pv.x > .22) && Math.abs(pv.x) < .86 && pv.y < .82 && pv.y > -.6;
+      }
+      b.position.set(x, y, z); b.userData.y0 = y;
     };
     const spawn = b => {
       const txt = LABELS[li++ % LABELS.length];
@@ -230,7 +239,7 @@ if (canvas) {
       const loop = () => G.delayedCall(2.6 + Math.random() * 1.6, () => {
         const live = bubbles.filter(b => b.userData.alive);
         if (live.length && Math.random() < .65) { const near = live.sort((a, b) => a.position.distanceTo(frog.position) - b.position.distanceTo(frog.position))[0]; catchBubble(near); }
-        else if (Math.random() < .55) hop(); else F.wave();
+        else { const r = Math.random(); if (r < .35) F.wave(); else if (r < .62) F.happy(); else if (r < .85) F.kwaak(); else F.wink(); }
         loop();
       });
       G.delayedCall(2.2, loop);
@@ -294,7 +303,7 @@ if (canvas) {
       flies.forEach(f => { const u = f.userData; f.position.set(u.x + Math.sin(t * u.sp + u.ph) * .8, u.y + Math.sin(t * u.sp * 1.7 + u.ph) * .3, u.z + Math.cos(t * u.sp + u.ph) * .6); f.material.opacity = .3 + Math.max(0, Math.sin(t * 2 + u.ph * 3)) * .7; });
       flowers.forEach((f, i) => { const open = .55 + Math.sin(t * .35 + i * 2) * .35; f.userData.pet.forEach(p => { const a = p.userData.a; p.rotation.x = Math.sin(a) * open; p.rotation.z = Math.cos(a) * open; }); });
       if (dPath.on) {
-        const k = dPath.t, x = MOB() ? frog.position.x + 4 - k * 8 : 13 - k * 16, z = (MOB() ? frog.position.z - 1 : -2.5) + Math.sin(k * 7) * 1.8, y = 2.6 + Math.sin(k * 11) * .6;
+        const k = dPath.t, x = MOB() ? frog.position.x + 4 - k * 8 : 14.5 - k * 10, z = (MOB() ? frog.position.z - 1 : -2.5) + Math.sin(k * 7) * 1.8, y = 2.6 + Math.sin(k * 11) * .6;
         dfly.position.set(x, y, z); dfly.rotation.y = Math.PI + Math.cos(k * 7) * .4;
         wings.forEach(w => { w.rotation.x = w.userData.s * (1.45 + Math.sin(t * 60) * .5); });
         // de kikker volgt de libelle met zijn ogen
@@ -307,6 +316,7 @@ if (canvas) {
       if (MOB()) { tgt.x += (frog.position.x - tgt.x) * .05; tgt.z += (frog.position.z - tgt.z) * .05; cam.position.x += (tgt.x - cam.position.x) * .05; cam.position.y += (5.6 - cam.position.y) * .05; cam.position.z += (tgt.z + 7.4 - cam.position.z) * .05; cam.lookAt(tgt.x, .9, tgt.z - .4); }
       else { cam.position.x += (mx * 1.4 - cam.position.x) * .03; cam.position.y += (8 - my * 1 - cam.position.y) * .03; cam.position.z += (13 - cam.position.z) * .05; cam.lookAt(0, 0, 0); }
       renderer.render(scene, cam);
+      if (frames === 4) canvas.classList.add('live');
     };
     frame();
   }
