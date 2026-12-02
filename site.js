@@ -424,8 +424,3 @@ if (G && !reduce && window.ScrollTrigger) {
   }
 }
 
-/* ---------- demo-video speelt alleen als hij in beeld is ---------- */
-{
-  const v = document.getElementById('demoVid');
-  if (v && !reduce) new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.play().catch(() => {}); } else v.pause(); }, { threshold: .35 }).observe(v);
-}
