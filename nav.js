@@ -41,3 +41,11 @@ if (mb && mm) {
   const d = Math.ceil((Date.parse('2027-01-25T09:00:00+01:00') - Date.now()) / 864e5);
   if (d > 0 && d < 200) { st.querySelector('.gcd').textContent = d; st.hidden = false; }
 })();
+
+/* footer: op de computer alle linkgroepen open */
+(function () {
+  const ds = document.querySelectorAll('footer details'); if (!ds.length) return;
+  const mq = matchMedia('(min-width: 760px)');
+  const set = () => ds.forEach(d => { if (mq.matches) d.open = true; });
+  set(); mq.addEventListener && mq.addEventListener('change', set);
+})();

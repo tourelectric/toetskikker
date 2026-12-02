@@ -113,7 +113,7 @@ if (canvas) {
         const face = Math.abs(pv.x - fv.x) > (mobile ? .34 : .17) || pv.y - fv.y > .42;
         const free = !bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.y - y, o.position.z - z) < 1.5);
         const inText = !mobile && x < 3.4;
-        ok = face && free && !inText && (mobile || pv.x > .22) && Math.abs(pv.x) < .86 && pv.y < .82 && pv.y > -.6;
+        ok = face && free && !inText && (mobile || pv.x > .34) && Math.abs(pv.x) < .86 && pv.y < .82 && pv.y > -.6;
       }
       b.position.set(x, y, z); b.userData.y0 = y;
     };
@@ -273,7 +273,7 @@ if (canvas) {
       sKwaak(); ripple(frog.position.x, frog.position.z); bubble(r, 'Kwaak!');
     });
     hero.addEventListener('pointermove', e => { setNdc(e); hero.style.cursor = (ray.intersectObject(frog, true).length || ray.intersectObjects(bubbles).length) ? 'pointer' : ''; });
-    try { if (!sessionStorage.getItem('tk-hint') && !reduce) setTimeout(() => { sessionStorage.setItem('tk-hint', 1); bubble(canvas.getBoundingClientRect(), 'Tik op mij of op een bubbel!'); }, 3200); } catch (e) {}
+    try { if (!sessionStorage.getItem('tk-hint') && !reduce) setTimeout(() => { sessionStorage.setItem('tk-hint', 1); bubble(canvas.getBoundingClientRect(), 'Tik op mij!'); }, 3200); } catch (e) {}
 
     let lookY = 0; const tgt = new THREE.Vector3(5, 0, .3);
     const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; frog.scale.setScalar(w < 760 ? 1.25 : 1.35); cam.fov = w < 760 ? 34 : 40; cam.updateProjectionMatrix(); };
@@ -424,7 +424,7 @@ if (G && !reduce && window.ScrollTrigger) {
 
 /* ---------- vaste startknop op mobiel ---------- */
 {
-  const st = document.getElementById('stick'), heroEl = document.querySelector('.hero'), pr = document.getElementById('prijzen');
+  const st = document.getElementById('stick'), heroEl = document.querySelector('.demo') || document.querySelector('.hero'), pr = document.getElementById('prijzen');
   if (st && heroEl) {
     let pastHero = false, atPrice = false;
     const upd = () => { const on = pastHero && !atPrice; st.classList.toggle('on', on); st.setAttribute('aria-hidden', !on); st.querySelector('a').tabIndex = on ? 0 : -1; };
