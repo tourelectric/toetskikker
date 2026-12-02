@@ -1,0 +1,166 @@
+// Toetskikker 3D-kikker: cartoonstijl met Three.js, bewegingen met GSAP.
+// Gebruik: Frog3D.build(THREE, {color, acc}) geeft een figuur met acties,
+// of Frog3D.mount(element, {color, acc, size}) zet hem in een eigen canvas.
+import * as THREE from './vendor/three.module.min.js';
+
+const G = () => window.gsap;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function shade(hex, k) {
+  const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl);
+  c.setHSL(hsl.h, hsl.s, Math.max(0, Math.min(1, hsl.l + k))); return c;
+}
+let grad = null;
+function gradient() {
+  if (grad) return grad;
+  const d = new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]);
+  grad = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true; return grad;
+}
+const toon = c => new THREE.MeshToonMaterial({ color: c, gradientMap: gradient() });
+const OUT = new THREE.MeshBasicMaterial({ color: '#0E2A33', side: THREE.BackSide });
+
+export function build(opts = {}) {
+  const col = opts.color || '#2FC468';
+  const mBody = toon(col), mDark = toon(shade(col, -.14)), mLight = toon(shade(col, .18));
+  const mWhite = toon('#ffffff'), mInk = new THREE.MeshBasicMaterial({ color: '#0E2A33' });
+  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
+  root.add(body); body.add(head);
+  const add = (geo, mat, parent, pos, scl = [1, 1, 1], outline = .035) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.scale.set(...scl); parent.add(m);
+    if (outline) { const o = new THREE.Mesh(geo, OUT); o.scale.setScalar(1 + outline / Math.max(...scl) * 2.2); m.add(o); }
+    return m;
+  };
+  const S = (r, w = 40, h = 28) => new THREE.SphereGeometry(r, w, h);
+  // lijf: breed en wat plat, met donkere band onderaan
+  add(S(.7), mBody, body, [0, .55, 0], [1.18, .82, 1]);
+  add(S(.5, 32, 20), mLight, body, [0, .42, .3], [1.15, .62, .7], 0);
+  // voeten en handjes
+  const feet = [], arms = [];
+  [-1, 1].forEach(s => {
+    feet.push(add(S(.24, 24, 16), mDark, body, [s * .5, .08, .28], [1.2, .42, 1.5]));
+    const arm = new THREE.Group(); arm.position.set(s * .78, .55, .15); body.add(arm);
+    add(new THREE.CapsuleGeometry(.1, .28, 6, 12), mDark, arm, [0, -.16, 0], [1, 1, 1], .03);
+    arm.rotation.z = s * .5; arm.userData.s = s; arms.push(arm);
+  });
+  // kop met ogen bovenop
+  head.position.set(0, .7, 0);
+  const pupils = [], lids = [];
+  [-1, 1].forEach(s => {
+    add(S(.3), mBody, head, [s * .36, .38, .02]);
+    const eye = add(S(.21, 32, 24), mWhite, head, [s * .36, .42, .2], [1, 1, 1], .02);
+    const pup = new THREE.Mesh(S(.1, 20, 14), mInk); pup.position.set(0, .01, .15); pup.scale.set(.9, 1.05, .6); eye.add(pup);
+    const gl = new THREE.Mesh(S(.035, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff' })); gl.position.set(.04, .05, .07); pup.add(gl);
+    pupils.push(pup);
+    // half dichte bovenleden: de stoere blik
+    const lidGeo = new THREE.SphereGeometry(.222, 32, 16, 0, Math.PI * 2, 0, Math.PI * .3);
+    const lid = new THREE.Mesh(lidGeo, mBody); lid.position.copy(eye.position); lid.rotation.x = .42; head.add(lid);
+    lid.userData.base = .42; lids.push(lid);
+  });
+  // neusgaten en scheve grijns
+  [-1, 1].forEach(s => { const n = new THREE.Mesh(S(.025, 8, 6), mInk); n.position.set(s * .1, .12, .68); head.add(n); });
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.26, .02, .62), new THREE.Vector3(-.08, -.08, .7), new THREE.Vector3(.14, -.06, .7), new THREE.Vector3(.3, .05, .6)]);
+  const mouth = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .028, 8), mInk); head.add(mouth);
+  // accessoire
+  if (opts.acc === 'pet') {
+    const cap = new THREE.Group(); cap.position.set(0, .62, .02); head.add(cap);
+    add(new THREE.SphereGeometry(.42, 32, 16, 0, Math.PI * 2, 0, Math.PI * .5), toon('#FF5A36'), cap, [0, 0, 0], [1.05, .7, 1]);
+    add(new THREE.CylinderGeometry(.34, .34, .04, 32, 1, false, 0, Math.PI), toon('#C9401F'), cap, [0, 0, .12], [1, 1, 1.3], .02).rotation.y = -Math.PI / 2;
+    cap.rotation.set(-.15, .25, .05);
+  }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.8, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .18 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; shadow.scale.set(1.2, 1, 1); root.add(shadow);
+
+  const st = { look: new THREE.Vector2(), busy: false };
+  const sq = (sx, sy, d, ease = 'power2.out') => ({ x: sx, y: sy, z: sx, duration: d, ease });
+  const api = {
+    root, body, head, arms, shadow, st,
+    blink(twice) {
+      const g = G(); if (!g) return; const tl = g.timeline();
+      lids.forEach(l => tl.to(l.rotation, { x: 2.2, duration: .07, ease: 'power2.in' }, 0).to(l.rotation, { x: l.userData.base, duration: .12 }, .09));
+      if (twice) g.delayedCall(.3, () => api.blink());
+    },
+    // licht in- en uitademen, kop volgt de vinger
+    update(t) {
+      if (!reduce && !st.busy) { const b = Math.sin(t * 2.2) * .025; body.scale.set(1 + b, 1 - b, 1 + b); }
+      head.rotation.y += (st.look.x * .45 - head.rotation.y) * .08;
+      head.rotation.x += (-st.look.y * .25 - head.rotation.x) * .08;
+      pupils.forEach(p => { p.position.x += (st.look.x * .06 - p.position.x) * .15; p.position.y += (st.look.y * .05 + .01 - p.position.y) * .15; });
+    },
+    hop(h = .9) {
+      const g = G(); if (!g || reduce) return g && g.timeline(); st.busy = true;
+      return g.timeline({ onComplete: () => st.busy = false })
+        .to(body.scale, sq(1.18, .72, .12, 'power2.in'))
+        .to(body.position, { y: h, duration: .28, ease: 'power2.out' }).to(body.scale, sq(.88, 1.16, .2), '<')
+        .to(arms.map(a => a.rotation), { z: i => i ? -1.2 : 1.2, duration: .2 }, '<')
+        .to(body.position, { y: 0, duration: .26, ease: 'power2.in' })
+        .to(arms.map(a => a.rotation), { z: i => i ? .5 : -.5, duration: .3 }, '<')
+        .to(body.scale, sq(1.2, .78, .08)).to(body.scale, sq(1, 1, .55, 'elastic.out(1,.4)'));
+    },
+    cheer() {
+      const g = G(); if (!g || reduce) return; st.busy = true;
+      g.timeline({ onComplete: () => st.busy = false })
+        .to(arms.map(a => a.rotation), { z: i => i ? 2.6 : -2.6, duration: .2, ease: 'back.out(2)' })
+        .to(body.scale, sq(1.15, .8, .1, 'power2.in'), '<')
+        .to(body.position, { y: 1.1, duration: .32, ease: 'power2.out' }).to(body.rotation, { y: Math.PI * 2, duration: .64, ease: 'power1.inOut' }, '<')
+        .to(body.position, { y: 0, duration: .32, ease: 'power2.in' })
+        .to(body.scale, sq(1.2, .78, .08)).to(body.scale, sq(1, 1, .5, 'elastic.out(1,.4)'))
+        .to(arms.map(a => a.rotation), { z: i => i ? -.5 : .5, duration: .4 }, '-=.3')
+        .set(body.rotation, { y: 0 });
+      api.blink(true);
+    },
+    wave() {
+      const g = G(); if (!g || reduce) return; const a = arms[1];
+      g.timeline().to(a.rotation, { z: 2.4, duration: .2, ease: 'back.out(2)' }).to(a.rotation, { z: 1.8, duration: .14, yoyo: true, repeat: 5, ease: 'sine.inOut' }).to(a.rotation, { z: -.5, duration: .3 });
+      g.fromTo(body.rotation, { z: 0 }, { z: .08, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut' });
+    },
+    oops() {
+      const g = G(); if (!g || reduce) return;
+      g.timeline().to(head.rotation, { z: .25, duration: .15 }).to(head.rotation, { z: -.25, duration: .25, yoyo: true, repeat: 2, ease: 'sine.inOut' }).to(head.rotation, { z: 0, duration: .2 });
+      g.to(arms.map(a => a.rotation), { z: i => i ? -1.6 : 1.6, duration: .2, yoyo: true, repeat: 1 });
+    },
+    kwaak() {
+      const g = G(); if (!g || reduce) return;
+      g.timeline().to(body.scale, sq(1.2, .76, .09)).to(body.scale, sq(.92, 1.14, .14, 'back.out(3)')).to(body.scale, sq(1, 1, .4, 'elastic.out(1,.4)'));
+      api.blink();
+    }
+  };
+  return api;
+}
+
+// eigen canvasje voor een kikker op een pagina of in de app
+export function mount(el, opts = {}) {
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
+  if (!renderer.getContext()) return null;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const cv = renderer.domElement; cv.style.width = '100%'; cv.style.height = '100%'; cv.style.display = 'block'; cv.style.touchAction = 'manipulation';
+  el.innerHTML = ''; el.appendChild(cv);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(32, 1, .1, 50); cam.position.set(0, 1.6, 6.2); cam.lookAt(0, .75, 0);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#5a7d86', 1.4));
+  const sun = new THREE.DirectionalLight('#fff3dc', 1.6); sun.position.set(3, 5, 4); scene.add(sun);
+  const f = build(opts); scene.add(f.root);
+  if (opts.pad !== false) {
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.absarc(0, 0, 1.25, .4, Math.PI * 2 - .1, false); sh.lineTo(0, 0);
+    const pg = new THREE.ExtrudeGeometry(sh, { depth: .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 40 }); pg.rotateX(-Math.PI / 2);
+    const pad = new THREE.Mesh(pg, toon('#17964A')); pad.position.y = -.12; pad.rotation.y = 2.2; scene.add(pad);
+    const o = new THREE.Mesh(pg, OUT); o.scale.setScalar(1.03); pad.add(o);
+  }
+  const size = () => { const w = el.clientWidth || 200, h = el.clientHeight || w; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(el); size();
+  addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); f.st.look.set(Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 400)), Math.max(-1, Math.min(1, -(e.clientY - (r.top + r.height / 3)) / 400))); }, { passive: true });
+  let vis = true; new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(el);
+  const clock = new THREE.Clock(); let alive = true;
+  const loop = () => { if (!alive) return; requestAnimationFrame(loop); if (!vis) return; f.update(clock.getElapsedTime()); renderer.render(scene, cam); };
+  loop();
+  if (G() && !reduce) {
+    G().from(f.root.position, { y: 3, duration: .9, ease: 'bounce.out' });
+    const idle = () => G().delayedCall(2.4 + Math.random() * 3, () => { if (!alive) return; const r = Math.random(); r < .5 ? f.blink(r < .15) : r < .7 ? f.wave() : f.hop(.5); idle(); });
+    idle();
+  }
+  if (opts.interactive !== false) cv.addEventListener('pointerdown', () => { const acts = [f.cheer, f.kwaak, f.wave, () => f.hop()]; acts[Math.floor(Math.random() * acts.length)](); opts.onTap && opts.onTap(); });
+  return Object.assign(f, { destroy() { alive = false; renderer.dispose(); el.innerHTML = ''; } });
+}
+
+window.Frog3D = { build, mount, THREE };
+window.dispatchEvent(new Event('frog3d'));

@@ -740,7 +740,7 @@ function finish(){
   }
   if(Q.sub==='tafels'&&!tafelWeak(p).length&&!p.diploma){p.diploma=Date.now();setTimeout(()=>openDiploma(p),900)}
   save();
-  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei',p.outfit||'');fkAnim('#resFrog',pct>=.4,350);
+  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei',p.outfit||'');fkAnim('#resFrog',pct>=.4,350);{const el=$('#resFrog');if(window.Frog3D&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{window._rf&&_rf.destroy();el.style.cssText='display:block;width:230px;height:230px;margin:0 auto';const f=Frog3D.mount(el,{color:p.c,acc:p.outfit==='pet'?'pet':'',onTap:()=>SFX.kwaak()});window._rf=f;if(f)setTimeout(()=>pct>=.7?(f.cheer(),SFX.level()):pct>=.4?f.wave():f.oops(),900);else el.style.cssText='display:grid;place-items:center'}catch(e){}}}
   $('#resT').textContent=Q.exam?'Proeftoets klaar!':st===3?'Super sprong!':st===2?'Mooi gedaan!':st===1?'Goed geoefend!':'Knap dat je het probeert!';
   $('#resScore').textContent=n+' / '+tot;
   $('#resStars').innerHTML=[0,1,2].map(i=>`<span style="color:var(--line)">${star(i<st).replace('<svg ',`<svg style="animation-delay:${i*.18}s" `)}</span>`).join('');

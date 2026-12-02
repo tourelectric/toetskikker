@@ -1,5 +1,6 @@
 // Toetskikker website: 3D-vijver met springende kikker (Three.js + GSAP)
 import * as THREE from './vendor/three.module.min.js';
+import { build } from './frog3d.js';
 document.body.classList.remove('no-js');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduce) document.body.classList.add('reduce');
@@ -41,29 +42,10 @@ if (canvas) {
       }
     });
 
-    // de kikker, zelfde vorm als de mascotte
-    const green = new THREE.MeshStandardMaterial({ color: '#2FC468', roughness: .45 });
-    const belly = new THREE.MeshStandardMaterial({ color: '#8EE0AE', roughness: .5 });
-    const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25 });
-    const black = new THREE.MeshStandardMaterial({ color: '#0E2A33', roughness: .2 });
-    const pink = new THREE.MeshStandardMaterial({ color: '#FF8A8A', roughness: .6, transparent: true, opacity: .7 });
-    const frog = new THREE.Group(); const body = new THREE.Group(); frog.add(body);
-    const sph = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); body.add(m); return m; };
-    sph(.62, green, 0, .42, 0, 1.15, .78, 1);
-    sph(.42, belly, 0, .36, .3, 1, .7, .6);
-    const pupils = [], lids = [];
-    [-1, 1].forEach(s => {
-      sph(.26, green, s * .32, .86, .12);
-      sph(.17, white, s * .32, .9, .24);
-      pupils.push(sph(.08, black, s * .32, .91, .38));
-      const lid = sph(.18, green, s * .32, 1.07, .24, 1.04, .02, 1.04); lids.push(lid);
-      sph(.07, pink, s * .5, .5, .5, 1, .6, .4);
-      sph(.2, green, s * .5, .1, .32, 1, .45, 1.4);
-      sph(.28, green, s * .62, .14, -.25, 1, .5, 1.3);
-    });
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 8, 24, Math.PI), black);
-    mouth.rotation.set(0, 0, Math.PI); mouth.position.set(0, .52, .56); body.add(mouth);
-    frog.scale.setScalar(.95);
+    // de kikker: gedeeld 3D-model in cartoonstijl
+    const F = build({ color: '#2FC468', acc: 'pet' });
+    const frog = new THREE.Group(); frog.add(F.root); const body = F.body;
+    frog.scale.setScalar(1.3);
     scene.add(frog);
 
     const ringMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
@@ -79,9 +61,9 @@ if (canvas) {
       const d = p => Math.hypot(p.userData.x - onPad.userData.x, p.userData.z - onPad.userData.z);
       const options = pads.filter(canUse).sort((a, b) => d(a) - d(b)).slice(0, 3);
       const to = options[Math.floor(Math.random() * options.length)]; if (!to) return;
-      busy = true;
+      busy = true; F.st.busy = true;
       const dx = to.userData.x - frog.position.x, dz = to.userData.z - frog.position.z;
-      G.timeline({ onComplete: () => { busy = false; onPad = to; } })
+      G.timeline({ onComplete: () => { busy = false; F.st.busy = false; onPad = to; } })
         .to(frog.rotation, { y: Math.atan2(dx, dz), duration: .25, ease: 'power2.inOut' })
         .to(body.scale, { x: 1.15, y: .72, z: 1.15, duration: .14, ease: 'power2.in' })
         .addLabel('jump')
@@ -94,11 +76,7 @@ if (canvas) {
         .to(body.scale, { x: 1.18, y: .78, z: 1.18, duration: .08 }, 'jump+=0.62')
         .to(body.scale, { x: 1, y: 1, z: 1, duration: .5, ease: 'elastic.out(1,.4)' });
     }
-    function blink(twice) {
-      if (!G) return; const tl = G.timeline();
-      lids.forEach(l => { tl.to(l.scale, { y: 1, duration: .07 }, 0).to(l.position, { y: .9, duration: .07 }, 0).to(l.scale, { y: .02, duration: .11 }, .09).to(l.position, { y: 1.07, duration: .11 }, .09); });
-      if (twice) G.delayedCall(.3, () => blink(false));
-    }
+    const blink = twice => F.blink(twice);
     if (G && !reduce) {
       G.from(frog.position, { y: 6, duration: 1, ease: 'bounce.out', delay: .4 });
       const loopHop = () => G.delayedCall(2.2 + Math.random() * 2, () => { hop(); loopHop(); });
@@ -113,8 +91,8 @@ if (canvas) {
       if (e.target.closest('a,button')) return;
       const r = setNdc(e);
       if (!ray.intersectObject(frog, true).length) return;
-      if (G && !busy) G.timeline().to(body.scale, { x: 1.2, y: .75, z: 1.2, duration: .1 }).to(body.scale, { x: .92, y: 1.15, z: .92, duration: .15, ease: 'back.out(3)' }).to(body.scale, { x: 1, y: 1, z: 1, duration: .4, ease: 'elastic.out(1,.4)' });
-      blink(); ripple(frog.position.x, frog.position.z);
+      if (!busy) [F.cheer, F.kwaak, F.wave][Math.floor(Math.random() * 3)]();
+      ripple(frog.position.x, frog.position.z);
       const p = frog.position.clone(); p.y += 1.8; p.project(cam);
       const bub = document.createElement('div'); bub.className = 'fk-bub'; bub.textContent = 'Kwaak!';
       bub.style.left = (r.left + (p.x + 1) / 2 * r.width + scrollX) + 'px'; bub.style.top = (r.top + (1 - p.y) / 2 * r.height + scrollY - 20) + 'px';
@@ -137,7 +115,7 @@ if (canvas) {
       wGeo.attributes.position.needsUpdate = true; wGeo.computeVertexNormals();
       pads.forEach(m => { const u = m.userData; m.position.y = .06 + Math.sin(t * 1.2 + u.ph) * .05; m.rotation.z = Math.sin(t + u.ph) * .03; m.rotation.x = Math.cos(t * .8 + u.ph) * .03; });
       frog.position.y = (busy ? .1 : onPad.position.y + .1) + st.yOff;
-      pupils.forEach((pu, i) => { pu.position.x = (i ? .32 : -.32) + mx * .1; pu.position.y = .91 - my * .07; });
+      F.st.look.set(mx * 2, -my * 2); F.update(t);
       cam.position.x += (mx * 1.6 - cam.position.x) * .03; cam.position.y += (9 - my * 1.2 - cam.position.y) * .03; cam.lookAt(0, 0, 0);
       renderer.render(scene, cam);
     };
