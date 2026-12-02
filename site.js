@@ -13,7 +13,8 @@ if (canvas) {
   let renderer = null;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) {}
   if (renderer) {
-    let DPR = Math.min(devicePixelRatio, 1.75); renderer.setPixelRatio(DPR);
+    const MOB = () => innerWidth < 760;
+    let DPR = Math.min(devicePixelRatio, MOB() ? 1.5 : 1.75); renderer.setPixelRatio(DPR);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#1290A0');
     scene.fog = new THREE.Fog('#5CC8D2', 15, 34);
@@ -25,7 +26,7 @@ if (canvas) {
     const tex = (draw, w = 128, h = 128) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
     // water: glad en glanzend, met zwembadlijntjes erop
-    const wGeo = new THREE.PlaneGeometry(60, 40, 90, 60); wGeo.rotateX(-Math.PI / 2);
+    const wGeo = MOB() ? new THREE.PlaneGeometry(40, 30, 50, 36) : new THREE.PlaneGeometry(60, 40, 90, 60); wGeo.rotateX(-Math.PI / 2);
     const water = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({ color: '#22B3C0', roughness: .18, metalness: .15 }));
     scene.add(water);
     const base = wGeo.attributes.position.array.slice();
@@ -102,8 +103,8 @@ if (canvas) {
     const place = b => {
       const fx = frog.position.x, fz = frog.position.z, mobile = innerWidth < 760;
       let x, z, tries = 0;
-      do { const ang = -Math.PI * .85 + Math.random() * Math.PI * .7, r = 2.3 + Math.random() * 1.1; x = fx + Math.sin(ang + Math.PI) * r; z = fz + Math.abs(Math.cos(ang)) * r * .8; tries++; }
-      while ((x < (mobile ? -4.5 : 1.6) || bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.z - z) < 1.5)) && tries < 25);
+      do { const ang = -Math.PI * .85 + Math.random() * Math.PI * .7, r = (mobile ? 1.9 : 2.3) + Math.random() * 1.1; x = fx + Math.sin(ang + Math.PI) * r; z = fz + Math.abs(Math.cos(ang)) * r * .8; tries++; }
+      while ((x < (mobile ? fx - 3.2 : 1.6) || (mobile && x > fx + 3.2) || bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.z - z) < 1.5)) && tries < 25);
       b.position.set(x, 2.3 + Math.random() * 1.2, Math.min(4.5, z)); b.userData.y0 = b.position.y;
     };
     const spawn = b => {
@@ -142,7 +143,7 @@ if (canvas) {
     const fEye = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), new THREE.MeshBasicMaterial({ color: '#0E2A33' })); fEye.position.set(.2, .06, .14); fish.add(fEye);
     const jumpFish = () => {
       if (!G || reduce) return;
-      const x = 6 + Math.random() * 6, z = -1 - Math.random() * 3, dir = Math.random() < .5 ? 1 : -1;
+      const x = MOB() ? frog.position.x + (Math.random() < .5 ? -2.5 : 2.5) : 6 + Math.random() * 6, z = MOB() ? frog.position.z - 1.5 - Math.random() : -1 - Math.random() * 3, dir = Math.random() < .5 ? 1 : -1;
       fish.visible = true; fish.position.set(x, -.3, z); fish.rotation.set(0, dir > 0 ? 0 : Math.PI, .9 * dir);
       ripple(x, z, 1.6); drops(x, z, 6, .9); sPlons();
       G.timeline({ onComplete: () => { fish.visible = false; ripple(x + dir * 1.6, z, 1.6); drops(x + dir * 1.6, z, 6, .8); G.delayedCall(7 + Math.random() * 6, jumpFish); } })
@@ -151,7 +152,7 @@ if (canvas) {
         .to(fish.rotation, { z: -.9 * dir, duration: .9, ease: 'none' }, 0);
     };
 
-    let onPad = innerWidth < 760 ? pads[0] : pads[1]; const st = { yOff: 0 };
+    let onPad = pads[1]; const st = { yOff: 0 };
     frog.position.set(onPad.userData.x, 0, onPad.userData.z);
     let busy = false;
     bubbles.forEach((b, i) => setTimeout(() => spawn(b), 900 + i * 350));
@@ -183,7 +184,7 @@ if (canvas) {
         .to(frog.rotation, { y: 0, duration: .45, ease: 'power2.inOut' }, '+=.25');
       return true;
     }
-    const canUse = p => { const mobile = innerWidth < 760; const dz = p.userData.z - onPad.userData.z; return p !== onPad && dz > -2.5 && (mobile || (p.userData.x > 3 && p.userData.z < 2.2)) && Math.abs(p.userData.z) < 4.5 && p.userData.x < 11; };
+    const canUse = p => { const mobile = innerWidth < 760; const dz = p.userData.z - onPad.userData.z; return p !== onPad && dz > -2.5 && (mobile ? Math.hypot(p.userData.x - onPad.userData.x, p.userData.z - onPad.userData.z) < 4.5 : (p.userData.x > 3 && p.userData.z < 2.2)) && Math.abs(p.userData.z) < 4.5 && p.userData.x < 11; };
     function hop() {
       if (!G || reduce || busy) return;
       const d = p => Math.hypot(p.userData.x - onPad.userData.x, p.userData.z - onPad.userData.z);
@@ -243,11 +244,11 @@ if (canvas) {
     try { if (!sessionStorage.getItem('tk-hint') && !reduce) setTimeout(() => { sessionStorage.setItem('tk-hint', 1); bubble(canvas.getBoundingClientRect(), 'Tik op mij of op een bubbel!'); }, 3200); } catch (e) {}
 
     let lookY = 0;
-    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w < 700 ? 17 : 13; lookY = w < 700 ? 4.8 : 0; frog.scale.setScalar(w < 700 ? 1.15 : 1.35); cam.updateProjectionMatrix(); };
+    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; frog.scale.setScalar(w < 760 ? 1.25 : 1.35); cam.fov = w < 760 ? 34 : 40; cam.updateProjectionMatrix(); };
     new ResizeObserver(resize).observe(canvas); resize();
     let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
     let visible = true; new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
-    const clock = new THREE.Clock(), v3 = new THREE.Vector3();
+    const clock = new THREE.Clock(), v3 = new THREE.Vector3(), tgt = new THREE.Vector3(5, 0, .3);
     let slow = 0, frames = 0, acc = 0, last = performance.now();
     const frame = () => {
       requestAnimationFrame(frame); if (!visible || document.hidden) return;
@@ -263,7 +264,7 @@ if (canvas) {
       reeds.forEach(r => { r.rotation.z = Math.sin(t * 1.1 + r.userData.ph) * .05; r.rotation.x = Math.cos(t * .9 + r.userData.ph) * .03; });
       bubbles.forEach(b => { if (b.userData.alive) b.position.y = b.userData.y0 + Math.sin(t * 1.4 + b.userData.ph) * .15; });
       if (dPath.on) {
-        const k = dPath.t, x = 13 - k * 16, z = -2.5 + Math.sin(k * 7) * 1.8, y = 2.6 + Math.sin(k * 11) * .6;
+        const k = dPath.t, x = MOB() ? frog.position.x + 4 - k * 8 : 13 - k * 16, z = (MOB() ? frog.position.z - 1 : -2.5) + Math.sin(k * 7) * 1.8, y = 2.6 + Math.sin(k * 11) * .6;
         dfly.position.set(x, y, z); dfly.rotation.y = Math.PI + Math.cos(k * 7) * .4;
         wings.forEach(w => { w.rotation.x = w.userData.s * (1.45 + Math.sin(t * 60) * .5); });
         // de kikker volgt de libelle met zijn ogen
@@ -272,7 +273,8 @@ if (canvas) {
       frog.position.y = onPad.position.y + .1 + st.yOff;
       glow.position.x += (frog.position.x - glow.position.x) * .05; glow.position.z += (frog.position.z - glow.position.z) * .05;
       F.update(t);
-      cam.position.x += (mx * 1.4 - cam.position.x) * .03; cam.position.y += (8 - my * 1 - cam.position.y) * .03; cam.lookAt(0, lookY, 0);
+      if (MOB()) { tgt.x += (frog.position.x - tgt.x) * .05; tgt.z += (frog.position.z - tgt.z) * .05; cam.position.x += (tgt.x - cam.position.x) * .05; cam.position.y += (6.2 - cam.position.y) * .05; cam.position.z += (tgt.z + 9.5 - cam.position.z) * .05; cam.lookAt(tgt.x, 1.4, tgt.z); }
+      else { cam.position.x += (mx * 1.4 - cam.position.x) * .03; cam.position.y += (8 - my * 1 - cam.position.y) * .03; cam.position.z += (13 - cam.position.z) * .05; cam.lookAt(0, 0, 0); }
       renderer.render(scene, cam);
     };
     frame();
