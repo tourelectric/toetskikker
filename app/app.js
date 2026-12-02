@@ -443,7 +443,7 @@ const hasPass=p=>p.paid||S.settings.paid||owns(p,'toetspas')||inTrial(p);
 
 /* ---------- views ---------- */
 let cur=null;
-function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0);if(R[v])R[v]()}
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0);try{SCN&&SCN.forEach(t=>t&&t.paused&&t.paused(v!=='welkom'))}catch(e){}if(R[v])R[v]()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;sTap();const v=g.dataset.go;if(v==='gate')return openGate();show(v)});
 const P=()=>S.profiles.find(p=>p.id===cur);
 const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).length;
@@ -563,7 +563,7 @@ function animScene(){
      .to(a,{y:cy+dy,scaleY:1,scaleX:1,duration:.3,ease:'power2.in'},'>')
      .to(a,{scaleY:.85,scaleX:1.1,duration:.08,yoyo:true,repeat:1})};
   sv._hop=hop;sv.onclick=e=>{const f=e.target.closest('.hf');if(f){hop(f);SFX.whoosh();setTimeout(SFX.plons,620)}};
-  const idle=()=>{const f=frogs[Math.floor(Math.random()*frogs.length)];if(f){const fk=f.querySelector('.fk');Math.random()<.45?hop(f):window.Kikker&&Kikker.blink(fk)}SCN.t=setTimeout(idle,2600+Math.random()*2400)};
+  const idle=()=>{if(document.hidden||!sv.isConnected||!sv.getBoundingClientRect().width){SCN.t=setTimeout(idle,3000);return}const f=frogs[Math.floor(Math.random()*frogs.length)];if(f){const fk=f.querySelector('.fk');Math.random()<.45?hop(f):window.Kikker&&Kikker.blink(fk)}SCN.t=setTimeout(idle,2600+Math.random()*2400)};
   SCN.t=setTimeout(idle,1400);
   G.from(frogs.map(f=>f.querySelector('.hfa')),{y:-30,opacity:0,duration:.6,stagger:.12,ease:'bounce.out'});
   G.from('#profiles .prof',{y:24,opacity:0,duration:.45,stagger:.08,ease:'back.out(1.6)',clearProps:'all'});

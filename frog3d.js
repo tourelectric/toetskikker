@@ -34,6 +34,8 @@ export function build(opts = {}) {
   // lijf: breed en wat plat, met donkere band onderaan
   add(S(.7), mBody, body, [0, .55, 0], [1.18, .82, 1]);
   add(S(.5, 32, 20), mLight, body, [0, .42, .3], [1.15, .62, .7], 0);
+  // vlekjes op de rug, voor als hij even opzij kijkt
+  [[-.32, .82, -.42, .13], [.28, .7, -.5, .1], [.05, .95, -.36, .08], [-.5, .5, -.4, .09], [.52, .5, -.38, .08]].forEach(([x, y, z, r]) => { const v = new THREE.Mesh(S(r, 14, 10), mDark); v.position.set(x, y, z); v.scale.set(1, .8, .4); v.lookAt(x * 3, y * 2, z * 4); body.add(v); });
   // voeten en handjes
   const feet = [], arms = [];
   [-1, 1].forEach(s => {

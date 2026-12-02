@@ -22,19 +22,10 @@
     const d = shade(c, -.28), l = shade(c, .22);
     const cape = acc === 'cape' ? '<path d="M18 46C2 66 4 86 10 98h80c6-12 8-32-8-52z" fill="#FF5A36"/><path d="M18 46C8 62 8 80 12 96" stroke="#C9401F" stroke-width="3" fill="none"/>' : '';
     const mouth = mood === 'oei'
-      ? '<path class="fk-mouth" d="M41 67q9-5 18 1" stroke="#0E2A33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
-      : '<path class="fk-mouth" d="M37 63q12 9 26-1" stroke="#0E2A33" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M62 61.5l3-1.8" stroke="#0E2A33" stroke-width="3" stroke-linecap="round"/>';
+      ? '<path class="fk-mouth" d="M40 69q10-6 20 0" stroke="#0E2A33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+      : '<path class="fk-mouth" d="M35 62q15 13 30 0" stroke="#0E2A33" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
     return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/><g class="fk-all">${cape}`
-      + `<path d="M22 88c-6-2-8-8-3-11 4-2 9 1 10 5zM78 88c6-2 8-8 3-11-4-2-9 1-10 5z" fill="${d}"/>`
-      + `<path d="M50 30c-22 0-38 13-38 32 0 17 15 28 38 28s38-11 38-28c0-19-16-32-38-32z" fill="${c}"/>`
-      + `<path d="M24 72c7 9 18 13 26 13s19-4 26-13c-6 4-15 6-26 6s-20-2-26-6z" fill="${d}" opacity=".55"/>`
-      + `<path d="M30 46c6-6 14-8 20-8" stroke="${l}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>`
-      + `<ellipse cx="32" cy="34" rx="13" ry="12.5" fill="${c}"/><ellipse cx="68" cy="34" rx="13" ry="12.5" fill="${c}"/>`
-      + `<ellipse cx="32" cy="34.5" rx="8.6" ry="8.2" fill="#fff"/><ellipse cx="68" cy="34.5" rx="8.6" ry="8.2" fill="#fff"/>`
-      + `<g class="fk-pup"><ellipse cx="33" cy="35.5" rx="4" ry="4.6" fill="#0E2A33"/><ellipse cx="69" cy="35.5" rx="4" ry="4.6" fill="#0E2A33"/><circle cx="34.4" cy="33.6" r="1.4" fill="#fff"/><circle cx="70.4" cy="33.6" r="1.4" fill="#fff"/></g>`
-      + `<path d="M22.8 29.6c3-5.6 15.8-6.4 18.6 0z" fill="${c}"/><path d="M58.6 29.6c3-5.6 15.8-6.4 18.6 0z" fill="${c}"/><path d="M23.6 29.6h17.4M59.4 29.6h17.4" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/>`
-      + `<g class="fk-lid"><ellipse cx="32" cy="34" rx="9.4" ry="9.2" fill="${c}" transform="scale(1 0)"/><ellipse cx="68" cy="34" rx="9.4" ry="9.2" fill="${c}" transform="scale(1 0)"/></g>`
-      + `<circle cx="45" cy="52" r="1.3" fill="${d}"/><circle cx="55" cy="52" r="1.3" fill="${d}"/>`
+      + `<path d="M22 88c-6-2-8-8-3-11 4-2 9 1 10 5zM78 88c6-2 8-8 3-11-4-2-9 1-10 5z" fill="${d}"/><path d="M50 34c-22 0-38 12-38 30 0 16 15 26 38 26s38-10 38-26c0-18-16-30-38-30z" fill="${c}"/><path d="M24 74c7 8 18 11 26 11s19-3 26-11c-6 3-15 5-26 5s-20-2-26-5z" fill="${d}" opacity=".5"/><ellipse cx="27" cy="50" rx="7" ry="3.2" fill="#fff" opacity=".45" transform="rotate(-30 27 50)"/><circle cx="31" cy="34" r="16" fill="${c}"/><circle cx="69" cy="34" r="16" fill="${c}"/><circle cx="31" cy="34" r="12" fill="#fff"/><circle cx="69" cy="34" r="12" fill="#fff"/><g class="fk-pup"><ellipse cx="32.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><ellipse cx="70.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><circle cx="34.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="72.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="30.6" cy="38.4" r="1" fill="#fff"/><circle cx="68.6" cy="38.4" r="1" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="34" rx="12.6" ry="12.6" fill="${c}" transform="scale(1 0)"/><ellipse cx="69" cy="34" rx="12.6" ry="12.6" fill="${c}" transform="scale(1 0)"/></g><circle cx="46" cy="54" r="1.3" fill="${d}"/><circle cx="54" cy="54" r="1.3" fill="${d}"/><ellipse cx="23" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><ellipse cx="77" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/>`
       + `${mouth}${ACC[acc] || ''}</g></svg>`;
   }
 
