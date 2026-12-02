@@ -18,26 +18,26 @@
   const css = `
 .tk-inst{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #CFE9DA;border-radius:22px;padding:14px 14px 14px 16px;margin:14px auto 0;max-width:560px;box-shadow:0 8px 24px -16px rgba(17,48,58,.35);position:relative;text-align:left}
 .tk-inst img{width:52px;height:52px;border-radius:14px;flex:none}
-.tk-inst div{flex:1;min-width:0}.tk-inst b{display:block;font:800 18px/1.15 "Baloo 2",system-ui;color:#11303A}
+.tk-inst div{flex:1;min-width:0}.tk-inst b{display:block;font:800 18px/1.15 "Baloo 2",system-ui;color:#0E2A33}
 .tk-inst span{display:block;font:600 14px/1.35 Nunito,system-ui;color:#4A6670;margin-top:2px}
-.tk-inst .go{flex:none;font:800 16px "Baloo 2",system-ui;background:#2E9E5B;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 0 #1F7A43;transition:transform .12s}
-.tk-inst .go:active{transform:translateY(3px);box-shadow:0 1px 0 #1F7A43}
+.tk-inst .go{flex:none;font:800 16px "Baloo 2",system-ui;background:#17964A;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 0 #0F7438;transition:transform .12s}
+.tk-inst .go:active{transform:translateY(3px);box-shadow:0 1px 0 #0F7438}
 .tk-inst .x{position:absolute;top:-9px;right:-9px;width:28px;height:28px;border-radius:50%;border:2px solid #CFE9DA;background:#fff;color:#4A6670;font:800 15px/1 system-ui;cursor:pointer}
 .tk-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,48,58,.45);opacity:0;transition:opacity .2s}
 .tk-sheet.on{opacity:1}
-.tk-sheet .card{background:#FFFBF2;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .25s cubic-bezier(.2,.9,.3,1.2);font-family:Nunito,system-ui;color:#11303A}
+.tk-sheet .card{background:#F8F6F0;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .25s cubic-bezier(.2,.9,.3,1.2);font-family:Nunito,system-ui;color:#0E2A33}
 .tk-sheet.on .card{transform:none}
 .tk-sheet h3{font:800 24px/1.1 "Baloo 2",system-ui;margin:0 0 14px}
 .tk-sheet ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .tk-sheet li{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px}
-.tk-sheet li i{flex:none;width:30px;height:30px;border-radius:50%;background:#0F6E7D;color:#fff;display:grid;place-items:center;font:800 16px "Baloo 2";font-style:normal}
+.tk-sheet li i{flex:none;width:30px;height:30px;border-radius:50%;background:#0B4A57;color:#fff;display:grid;place-items:center;font:800 16px "Baloo 2";font-style:normal}
 .tk-sheet li svg{flex:none;margin-left:auto}
-.tk-sheet .ok{width:100%;margin-top:16px;font:800 18px "Baloo 2";background:#2E9E5B;color:#fff;border:0;border-radius:999px;padding:13px;cursor:pointer}
+.tk-sheet .ok{width:100%;margin-top:16px;font:800 18px "Baloo 2";background:#17964A;color:#fff;border:0;border-radius:999px;padding:13px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tk-sheet,.tk-sheet .card{transition:none}}`;
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
-  const shareIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F6E7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-  const plusIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F6E7D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const shareIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B4A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const plusIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B4A57" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
   function iosSheet() {
     const s = D.createElement('div'); s.className = 'tk-sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Op je beginscherm zetten');

@@ -14,8 +14,8 @@ if (canvas) {
   if (renderer) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0F6E7D');
-    scene.fog = new THREE.Fog('#0F6E7D', 14, 34);
+    scene.background = new THREE.Color('#0B4A57');
+    scene.fog = new THREE.Fog('#0B4A57', 14, 34);
     const cam = new THREE.PerspectiveCamera(42, 1, .1, 100);
     cam.position.set(0, 9, 13); cam.lookAt(0, 0, 0);
     scene.add(new THREE.HemisphereLight('#dff6f2', '#0a3d46', 1.1));
@@ -30,7 +30,7 @@ if (canvas) {
     const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.absarc(0, 0, 1, .35, Math.PI * 2 - .05, false); shape.lineTo(0, 0);
     const padGeo = new THREE.ExtrudeGeometry(shape, { depth: .08, bevelEnabled: true, bevelSize: .04, bevelThickness: .03, bevelSegments: 2, curveSegments: 40 });
     padGeo.rotateX(-Math.PI / 2);
-    const greens = ['#2E9E5B', '#3DBB70', '#227A45'];
+    const greens = ['#17964A', '#2FC468', '#0F7438'];
     [[-6.5, 2.5, 1.5], [-3, -1.5, 1.1], [1.5, 3, 1.3], [5, .5, 1.6], [8, 3.5, 1.1], [-8.5, -2, 1], [3.5, -3.5, .9], [-1, 5.5, 1.2], [10, -1.5, 1.2], [7, -4, 1]].forEach(([x, z, s], i) => {
       const m = new THREE.Mesh(padGeo, new THREE.MeshStandardMaterial({ color: greens[i % 3], roughness: .6 }));
       m.scale.setScalar(s); m.position.set(x, .05, z); m.rotation.y = (i * 1.7) % 6.28;
@@ -42,10 +42,10 @@ if (canvas) {
     });
 
     // de kikker, zelfde vorm als de mascotte
-    const green = new THREE.MeshStandardMaterial({ color: '#3DBB70', roughness: .45 });
+    const green = new THREE.MeshStandardMaterial({ color: '#2FC468', roughness: .45 });
     const belly = new THREE.MeshStandardMaterial({ color: '#8EE0AE', roughness: .5 });
     const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25 });
-    const black = new THREE.MeshStandardMaterial({ color: '#11303A', roughness: .2 });
+    const black = new THREE.MeshStandardMaterial({ color: '#0E2A33', roughness: .2 });
     const pink = new THREE.MeshStandardMaterial({ color: '#FF8A8A', roughness: .6, transparent: true, opacity: .7 });
     const frog = new THREE.Group(); const body = new THREE.Group(); frog.add(body);
     const sph = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); body.add(m); return m; };

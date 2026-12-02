@@ -12,30 +12,47 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const nl=n=>{const r=Math.round(n*100)/100;return r.toLocaleString('nl-NL',{maximumFractionDigits:2})};
 const eur=n=>'€'+(Math.round(n*100)/100).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const COLORS=['#2E9E5B','#F2613F','#FFC531','#2B7DE9','#9C5BD9','#E8559A'];
+const COLORS=['#17964A','#FF5A36','#FFC531','#2B7DE9','#9C5BD9','#E8559A'];
 const TOETS=new Date(2027,0,26);
 
 /* ---------- kikker ---------- */
-function frog(c='#2E9E5B',s=90,mood='blij',acc=''){return window.Kikker?Kikker.svg(c,s,mood,acc):''}
+function frog(c='#17964A',s=90,mood='blij',acc=''){return window.Kikker?Kikker.svg(c,s,mood,acc):''}
 const star=(f=true)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="${f?'#FFC531':'none'}" stroke="${f?'#E0A300':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const ICON={
- uitleg:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#E1F1F4"/><path d="M24 13a8 8 0 0 0-5 14.2V31h10v-3.8A8 8 0 0 0 24 13zM20 35h8" stroke="#0F6E7D" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ uitleg:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#E1F1F4"/><path d="M24 13a8 8 0 0 0-5 14.2V31h10v-3.8A8 8 0 0 0 24 13zM20 35h8" stroke="#0B4A57" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
  proef:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#FFF1D0"/><circle cx="24" cy="26" r="11" stroke="#D99A00" stroke-width="3.5" fill="none"/><path d="M24 20v6l4 3M21 12h6" stroke="#D99A00" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
- tafels:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#E3F4EA"/><path d="M16 16l16 16M32 16L16 32" stroke="#2E9E5B" stroke-width="4" stroke-linecap="round"/></svg>`,
+ tafels:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#E3F4EA"/><path d="M16 16l16 16M32 16L16 32" stroke="#17964A" stroke-width="4" stroke-linecap="round"/></svg>`,
  brugklas:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#EDE4FA"/><path d="M10 22l14-7 14 7-14 7z" stroke="#7B4FC9" stroke-width="3.2" fill="none" stroke-linejoin="round"/><path d="M16 25v6c4 3 12 3 16 0v-6" stroke="#7B4FC9" stroke-width="3.2" fill="none"/></svg>`,
  zomer:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#FFE8C7"/><circle cx="24" cy="24" r="7" fill="#FFC531"/><path d="M24 9v4M24 35v4M9 24h4M35 24h4M13.4 13.4l2.8 2.8M31.8 31.8l2.8 2.8M13.4 34.6l2.8-2.8M31.8 16.2l2.8-2.8" stroke="#E0A300" stroke-width="3" stroke-linecap="round"/></svg>`,
- rekenen:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#E3F4EA"/><path d="M19 22h22M30 11v22M19 42l10 0M36 38l8 8M44 38l-8 8" stroke="#2E9E5B" stroke-width="5" stroke-linecap="round"/></svg>`,
+ rekenen:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#E3F4EA"/><path d="M19 22h22M30 11v22M19 42l10 0M36 38l8 8M44 38l-8 8" stroke="#17964A" stroke-width="5" stroke-linecap="round"/></svg>`,
  taal:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFF1D0"/><path d="M16 42l9-24 9 24M19.5 34h11" stroke="#D99A00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M38 30h7M38 38h7" stroke="#D99A00" stroke-width="5" stroke-linecap="round"/></svg>`,
- lezen:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFE2D9"/><path d="M30 18c-5-3-11-3-15-2v24c4-1 10-1 15 2 5-3 11-3 15-2V16c-4-1-10-1-15 2zM30 18v24" stroke="#F2613F" stroke-width="4.5" stroke-linejoin="round" fill="none"/></svg>`};
+ lezen:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFE2D9"/><path d="M30 18c-5-3-11-3-15-2v24c4-1 10-1 15 2 5-3 11-3 15-2V16c-4-1-10-1-15 2zM30 18v24" stroke="#FF5A36" stroke-width="4.5" stroke-linejoin="round" fill="none"/></svg>`};
 const SUBNAME={rekenen:'Rekenen',taal:'Taal',lezen:'Lezen'};
 
 /* ---------- geluid ---------- */
 let AC;
 function tone(f,d=.12,t=0,type='sine',v=.08){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.02)}catch(e){}}
-const sGood=()=>{tone(660,.1);tone(880,.16,.08)};
-const sBad=()=>{tone(220,.18,0,'triangle',.06)};
-const sTap=()=>tone(520,.04,0,'sine',.04);
-if(window.Kikker)Kikker.onKwaak=()=>{tone(170,.07,0,'square',.045);tone(130,.09,.08,'square',.045)};
+function acx(){if(!S.settings.sound)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+// zachte toon met korte aanzet, klinkt minder als een piep
+function note(f,d,t=0,type='triangle',v=.07,f2){const c=acx();if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d+.03)}
+function noise(d,t=0,v=.12,fq=900,q=.8,fq2){const c=acx();if(!c)return;const len=Math.floor(c.sampleRate*d),b=c.createBuffer(1,len,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*(1-i/len);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime+t;s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(fq,n);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,n+d);f.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f).connect(g).connect(c.destination);s.start(n)}
+const SFX={
+  goed:()=>{note(784,.12,0,'triangle',.07);note(1175,.22,.07,'triangle',.06);note(1568,.18,.13,'sine',.03)},
+  fout:()=>{note(330,.16,0,'triangle',.06,250);note(247,.22,.12,'triangle',.05,200)},
+  tik:()=>{noise(.03,0,.05,2400,2)},
+  plons:()=>{noise(.35,0,.16,1400,1.2,300);note(520,.12,.02,'sine',.03,180)},
+  kwaak:()=>{note(180,.09,0,'sawtooth',.035,140);note(150,.12,.1,'sawtooth',.035,110);noise(.08,0,.03,700,3)},
+  munt:()=>{note(1319,.07,0,'square',.025);note(1760,.16,.06,'square',.025)},
+  level:()=>{[523,659,784,1047].forEach((f,i)=>note(f,.18,i*.09,'triangle',.06));note(1568,.4,.38,'sine',.04)},
+  combo:n=>{const b=660*Math.pow(1.06,Math.min(n,8));note(b,.1,0,'triangle',.05);note(b*1.5,.14,.06,'sine',.04)},
+  whoosh:()=>noise(.25,0,.06,400,.7,2200),
+  pop:()=>{note(900,.06,0,'sine',.05,1400)}
+};
+let combo=0;
+const sGood=()=>{combo++;combo>=3?SFX.combo(combo):SFX.goed()};
+const sBad=()=>{combo=0;SFX.fout()};
+const sTap=()=>SFX.tik();
+if(window.Kikker)Kikker.onKwaak=()=>SFX.kwaak();
 const fkAnim=(sel,ok,d=0)=>setTimeout(()=>{const f=document.querySelector(sel+' .fk');if(f&&window.Kikker)ok?Kikker.hop(f):Kikker.wobble(f)},d);
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
@@ -251,7 +268,7 @@ const UITLEG=TKC.uitleg;
 for(const k in UITLEG){if(!SKILLNAME[k])SKILLNAME[k]=UITLEG[k].titel;if(!TIPS[k])TIPS[k]=UITLEG[k].ouder}
 Object.assign(SUBNAME,{thema:'Maandthema',tafels:'Tafels',brugklas:'Brugklas',zomer:'Zomer',proef:'Proeftoets',instap:'Instaptoets'});
 /* ---------- nieuwe vraagsoorten: plaatjes en doe-vragen ---------- */
-const INK='#11303A',POND='#0F6E7D',LILY='#2E9E5B',SUN='#FFC531',CORAL='#F2613F';
+const INK='#0E2A33',POND='#0B4A57',LILY='#17964A',SUN='#FFC531',CORAL='#FF5A36';
 const svgWrap=(w,h,inner,cls='qimg')=>`<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${inner}</svg>`;
 function clockSvg(h,m){const a=(m/60)*360,b=((h%12)/12)*360+m/2;let t='';for(let i=0;i<12;i++){const r=i*30*Math.PI/180;t+=`<line x1="${60+44*Math.sin(r)}" y1="${60-44*Math.cos(r)}" x2="${60+50*Math.sin(r)}" y2="${60-50*Math.cos(r)}" stroke="${INK}" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}
   return svgWrap(120,120,`<circle cx="60" cy="60" r="56" fill="#fff" stroke="${POND}" stroke-width="5"/>${t}<line x1="60" y1="60" x2="${60+26*Math.sin(b*Math.PI/180)}" y2="${60-26*Math.cos(b*Math.PI/180)}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="${60+40*Math.sin(a*Math.PI/180)}" y2="${60-40*Math.cos(a*Math.PI/180)}" stroke="${CORAL}" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="${INK}"/>`,'qimg clock')}
@@ -478,9 +495,9 @@ const R={
 };
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
 function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
-  PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#3DBB70':'#2E9E5B'}"/></g>`});
-  s+='<g class="fly" opacity="0"><ellipse cx="0" cy="0" rx="3.2" ry="2.6" fill="#11303A"/><ellipse class="wg" cx="-2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/><ellipse class="wg" cx="2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/></g>';
-  const cs=S.profiles.length?S.profiles.map(p=>[p.c,p.outfit||'']):[['#2E9E5B',''],['#F2613F',''],['#FFC531','']];
+  PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#2FC468':'#17964A'}"/></g>`});
+  s+='<g class="fly" opacity="0"><ellipse cx="0" cy="0" rx="3.2" ry="2.6" fill="#0E2A33"/><ellipse class="wg" cx="-2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/><ellipse class="wg" cx="2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/></g>';
+  const cs=S.profiles.length?S.profiles.map(p=>[p.c,p.outfit||'']):[['#17964A',''],['#FF5A36',''],['#FFC531','']];
   const spots=[0,1,3,4];
   cs.slice(0,4).forEach(([c,o],i)=>{const pi=spots[i],[x,y]=PADS[pi];s+=`<g class="hf" data-pad="${pi}" transform="translate(${x-23},${y-44})"><g class="hfa">${frog(c,46,'blij',o).replace('<svg class="fk"','<svg class="fk" data-kwaak="'+(S.profiles[i]?esc(S.profiles[i].name)+'!':'Kwaak!')+'"')}</g></g>`});
   return s}
@@ -507,7 +524,7 @@ function animScene(){
      .to(a,{y:cy+dy-55,scaleY:1.12,scaleX:.92,duration:.3,ease:'power2.out'},'<')
      .to(a,{y:cy+dy,scaleY:1,scaleX:1,duration:.3,ease:'power2.in'},'>')
      .to(a,{scaleY:.85,scaleX:1.1,duration:.08,yoyo:true,repeat:1})};
-  sv._hop=hop;sv.onclick=e=>{const f=e.target.closest('.hf');if(f){hop(f);tone(520,.06);tone(780,.08,.09)}};
+  sv._hop=hop;sv.onclick=e=>{const f=e.target.closest('.hf');if(f){hop(f);SFX.whoosh();setTimeout(SFX.plons,620)}};
   const idle=()=>{const f=frogs[Math.floor(Math.random()*frogs.length)];if(f){const fk=f.querySelector('.fk');Math.random()<.45?hop(f):window.Kikker&&Kikker.blink(fk)}SCN.t=setTimeout(idle,2600+Math.random()*2400)};
   SCN.t=setTimeout(idle,1400);
   G.from(frogs.map(f=>f.querySelector('.hfa')),{y:-30,opacity:0,duration:.6,stagger:.12,ease:'bounce.out'});
@@ -518,7 +535,7 @@ function pathSVG(p){
   const pts=[];for(let i=0;i<10;i++){const row=i<5?0:1;const c=row?9-i:i;pts.push([90+c*145,row?205:95])}
   let s='';const d='M'+pts.map(q=>q.join(' ')).join(' L');
   s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
-  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#3DBB70':'rgba(255,255,255,.17)'}"/>`;if(i===9)s+=`<text x="${x}" y="${y-46}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="26">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
+  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#2FC468':'rgba(255,255,255,.17)'}"/>`;if(i===9)s+=`<text x="${x}" y="${y-46}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="26">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
   const [fx,fy]=pts[Math.min(pos,9)];
   s+=`<g transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
   s+=`<text x="745" y="30" text-anchor="end" fill="#fff" opacity=".85" font-family="Nunito" font-weight="800" font-size="24">Level ${lvl+1} · ${pos} van 10</text>`;
@@ -559,15 +576,15 @@ function openKast(){const p=P();const st=starsOf(p);
 $('#kastX').onclick=()=>$('#kast').classList.remove('on');
 // minigame: vliegjes vangen
 let MG=null;
-function openMini(){const p=P();const box=$('#miniField');box.innerHTML=`<div class="mfrog">${frog(p.c,96,'blij',p.outfit||'')}</div><svg class="tongue" id="tongue"><line id="tline" x1="0" y1="0" x2="0" y2="0" stroke="#F2613F" stroke-width="7" stroke-linecap="round"/></svg>`;
+function openMini(){const p=P();const box=$('#miniField');box.innerHTML=`<div class="mfrog">${frog(p.c,96,'blij',p.outfit||'')}</div><svg class="tongue" id="tongue"><line id="tline" x1="0" y1="0" x2="0" y2="0" stroke="#FF5A36" stroke-width="7" stroke-linecap="round"/></svg>`;
   $('#mini').classList.add('on');$('#miniScore').textContent='0';$('#miniTime').textContent='20';$('#miniEnd').hidden=true;
   MG={n:0,left:20,flies:[]};const G=window.gsap;const W=box.clientWidth,H=box.clientHeight;
-  const spawn=()=>{if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';f.setAttribute('aria-label','Vliegje');f.innerHTML='<svg viewBox="0 0 40 30"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#11303A"/><circle cx="16" cy="16" r="2" fill="#fff"/><circle cx="24" cy="16" r="2" fill="#fff"/></svg>';
+  const spawn=()=>{if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';f.setAttribute('aria-label','Vliegje');f.innerHTML='<svg viewBox="0 0 40 30"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#0E2A33"/><circle cx="16" cy="16" r="2" fill="#fff"/><circle cx="24" cy="16" r="2" fill="#fff"/></svg>';
     const x0=Math.random()*(W-60),y0=Math.random()*(H*.55);f.style.left=x0+'px';f.style.top=y0+'px';box.appendChild(f);
     if(G){const tw=G.to(f,{x:()=>(Math.random()-.5)*200,y:()=>(Math.random()-.5)*120,duration:1.2+Math.random(),repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'});f._tw=tw}
     f.onpointerdown=e=>{e.preventDefault();if(f._got||!MG)return;f._got=true;const r=f.getBoundingClientRect(),br=box.getBoundingClientRect();const fx=r.left+r.width/2-br.left,fy=r.top+r.height/2-br.top;const ox=W/2,oy=H-70;const l=$('#tline');l.setAttribute('x1',ox);l.setAttribute('y1',oy);
       if(G){G.fromTo(l,{attr:{x2:ox,y2:oy}},{attr:{x2:fx,y2:fy},duration:.09,yoyo:true,repeat:1,ease:'power2.out'});G.to(f,{scale:0,duration:.15,delay:.09,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});const fr=box.querySelector('.mfrog .fk');fr&&Kikker.hop(fr)}else f.remove();
-      MG.n++;$('#miniScore').textContent=MG.n;tone(880+MG.n*20,.05);setTimeout(spawn,250)};
+      MG.n++;$('#miniScore').textContent=MG.n;SFX.munt();setTimeout(spawn,250)};
     setTimeout(()=>{if(f.isConnected&&!f._got){if(G)G.to(f,{opacity:0,duration:.3,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});else f.remove();spawn()}},2600+Math.random()*1200)};
   for(let i=0;i<3;i++)setTimeout(spawn,i*400);
   MG.timer=setInterval(()=>{if(!MG)return;MG.left--;$('#miniTime').textContent=MG.left;if(MG.left<=0){clearInterval(MG.timer);box.querySelectorAll('.fly').forEach(f=>{f._tw&&f._tw.kill();f.remove()});const best=Math.max(p.miniBest||0,MG.n);const rec=MG.n>(p.miniBest||0)&&MG.n>0;p.miniBest=best;save();$('#miniEnd').hidden=false;$('#miniEndT').textContent=`Je ving ${MG.n} ${MG.n===1?'vliegje':'vliegjes'}!`;$('#miniEndP').textContent=rec?'Nieuw record!':`Je record is ${best}.`;if(rec)sGood()}},1000)}
@@ -691,7 +708,7 @@ function finish(){
   $('#resStars').innerHTML=[0,1,2].map(i=>`<span style="color:var(--line)">${star(i<st).replace('<svg ',`<svg style="animation-delay:${i*.18}s" `)}</span>`).join('');
   const rt=roundsToday(p);
   $('#resP').textContent=Q.exam?'Bekijk hieronder waar je staat.':rt>=limitFor(p)?'Dat was je laatste sprong voor vandaag. Morgen kun je weer verder.':'Je kikker springt een blaadje verder.';
-  [0,1,2].slice(0,st).forEach(i=>tone(660+i*220,.14,i*.18));
+  st>=3?SFX.level():[0,1,2].slice(0,st).forEach(i=>setTimeout(SFX.munt,i*180));
   Q=null;show('res');syncKid(p);
 }
 /* uitleg */
@@ -722,7 +739,7 @@ function openDiploma(p){
   $('#diploma').innerHTML=`<div class="dip"><div class="dipb">${frog(p.c,110,'blij',p.outfit||'')}<div class="diph">Tafeldiploma</div><div>Dit diploma is voor</div><div class="dipn">${esc(p.name)}</div><div>omdat ${p.name.length>12?'je':'jij'} alle tafels van 2 tot en met 10 goed kent.</div><div class="dipd">${new Date(p.diploma||Date.now()).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}</div><div class="dips">Toetskikker</div></div></div><div class="dipact"><button class="big sun" id="dipPrint">Printen</button><button class="ghost" id="dipClose">Sluiten</button></div>`;
   document.body.classList.add('show-diploma');
   $('#dipPrint').onclick=()=>window.print();$('#dipClose').onclick=()=>document.body.classList.remove('show-diploma');
-  [0,1,2,3].forEach(i=>tone(523+i*130,.18,i*.15));
+  SFX.level();
 }
 
 /* ---------- ouderpoort ---------- */
@@ -825,12 +842,12 @@ function shopPanel(){
   const dt=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';
   const eur=n=>'€'+Number(n).toFixed(2).replace('.',',');
   let lid='';
-  if(st==='active')lid=`<div class="panel lid"><div class="lidtop">${frog('#3DBB70',58,'blij','medaille')}<div><b>Je bent lid van Toetskikker</b><div class="small">Sinds ${dt(sub.since)} · ${sub.months} ${sub.months===1?'maand':'maanden'} lid · ${eur(sub.price||MAAND.price)} per maand, deze prijs blijft zo zolang je lid bent.</div></div></div>
+  if(st==='active')lid=`<div class="panel lid"><div class="lidtop">${frog('#2FC468',58,'blij','medaille')}<div><b>Je bent lid van Toetskikker</b><div class="small">Sinds ${dt(sub.since)} · ${sub.months} ${sub.months===1?'maand':'maanden'} lid · ${eur(sub.price||MAAND.price)} per maand, deze prijs blijft zo zolang je lid bent.</div></div></div>
     <div class="lidacts"><button class="btn2" data-sub="pauze">Pauzeren</button><button class="btn2 ghostred" data-sub="stop">Opzeggen</button></div><div id="subBox"></div></div>`;
   else if(st==='paused')lid=`<div class="panel lid"><b>Je lidmaatschap staat op pauze tot ${dt(sub.paused_until)}.</b><div class="small">Daarna gaat het vanzelf weer door voor ${eur(sub.price||MAAND.price)} per maand. ${sub.paid_until&&new Date(sub.paid_until)>new Date()?'Je kunt tot '+dt(sub.paid_until)+' gewoon blijven oefenen.':''}</div><div class="lidacts"><button class="btn2 dark" data-sub="resume">Nu weer starten</button><button class="btn2 ghostred" data-sub="stop">Opzeggen</button></div><div id="subBox"></div></div>`;
   else if(st==='canceled'&&sub.paid_until&&new Date(sub.paid_until)>new Date())lid=`<div class="panel lid"><b>Je hebt opgezegd.</b><div class="small">Je kunt nog oefenen tot ${dt(sub.paid_until)}. Er wordt niets meer afgeschreven.</div></div>`;
   const showJoin=st!=='active'&&st!=='paused';
-  const join=showJoin?`<div class="maand"><span class="badge">Meest gekozen</span><div class="mtop"><div><b>Maandpas</b><div class="mprice num">${eur(MAAND.price)} <small>per maand</small></div></div>${frog('#3DBB70',64,'blij','muts')}</div>
+  const join=showJoin?`<div class="maand"><span class="badge">Meest gekozen</span><div class="mtop"><div><b>Maandpas</b><div class="mprice num">${eur(MAAND.price)} <small>per maand</small></div></div>${frog('#2FC468',64,'blij','muts')}</div>
     <ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Elke maand een nieuw maandthema met nieuwe teksten</li><li>Je kind verdient ledenspullen voor zijn kikker</li><li>Pauzeren of opzeggen met één klik, hier in de app</li><li>Je prijs blijft gelijk zolang je lid bent</li></ul>
     ${parent?`<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>`:''}</div>`:'';
   const prods=PRODUCTS.filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):own.has(pr.id)&&st!=='active';return `<div class="prod"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
@@ -959,7 +976,7 @@ async function renderOuder(B,my){
   const remote=online?RK:[];const rids=new Set(remote.map(r=>r.remoteId));
   const local=S.profiles.filter(p=>!p.remoteId||!rids.has(p.remoteId)||!online);
   const list=online?[...remote,...local.filter(p=>!p.remoteId||!rids.has(p.remoteId))]:local;
-  if(!list.length){B.innerHTML=`${online?'':banner()}<div class="emptykid">${frog('#2E9E5B',72,'blij','')}<div><b>Nog geen kind toegevoegd</b><span class="small">Laat je kind hier een eigen kikker maken. Oefent je kind op een ander apparaat? Koppel het met de code uit dat apparaat.</span><div class="acts2"><button class="btn2 dark" id="ekAdd">Kind toevoegen</button><button class="btn2" id="ekPair">Ik heb een koppelcode</button></div></div></div>${shopPanel()}${printPanel()}${reviewPanel()}`;bindShop();bindReview();document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>openPrint(b.dataset.print,''));$('#ekAdd').onclick=()=>{show('welkom');setTimeout(()=>$('#addProf')&&$('#addProf').click(),60)};$('#ekPair').onclick=()=>{show('welkom');setTimeout(()=>$('#pairOpen').click(),60)};return}
+  if(!list.length){B.innerHTML=`${online?'':banner()}<div class="emptykid">${frog('#17964A',72,'blij','')}<div><b>Nog geen kind toegevoegd</b><span class="small">Laat je kind hier een eigen kikker maken. Oefent je kind op een ander apparaat? Koppel het met de code uit dat apparaat.</span><div class="acts2"><button class="btn2 dark" id="ekAdd">Kind toevoegen</button><button class="btn2" id="ekPair">Ik heb een koppelcode</button></div></div></div>${shopPanel()}${printPanel()}${reviewPanel()}`;bindShop();bindReview();document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>openPrint(b.dataset.print,''));$('#ekAdd').onclick=()=>{show('welkom');setTimeout(()=>$('#addProf')&&$('#addProf').click(),60)};$('#ekPair').onclick=()=>{show('welkom');setTimeout(()=>$('#pairOpen').click(),60)};return}
   if(!list.find(p=>p.id===aKid))aKid=list[0].id;
   const p=list.find(x=>x.id===aKid);
   const isLocal=!p.remote;
@@ -1094,7 +1111,7 @@ function renderInst(B){
   const setMx=d=>{const v=Math.max(1,Math.min(8,(S.settings.maxRounds||3)+d));S.settings.maxRounds=v;save();$('#sMax').textContent=v;window.gsap&&gsap.fromTo('#sMax',{scale:1.35},{scale:1,duration:.3,ease:'back.out(3)'})};
   $('#sMin').onclick=()=>setMx(-1);$('#sPlus').onclick=()=>setMx(1);
   const flip=(id,fn)=>{$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);fn(on);save()}};
-  flip('#sSnd',on=>{S.settings.sound=on;on&&tone(660,.08)});flip('#sKlok',on=>{S.settings.proefKlok=on});
+  flip('#sSnd',on=>{S.settings.sound=on;on&&SFX.goed()});flip('#sKlok',on=>{S.settings.proefKlok=on});
   $('#sPin').onclick=e=>{S.settings.pin=null;save();e.target.textContent='Gedaan'};
   $('#sCopy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S.profiles.map(({key,...r})=>r),null,1));e.target.textContent='Gekopieerd'}catch(err){e.target.textContent='Lukt niet'}};
   $('#sRestBtn').onclick=e=>{try{const a=JSON.parse($('#sRest').value);if(!Array.isArray(a))throw 0;a.forEach(p=>{if(p&&p.id&&p.name&&!S.profiles.find(x=>x.id===p.id))S.profiles.push({id:String(p.id),name:String(p.name).slice(0,14),c:COLORS.includes(p.c)?p.c:COLORS[0],groep:+p.groep||8,created:+p.created||Date.now(),log:Array.isArray(p.log)?p.log:[],rounds:Array.isArray(p.rounds)?p.rounds:[]})});save();renderAdmin()}catch(err){e.target.textContent='Klopt niet'}};

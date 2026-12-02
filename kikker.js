@@ -7,22 +7,35 @@
   const g = () => W.gsap;
 
   const ACC = {
-    pet: '<path d="M30 22c4-14 36-14 40 0z" fill="#F2613F"/><path d="M66 21c8 0 14 1 16 4H64z" fill="#C94A2C"/><circle cx="50" cy="10" r="3" fill="#C94A2C"/>',
-    bril: '<g><circle cx="31" cy="34" r="11" fill="#11303A" opacity=".88"/><circle cx="69" cy="34" r="11" fill="#11303A" opacity=".88"/><path d="M42 33h16" stroke="#11303A" stroke-width="3"/><path d="M25 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M63 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>',
+    pet: '<path d="M30 22c4-14 36-14 40 0z" fill="#FF5A36"/><path d="M66 21c8 0 14 1 16 4H64z" fill="#C9401F"/><circle cx="50" cy="10" r="3" fill="#C9401F"/>',
+    bril: '<g><circle cx="31" cy="34" r="11" fill="#0E2A33" opacity=".88"/><circle cx="69" cy="34" r="11" fill="#0E2A33" opacity=".88"/><path d="M42 33h16" stroke="#0E2A33" stroke-width="3"/><path d="M25 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M63 29l5-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>',
     strik: '<path d="M50 84l-14-7v14zM50 84l14-7v14z" fill="#E8559A"/><circle cx="50" cy="84" r="4" fill="#C23C7C"/>',
     koptel: '<path d="M18 36a32 30 0 0 1 64 0" stroke="#2B7DE9" stroke-width="6" fill="none"/><rect x="11" y="32" width="12" height="18" rx="5" fill="#2B7DE9"/><rect x="77" y="32" width="12" height="18" rx="5" fill="#2B7DE9"/>',
-    kroon: '<path d="M32 22l4-16 8 9 6-11 6 11 8-9 4 16z" fill="#FFC531" stroke="#D99A00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.5" fill="#F2613F"/>',
+    kroon: '<path d="M32 22l4-16 8 9 6-11 6 11 8-9 4 16z" fill="#FFC531" stroke="#D99A00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.5" fill="#FF5A36"/>',
     cape: '',
     muts: '<path d="M26 26c2-20 46-20 48 0z" fill="#2B7DE9"/><rect x="24" y="22" width="52" height="8" rx="4" fill="#1A5FBF"/><circle cx="50" cy="6" r="6" fill="#fff"/>',
-    sjaal: '<path d="M18 74c18 10 46 10 64 0l2 8c-20 10-48 10-68 0z" fill="#F2613F"/><path d="M64 80l6 16h-9l-3-14z" fill="#C94A2C"/>',
+    sjaal: '<path d="M18 74c18 10 46 10 64 0l2 8c-20 10-48 10-68 0z" fill="#FF5A36"/><path d="M64 80l6 16h-9l-3-14z" fill="#C9401F"/>',
     medaille: '<path d="M44 70l-6 14M56 70l6 14" stroke="#2B7DE9" stroke-width="4"/><circle cx="50" cy="88" r="8" fill="#FFC531" stroke="#D99A00" stroke-width="2"/><text x="50" y="91.5" text-anchor="middle" font-size="9" font-weight="800" fill="#7A5400">TK</text>'
   };
-  function svg(c = '#2E9E5B', s = 90, mood = 'blij', acc = '') {
-    const cape = acc === 'cape' ? '<path d="M16 42C0 64 2 86 8 98h84c6-12 8-34-8-56z" fill="#F2613F"/><path d="M16 42C6 60 6 80 10 96" stroke="#C94A2C" stroke-width="3" fill="none"/>' : '';
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); };
+  function svg(c = '#17964A', s = 90, mood = 'blij', acc = '') {
+    const d = shade(c, -.28), l = shade(c, .22);
+    const cape = acc === 'cape' ? '<path d="M18 46C2 66 4 86 10 98h80c6-12 8-32-8-52z" fill="#FF5A36"/><path d="M18 46C8 62 8 80 12 96" stroke="#C9401F" stroke-width="3" fill="none"/>' : '';
     const mouth = mood === 'oei'
-      ? '<path class="fk-mouth" d="M40 66q10-6 20 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-      : '<path class="fk-mouth" d="M36 62q14 12 28 0" stroke="#11303A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><g class="fk-all">${cape}<ellipse cx="50" cy="62" rx="38" ry="28" fill="${c}"/><ellipse cx="50" cy="70" rx="24" ry="14" fill="#fff" opacity=".28"/><circle cx="31" cy="34" r="15" fill="${c}"/><circle cx="69" cy="34" r="15" fill="${c}"/><circle cx="31" cy="33" r="9" fill="#fff"/><circle cx="69" cy="33" r="9" fill="#fff"/><g class="fk-pup"><circle cx="32" cy="34" r="4.5" fill="#11303A"/><circle cx="70" cy="34" r="4.5" fill="#11303A"/><circle cx="33.5" cy="32" r="1.6" fill="#fff"/><circle cx="71.5" cy="32" r="1.6" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/><ellipse cx="69" cy="33" rx="10" ry="10" fill="${c}" transform="scale(1 0)"/></g><circle cx="24" cy="58" r="4" fill="#FF8A8A" opacity=".55"/><circle cx="76" cy="58" r="4" fill="#FF8A8A" opacity=".55"/>${mouth}${ACC[acc] || ''}</g></svg>`;
+      ? '<path class="fk-mouth" d="M41 67q9-5 18 1" stroke="#0E2A33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+      : '<path class="fk-mouth" d="M37 63q12 9 26-1" stroke="#0E2A33" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M62 61.5l3-1.8" stroke="#0E2A33" stroke-width="3" stroke-linecap="round"/>';
+    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/><g class="fk-all">${cape}`
+      + `<path d="M22 88c-6-2-8-8-3-11 4-2 9 1 10 5zM78 88c6-2 8-8 3-11-4-2-9 1-10 5z" fill="${d}"/>`
+      + `<path d="M50 30c-22 0-38 13-38 32 0 17 15 28 38 28s38-11 38-28c0-19-16-32-38-32z" fill="${c}"/>`
+      + `<path d="M24 72c7 9 18 13 26 13s19-4 26-13c-6 4-15 6-26 6s-20-2-26-6z" fill="${d}" opacity=".55"/>`
+      + `<path d="M30 46c6-6 14-8 20-8" stroke="${l}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>`
+      + `<ellipse cx="32" cy="34" rx="13" ry="12.5" fill="${c}"/><ellipse cx="68" cy="34" rx="13" ry="12.5" fill="${c}"/>`
+      + `<ellipse cx="32" cy="34.5" rx="8.6" ry="8.2" fill="#fff"/><ellipse cx="68" cy="34.5" rx="8.6" ry="8.2" fill="#fff"/>`
+      + `<g class="fk-pup"><ellipse cx="33" cy="35.5" rx="4" ry="4.6" fill="#0E2A33"/><ellipse cx="69" cy="35.5" rx="4" ry="4.6" fill="#0E2A33"/><circle cx="34.4" cy="33.6" r="1.4" fill="#fff"/><circle cx="70.4" cy="33.6" r="1.4" fill="#fff"/></g>`
+      + `<path d="M22.8 29.6c3-5.6 15.8-6.4 18.6 0z" fill="${c}"/><path d="M58.6 29.6c3-5.6 15.8-6.4 18.6 0z" fill="${c}"/><path d="M23.6 29.6h17.4M59.4 29.6h17.4" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/>`
+      + `<g class="fk-lid"><ellipse cx="32" cy="34" rx="9.4" ry="9.2" fill="${c}" transform="scale(1 0)"/><ellipse cx="68" cy="34" rx="9.4" ry="9.2" fill="${c}" transform="scale(1 0)"/></g>`
+      + `<circle cx="45" cy="52" r="1.3" fill="${d}"/><circle cx="55" cy="52" r="1.3" fill="${d}"/>`
+      + `${mouth}${ACC[acc] || ''}</g></svg>`;
   }
 
   const next = new WeakMap();
@@ -96,5 +109,5 @@
 
   document.addEventListener('click', e => { const t = e.target.closest('[data-kwaak]'); if (!t) return; const f = t.matches('.fk') ? t : t.querySelector('.fk'); if (f) kwaak(f, t.dataset.kwaak || 'Kwaak!'); });
 
-  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck };
+  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck, shade };
 })();

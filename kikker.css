@@ -5,6 +5,6 @@
 .fk-peek{position:relative;overflow:hidden;display:inline-block;line-height:0}
 .fk-peek>.fk{transform:translateY(105%)}
 .no-gsap .fk-peek>.fk{transform:translateY(8%)}
-.fk-bub{position:absolute;z-index:60;pointer-events:none;background:#fff;color:#11303A;font:800 16px/1 "Baloo 2",Nunito,sans-serif;padding:7px 11px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.18);white-space:nowrap;transform:translateX(-50%)}
+.fk-bub{position:absolute;z-index:60;pointer-events:none;background:#fff;color:#0E2A33;font:800 16px/1 "Baloo 2",Nunito,sans-serif;padding:7px 11px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.18);white-space:nowrap;transform:translateX(-50%)}
 .fk-bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 [data-kwaak]{cursor:pointer;-webkit-tap-highlight-color:transparent}
