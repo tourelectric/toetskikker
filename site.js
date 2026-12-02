@@ -411,3 +411,21 @@ if (G && !reduce && window.ScrollTrigger) {
     if (tr) { const sp = document.createElement('span'); sp.textContent = avg.toFixed(1).replace('.', ',') + ' van 5 uit ' + list.length + ' reviews van ouders'; tr.prepend(sp); }
   } catch (e) {}
 })();
+
+/* ---------- vaste startknop op mobiel ---------- */
+{
+  const st = document.getElementById('stick'), heroEl = document.querySelector('.hero'), pr = document.getElementById('prijzen');
+  if (st && heroEl) {
+    let pastHero = false, atPrice = false;
+    const upd = () => { const on = pastHero && !atPrice; st.classList.toggle('on', on); st.setAttribute('aria-hidden', !on); st.querySelector('a').tabIndex = on ? 0 : -1; };
+    new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; upd(); }).observe(heroEl);
+    if (pr) new IntersectionObserver(([e]) => { atPrice = e.isIntersecting; upd(); }, { rootMargin: '0px 0px -30% 0px' }).observe(pr);
+    const ft = document.querySelector('footer'); if (ft) new IntersectionObserver(([e]) => { if (e.isIntersecting) { atPrice = true; upd(); } else if (pr && pr.getBoundingClientRect().top > innerHeight) { atPrice = false; upd(); } }).observe(ft);
+  }
+}
+
+/* ---------- demo-video speelt alleen als hij in beeld is ---------- */
+{
+  const v = document.getElementById('demoVid');
+  if (v && !reduce) new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.play().catch(() => {}); } else v.pause(); }, { threshold: .35 }).observe(v);
+}
