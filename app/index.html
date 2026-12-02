@@ -263,7 +263,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}tr.click:focus-
 .plan{margin:0;padding-left:18px}.plan li{margin:6px 0;font-size:15px}
 
 .instap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid color-mix(in srgb,var(--sun) 60%,transparent);border-radius:22px;padding:14px 16px;margin-top:16px}
-.instap>div{flex:1;min-width:200px}.instap b{display:block;font:800 20px "Baloo 2"}.instap span{color:var(--soft);font-weight:700;font-size:14px}
+.instap>div{flex:1;min-width:200px}#v-home.nieuw .hsec,#v-home.nieuw #subjects,#v-home.nieuw #tiles,#v-home.nieuw #progMore,#v-home.nieuw .homepeek,#v-home.nieuw #homeNote{display:none}#v-home.nieuw .pond{min-height:100dvh}#v-home.nieuw .hmain{margin-top:min(9vh,70px)}#v-home.nieuw #dailyBtn{font-size:24px;padding-block:22px}.nieuwnote{color:#fff;opacity:.85;font-weight:700;text-align:center;margin:12px 0 0}.nieuwnote[hidden]{display:none}.instap b{color:var(--ink);display:block;font:800 20px "Baloo 2"}.instap span{color:var(--soft);font-weight:700;font-size:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
 .tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s;min-height:64px}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}.tile:disabled{opacity:.5}
@@ -537,7 +537,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
         <div class="pathbox"><button class="hlp lt rhelp" data-help="route" aria-label="Uitleg over je route">?</button><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
         <div class="instap" id="instapCard" style="display:none"><div><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
-        <p class="note" id="homeNote"></p>
+        <p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten. Daarna gaan de spellen, de verhalen en de proeftoets open.</p>
       </div>
       <aside class="hside" id="progSide"></aside>
     </div>

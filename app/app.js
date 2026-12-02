@@ -107,17 +107,17 @@ const TAAL=[
 ];
 const LEZEN=[
  {t:'De slimme kraai',p:'Kraaien zijn veel slimmer dan veel mensen denken. In Japan leggen kraaien noten op de weg. Auto\'s rijden eroverheen en kraken de noten open. Daarna wachten de kraaien tot het verkeerslicht op rood springt. Dan pakken ze rustig de stukjes. Onderzoekers denken dat kraaien dit van elkaar leren.',q:[
-  ['hoofdgedachte','Waar gaat deze tekst vooral over?',['Kraaien zijn slim en bedenken handige trucs','Verkeerslichten in Japan','Hoe je noten kraakt','Waarom auto\'s gevaarlijk zijn'],'De tekst laat steeds zien hoe slim kraaien zijn. Dat is de hoofdgedachte.'],
+  ['hoofdgedachte','Waar gaat deze tekst vooral over?',['Kraaien zijn slim en bedenken handige trucs','Verkeerslichten in Japan springen vaak op rood','Hoe je noten kraakt','Waarom auto\'s gevaarlijk zijn'],'De tekst laat steeds zien hoe slim kraaien zijn. Dat is de hoofdgedachte.'],
   ['verwijswoord','"Dan pakken ze rustig de stukjes." Wie zijn "ze"?',['De kraaien','De auto\'s','De onderzoekers','De mensen'],'Kijk terug in de tekst: de kraaien wachten en pakken de stukjes.']]},
  {t:'Een nieuwe speeltuin',p:'In onze wijk komt een nieuwe speeltuin. De gemeente heeft de kinderen gevraagd wat ze willen. Er komt een klimrek, een kabelbaan en een groot zandveld. Volgens mij wordt het de leukste speeltuin van de stad. De speeltuin gaat in mei open.',q:[
-  ['feitmening','Welke zin is een mening?',['Volgens mij wordt het de leukste speeltuin van de stad.','Er komt een klimrek.','De speeltuin gaat in mei open.','De gemeente heeft de kinderen gevraagd wat ze willen.'],'"Volgens mij" laat zien dat het iemands mening is. Dat kun je niet controleren.'],
+  ['feitmening','Welke zin is een mening?',['Volgens mij wordt het de leukste speeltuin van de stad.','Er komt een klimrek.','De speeltuin gaat in mei open.','De gemeente heeft alle kinderen gevraagd wat ze graag willen.'],'"Volgens mij" laat zien dat het iemands mening is. Dat kun je niet controleren.'],
   ['woordbetekenis','Wat betekent "wijk" in deze tekst?',['Een deel van een stad','Een soort speeltoestel','Een boerderij','Een school'],'Een wijk is een stukje van een stad of dorp waar mensen wonen.']]},
  {t:'Plastic soep',p:'In de oceaan drijft heel veel plastic. Dat noemen we plastic soep. Vissen en vogels denken soms dat het eten is. Daar worden ze ziek van. Daarom ruimen vrijwilligers stranden op. Ook kun je zelf helpen door minder plastic te gebruiken.',q:[
-  ['verwijswoord','"Daar worden ze ziek van." Waar verwijst "daar" naar?',['Het plastic eten','De oceaan','De vrijwilligers','Het strand'],'De dieren eten plastic. Daar worden ze ziek van.'],
-  ['hoofdgedachte','Wat is de hoofdgedachte?',['Plastic in zee is slecht voor dieren en we kunnen helpen','Vogels eten graag vis','Stranden zijn mooi in de zomer','Vrijwilligers werken hard'],'De tekst legt het probleem uit en wat we eraan kunnen doen.']]},
+  ['verwijswoord','"Daar worden ze ziek van." Waar verwijst "daar" naar?',['Het plastic eten','De oceaan','De vrijwilligers op het strand','Het strand'],'De dieren eten plastic. Daar worden ze ziek van.'],
+  ['hoofdgedachte','Wat is de hoofdgedachte?',['Plastic in zee is slecht voor dieren en we kunnen helpen','Vogels eten graag vis','Stranden zijn mooi in de zomer','Vrijwilligers ruimen elke week het hele strand helemaal op'],'De tekst legt het probleem uit en wat we eraan kunnen doen.']]},
  {t:'De uitvinding van de fiets',p:'De eerste fiets had geen trappers. Je moest jezelf vooruit duwen met je voeten. Dat ding heette een loopfiets. Later kwamen er trappers aan het voorwiel. Pas veel later kwam de ketting. Nu heeft Nederland meer fietsen dan inwoners.',q:[
-  ['woordbetekenis','Wat is een "loopfiets"?',['Een fiets zonder trappers die je met je voeten duwt','Een fiets met een ketting','Een fiets voor hardlopers','Een elektrische fiets'],'In de tekst staat dat je jezelf vooruit moest duwen met je voeten.'],
-  ['feitmening','Welke zin is een feit?',['De eerste fiets had geen trappers.','Fietsen is het leukste wat er is.','Loopfietsen zijn lelijk.','Iedereen zou moeten fietsen.'],'Een feit kun je controleren. De andere zinnen zijn meningen.']]}
+  ['woordbetekenis','Wat is een "loopfiets"?',['Een fiets zonder trappers die je met je voeten duwt','Een fiets met een ketting','Een fiets waar je naast loopt en die je aan het stuur duwt','Een elektrische fiets'],'In de tekst staat dat je jezelf vooruit moest duwen met je voeten.'],
+  ['feitmening','Welke zin is een feit?',['De eerste fiets had geen trappers.','Fietsen is het leukste wat er is.','Loopfietsen zijn lelijk.','Iedereen zou elke dag moeten fietsen.'],'Een feit kun je controleren. De andere zinnen zijn meningen.']]}
 ];
 /* ---------- extra oefenstof (eigen teksten, laten nakijken door leerkracht groep 8) ---------- */
 Object.assign(GEN,{
@@ -479,7 +479,7 @@ const R={
  home(){
   const p=P();if(!p)return show('welkom');
   freezeTick(p);
-  if(!p.tourDone&&(p.log||[]).length<15)setTimeout(()=>{if(document.querySelector('#v-home').offsetParent&&!p.tourDone)startTour(p)},1400);
+  if(!p.tourDone&&(p.rounds||[]).length>=1&&(p.log||[]).length<60)setTimeout(()=>{if(document.querySelector('#v-home').offsetParent&&!p.tourDone)startTour(p)},1400);
   $('#hiName').textContent='Hoi '+p.name+'!';
   const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
   $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
@@ -493,8 +493,10 @@ const R={
   {const ch=chapterOf(p);$('#lvlTag').innerHTML=`Hoofdstuk ${ch.lvl+1}<span class="lname">: ${esc(ch.name)}</span> · ${ch.pos} van 10`}
   {const fl=frogLine(p);const hp2=$('#homePeek');if(hp2)hp2.dataset.kwaak=fl;const sy=$('#frogSay');if(sy){sy.textContent=fl;sy.classList.remove('show');clearTimeout(sy._t);sy._t=setTimeout(()=>sy.classList.add('show'),700);clearTimeout(sy._h);sy._h=setTimeout(()=>sy.classList.remove('show'),7500)}}
   const rt=roundsToday(p),mx=limitFor(p),done=rt>=mx;
-  const first=!(p.log||[]).length&&!p.instapDone;
-  $('#instapCard').style.display=first?'flex':'none';
+  const first=!(p.log||[]).length&&!(p.rounds||[]).length;
+  $('#v-home').classList.toggle('nieuw',first);$('#nieuwNote').hidden=!first;
+  $('#dailyBtn').textContent=first?'Spring! Je eerste sprong':'Spring! Sprong van vandaag';
+  $('#instapCard').style.display=(!first&&!p.instapDone&&(p.rounds||[]).length<4)?'flex':'none';
   $('#dailyBtn').disabled=done;document.querySelectorAll('.subj').forEach(b=>b.disabled=done);
   const due=srsDue(p).length,nw=(p.log||[]).slice(-300).filter(x=>!x.ok).length;
   const fb=$('#foutBtn');fb.style.display=(due||nw>=3)?'flex':'none';fb.disabled=done;fb.innerHTML=`Oefen je lastige vragen${due?` <span class="pill y num">${due}</span>`:''}`;

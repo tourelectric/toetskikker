@@ -5,7 +5,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frogTpl = document.getElementById('demoFrog');
   const FROG = frogTpl ? frogTpl.innerHTML : '';
-  const Q = window.TK_DEMO || [
+  let J = null; try { const el = document.getElementById('tkDemo'); if (el) J = JSON.parse(el.textContent); } catch (e) {}
+  const Q = J || window.TK_DEMO || [
     { v: 'Rekenen · breuken', q: 'Hoeveel is <b>¾ van 60</b>?', a: ['40', '45', '50', '15'], ok: 1, wrong: 0, hint: 'Eerst 60 : 4 = 15. Hoeveel is dan 3 keer 15?' },
     { v: 'Taal · werkwoorden', q: 'Welke zin is goed?', a: ['Hij word morgen 12.', 'Hij wordt morgen 12.'], ok: 1, hint: 'Hij is één persoon: stam + t. Word + t = wordt.' },
     { v: 'Rekenen · procenten', q: 'Een jas kost €80. Je krijgt <b>25% korting</b>. Wat betaal je?', a: ['€55', '€60', '€20', '€75'], ok: 1, hint: '25% is een kwart. Een kwart van 80 is 20. Dus 80 min 20.' }
