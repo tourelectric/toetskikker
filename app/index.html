@@ -360,6 +360,42 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 @keyframes bsh{0%,12%,80%,100%{transform:scale(1);opacity:.22}45%{transform:scale(.6);opacity:.1}}
 @keyframes bdot{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){#boot .bf,#boot .bs,#boot .bl i{animation:none}}
+
+/* thuis: laptop-indeling */
+.wrap.wide{max-width:1180px}
+.htop .wrap{display:flex;align-items:center;gap:12px}.htop .hi{margin:0}.htop .hi h2{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.1}.htop .hi .sub{font-size:14px;opacity:.85}
+.chip.streak{background:rgba(255,90,54,.18);color:#fff}
+.pathbox{position:relative;background:rgba(255,255,255,.06);border-radius:26px;padding:10px 10px 4px;margin-top:12px}
+.pathbox .path{display:block;width:100%;height:auto;max-height:300px}
+.lvlTag{position:absolute;top:12px;right:16px;background:rgba(0,0,0,.18);color:#fff;font:800 13px Nunito,sans-serif;padding:5px 11px;border-radius:999px}
+.hmain .daily{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:16px 0 4px}
+.hmain .daily .big{margin:0}
+.ghost2{display:flex;align-items:center;justify-content:center;gap:8px;align-self:center;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:999px;font:800 16px "Baloo 2",Nunito,sans-serif;padding:9px 18px;cursor:pointer}.ghost2:hover{background:rgba(255,255,255,.2)}.ghost2:disabled{opacity:.5}
+.pond .note{color:rgba(255,255,255,.9);margin:6px 0 18px;text-align:center}.pond .note .wk{color:#fff}.pond .note .wk b{color:#fff}.pond .note .meter{background:rgba(255,255,255,.2)}
+#v-home .subjects{margin-top:0}.hsec{font:800 22px "Baloo 2",Nunito,sans-serif;margin:22px 0 10px}
+.hside{display:none}
+.subj .lv{display:block;font:800 14px Nunito,sans-serif;color:var(--soft);margin-top:2px}.subj .stz{display:flex;gap:2px;justify-content:center;margin-top:6px}.subj .stz svg{width:20px;height:20px}
+.badges{flex-wrap:wrap!important;overflow:visible!important}
+@media(min-width:1000px){
+ .hlay{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:24px;align-items:start;padding-bottom:26px}
+ .hside{display:block;margin-top:12px}.hside .prog{display:grid;grid-template-columns:1fr;gap:14px;margin:0;white-space:normal}.hside .pcard{margin:0}
+ .hside .badges{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#fff;border-radius:22px;padding:12px}
+ #progSlot{display:none}
+ .homepeek{display:none}
+ .subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pond .note{text-align:left}.pond .note .wk{justify-content:flex-start}
+}
+@media(max-width:999px){.htop .hi{min-width:0}.htop .hi h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pathbox .path{max-height:200px}.htop .hi .sub{display:none}.lvlTag{top:8px;right:10px}}
+
+/* welkom: laptop */
+#v-welkom .scene{display:block;width:100%;max-width:1100px;margin:0 auto;max-height:230px}
+@media(min-width:900px){
+ #v-welkom .hero .wrap{text-align:center}#v-welkom .hero .brand{justify-content:center;margin-left:auto;margin-right:auto}#v-welkom .hero p{margin-left:auto;margin-right:auto;max-width:none}
+ #v-welkom .profiles{display:flex!important;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:-56px;position:relative;z-index:2}
+ #v-welkom .prof{width:190px;box-shadow:0 14px 30px rgba(14,42,51,.14)}
+ #v-welkom .prof:hover{transform:translateY(-6px) rotate(-1deg)}
+}
 </style>
 </head>
 <body>
@@ -404,21 +440,28 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 <!-- HOME -->
 <section class="view" id="v-home">
   <div class="pond">
-    <div class="top" style="padding-bottom:0"><div class="wrap">
+    <div class="top htop" style="padding-bottom:0"><div class="wrap wide">
       <button class="icon-btn" data-go="welkom" aria-label="Wissel van kind"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="hi"><h2 id="hiName"></h2><div class="sub" id="hiSub"></div></div>
       <span class="sp"></span>
+      <span class="chip num streak" id="streakChip" title="Dagen op rij"></span>
       <span class="chip num" id="starChip"></span>
       <button class="icon-btn" id="soundBtn" aria-label="Geluid aan of uit"></button>
     </div></div>
-    <div class="wrap hi"><h2 id="hiName"></h2><div class="sub" id="hiSub"></div></div>
-    <svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg>
+    <div class="wrap wide hlay">
+      <div class="hmain">
+        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
+        <div class="instap" id="instapCard" style="display:none"><div><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
+        <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
+        <p class="note" id="homeNote"></p>
+      </div>
+      <aside class="hside" id="progSide"></aside>
+    </div>
   </div>
-  <div class="wrap">
-    <div class="instap" id="instapCard" style="display:none"><div><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
+  <div class="wrap wide">
     <div id="pushSlot"></div>
     <div class="homepeek"><span class="fk-peek" id="homePeek" data-kwaak="Kwaak!"></span></div>
-    <div class="daily"><button class="big sun" id="dailyBtn">Sprong van vandaag</button><button class="big" id="foutBtn" style="display:none;margin-top:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 var(--line)">Oefen je lastige vragen</button></div>
-    <p class="note" id="homeNote"></p>
+    <h3 class="hsec">Kies zelf</h3>
     <div class="subjects" id="subjects"></div>
     <div class="tiles" id="tiles"></div>
     <div id="progSlot" style="margin-top:18px"></div>

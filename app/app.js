@@ -466,7 +466,11 @@ const R={
   soundIcon();
   $('#path').innerHTML=pathSVG(p);
   const acc=s=>{const l=(p.log||[]).filter(x=>x.sub===s).slice(-40);return l.length?Math.round(l.filter(x=>x.ok).length/l.length*100):0};
-  $('#subjects').innerHTML=['rekenen','taal','lezen'].map(s=>`<button class="subj" data-sub="${s}">${ICON[s]}<b>${SUBNAME[s]}</b><div class="meter"><i style="width:${acc(s)}%"></i></div><small class="num">${acc(s)}% goed</small></button>`).join('');
+  const okN=s=>(p.log||[]).filter(x=>x.sub===s&&x.ok).length,lvS=s=>Math.floor(okN(s)/25)+1,inLv=s=>okN(s)%25,stS=s=>{const a=acc(s),n=(p.log||[]).filter(x=>x.sub===s).length;return n<5?0:a>=85?3:a>=70?2:a>=50?1:0};
+  const st3=n=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="${i<n?'#FFC531':'#E5E0D4'}"/></svg>`).join('');
+  $('#subjects').innerHTML=['rekenen','taal','lezen'].map(s=>`<button class="subj" data-sub="${s}">${ICON[s]}<b>${SUBNAME[s]}</b><span class="lv num">Level ${lvS(s)}</span><div class="meter" aria-label="${inLv(s)} van 25 naar het volgende level"><i style="width:${inLv(s)/25*100}%"></i></div><span class="stz" aria-label="${stS(s)} van 3 sterren">${st3(stS(s))}</span></button>`).join('');
+  {const sk=streakOf(p);$('#streakChip').innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z" fill="#FF5A36"/><path d="M12 13c1 1 2 2 2 3.5a2 2 0 0 1-4 0c0-1 .8-2 2-3.5z" fill="#FFC531"/></svg>${sk}`;$('#streakChip').setAttribute('aria-label',sk+' dagen op rij')}
+  {const dn=(p.rounds||[]).length;$('#lvlTag').textContent=`Level ${Math.floor(dn/10)+1} · ${dn%10} van 10`}
   const rt=roundsToday(p),mx=limitFor(p),done=rt>=mx;
   const first=!(p.log||[]).length&&!p.instapDone;
   $('#instapCard').style.display=first?'flex':'none';
@@ -488,10 +492,10 @@ const R={
   // dag, weekdoel, beloning
   const dow=((new Date().getDay()+6)%7)+1;const planDay=!p.planDays||p.planDays.includes(dow);
   const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;
-  const txt=done?(hasPass(p)||limitFor(p)>1?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer!'):`${planDay?'Vandaag is een oefendag. ':''}Vandaag ${rt} van ${mx} ${mx===1?'sprong':'sprongen'} gedaan.`+(p.className?` · ${p.className}`:'');
+  const txt=done?(hasPass(p)||limitFor(p)>1?'Je hebt vandaag genoeg geoefend. Lekker buiten spelen! Morgen weer verder.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer!'):(!isFinite(mx-rt)?'Kies een sprong en ga ervoor!':mx-rt===1?(rt?'Nog 1 sprong en je bent klaar voor vandaag!':'Eén sprong en je bent klaar voor vandaag!'):`Nog ${mx-rt} sprongen vandaag. ${rt?'Goed bezig!':planDay?'Vandaag is een oefendag.':''}`)+(p.className?` · ${p.className}`:'');
   {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
-  {const ps=$('#progSlot');ps.innerHTML=progCard(p);ps.onclick=e=>{const b=e.target.closest('.bdg');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();toast(b.classList.contains('off')?d[2]:d[1]+': gehaald!')};window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
+  {const pcH=progCard(p);$('#progSide').innerHTML=pcH;['#progSide','#progSlot'].forEach(id=>{const ps=$(id);ps.innerHTML=pcH;ps.onclick=e=>{const b=e.target.closest('.bdg');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();toast(b.classList.contains('off')?d[2]:d[1]+': gehaald!')}});window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
   $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
@@ -573,10 +577,9 @@ function pathSVG(p){
   const pts=[];for(let i=0;i<10;i++){const row=i<5?0:1;const c=row?9-i:i;pts.push([90+c*145,row?205:95])}
   let s='';const d='M'+pts.map(q=>q.join(' ')).join(' L');
   s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
-  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#2FC468':'rgba(255,255,255,.17)'}"/>`;if(i===9)s+=`<text x="${x}" y="${y-46}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="26">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
+  pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#2FC468':'#2B6772'}"/>`;if(i===9)s+=`<text x="${x}" y="${y+54}" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800" font-size="22">${p.groep==8?'Toets!':'Level '+(lvl+2)}</text>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
   const [fx,fy]=pts[Math.min(pos,9)];
   s+=`<g transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
-  s+=`<text x="745" y="30" text-anchor="end" fill="#fff" opacity=".85" font-family="Nunito" font-weight="800" font-size="24">Level ${lvl+1} · ${pos} van 10</text>`;
   return s;
 }
 function soundIcon(){$('#soundBtn').innerHTML=S.settings.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
@@ -588,8 +591,10 @@ $('#profiles').addEventListener('click',e=>{const b=e.target.closest('.prof');if
 function renderNew(){$('#newFrog').innerHTML=frog(draft.c,130);$('#swatches').innerHTML=COLORS.map(c=>`<button class="sw" aria-label="Kleur" aria-pressed="${c===draft.c}" data-c="${c}"><span style="width:36px;height:36px;border-radius:12px;background:${c};display:block"></span></button>`).join('');document.querySelectorAll('#groepSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==draft.groep))}
 $('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;sTap();draft.c=b.dataset.c;renderNew()});
 $('#groepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();draft.groep=+b.dataset.g;renderNew()});
-$('#nName').addEventListener('input',e=>$('#nSave').disabled=e.target.value.trim().length<2);
-$('#nSave').onclick=()=>{window.TKStat&&TKStat.event('kid_new');const p={id:'k'+Date.now().toString(36),name:$('#nName').value.trim(),c:draft.c,groep:draft.groep,created:Date.now(),log:[],rounds:[]};S.profiles.push(p);save();cur=p.id;sGood();show('home')};
+const BADW=['kanker','kk','kut','lul','hoer','tering','tyfus','klootzak','mongool','neuk','pik','slet','fuck','shit','bitch','jemoeder','jouwmoeder','piemel','penis','sex','seks','porno','nazi','hitler','kech','sperma','teringlijer','kankerlijer','debiel','gvd','godver','nigger','neger','flikker'];
+function badName(n){const base=(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s');const toks=base.split(/[^a-z]+/).filter(Boolean),t=toks.join('');return BADW.some(w=>w.length<=5?toks.includes(w)||t===w:t.includes(w))}
+$('#nName').addEventListener('input',e=>{const v=e.target.value.trim(),bad=badName(v);$('#nSave').disabled=v.length<2||bad;let m=$('#nNameErr');if(!m){m=document.createElement('div');m.id='nNameErr';m.style.cssText='color:#C9401F;font-weight:800;margin-top:6px';e.target.after(m)}m.textContent=bad?'Kies een andere naam. Gebruik je eigen naam of een leuke bijnaam.':''});
+$('#nSave').onclick=()=>{if(badName($('#nName').value))return;window.TKStat&&TKStat.event('kid_new');const p={id:'k'+Date.now().toString(36),name:$('#nName').value.trim(),c:draft.c,groep:draft.groep,created:Date.now(),log:[],rounds:[]};S.profiles.push(p);save();cur=p.id;sGood();show('home')};
 
 /* quiz */
 let Q=null;
