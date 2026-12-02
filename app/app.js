@@ -770,12 +770,12 @@ const SHIRTKL=['E53935','FFFFFF','0E2A33','2B7DE9','FFC531','17964A','FF7A00','7
 const slotOf=k=>k.startsWith('shirt_')?'shirt':((ITEMS.find(x=>x[0]===k)||[])[2]||'extra');
 const outfitArr=p=>String(p.outfit||'').split('+').filter(Boolean);
 const balanceOf=p=>Math.max(0,starsOf(p)-(p.spent||0));
-function walletInit(p){if(p.walletV===1)return;const st=starsOf(p);const old=[...(p.unlocked||[])];
+function walletInit(p){if(p.walletV===2)return;if(p.walletV===1&&!p.inv){p.inv=(p.owned||[]).filter(k=>ITEMS.some(i=>i[0]===k)||String(k).startsWith('kleur'))}const st=starsOf(p);const old=[...(p.unlocked||[])];
   // wie al spullen had volgens het oude systeem, houdt die gratis
   const OLDPRICE={pet:10,bril:25,strik:40,koptel:60,cape:90,kroon:150,feest:35,konijn:75,koks:120,cowboy:140,heks:180,tiara:220,viking:260,leesbril:15,hartjes:70,sterbril:95,ooglap:110,stropdas:50,ketting:130,rugzak:45,ballon:55,vleugels:300,pixelbril:65,gamerset:85,blokhoed:100,voetbal:40};
   Object.entries(OLDPRICE).forEach(([k,c])=>{if(st>=c)old.push(k)});if(st>=50)old.push('oranjeshirt');
-  p.owned=[...new Set([...(p.owned||[]),...old])];p.spent=0;p.walletV=1;save()}
-function ownsItem(p,it){const [k,,,,how]=it;if((p.owned||[]).includes(k)||(p.unlocked||[]).includes(k))return true;if(how&&how.startsWith('leden:'))return(p.memberMonths||0)>=+how.split(':')[1];return false}
+  p.inv=[...new Set([...(p.inv||[]),...old])];p.spent=p.spent||0;p.walletV=2;save()}
+function ownsItem(p,it){const [k,,,,how]=it;if((p.inv||[]).includes(k)||(p.unlocked||[]).includes(k))return true;if(how&&how.startsWith('leden:'))return(p.memberMonths||0)>=+how.split(':')[1];return false}
 function themeStats(p,th){const its=ITEMS.filter(i=>i[5]===th[0]);return{n:its.length,have:its.filter(i=>ownsItem(p,i)).length}}
 let kastView='album',kastTheme=null,kastSlot='hoofd';
 function itemCard(p,it){const [k,n,slot,price,how]=it;const th=thOf(k),mine=ownsItem(p,it),on=outfitArr(p).includes(k)||(k==='oranjeshirt'&&outfitArr(p).some(x=>x.startsWith('shirt_')));const bal=balanceOf(p);
@@ -797,8 +797,8 @@ function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=ou
     body=`<div class="ktabs sub">${[['hoofd','Hoofd'],['ogen','Ogen'],['nek','Nek'],['extra','Extra']].map(([k,n])=>`<button data-slot="${k}" aria-selected="${k===kastSlot}">${n}</button>`).join('')}</div><div class="kast">${mineIt.length?mineIt.map(i=>itemCard(p,i)).join(''):'<p class="small" style="grid-column:1/-1">Hier heb je nog niks. Kijk in het album wat je kunt kopen.</p>'}</div>`;
   }else if(kastView==='shirt'){const [,a1,a2]=shirtNow.split('_');const has=ownsItem(p,ITEMS.find(i=>i[0]==='oranjeshirt'));const pick=(row,cur)=>`<div class="spick" data-row="${row}">${SHIRTKL.map(c=>`<button class="sw2${c===cur?' on':''}" data-c="${c}" style="background:#${c}" aria-label="Kleur"></button>`).join('')}</div>`;
     body=`<div class="shirtbox"><div class="shirtprev">${frog(p.c,120,'blij',shirtNow)}</div><div><b>Maak je eigen shirt</b><p class="small" style="margin:4px 0 8px">Kies de kleuren van je favoriete club of land.</p><div class="small">Shirt</div>${pick(1,a1)}<div class="small">Midden en kraag</div>${pick(2,a2)}<button class="big sun" id="shirtGo" style="margin-top:10px" ${!has&&bal<50?'disabled':''}>${!has?(bal>=50?'Koop het shirt voor 50':'Spaar 50 sterren voor een shirt'):on.includes(shirtNow)?'Shirt uittrekken':'Shirt aantrekken'}</button></div></div>`;
-  }else{body=`<div class="kast">${[['__base','Je eigen kleur',0],...KLEUREN].map(([k,n,c])=>{const col=k==='__base'?(p.baseC||p.c):k;const mine=k==='__base'||(p.owned||[]).includes('kleur'+k);const isOn=p.c===col;return `<button class="kitem${isOn?' on':''} st-${mine?'mine':bal>=c?'buy':'save'}" data-col="${col}" data-price="${c}" data-mine="${mine?1:''}">${frog(col,74,'blij',p.outfit||'')}<b>${n}</b><small>${mine?(isOn?'Aan':'Van jou · kies'):bal>=c?`Koop voor <b class="num">${c}</b>`:`Nog <b class="num">${c-bal}</b> sterren`}</small></button>`}).join('')}</div>`}
-  $('#kastBody').innerHTML=`<div class="kprev">${frog(p.c,110,'blij',p.outfit||'')}<div><div class="kwallet"><span>${star()}</span><b class="num">${bal}</b> sterren te besteden</div><p class="small" style="margin:6px 0 0">Verdien sterren met sprongen, opdrachten en verhalen. Haal je een thema compleet, dan krijg je 10 sterren extra.</p></div></div>
+  }else{body=`<div class="kast">${[['__base','Je eigen kleur',0],...KLEUREN].map(([k,n,c])=>{const col=k==='__base'?(p.baseC||p.c):k;const mine=k==='__base'||(p.inv||[]).includes('kleur'+k);const isOn=p.c===col;return `<button class="kitem${isOn?' on':''} st-${mine?'mine':bal>=c?'buy':'save'}" data-col="${col}" data-price="${c}" data-mine="${mine?1:''}">${frog(col,74,'blij',p.outfit||'')}<b>${n}</b><small>${mine?(isOn?'Aan':'Van jou · kies'):bal>=c?`Koop voor <b class="num">${c}</b>`:`Nog <b class="num">${c-bal}</b> sterren`}</small></button>`}).join('')}</div>`}
+  $('#kastBody').innerHTML=`<div class="kprev">${frog(p.c,110,'blij',p.outfit||'')}<div><div class="kwallet"><span>${star()}</span><b class="num">${bal}</b> sterren te besteden</div><p class="small" style="margin:6px 0 0">Verdien sterren met sprongen, opdrachten en verhalen. Haal je een thema compleet, dan krijg je 10 sterren extra.</p>${p.key?'<p class="small ksafe">Je verzameling is veilig bewaard bij je account.</p>':'<p class="small kwarn">Let op: je verzameling staat nu alleen op dit apparaat. Vraag je ouder om een gratis account, dan raak je niks kwijt.</p>'}</div></div>
    <div class="ktabs" role="tablist">${[['album','Verzamelalbum'],['aan','Aankleden'],['shirt','Shirt'],['kleur','Kleur']].map(([k,n])=>`<button role="tab" data-view="${k}" aria-selected="${k===kastView}">${n}</button>`).join('')}</div>${body}`;
   $('#kastT').textContent='Kikkerhuis';$('#kast').classList.add('on');
   const B=$('#kastBody');
@@ -807,20 +807,20 @@ function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=ou
   B.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{kastTheme=b.dataset.th;sTap();openKast();B.scrollTop=0;$('#kast .box').scrollTop=0});
   B.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{kastTheme=null;sTap();openKast()});
   B.querySelectorAll('.spick .sw2').forEach(b=>b.onclick=()=>{const row=+b.closest('.spick').dataset.row;const [,a1,a2]=shirtNow.split('_');const nw=row===1?[b.dataset.c,a2]:[a1,b.dataset.c];p.shirtC=nw;let arr=outfitArr(p);if(arr.some(x=>x.startsWith('shirt_'))){arr=arr.filter(x=>!x.startsWith('shirt_'));arr.push('shirt_'+nw.join('_'));p.outfit=arr.join('+')}save();sTap();openKast();R.home()});
-  {const sg=$('#shirtGo');if(sg)sg.onclick=()=>{const it=ITEMS.find(i=>i[0]==='oranjeshirt');if(!ownsItem(p,it)){if(balanceOf(p)<50)return;p.spent=(p.spent||0)+50;p.owned=[...(p.owned||[]),'oranjeshirt'];SFX.munt()}let arr=outfitArr(p);if(arr.includes(shirtNow))arr=arr.filter(x=>x!==shirtNow);else{arr=arr.filter(x=>slotOf(x)!=='shirt');arr.push(shirtNow)}p.outfit=arr.join('+');save();sGood();openKast();R.home()}}
+  {const sg=$('#shirtGo');if(sg)sg.onclick=()=>{const it=ITEMS.find(i=>i[0]==='oranjeshirt');if(!ownsItem(p,it)){if(balanceOf(p)<50)return;p.spent=(p.spent||0)+50;p.inv=[...(p.inv||[]),'oranjeshirt'];SFX.munt()}let arr=outfitArr(p);if(arr.includes(shirtNow))arr=arr.filter(x=>x!==shirtNow);else{arr=arr.filter(x=>slotOf(x)!=='shirt');arr.push(shirtNow)}p.outfit=arr.join('+');save();sGood();openKast();R.home()}}
   B.querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{
-    if(b.dataset.col){const c=+b.dataset.price;if(!b.dataset.mine){if(balanceOf(p)<c){toast('Nog even sparen!');return}p.spent=(p.spent||0)+c;p.owned=[...(p.owned||[]),'kleur'+b.dataset.col];SFX.munt()}if(!p.baseC)p.baseC=p.c;p.c=b.dataset.col;save();openKast();R.home();return}
+    if(b.dataset.col){const c=+b.dataset.price;if(!b.dataset.mine){if(balanceOf(p)<c){toast('Nog even sparen!');return}p.spent=(p.spent||0)+c;p.inv=[...(p.inv||[]),'kleur'+b.dataset.col];SFX.munt()}if(!p.baseC)p.baseC=p.c;p.c=b.dataset.col;p.skin=p.c===p.baseC?null:p.c;save();openKast();R.home();return}
     const k=b.dataset.o,stt=b.dataset.state,it=ITEMS.find(i=>i[0]===k);
     if(stt==='season'){toast('Dit spulletje is alleen te koop in zijn eigen seizoen. '+b.querySelector('small').textContent+'.');return}
     if(stt==='lock'||stt==='save'){toast(b.querySelector('small').textContent.replace(/<[^>]+>/g,''));return}
     if(stt==='bday'){if(Date.now()-(p.bdayT||0)<300*864e5&&(p.unlocked||[]).includes('taart')){toast('Fijne dag! Je taart staat al in je huis.');return}p.unlocked=[...new Set([...(p.unlocked||[]),'taart'])];p.bdayT=Date.now();save();$('#kast').classList.remove('on');cele('Hoera, gefeliciteerd!','Je kikker heeft een taart voor je gebakken.','taart');return}
-    if(stt==='buy'){p.spent=(p.spent||0)+it[3];p.owned=[...(p.owned||[]),k];save();SFX.munt();
+    if(stt==='buy'){p.spent=(p.spent||0)+it[3];p.inv=[...(p.inv||[]),k];save();SFX.munt();
       const th=THEMAS.find(t=>t[0]===it[5]);const {n,have}=themeStats(p,th);p.thDone=p.thDone||[];
       if(have===n&&!p.thDone.includes(th[0])){p.thDone.push(th[0]);p.bonus=(p.bonus||0)+10;save();$('#kast').classList.remove('on');cele(`Thema ${th[1]} compleet!`,'Je hebt alle spullen van dit thema verzameld. Je krijgt <b>10 extra sterren</b>.',k);return}
       $('#kast').classList.remove('on');cele('Gekocht!',`${esc(it[1])} is nu van jou. Je vindt hem ook bij Aankleden.`,k);return}
     if(k==='oranjeshirt'){kastView='shirt';openKast();return}
     const slot=slotOf(k);let arr=outfitArr(p);if(arr.includes(k))arr=arr.filter(x=>x!==k);else{arr=arr.filter(x=>slotOf(x)!==slot);arr.push(k)}p.outfit=arr.join('+');save();sGood();openKast();R.home();const f=$('#kastBody .kprev .fk');if(f&&window.Kikker)Kikker.hop(f)})}
-$('#kastX').onclick=()=>$('#kast').classList.remove('on');
+$('#kastX').onclick=()=>{$('#kast').classList.remove('on');const p=P();if(p)syncKid(p)};
 // minigame: vliegjes vangen
 let MG=null;
 function openMini(){const p=P();const box=$('#miniField');box.innerHTML=`<div class="mfrog">${frog(p.c,96,'blij',p.outfit||'')}</div><svg class="tongue" id="tongue"><line id="tline" x1="0" y1="0" x2="0" y2="0" stroke="#FF5A36" stroke-width="7" stroke-linecap="round"/></svg>`;
@@ -848,7 +848,8 @@ function speakSegs(segs){try{window.speechSynthesis&&speechSynthesis.cancel()}ca
   let i=0;const nextSeg=()=>{if(i>=segs.length)return;const s=segs[i++];const h=fnv(s);
     if(AUD.has(h)){audEl=new Audio('../audio/'+h+'.mp3');audEl.onended=nextSeg;audEl.onerror=()=>{tts(s,nextSeg)};audEl.play().catch(()=>tts(s,nextSeg))}else tts(s,nextSeg)};
   nextSeg()}
-function tts(txt,done){try{const ss=window.speechSynthesis;const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=ss.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;u.onend=done;ss.speak(u)}catch(e){done&&done()}}
+window.TKVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang));if(!vs.length)return null;const sc=v=>(/natural|neural|online|premium|enhanced|verbeterd/i.test(v.name)?8:0)+(/google|siri|microsoft/i.test(v.name)?3:0)+(/nl[-_]NL/i.test(v.lang)?2:0)+(v.localService?0:1);return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}};try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function tts(txt,done){try{const ss=window.speechSynthesis;const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=TKVoice();if(v)u.voice=v;u.onend=done;ss.speak(u)}catch(e){done&&done()}}
 function speak(){const it=Q&&Q.items[Q.i];if(!it)return;const segs=[];if(it.passage)segs.push(it.passage.t+'. '+it.passage.p);segs.push(it.q);if(!it.type&&!it.oh&&!it.kind)it.o.forEach(o=>segs.push(o));speakSegs(segs)}
 const staticTexts=()=>{const out=[];Object.values(TKC.themas||{}).forEach(th=>th.teksten.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})}));LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
 let timerH=null;
@@ -1061,6 +1062,19 @@ async function loadTeacher(){
 }
 /* sync van kindapparaat naar server */
 const syncing=new Set();
+
+/* ---------- voortgang en verzameling bewaren bij het account ---------- */
+const ST_SET=['inv','unlocked','frozen','chests','celebrated','thDone','myWords','readStories','badges','chalDone'];
+const ST_MAX=['spent','bonus','bestStreak','bdayT','gameDay','questDay','tourDone','walletV'];
+const ST_LAST=['outfit','skin','baseC','shirtC','freezes','frzWk'];
+function stateOf(p){const o={};ST_SET.forEach(k=>{if(p[k]&&p[k].length)o[k]=p[k].slice(-80)});ST_MAX.forEach(k=>{if(p[k])o[k]=p[k]});ST_LAST.forEach(k=>{if(p[k]!=null)o[k]=p[k]});if(p.games)o.games=p.games;
+  const h=JSON.stringify(ST_LAST.map(k=>p[k]??null));if(h!==p.lwHash){if(p.lwHash!==undefined)p.stT=Date.now();p.lwHash=h}o.stT=p.stT||0;return o}
+function mergeState(a,b){const m={};ST_SET.forEach(k=>{const u=[...new Set([...(a[k]||[]),...(b[k]||[])])];if(u.length)m[k]=u});ST_MAX.forEach(k=>{const v=Math.max(+a[k]||0,+b[k]||0);if(v)m[k]=v});
+  const nw=(b.stT||0)>=(a.stT||0)?b:a;ST_LAST.forEach(k=>{if(nw[k]!=null)m[k]=nw[k]});m.stT=Math.max(a.stT||0,b.stT||0);
+  const g={...(a.games||{})};Object.entries(b.games||{}).forEach(([k,v])=>{g[k]=Math.max(g[k]||0,v)});if(Object.keys(g).length)m.games=g;return m}
+function applyState(p,m){[...ST_SET,...ST_MAX,...ST_LAST].forEach(k=>{if(m[k]!=null)p[k]=m[k]});if(m.games)p.games=m.games;p.stT=m.stT||0;p.lwHash=JSON.stringify(ST_LAST.map(k=>p[k]??null));if(p.skin)p.c=p.skin}
+const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,Array.isArray(o[k])?[...o[k]].sort():o[k]]));
+async function syncState(p,srv){try{const loc=stateOf(p);const m=mergeState(srv||{},loc);applyState(p,m);save();if(canon(m)!==canon(srv||{})){await sb.rpc('sprong_kid_state_put',{p_key:p.key,p_state:m})}}catch(e){}}
 async function syncKid(p){
   if(!sb||!p.key||!navigator.onLine||syncing.has(p.id))return;syncing.add(p.id);
   try{for(let i=0;i<20;i++){
@@ -1068,8 +1082,8 @@ async function syncKid(p){
     const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
-    if(data){p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
-    save();if(a.length<400&&r.length<100)break}}
+    if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
+    if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}}
   finally{syncing.delete(p.id)}
 }
 const syncAll=()=>S.profiles.forEach(p=>syncKid(p));
@@ -1396,7 +1410,7 @@ $('#pairGo').onclick=async e=>{
   if(error||data.error){$('#pairErr').textContent=data&&data.error==='too_many_attempts'?'Te vaak geprobeerd. Wacht een kwartier.':errText(error||{message:data.error});return}
   const m=data.meta;S.profiles=S.profiles.filter(p=>p.remoteId!==data.id);
   const log=(data.answers||[]).map(a=>({...a,t:+a.t}));const rounds=(data.rounds||[]).map(r=>({...r,t:+r.t}));
-  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,toets:m.toets||null,toetsDatum:m.toets_datum||null,remind:!!m.remind,owned:m.owned||[],planDays:m.plan_days,reward:m.reward,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};
+  const p={id:'k'+Date.now().toString(36),remoteId:data.id,key:data.device_key,name:m.nickname,c:m.color,groep:m.groep,className:m.class_name,paid:!!m.paid,maxRounds:m.max_rounds,weekGoal:m.week_goal_min,voorlezen:!!m.voorlezen,toets:m.toets||null,toetsDatum:m.toets_datum||null,remind:!!m.remind,owned:m.owned||[],planDays:m.plan_days,reward:m.reward,created:Date.parse(m.created_at),log,rounds,sl:log.length,sr:rounds.length};if(m.state){applyState(p,m.state);p.baseC=m.color}
   S.profiles.push(p);save();$('#pairModal').classList.remove('on');sGood();cur=p.id;show('home');toast('Gekoppeld! Hoi '+p.name+'.');
 };
 $('#pairIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pairGo').click()});
