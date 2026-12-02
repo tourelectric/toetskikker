@@ -1,6 +1,6 @@
 /* Toetskikker mascotte. Bewegingen lopen via GSAP (kikker.js) */
 .fk{overflow:visible;display:inline-block;vertical-align:middle}
-.fk .fk-lid ellipse{transform-box:fill-box;transform-origin:50% 0}
+.fk .fk-lid ellipse{visibility:hidden}
 .fk .fk-all{transform-box:fill-box;transform-origin:50% 100%}
 .fk-peek{position:relative;overflow:hidden;display:inline-block;line-height:0}
 .fk-peek>.fk{transform:translateY(105%)}

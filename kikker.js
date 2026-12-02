@@ -83,10 +83,15 @@
   function blink(el, twice) {
     const G = g(); if (!G) return;
     const lids = el.querySelectorAll('.fk-lid ellipse'); if (!lids.length) return;
-    G.set(lids, { transformOrigin: '50% 0%' });
-    const tl = G.timeline();
-    tl.to(lids, { scaleY: 1, duration: .07, ease: 'power2.in' }).to(lids, { scaleY: 0, duration: .11, ease: 'power2.out' });
-    if (twice) tl.to(lids, { scaleY: 1, duration: .07, delay: .08 }).to(lids, { scaleY: 0, duration: .11 });
+    /* Het ooglid groeit van boven naar beneden via ry en cy. Zo blijft er geen platgedrukte vorm achter die als streepje boven het oog zichtbaar is. */
+    const tl = G.timeline({ onComplete: () => lids.forEach(l => { l.style.visibility = 'hidden'; }) });
+    lids.forEach(l => {
+      if (!l.dataset.r) { l.dataset.r = l.getAttribute('ry'); l.dataset.c = l.getAttribute('cy'); l.removeAttribute('transform'); l.style.transform = 'none'; }
+      const r = +l.dataset.r, c = +l.dataset.c, open = { ry: 0.01, cy: c - r }, shut = { ry: r, cy: c };
+      G.set(l, { attr: open }); l.style.visibility = 'visible';
+      tl.to(l, { attr: shut, duration: .07, ease: 'power2.in' }, 0).to(l, { attr: open, duration: .11, ease: 'power2.out' }, .07);
+      if (twice) tl.to(l, { attr: shut, duration: .07 }, .26).to(l, { attr: open, duration: .11 }, .33);
+    });
   }
   function hop(el) { const G = g(); const b = el && el.querySelector('.fk-all'); if (!G || !b || reduce) return; G.timeline().to(b, { scaleX: 1.12, scaleY: .84, duration: .1, ease: 'power2.in' }).to(b, { y: -22, scaleX: .94, scaleY: 1.08, duration: .22, ease: 'power2.out' }).to(b, { y: 0, scaleX: 1, scaleY: 1, duration: .45, ease: 'bounce.out' }); }
   function wobble(el) { const G = g(); const b = el && el.querySelector('.fk-all'); if (!G || !b || reduce) return; G.fromTo(b, { rotation: 0 }, { rotation: 7, duration: .09, yoyo: true, repeat: 5, ease: 'sine.inOut', transformOrigin: '50% 100%', onComplete: () => G.set(b, { rotation: 0 }) }); }
