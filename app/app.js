@@ -1120,8 +1120,8 @@ function limitFor(p){return hasPass(p)?(p.maxRounds||S.settings.maxRounds):1}
 
 /* ---------- winkel, printen, reviews ---------- */
 const PRODUCTS=[
- {id:'toetspas',name:'Toetspas',price:34.95,desc:'Eén keer betalen, geldig tot en met de doorstroomtoets van dit schooljaar. Onbeperkt oefenen, proeftoetsen, uitleg en printbladen.'},
- {id:'jaar',name:'Jaarpas',price:49,desc:'Eén keer betalen voor een heel jaar alles: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer. Voor al je kinderen.'},
+ {id:'jaar',name:'Jaarpas',price:49,desc:'Eén keer betalen voor een heel jaar alles: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer. Voor al je kinderen. Je bespaart €10,40 vergeleken met 12 losse maanden.'},
+ {id:'toetspas',name:'Toetspas',price:34.95,desc:'Eén keer betalen, geldig tot en met de doorstroomtoets van dit schooljaar. Onbeperkt oefenen, proeftoetsen, uitleg en printbladen.',season:[8,10]},
  {id:'extra',name:'Uitbreiding',price:14.95,desc:'Heb je de toetspas al? Dan krijg je hiermee ook het tafeldiploma, de brugklas-starter en het zomerpakket.',needs:'toetspas'}
 ];
 const MAAND={price:4.95};
@@ -1142,7 +1142,7 @@ function shopPanel(){
   const join=showJoin?`<div class="maand"><span class="badge">Meest gekozen</span><div class="mtop"><div><b>Maandpas</b><div class="mprice num">${eur(MAAND.price)} <small>per maand</small></div></div>${frog('#2FC468',64,'blij','muts')}</div>
     <ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Elke maand een nieuw maandthema met nieuwe teksten</li><li>Je kind verdient ledenspullen voor zijn kikker</li><li>Pauzeren of opzeggen met één klik, hier in de app</li><li>Je prijs blijft gelijk zolang je lid bent</li></ul>
     ${parent?`<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>`:''}</div>`:'';
-  const prods=PRODUCTS.filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='jaar'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x))&&st!=='active':own.has(pr.id)&&st!=='active';return `<div class="prod"><div><b>${esc(pr.name)}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
+  const mnd=new Date().getMonth()+1;const prods=PRODUCTS.filter(pr=>!pr.season||own.has(pr.id)||(mnd>=pr.season[0]&&mnd<=pr.season[1])).filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='jaar'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x))&&st!=='active':own.has(pr.id)&&st!=='active';return `<div class="prod"><div><b>${esc(pr.name)}${pr.id==='jaar'&&!have?' <span class="pill g">Aanrader</span>':''}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
   if(st==='active')return lid;
   return trialCard+lid+`<div class="panel shop"><h3>Lid worden</h3>
   ${join}
