@@ -11,7 +11,7 @@ const canvas = document.getElementById('pond');
 const hero = document.querySelector('.hero');
 if (canvas) {
   let renderer = null;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) {}
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) {}
   if (renderer) {
     const MOB = () => innerWidth < 760;
     let DPR = Math.min(devicePixelRatio, MOB() ? 1.5 : 1.75); renderer.setPixelRatio(DPR);
@@ -113,7 +113,7 @@ if (canvas) {
         const face = Math.abs(pv.x - fv.x) > (mobile ? .34 : .17) || pv.y - fv.y > .42;
         const free = !bubbles.some(o => o !== b && o.userData.alive && Math.hypot(o.position.x - x, o.position.y - y, o.position.z - z) < 1.5);
         const inText = !mobile && x < 3.4;
-        ok = face && free && !inText && (mobile || pv.x > .34) && Math.abs(pv.x) < .86 && pv.y < .82 && pv.y > -.6;
+        ok = face && free && !inText && (mobile || pv.x > .34) && Math.abs(pv.x) < (mobile ? .72 : .86) && pv.y < (mobile ? .7 : .82) && pv.y > -.6;
       }
       b.position.set(x, y, z); b.userData.y0 = y;
     };
@@ -276,7 +276,8 @@ if (canvas) {
     try { if (!sessionStorage.getItem('tk-hint') && !reduce) setTimeout(() => { sessionStorage.setItem('tk-hint', 1); bubble(canvas.getBoundingClientRect(), 'Tik op mij!'); }, 3200); } catch (e) {}
 
     let lookY = 0; const tgt = new THREE.Vector3(5, 0, .3);
-    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; frog.scale.setScalar(w < 760 ? 1.25 : 1.35); cam.fov = w < 760 ? 34 : 40; cam.updateProjectionMatrix(); };
+    let lastW = 0, lastH = 0;
+    const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; lastW = w; lastH = h; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; frog.scale.setScalar(w < 760 ? 1.25 : 1.35); cam.fov = w < 760 ? 34 : 40; cam.updateProjectionMatrix(); };
     new ResizeObserver(resize).observe(canvas); resize();
     if (MOB()) { tgt.set(frog.position.x, 0, frog.position.z); cam.position.set(tgt.x, 5.6, tgt.z + 7.4); }
     let mx = 0, my = 0, lastMove = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; lastMove = performance.now(); }, { passive: true });
@@ -317,6 +318,7 @@ if (canvas) {
       else { cam.position.x += (mx * 1.4 - cam.position.x) * .03; cam.position.y += (8 - my * 1 - cam.position.y) * .03; cam.position.z += (13 - cam.position.z) * .05; cam.lookAt(0, 0, 0); }
       renderer.render(scene, cam);
       if (frames === 4) canvas.classList.add('live');
+      if (canvas.clientWidth !== lastW || canvas.clientHeight !== lastH) resize();
     };
     frame();
   }
