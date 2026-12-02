@@ -7,6 +7,21 @@
   const g = () => W.gsap;
 
   const ACC = {
+    feest: '<path d="M38 22L50 -4 62 22z" fill="#7B5CE0"/><path d="M42 14l16-6M40 19l20-7" stroke="#FFC531" stroke-width="3"/><circle cx="50" cy="-4" r="4" fill="#FF5A36"/><path d="M36 22h28" stroke="#5B3FC4" stroke-width="3" stroke-linecap="round"/>',
+    konijn: '<path d="M38 22c-8-14-8-26-2-28s8 14 8 26z" fill="#fff" stroke="#E5E0D4" stroke-width="2"/><path d="M62 22c8-14 8-26 2-28s-8 14-8 26z" fill="#fff" stroke="#E5E0D4" stroke-width="2"/><path d="M39 18c-4-8-4-16-1-18M61 18c4-8 4-16 1-18" stroke="#FFB3CF" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    cowboy: '<path d="M14 22c10 6 62 6 72 0-4 6-10 8-12 8H26c-2 0-8-2-12-8z" fill="#9A5B2C"/><path d="M32 22c0-12 6-18 18-18s18 6 18 18z" fill="#B5722E"/><path d="M32 18h36" stroke="#5B3414" stroke-width="3"/>',
+    koks: '<rect x="34" y="12" width="32" height="12" rx="3" fill="#fff" stroke="#E5E0D4" stroke-width="2"/><circle cx="38" cy="8" r="8" fill="#fff"/><circle cx="50" cy="4" r="9" fill="#fff"/><circle cx="62" cy="8" r="8" fill="#fff"/>',
+    heks: '<path d="M14 24c12 4 60 4 72 0-6 6-66 6-72 0z" fill="#3A2A5C"/><path d="M34 24l14-26c2-4 6-2 6 2l12 24z" fill="#4B3678"/><path d="M36 20h28" stroke="#FFC531" stroke-width="4"/>',
+    viking: '<path d="M30 24c0-12 8-18 20-18s20 6 20 18z" fill="#9AA8AE"/><path d="M30 24h40" stroke="#6E7C82" stroke-width="4" stroke-linecap="round"/><path d="M30 18c-10-2-14-10-12-18 4 6 8 8 14 10z" fill="#F3EEE2"/><path d="M70 18c10-2 14-10 12-18-4 6-8 8-14 10z" fill="#F3EEE2"/><circle cx="50" cy="14" r="2.5" fill="#6E7C82"/>',
+    tiara: '<path d="M32 22l4-10 7 6 7-12 7 12 7-6 4 10z" fill="#E6E6F0" stroke="#B8B8CC" stroke-width="1.5"/><circle cx="50" cy="10" r="3" fill="#E8559A"/><circle cx="39" cy="16" r="2" fill="#7EC8FF"/><circle cx="61" cy="16" r="2" fill="#7EC8FF"/>',
+    leesbril: '<g fill="none" stroke="#0E2A33" stroke-width="3"><circle cx="31" cy="35" r="10"/><circle cx="69" cy="35" r="10"/><path d="M41 34h18"/></g>',
+    hartjes: '<g><path d="M31 46c-14-8-16-18-10-22 4-2 8 0 10 4 2-4 6-6 10-4 6 4 4 14-10 22z" fill="#FF5A8A" opacity=".9"/><path d="M69 46c-14-8-16-18-10-22 4-2 8 0 10 4 2-4 6-6 10-4 6 4 4 14-10 22z" fill="#FF5A8A" opacity=".9"/><path d="M42 33h16" stroke="#C23C6C" stroke-width="3"/></g>',
+    ooglap: '<path d="M14 24L86 40" stroke="#0E2A33" stroke-width="3"/><ellipse cx="69" cy="35" rx="12" ry="11" fill="#0E2A33"/>',
+    sterbril: '<g><path d="M31 22l3.6 7.4 8.2 1.2-6 5.8 1.4 8.2L31 40.8l-7.3 3.8 1.4-8.2-6-5.8 8.2-1.2z" fill="#FFC531" opacity=".92"/><path d="M69 22l3.6 7.4 8.2 1.2-6 5.8 1.4 8.2L69 40.8l-7.3 3.8 1.4-8.2-6-5.8 8.2-1.2z" fill="#FFC531" opacity=".92"/><path d="M40 33h20" stroke="#E0A300" stroke-width="3"/></g>',
+    ketting: '<path d="M32 76c6 8 30 8 36 0" stroke="#FFC531" stroke-width="3" fill="none"/><circle cx="50" cy="84" r="5" fill="#FFC531" stroke="#E0A300" stroke-width="1.5"/>',
+    stropdas: '<path d="M46 78h8l-2 4 4 14-6 4-6-4 4-14z" fill="#2B7DE9"/><path d="M47 86l6 3" stroke="#fff" stroke-width="1.5" opacity=".6"/>',
+    rugzak: '<path d="M80 50c8 2 10 10 8 22l-8 2z" fill="#FF8A5B"/><path d="M78 48c-4 8-4 18 0 26" stroke="#C9401F" stroke-width="4" fill="none"/>',
+    ballon: '<path d="M88 50c0 8-2 18-6 30" stroke="#0E2A33" stroke-width="1.5" fill="none"/><ellipse cx="90" cy="36" rx="9" ry="11" fill="#FF5A36"/><path d="M87 30c1-2 3-3 4-3" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>',
     hoed: '<path d="M22 20l28-12 28 12-28 10z" fill="#0E2A33"/><path d="M36 24v8c8 4 20 4 28 0v-8" fill="#0E2A33"/><path d="M74 20v14" stroke="#FFC531" stroke-width="3"/><circle cx="74" cy="36" r="3" fill="#FFC531"/>',
     bloem: '<g transform="translate(72 18)"><circle r="5" cx="0" cy="-7" fill="#FF8AB8"/><circle r="5" cx="7" cy="-2" fill="#FF8AB8"/><circle r="5" cx="4" cy="6" fill="#FF8AB8"/><circle r="5" cx="-4" cy="6" fill="#FF8AB8"/><circle r="5" cx="-7" cy="-2" fill="#FF8AB8"/><circle r="4" fill="#FFC531"/></g>',
     vlinder: '<path d="M50 84l-13-8v16zM50 84l13-8v16z" fill="#2B7DE9"/><circle cx="50" cy="84" r="4" fill="#1A5FBF"/><circle cx="42" cy="82" r="1.6" fill="#fff"/><circle cx="58" cy="86" r="1.6" fill="#fff"/>',
@@ -25,13 +40,15 @@
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); };
   function svg(c = '#17964A', s = 90, mood = 'blij', acc = '') {
     const d = shade(c, -.28), l = shade(c, .22);
-    const cape = acc === 'cape' ? '<path d="M18 46C2 66 4 86 10 98h80c6-12 8-32-8-52z" fill="#FF5A36"/><path d="M18 46C8 62 8 80 12 96" stroke="#C9401F" stroke-width="3" fill="none"/>' : '';
+    const accs = String(acc || '').split('+').filter(Boolean);
+    const wings = accs.includes('vleugels') ? '<path d="M24 58C4 40 -2 54 6 66c-8 2-6 14 4 14 2 6 12 6 16-2z" fill="#E9F6FF" stroke="#9CCFF0" stroke-width="2"/><path d="M76 58c20-18 26-4 18 8 8 2 6 14-4 14-2 6-12 6-16-2z" fill="#E9F6FF" stroke="#9CCFF0" stroke-width="2"/>' : '';
+    const cape = accs.includes('cape') ? '<path d="M18 46C2 66 4 86 10 98h80c6-12 8-32-8-52z" fill="#FF5A36"/><path d="M18 46C8 62 8 80 12 96" stroke="#C9401F" stroke-width="3" fill="none"/>' : '';
     const mouth = mood === 'oei'
       ? '<path class="fk-mouth" d="M40 69q10-6 20 0" stroke="#0E2A33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
       : '<path class="fk-mouth" d="M35 62q15 13 30 0" stroke="#0E2A33" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
-    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/><g class="fk-all">${cape}`
+    return `<svg class="fk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/><g class="fk-all">${wings}${cape}`
       + `<path d="M22 88c-6-2-8-8-3-11 4-2 9 1 10 5zM78 88c6-2 8-8 3-11-4-2-9 1-10 5z" fill="${d}"/><path d="M50 34c-22 0-38 12-38 30 0 16 15 26 38 26s38-10 38-26c0-18-16-30-38-30z" fill="${c}"/><path d="M24 74c7 8 18 11 26 11s19-3 26-11c-6 3-15 5-26 5s-20-2-26-5z" fill="${d}" opacity=".5"/><ellipse cx="27" cy="50" rx="7" ry="3.2" fill="#fff" opacity=".45" transform="rotate(-30 27 50)"/><circle cx="31" cy="34" r="16" fill="${c}"/><circle cx="69" cy="34" r="16" fill="${c}"/><circle cx="31" cy="34" r="12" fill="#fff"/><circle cx="69" cy="34" r="12" fill="#fff"/><g class="fk-pup"><ellipse cx="32.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><ellipse cx="70.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><circle cx="34.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="72.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="30.6" cy="38.4" r="1" fill="#fff"/><circle cx="68.6" cy="38.4" r="1" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="34" rx="12.6" ry="12.6" fill="${c}" transform="scale(1 0)"/><ellipse cx="69" cy="34" rx="12.6" ry="12.6" fill="${c}" transform="scale(1 0)"/></g><circle cx="46" cy="54" r="1.3" fill="${d}"/><circle cx="54" cy="54" r="1.3" fill="${d}"/><ellipse cx="23" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><ellipse cx="77" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/>`
-      + `${mouth}${ACC[acc] || ''}</g></svg>`;
+      + `${mouth}${accs.map(a => ACC[a] || '').join('')}</g></svg>`;
   }
 
   const next = new WeakMap();

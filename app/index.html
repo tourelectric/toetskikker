@@ -417,6 +417,24 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 .rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.rstats div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}.rstats b{display:block;font:800 26px "Baloo 2",Nunito,sans-serif;color:#0B4A57}.rstats span{font-size:13px;font-weight:700;color:var(--soft)}
 .pcard.rq{margin-bottom:12px}
 .tile.verhaal .ti{background:#F1ECFF}
+
+.startlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px;margin:26px auto 22px}
+.slink{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s}.slink:hover{transform:translateY(-2px);border-color:var(--lily)}
+.slink .sli{flex:none;width:42px;height:42px;border-radius:50%;background:#E9F8EE;color:#17964A;display:grid;place-items:center}.slink b{display:block;font:800 17px/1.2 "Baloo 2",Nunito,sans-serif}.slink small{display:block;color:var(--soft);font-weight:700;font-size:13px;line-height:1.3}
+@media(max-width:560px){.startlinks{grid-template-columns:1fr}}
+#v-welkom .startlinks+p.small{margin:0 0 40px!important;padding-bottom:30px}
+#v-home .hlay{padding-bottom:44px!important}#v-home>.wrap:last-child{padding-bottom:50px}
+/* uitleg-bolletjes */
+.hlp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:#E3F4EA;color:#17964A;font:800 13px/1 Nunito,sans-serif;cursor:pointer;margin-left:6px;vertical-align:2px;flex:none}.hlp:hover{background:#17964A;color:#fff}
+.pond .hlp.lt{background:rgba(255,255,255,.18);color:#fff}
+.rhelp{position:absolute;left:12px;top:12px;z-index:2}button.chip{border:0;cursor:pointer;font:inherit}.htip{position:fixed;z-index:950;max-width:300px;background:#0E2A33;color:#fff;border-radius:18px;padding:14px 16px 12px;box-shadow:0 18px 40px rgba(0,0,0,.3);font:700 15px/1.45 Nunito,sans-serif;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .18s,transform .2s cubic-bezier(.3,1.6,.5,1);pointer-events:none}.htip.on{opacity:1;transform:none;pointer-events:auto}
+.htip b{display:block;font:800 18px "Baloo 2",Nunito,sans-serif;color:#FFE08A;margin-bottom:2px}.htip .hrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}.htip .hrow small{opacity:.7}.htip button{border:0;border-radius:999px;background:#FFC531;color:#3A2A00;font:800 14px "Baloo 2",Nunito,sans-serif;padding:7px 14px;cursor:pointer}
+.badges .bhead{grid-column:1/-1;width:100%;margin:0 0 4px;font:800 17px "Baloo 2",Nunito,sans-serif;color:var(--ink);display:flex;align-items:center}.tourglow{position:relative;z-index:951;box-shadow:0 0 0 4px #FFC531,0 0 0 9999px rgba(8,40,48,.55)!important;border-radius:18px}
+
+#kast .box{width:min(640px,100%);max-height:88vh;overflow:auto;overscroll-behavior:contain}
+.kprev{display:flex;align-items:center;gap:14px;background:#E9F8EE;border-radius:20px;padding:10px 14px;margin-bottom:12px}.kprev .fk{flex:none}
+.ktabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:-24px;background:var(--card);padding:8px 0;z-index:2}.ktabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:800 15px "Baloo 2",Nunito,sans-serif;cursor:pointer;color:var(--ink)}.ktabs button[aria-selected=true]{background:#17964A;border-color:#17964A;color:#fff}
+.kitem{position:relative}.kitem.bijzonder{background:#FFF8E6}.kbar{display:block;height:5px;border-radius:9px;background:#EEE9DD;margin:6px 8px 0;overflow:hidden}.kbar i{display:block;height:100%;background:#FFC531;border-radius:9px}
 </style>
 </head>
 <body>
@@ -434,7 +452,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
   </div>
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
-    <div class="foot-link" style="flex-wrap:wrap;gap:4px"><button class="ghost" id="pairOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Ik heb een koppelcode</button><button class="ghost" data-go="gate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Voor ouders en leraren</button></div>
+    <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Code gekregen?</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Voor ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div>
     <p class="small" style="text-align:center;margin:-24px 0 32px">Toetskikker is een handelsnaam van BouwMijnShop.nl · KvK 95665293 · btw NL005168650B28 · Wijnandsrade · <a href="../privacy.html" style="color:inherit">Privacy, voorwaarden en contact</a></p>
   </div>
 </section>
@@ -465,13 +483,13 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
       <button class="icon-btn" data-go="welkom" aria-label="Wissel van kind"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="hi"><h2 id="hiName"></h2><div class="sub" id="hiSub"></div></div>
       <span class="sp"></span>
-      <span class="chip num streak" id="streakChip" title="Dagen op rij"></span>
-      <span class="chip num" id="starChip"></span>
+      <button class="chip num streak" id="streakChip" data-help="reeks"></button>
+      <button class="chip num" id="starChip" aria-label="Sterren en kikkerkast"></button>
       <button class="icon-btn" id="soundBtn" aria-label="Geluid aan of uit"></button>
     </div></div>
     <div class="wrap wide hlay">
       <div class="hmain">
-        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
+        <div class="pathbox"><button class="hlp lt rhelp" data-help="route" aria-label="Uitleg over je route">?</button><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
         <div class="instap" id="instapCard" style="display:none"><div><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
         <p class="note" id="homeNote"></p>
@@ -482,7 +500,7 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
   <div class="wrap wide">
     <div id="pushSlot"></div>
     <div class="homepeek"><span class="fk-peek" id="homePeek" data-kwaak="Kwaak!"></span></div>
-    <h3 class="hsec">Kies zelf</h3>
+    <h3 class="hsec">Kies zelf <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3>
     <div class="subjects" id="subjects"></div>
     <div class="tiles" id="tiles"></div>
     <div id="progSlot" style="margin-top:18px"></div>
@@ -527,9 +545,9 @@ details.adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padd
 
 <div class="modal" id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="box">
-    <h3 id="pT">Koppelcode invullen</h3>
-    <p>Je ouder maakt de code in Toetskikker op de eigen telefoon.</p>
-    <input class="t num" id="pairIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234" style="text-align:center;letter-spacing:4px;margin-top:16px;text-transform:uppercase" aria-label="Koppelcode">
+    <h3 id="pT">Je kikker op dit apparaat zetten</h3>
+    <p>Oefen je al op een andere telefoon of tablet? Vraag je ouder om een code van 8 tekens. Je ouder maakt die bij <b>Voor ouders</b>, dan <b>Ander apparaat koppelen</b>. Je sterren en voortgang komen dan mee.</p>
+    <input class="t num" id="pairIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234" style="text-align:center;letter-spacing:4px;margin-top:16px;text-transform:uppercase" aria-label="Code van je ouder">
     <div class="err" id="pairErr"></div>
     <button class="big" id="pairGo" style="margin-top:8px">Koppelen</button>
     <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="pairCancel">Annuleren</button>

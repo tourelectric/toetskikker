@@ -461,6 +461,7 @@ const R={
  home(){
   const p=P();if(!p)return show('welkom');
   freezeTick(p);
+  if(!p.tourDone&&(p.log||[]).length<15)setTimeout(()=>{if(document.querySelector('#v-home').offsetParent&&!p.tourDone)startTour(p)},1400);
   $('#hiName').textContent='Hoi '+p.name+'!';
   const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
   $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
@@ -499,7 +500,7 @@ const R={
   {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
   {const pcH=progCard(p);$('#progSide').innerHTML=pcH;['#progSide','#progSlot'].forEach(id=>{const ps=$(id);ps.innerHTML=pcH;ps.onclick=e=>{const b=e.target.closest('.bdg');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();toast(b.classList.contains('off')?d[2]:d[1]+': gehaald!')}});window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
-  $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel</span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
+  $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel <button class="hlp lt" data-help="weekdoel" aria-label="Uitleg">?</button></span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
 };
@@ -561,10 +562,10 @@ const QUESTS=[
 function questsOf(p){const d=new Date();const seed=d.getFullYear()*400+d.getMonth()*32+d.getDate();const idx=[0];let k=seed;while(idx.length<3){k=(k*9301+49297)%233280;const i=1+k%(QUESTS.length-1);if(!idx.includes(i))idx.push(i)}return idx.map(i=>({...QUESTS[i],v:Math.min(QUESTS[i].n,QUESTS[i].f(p))}))}
 function questCard(p){const q=questsOf(p),all=q.every(x=>x.v>=x.n);
   if(all&&p.questDay!==todayKey()){p.questDay=todayKey();p.bonus=(p.bonus||0)+3;save();setTimeout(()=>cele('Alle opdrachten gehaald!','Je krijgt <b>3 extra sterren</b>. Morgen staan er nieuwe opdrachten klaar.'),700)}
-  return `<div class="pcard quests"><h4>Opdrachten van vandaag</h4>${q.map(x=>`<div class="qst${x.v>=x.n?' done':''}"><span class="qck" aria-hidden="true">${x.v>=x.n?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span class="qt">${esc(x.t)}</span><span class="qn num">${x.v}/${x.n}</span></div>`).join('')}<small>${all?'Allemaal gehaald! +3 sterren':'Haal ze alle 3 voor 3 extra sterren'}</small></div>`}
+  return `<div class="pcard quests"><h4>Opdrachten van vandaag<button class="hlp" data-help="opdrachten" aria-label="Uitleg">?</button></h4>${q.map(x=>`<div class="qst${x.v>=x.n?' done':''}"><span class="qck" aria-hidden="true">${x.v>=x.n?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span class="qt">${esc(x.t)}</span><span class="qn num">${x.v}/${x.n}</span></div>`).join('')}<small>${all?'Allemaal gehaald! +3 sterren':'Haal ze alle 3 voor 3 extra sterren'}</small></div>`}
 // 7. gezinsrace (alleen kinderen op dit apparaat)
 function familyCard(){if(S.profiles.length<2)return '';const w=weekStart();const rows=S.profiles.map(k=>({k,n:(k.log||[]).filter(x=>x.ok&&x.t>=w).length})).sort((a,b)=>b.n-a.n);
-  return `<div class="pcard fam"><h4>Gezinsrace deze week</h4>${rows.map((r,i)=>`<div class="famr${r.k.id===cur?' me':''}"><b class="num">${i+1}</b>${frog(r.k.c,34,'blij',r.k.outfit||'')}<span>${esc(r.k.name)}</span><em class="num">${r.n} goed</em></div>`).join('')}<small>Elke maandag begint de race opnieuw.</small></div>`}
+  return `<div class="pcard fam"><h4>Gezinsrace deze week<button class="hlp" data-help="gezin" aria-label="Uitleg">?</button></h4>${rows.map((r,i)=>`<div class="famr${r.k.id===cur?' me':''}"><b class="num">${i+1}</b>${frog(r.k.c,34,'blij',r.k.outfit||'')}<span>${esc(r.k.name)}</span><em class="num">${r.n} goed</em></div>`).join('')}<small>Elke maandag begint de race opnieuw.</small></div>`}
 // 5. de kikker praat (met een knipoog)
 function frogLine(p){const s=streakOf(p),h=new Date().getHours(),q=questsOf(p).filter(x=>x.v<x.n).length,rt=(p.rounds||[]).filter(r=>isToday(r.t)).length;
   const L=[];if(!rt){L.push(h<12?'Goeiemorgen! Mijn blad is nog koud. Spring je mee?':h<18?'Kwaak! Ik zit hier al de hele middag te wachten.':'Nog even een sprong voor het slapen?');if(s>=2)L.push(`${s} dagen op rij! Laat ons niet in het water vallen.`)}
@@ -608,6 +609,33 @@ function afterRound(p){
   if(dn>0&&dn%10===0&&!(p.chests||[]).includes(dn)){p.chests=[...(p.chests||[]),dn];const acc=CHEST.find(a=>!p.unlocked.includes(a));if(acc)p.unlocked.push(acc);else p.bonus=(p.bonus||0)+10;save();const ch=HOOFD[(dn/10-1)%HOOFD.length];setTimeout(()=>cele('Schatkist gevonden!',`Je hebt hoofdstuk "${esc(ch)}" uitgespeeld. ${acc?'In de kist zit iets nieuws voor je kikker.':'In de kist zitten <b>10 extra sterren</b>.'}`,acc),1600)}
 }
 
+/* ---------- uitleg bij alles (tik op ?) en rondleiding ---------- */
+const HELP={
+ spring:['Sprong van vandaag','10 vragen over rekenen, taal en lezen, op jouw niveau. Elke sprong brengt je kikker een blad verder.'],
+ route:['Je route over de vijver','Elk blad is een sprong. Na 10 sprongen is het hoofdstuk uit en vind je een schatkist met iets nieuws voor je kikker.'],
+ reeks:['Dagen op rij','Oefen elke dag en je vlammetje groeit. Mis je een dag? Dan gebruikt je kikker een slaapblad en blijft je reeks staan.'],
+ slaap:['Slaapblad','Elke week krijg je een slaapblad, je kunt er 2 bewaren. Oefen je een dag niet, dan doet je kikker een dutje en houd je je reeks.'],
+ sterren:['Sterren en kikkerkast','Per sprong verdien je 1 tot 3 sterren. Tik hier om je kikker spullen te geven: hoedjes, brillen, vleugels en nieuwe kleuren.'],
+ opdrachten:['Opdrachten van vandaag','Elke dag 3 kleine opdrachten. Haal je ze alle 3, dan krijg je 3 extra sterren. Morgen staan er nieuwe klaar.'],
+ uitdaging:['Weekuitdaging','Eén opdracht voor de hele week. Haal je hem, dan krijg je de badge Uitdager.'],
+ badges:['Badges','Prijzen die je kunt verdienen. Grijs betekent: nog niet gehaald. Tik op een badge om te zien hoe je hem krijgt.'],
+ vakken:['Kies zelf','Oefen één vak. Na elke 25 goede antwoorden ga je een level omhoog. De sterren laten zien hoe goed het nu gaat: 3 sterren is super.'],
+ lastig:['Lastige vragen','Vragen die je eerder fout had, komen hier terug tot je ze goed kent.'],
+ gezin:['Gezinsrace','Wie heeft deze week de meeste vragen goed? Alleen de kinderen op dit apparaat doen mee. Elke maandag begint het opnieuw.'],
+ weekdoel:['Weekdoel','Zoveel minuten wil je ouder dat je deze week oefent. Haal je het, dan krijg je misschien een beloning.']};
+let tipEl=null;
+function showTip(el,key,step,total,next){const h=HELP[key];if(!h)return;hideTip();tipEl=document.createElement('div');tipEl.className='htip';tipEl.setAttribute('role','dialog');
+  tipEl.innerHTML=`<b>${esc(h[0])}</b>${esc(h[1])}<div class="hrow">${step?`<small>${step} van ${total}</small><button data-t="next">${step<total?'Volgende':'Klaar!'}</button>`:'<small>Tik ergens om te sluiten</small>'}</div>`;
+  document.body.appendChild(tipEl);const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,ht=tipEl.offsetHeight;
+  let x=Math.min(innerWidth-w-10,Math.max(10,r.left+r.width/2-w/2)),y=r.bottom+10;if(y+ht>innerHeight-10)y=Math.max(10,r.top-ht-10);
+  tipEl.style.left=x+'px';tipEl.style.top=y+'px';requestAnimationFrame(()=>tipEl&&tipEl.classList.add('on'));
+  if(next)tipEl.querySelector('[data-t=next]').onclick=e=>{e.stopPropagation();next()}}
+function hideTip(){if(tipEl){tipEl.remove();tipEl=null}document.querySelectorAll('.tourglow').forEach(x=>x.classList.remove('tourglow'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-help]');if(t){e.preventDefault();e.stopPropagation();sTap();showTip(t,t.dataset.help);return}if(tipEl&&!e.target.closest('.htip'))hideTip()},true);
+addEventListener('scroll',()=>{if(tipEl&&!tipEl.querySelector('[data-t=next]'))hideTip()},{passive:true});
+function startTour(p){const steps=[['#dailyBtn','spring'],['.pathbox','route'],['.quests','opdrachten'],['#streakChip','reeks'],['#starChip','sterren']].filter(([q])=>{const el=document.querySelector(q);return el&&el.offsetParent});
+  let i=0;const go=()=>{hideTip();if(i>=steps.length){p.tourDone=1;save();return}const [q,k]=steps[i];const el=document.querySelector(q);el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('tourglow');setTimeout(()=>showTip(el,k,i+1,steps.length,()=>{i++;go()}),350)};go()}
+
 function progCard(p){
   const s=streakOf(p);if(s>(p.bestStreak||0))p.bestStreak=s;
   const ws=weekStart(),days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),today=dayOf(Date.now());
@@ -616,9 +644,9 @@ function progCard(p){
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
   if(nw.length){p.badges=got;save();const b=BADGES.find(x=>x[0]===nw[0]);setTimeout(()=>{toast('Nieuwe badge: '+b[1]);SFX.level()},900)}
   const fz=p.freezes||0;
-  return`<div class="prog">${questCard(p)}<div class="pcard"><h4><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij</h4><div class="wdays">${wd}</div><div class="frz" title="Mis je een dag, dan slaapt je kikker op een slaapblad en blijft je reeks staan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div></div>${familyCard()}
-   <div class="pcard"><h4>Weekuitdaging</h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div>
-   <div class="badges" role="list">${BADGES.map(b=>`<button class="bdg ${got.includes(b[0])?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(b[1])}${got.includes(b[0])?', gehaald':', nog niet gehaald'}">${b[4]}${esc(b[1])}</button>`).join('')}</div></div>`}
+  return`<div class="prog">${questCard(p)}<div class="pcard"><h4><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4><div class="wdays">${wd}</div><div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div></div>${familyCard()}
+   <div class="pcard"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div>
+   <div class="badges" role="list"><h4 class="bhead">Badges<button class="hlp" data-help="badges" aria-label="Uitleg">?</button></h4>${BADGES.map(b=>`<button class="bdg ${got.includes(b[0])?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(b[1])}${got.includes(b[0])?', gehaald':', nog niet gehaald'}">${b[4]}${esc(b[1])}</button>`).join('')}</div></div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
 function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
   PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#2FC468':'#17964A'}"/></g>`});
@@ -695,11 +723,29 @@ async function enablePush(p){try{const perm=await Notification.requestPermission
   const {data:ok}=await sb.rpc('sprong_push_subscribe',{p_key:p.key,p_sub:sub.toJSON()});if(ok){p.pushOn=true;save();toast('Top! Je krijgt een seintje op je oefendagen.');return true}}catch(e){toast('Meldingen aanzetten lukte niet op dit apparaat.')}return false}
 function pushCard(p){if(!sb||!p.key||!p.remind||p.pushOn||!canPush()||Notification.permission==='denied')return '';return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Je ouder wil je herinneren aan je sprong. Zet meldingen aan op dit apparaat.</span></div><button class="big" id="pushBtn" style="margin:0">Meldingen aanzetten</button></div>`}
 /* ---------- kikkerkast en minigame ---------- */
-const KAST=[['pet','Petje',10],['bril','Zonnebril',25],['strik','Strik',40],['koptel','Koptelefoon',60],['cape','Cape',90],['kroon','Kroon',150],['muts','Wintermuts',0,1],['sjaal','Sjaal',0,3],['medaille','Ledenmedaille',0,6],['ster','Ster',0,0,'reeks'],['zwem','Zwembril',0,0,'reeks'],['vlinder','Vlinderdas',0,0,'reeks'],['bloem','Bloem',0,0,'kist'],['hoed','Afstudeerhoed',0,0,'kist']];
-function openKast(){const p=P();const st=starsOf(p);
-  $('#kastBody').innerHTML=`<p class="small" style="margin:0 0 12px">Je hebt <b class="num">${st}</b> sterren. Met sterren maak je nieuwe spullen voor je kikker vrij. De blauwe spullen krijg je als je ouder lid blijft.</p><div class="kast">${[['','Niks',0],...KAST].map(([k,n,c,mm,u])=>{const open=u?(p.unlocked||[]).includes(k):mm?(p.memberMonths||0)>=mm:st>=c;const on=(p.outfit||'')===k;return `<button class="kitem${on?' on':''}${mm?' leden':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${on}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(on?'Aan':'Kies'):u?(u==='reeks'?'Bij een lange reeks':'Uit een schatkist'):mm?`Na ${mm} ${mm===1?'maand':'maanden'} lid`:`<span class="num">${c}</span> sterren`}</small></button>`}).join('')}</div>`;
+// [sleutel, naam, sterren, maanden lid, vrijgespeeld via, vak]
+const KAST=[
+ ['pet','Petje',10,0,'','hoofd'],['feest','Feesthoedje',35,0,'','hoofd'],['koptel','Koptelefoon',60,0,'','hoofd'],['konijn','Konijnenoren',75,0,'','hoofd'],['koks','Koksmuts',120,0,'','hoofd'],['cowboy','Cowboyhoed',140,0,'','hoofd'],['kroon','Kroon',150,0,'','hoofd'],['heks','Heksenhoed',180,0,'','hoofd'],['tiara','Tiara',220,0,'','hoofd'],['viking','Vikinghelm',260,0,'','hoofd'],['muts','Wintermuts',0,1,'','hoofd'],['hoed','Afstudeerhoed',0,0,'kist','hoofd'],['bloem','Bloem',0,0,'kist','hoofd'],['ster','Ster',0,0,'reeks','hoofd'],
+ ['leesbril','Leesbril',15,0,'','ogen'],['bril','Zonnebril',25,0,'','ogen'],['hartjes','Hartjesbril',70,0,'','ogen'],['sterbril','Sterrenbril',95,0,'','ogen'],['ooglap','Piratenooglap',110,0,'','ogen'],['zwem','Zwembril',0,0,'reeks','ogen'],
+ ['strik','Strik',40,0,'','nek'],['stropdas','Stropdas',50,0,'','nek'],['ketting','Gouden ketting',130,0,'','nek'],['vlinder','Vlinderdas',0,0,'reeks','nek'],['sjaal','Sjaal',0,3,'','nek'],['medaille','Ledenmedaille',0,6,'','nek'],
+ ['rugzak','Rugzak',45,0,'','extra'],['ballon','Ballon',55,0,'','extra'],['cape','Cape',90,0,'','extra'],['vleugels','Vleugels',300,0,'','extra']];
+const KLEUREN=[['#2FC468','Lichtgroen',20],['#FF8A5B','Mango',40],['#FF7AB8','Roze',60],['#00B5B8','Turquoise',80],['#8E5CE6','Paars',100],['#4A5A63','Nacht',140],['#C7A400','Goud',250]];
+const VAKKEN={hoofd:'Hoofd',ogen:'Ogen',nek:'Nek',extra:'Extra',kleur:'Kleur'};
+let kastTab='hoofd';
+const outfitArr=p=>String(p.outfit||'').split('+').filter(Boolean);
+function openKast(){const p=P();const st=starsOf(p);const on=outfitArr(p);
+  const items=kastTab==='kleur'?[['__base','Je eigen kleur',0],...KLEUREN].map(([k,n,c])=>{const col=k==='__base'?(p.baseC||p.c):k;const open=k==='__base'||st>=c;const isOn=p.c===col;return `<button class="kitem${isOn?' on':''}" data-col="${col}" ${open?'':'disabled'} aria-pressed="${isOn}">${frog(col,74,'blij',p.outfit||'')}<b>${n}</b><small>${open?(isOn?'Aan':'Kies'):`<span class="num">${c}</span> sterren`}</small></button>`}).join('')
+   :KAST.filter(x=>x[5]===kastTab).map(([k,n,c,mm,u])=>{const open=u?(p.unlocked||[]).includes(k):mm?(p.memberMonths||0)>=mm:st>=c;const isOn=on.includes(k);
+     return `<button class="kitem${isOn?' on':''}${mm?' leden':''}${u?' bijzonder':''}" data-o="${k}" ${open?'':'disabled'} aria-pressed="${isOn}">${frog(p.c,74,'blij',k)}<b>${n}</b><small>${open?(isOn?'Aan · tik om af te doen':'Kies'):u?(u==='reeks'?'Bij een lange reeks':'Uit een schatkist'):mm?`Na ${mm} ${mm===1?'maand':'maanden'} lid`:`Nog <span class="num">${c-st}</span> sterren`}</small>${!open&&!u&&!mm?`<i class="kbar"><i style="width:${Math.min(100,st/c*100)}%"></i></i>`:''}</button>`}).join('');
+  const nxt=KAST.filter(x=>!x[3]&&!x[4]&&x[2]>st).sort((x,y)=>x[2]-y[2])[0];
+  $('#kastBody').innerHTML=`<div class="kprev">${frog(p.c,120,'blij',p.outfit||'')}<div><p class="small" style="margin:0">Je hebt <b class="num">${st}</b> sterren. Spullen blijven van jou, je sterren raak je niet kwijt. Je kunt van elk vak één ding tegelijk dragen.</p>${nxt?`<p class="small" style="margin:6px 0 0"><b>Volgende:</b> ${esc(nxt[1])} bij <span class="num">${nxt[2]}</span> sterren</p>`:''}</div></div>
+   <div class="ktabs" role="tablist">${Object.entries(VAKKEN).map(([k,n])=>`<button role="tab" aria-selected="${k===kastTab}" data-tab="${k}">${n}</button>`).join('')}</div><div class="kast">${items}</div>`;
   $('#kast').classList.add('on');
-  $('#kastBody').querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{if(b.disabled)return;p.outfit=b.dataset.o||'';save();sGood();openKast();R.home();const f=b.closest('.kast')&&$('#kastBody').querySelector(`.kitem[data-o="${p.outfit}"] .fk`);if(f&&window.Kikker)Kikker.hop(f)})}
+  $('#kastBody').querySelectorAll('.ktabs button').forEach(b=>b.onclick=()=>{kastTab=b.dataset.tab;sTap();openKast()});
+  $('#kastBody').querySelectorAll('.kitem').forEach(b=>b.onclick=()=>{if(b.disabled)return;
+    if(b.dataset.col){if(!p.baseC)p.baseC=p.c;p.c=b.dataset.col}
+    else{const k=b.dataset.o,slot=(KAST.find(x=>x[0]===k)||[])[5];let arr=outfitArr(p);if(arr.includes(k))arr=arr.filter(x=>x!==k);else{arr=arr.filter(x=>(KAST.find(y=>y[0]===x)||[])[5]!==slot);arr.push(k)}p.outfit=arr.join('+')}
+    save();sGood();openKast();R.home();const f=$('#kastBody .kprev .fk');if(f&&window.Kikker)Kikker.hop(f)})}
 $('#kastX').onclick=()=>$('#kast').classList.remove('on');
 // minigame: vliegjes vangen
 let MG=null;
@@ -1115,7 +1161,7 @@ async function renderOuder(B,my){
   let acts='';
   if(online&&isLocal&&!p.remoteId)acts=`<div class="panel acts"><div><b>${esc(p.name)} staat alleen op dit apparaat.</b><div class="small">Koppel aan je account. Dan zie je de voortgang ook op je eigen telefoon en kan de leraar meekijken als je dat wilt.</div></div><button class="btn2 dark" id="linkBtn">Koppel aan mijn account</button></div>`;
   if(online&&p.remote)acts=`<div class="panel acts wrapacts">
-     <div class="act"><b>Ander apparaat koppelen</b><div class="small">Maak een code. Vul die op de tablet van je kind in bij "Ik heb een koppelcode".</div><div id="pairOut"></div><button class="btn2" id="pairBtn">Maak koppelcode</button></div>
+     <div class="act"><b>Ander apparaat koppelen</b><div class="small">Maak een code. Vul die op de tablet van je kind in bij "Code gekregen?" op het startscherm.</div><div id="pairOut"></div><button class="btn2" id="pairBtn">Maak koppelcode</button></div>
      <div class="act"><b>Klas</b><div class="small">${p.className?`Zit in <b>${esc(p.className)}</b>. De leraar ziet alleen de bijnaam en de oefenresultaten.`:'Vul de klascode van de leraar in. Dan kan de leraar de oefenresultaten zien.'}</div>
        <div class="inrow"><input class="fld" id="classCode" maxlength="6" placeholder="Klascode" autocomplete="off" aria-label="Klascode"><button class="btn2" id="joinBtn">Opslaan</button>${p.className?'<button class="btn2 red" id="leaveBtn">Uit klas</button>':''}</div></div>
      <div class="act"><b>Regels voor ${esc(p.name)}</b><div class="small">Geldt op elk apparaat van je kind.</div>
@@ -1259,7 +1305,7 @@ function demoClass(){
 $('#pairOpen').onclick=()=>{sTap();if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
 $('#pairCancel').onclick=()=>$('#pairModal').classList.remove('on');
 $('#pairGo').onclick=async e=>{
-  const code=$('#pairIn').value.replace(/\s/g,'').toUpperCase();if(code.length!==8){$('#pairErr').textContent='Een koppelcode heeft 8 tekens.';return}
+  const code=$('#pairIn').value.replace(/\s/g,'').toUpperCase();if(code.length!==8){$('#pairErr').textContent='De code heeft 8 tekens.';return}
   e.target.disabled=true;const {data,error}=await sb.rpc('sprong_pair',{p_code:code});e.target.disabled=false;
   if(error||data.error){$('#pairErr').textContent=data&&data.error==='too_many_attempts'?'Te vaak geprobeerd. Wacht een kwartier.':errText(error||{message:data.error});return}
   const m=data.meta;S.profiles=S.profiles.filter(p=>p.remoteId!==data.id);
