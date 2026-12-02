@@ -1166,7 +1166,7 @@ async function subAct(btn,action,months){
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
   window.TKStat&&TKStat.event('sub_'+action);
   const {data,error}=await sb.functions.invoke('sprong-sub',{body:{action,months,back:location.href.split('#')[0]}});
-  if(error||!data){let msg='Dat lukt nu niet. Probeer het later opnieuw of mail info@bouwmijnshop.nl.';try{const j=await error.context.json();if(j.error==='betalen_niet_ingesteld')msg='Betalen staat nog niet aan.';if(j.error==='al_lid')msg='Je bent al lid.'}catch(e){}toast(msg);btn.disabled=false;btn.textContent=old;return}
+  if(error||!data){let msg='Dat lukt nu niet. Probeer het later opnieuw of mail hallo@toetskikker.nl.';try{const j=await error.context.json();if(j.error==='betalen_niet_ingesteld')msg='Betalen staat nog niet aan.';if(j.error==='al_lid')msg='Je bent al lid.'}catch(e){}toast(msg);btn.disabled=false;btn.textContent=old;return}
   if(data.checkout){location.href=data.checkout;return}
   const dt=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';
   toast(action==='cancel'?(data.until?'Opgezegd. Je kunt nog oefenen tot '+dt(data.until)+'.':'Opgezegd.'):action==='pause'?'Gepauzeerd tot '+dt(data.until)+'.':'Je bent weer lid. Fijn.');
