@@ -2,6 +2,10 @@ import asyncio,json
 from playwright.async_api import async_playwright
 async def answer_all(pg,n,wrong_first=False):
     for i in range(n+25):
+        if not getattr(pg,'_kp',0) and await pg.query_selector('.kpauze'):
+            await pg.wait_for_timeout(500); await pg.screenshot(path='/tmp/w2.png'); pg._kp=1; await pg.click('#kpGo'); await pg.wait_for_timeout(300)
+        if not getattr(pg,'_lg',0) and await pg.query_selector('.passage.long'):
+            await pg.screenshot(path='/tmp/w1.png'); pg._lg=1
         await pg.wait_for_timeout(150)
         if await pg.is_visible('#vdGo'):
             await pg.screenshot(path='/home/claude/test/voordoen.png'); await pg.click('#vdGo'); await pg.wait_for_timeout(200)
@@ -52,7 +56,7 @@ async def m():
     await pg.route('**/*supabase.co/**',lambda r:r.abort())
     await pg.goto('http://localhost:8765/app/#selftest');await pg.wait_for_timeout(800)
     print(json.dumps(await pg.evaluate('window.__selftest()'),ensure_ascii=False)[:800])
-    await pg.evaluate("setInterval(()=>{const b=document.querySelector('#kpGo');b&&b.click()},300)")
+    await pg.evaluate("setInterval(()=>{const b=document.querySelector('#kpGo');b&&b.click()},2500)")
     await pg.click('#addProf');await pg.fill('#nName','Raketje');await pg.click('#nSave');await pg.wait_for_timeout(400)
     await pg.screenshot(path='/home/claude/test/n1.png',full_page=True)
     assert not await pg.is_visible('#instapBtn') and not await pg.is_visible('#tiles'), 'nieuw kind hoort alleen de eerste sprong te zien'
