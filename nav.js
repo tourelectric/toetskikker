@@ -64,3 +64,5 @@ if (mb && mm) {
 
 /* Seizoensaanbod: alleen tonen in de genoemde maanden (bijvoorbeeld 8-10) */
 document.querySelectorAll('[data-season]').forEach(function(e){var r=e.dataset.season.split('-').map(Number),m=new Date().getMonth()+1;if(m>=r[0]&&m<=r[1])e.hidden=false;});
+
+document.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
