@@ -34,3 +34,10 @@ if (mb && mm) {
   b.hidden = false;
   b.querySelector('.xclose').addEventListener('click', () => { b.hidden = true; try { localStorage.setItem('tk-xbar', '2026'); } catch (e) {} });
 })();
+
+/* sticker op de groep 8-kaart: dagen tot de doorstroomtoets */
+(function () {
+  const st = document.querySelector('.gsticker'); if (!st) return;
+  const d = Math.ceil((Date.parse('2027-01-25T09:00:00+01:00') - Date.now()) / 864e5);
+  if (d > 0 && d < 200) { st.querySelector('.gcd').textContent = d; st.hidden = false; }
+})();
