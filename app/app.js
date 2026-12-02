@@ -401,7 +401,7 @@ function skillQ(k){
   if(k==='plannen')return{sub:'brugklas',...bankQ(pick(TKC.plannen))};
   if(TGEN[k])return{sub:'taal',...bankQ(taalItem(k))};
   const t=TAAL.filter(x=>x[0]===k);if(t.length)return{sub:'taal',...bankQ(pick(t))};
-  const L=LEZEN.filter(x=>x.q.some(q=>q[0]===k));if(L.length){const tx=pick(L);return{sub:'lezen',passage:tx,...bankQ(pick(tx.q.filter(q=>q[0]===k)))}}
+  const L=LEZEN.filter(x=>x.q.some(q=>q[0]===k));if(L.length){const tx=pickTx(typeof P==='function'?P():null,L);return{sub:'lezen',passage:tx,...bankQ(pick(tx.q.filter(q=>q[0]===k)))}}
   return null;
 }
 function findBank(q){const t=TAAL.find(x=>x[1]===q);if(t)return{sub:'taal',...bankQ(t)};for(const tx of LEZEN){const it=tx.q.find(x=>x[1]===q);if(it)return{sub:'lezen',passage:tx,...bankQ(it)}}const pl=TKC.plannen.find(x=>x[1]===q);if(pl)return{sub:'brugklas',...bankQ(pl)};return null}
@@ -414,6 +414,12 @@ const typeable=a=>/^[€\s]*-?[\d.]+(,\d+)?(\s?[a-z°²%]+.*)?$/i.test(a)&&!/:/.
 const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))};
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
 function rekenQ(p,k){LV=p?skLv(p,k):2;const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
+function leesLv(p){if(!p)return 2;const l=(p.log||[]).filter(x=>x.sub==='lezen').slice(-30);let lv=p.groep==7?1:2;if(l.length>=8){const r=l.filter(x=>x.ok).length/l.length;lv=r>=.8?3:r>=.55?2:1}return Math.max(1,Math.min(3,lv+nivOf(p,'lezen')))}
+/* Kies een tekst op het niveau van het kind en liefst een die nog niet gelezen is. */
+function pickTx(p,list){if(!list.length)return null;const lv=leesLv(p);const seen=new Set((p&&p.seenTx)||[]);const nv=x=>x.nv||2;
+  let pool=list.filter(x=>!seen.has(x.t)&&nv(x)===lv);if(!pool.length)pool=list.filter(x=>!seen.has(x.t)&&Math.abs(nv(x)-lv)<=1);if(!pool.length)pool=list.filter(x=>!seen.has(x.t));
+  if(!pool.length){if(p)p.seenTx=(p.seenTx||[]).filter(t=>!list.some(x=>x.t===t));pool=list.filter(x=>nv(x)===lv);if(!pool.length)pool=list}
+  const tx=pick(pool);if(p){p.seenTx=(p.seenTx||[]).concat(tx.t).slice(-120)}return tx}
 function longText(){const L=LEZEN.filter(x=>x.lang);return L.length?pick(L):pick(LEZEN)}
 function themaNu(){const T=TKC.themas||{};const d=new Date();const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(T[k])return{k,...T[k]};const ks=Object.keys(T).filter(x=>x<=k).sort();return ks.length?{k:ks[ks.length-1],...T[ks[ks.length-1]]}:null}
 function srsDue(p){const now=Date.now();return Object.values(p.srs||{}).filter(x=>x.due<=now)}
@@ -440,7 +446,7 @@ function makeRound(sub,n=10){
   const add=s=>{
     if(s==='rekenen')out.push(rekenQ(p,pickReken(p)));
     if(s==='taal'){const wt=p?weakSkills(p).filter(x=>TAAL.some(t=>t[0]===x)):[];if(Math.random()<.12)out.push(tikWoordQ());else out.push({sub:s,...bankQ(taalItem(wt.length&&Math.random()<.35?pick(wt):null))})}
-    if(s==='lezen'){const t=Math.random()<[0,.2,.5][nivOf(p,'lezen')+1]?longText():pick(LEZEN.filter(x=>!x.lang));out.push({sub:s,passage:t,...bankQ(pick(t.q))})}
+    if(s==='lezen'){const t=Math.random()<[0,.2,.5][nivOf(p,'lezen')+1]?longText():pickTx(p,LEZEN.filter(x=>!x.lang));out.push({sub:s,passage:t,...bankQ(pick(t.q))})}
   };
   const pattern=sub==='zomer'?['rekenen','taal','rekenen','lezen','taal']:['rekenen','rekenen','taal','lezen'];
   for(let i=0;i<n;i++)add(sub==='mix'||sub==='zomer'?pattern[i%pattern.length]:sub);
@@ -962,9 +968,14 @@ function finish(){
   if(Q.exam){
     const by={};Q.items.forEach((it,i)=>{const s=it.sub;(by[s]=by[s]||{n:0,ok:0});by[s].n++;if(Q.res[i])by[s].ok++});
     const sc={};for(const s in by)sc[s]=Math.round(by[s].ok/by[s].n*100);
-    (p.proef=p.proef||[]).push({t:Date.now(),sc,n,tot});
+    const bySk={};Q.items.forEach((it,i)=>{const k=it.skill;if(!k)return;(bySk[k]=bySk[k]||{n:0,ok:0});bySk[k].n++;if(Q.res[i])bySk[k].ok++});
+    const weak=Object.keys(bySk).filter(k=>bySk[k].ok<bySk[k].n&&SKILLNAME[k]).sort((x,y)=>(bySk[y].n-bySk[y].ok)-(bySk[x].n-bySk[x].ok)).slice(0,3);
+    const prev=(p.proef||[]).slice(-1)[0];
+    (p.proef=p.proef||[]).push({t:Date.now(),sc,n,tot,weak});
+    const dl=s=>{if(!prev||prev.sc[s]==null||sc[s]==null)return'';const d=sc[s]-prev.sc[s];return d?` <span class="pdelta ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''};
     const ind=v=>v>=80?'2F/1S in zicht':v>=60?'Op weg naar 2F/1S':'Eerst 1F stevig maken';
-    $('#resExtra').innerHTML=`<div class="panel resbox"><b>Jouw proeftoets per onderdeel</b>${['rekenen','taal','lezen'].map(s=>`<div class="row"><span>${SUBNAME[s]}</span><div class="meter"><i class="${cls(sc[s])}" style="width:${sc[s]||0}%"></i></div><em class="num">${sc[s]??0}%</em></div><div class="small" style="margin:-4px 0 6px">${ind(sc[s]||0)}</div>`).join('')}<p class="small">Dit is een indicatie, geen echte toetsuitslag. 1F is het basisniveau, 2F en 1S het streefniveau voor groep 8.</p></div>`;
+    $('#resExtra').innerHTML=`<div class="panel resbox"><b>Jouw proeftoets per onderdeel</b>${['rekenen','taal','lezen'].map(s=>`<div class="row"><span>${SUBNAME[s]}</span><div class="meter"><i class="${cls(sc[s])}" style="width:${sc[s]||0}%"></i></div><em class="num">${sc[s]??0}%${dl(s)}</em></div><div class="small" style="margin:-4px 0 6px">${ind(sc[s]||0)}</div>`).join('')}${prev?'<p class="small">Het getal in kleur is het verschil met je vorige proeftoets.</p>':''}<p class="small">Dit is een indicatie, geen echte toetsuitslag. 1F is het basisniveau, 2F en 1S het streefniveau voor groep 8.</p></div>`+(weak.length?`<div class="panel resbox"><b>Hier win je de meeste punten</b><p class="small">Deze onderdelen gingen het vaakst mis. Oefen er één, dan gaat je volgende proeftoets beter.</p><div class="pweak">${weak.map(k=>`<button class="btn2" data-pw="${k}">${esc(SKILLNAME[k])} <span class="num">${bySk[k].ok} van ${bySk[k].n}</span></button>`).join('')}</div></div>`:'<div class="panel resbox"><b>Alles goed</b><p>Je had geen enkel onderdeel fout. Knap gedaan.</p></div>');
+    setTimeout(()=>document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const pp=P();if(roundsToday(pp)>=limitFor(pp)){toast('Je hebt vandaag genoeg geoefend. Morgen weer.');return}start('skill:'+b.dataset.pw)}),60);
   }
   if(Q.sub==='tafels'&&!tafelWeak(p).length&&!p.diploma){p.diploma=Date.now();setTimeout(()=>openDiploma(p),900)}
   save();
@@ -1226,7 +1237,7 @@ function kidDetail(p,who){
     <div class="panel"><h3>Wat ${nm} deed</h3>${(p.log||[]).length?`<ul class="log">${p.log.slice(-40).reverse().map(x=>`<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${ago(x.t)}</small></li>`).join('')}</ul>`:'<div class="empty">Nog niets gedaan</div>'}</div>
   </div>`;
 }
-function proefList(p){const r=(p.rounds||[]).filter(x=>x.sub==='proef').slice(-5).reverse();if(!r.length)return '';return `<h3 style="margin-top:14px">Proeftoetsen</h3><ul class="plan">${r.map(x=>`<li>${new Date(x.t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}: <b class="num">${Math.round(x.n/x.tot*100)}%</b> goed (${x.n} van ${x.tot})</li>`).join('')}</ul>`}
+function proefList(p){const r=(p.rounds||[]).filter(x=>x.sub==='proef').slice(-5).reverse();if(!r.length)return '';return `<h3 style="margin-top:14px">Proeftoetsen</h3><ul class="plan">${r.map(x=>`<li>${new Date(x.t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}: <b class="num">${Math.round(x.n/x.tot*100)}%</b> goed (${x.n} van ${x.tot})</li>`).join('')}</ul>${(()=>{const l=(p.proef||[]).slice(-1)[0];return l&&l.weak&&l.weak.length?`<p class="small">Bij de laatste proeftoets ging dit het vaakst mis: <b>${l.weak.map(k=>esc(SKILLNAME[k]||k)).join(', ')}</b>. Daar valt de meeste winst te halen.</p>`:''})()}`}
 function planPanel(p,s,who){
   const goal=p.weekGoal||60,pct=Math.min(100,Math.round(s.mins/goal*100));const dl=daysLeft(p);
   const focus=s.skills.filter(x=>x.n>=3&&x.p<75).slice(0,3).map(x=>SKILLNAME[x.k]||x.k);
