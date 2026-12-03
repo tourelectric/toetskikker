@@ -1435,10 +1435,10 @@ function renderInst(B){
   B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){S.profiles=S.profiles.filter(p=>p.id!==b.dataset.del);save();renderAdmin()}else{b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer'}});
 }
 function demoClass(){
-  const names=['Noor','Daan','Sem','Lotte','Finn','Julia','Mees','Saar','Liam','Emma','Bram','Zoë','Milan','Isa','Luuk','Fenna','Ravi','Yara'];
+  const names=['Raketje','Bliksem','Panda','Stip','Vosje','Komeet','Mango','Pixel','Draakje','Zonnetje','Tijger','Wolkje','Turbo','Koekje','Uiltje','Sterre','Nootje','Goochel'];
   let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
   return names.map((n,i)=>{const base=45+r()*50;const sk=['procenten','breuken','werkwoorden','verwijswoord','tijd','kommagetallen'].map(k=>({k,p:Math.round(Math.min(100,base+(r()-.5)*40))}));const cnt=i===16?0:Math.round(20+r()*80);
-   return{id:'d'+i,name:n+' '+String.fromCharCode(65+Math.floor(r()*26))+'.',s:{mins:cnt?Math.round(cnt*.45):0,acc:cnt?Math.round(base):null,count:cnt,sub:{rekenen:cnt?Math.round(Math.min(99,base+(r()-.5)*20)):null,taal:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null,lezen:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null},skills:cnt?sk:[],last:cnt?Date.now()-r()*4*864e5:null}}});
+   return{id:'d'+i,name:(r(),n),s:{mins:cnt?Math.round(cnt*.45):0,acc:cnt?Math.round(base):null,count:cnt,sub:{rekenen:cnt?Math.round(Math.min(99,base+(r()-.5)*20)):null,taal:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null,lezen:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null},skills:cnt?sk:[],last:cnt?Date.now()-r()*4*864e5:null}}});
 }
 /* koppelcode op kindapparaat */
 $('#pairOpen').onclick=()=>{sTap();if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
