@@ -6,7 +6,9 @@
   const nf = n => (+n || 0).toLocaleString('nl-NL');
   const eur = n => '€' + (+n || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
-  let days = 30, timer = null;
+  let days = 30, timer = null, lastLive = 0;
+  const selfOff = () => { try { return !!localStorage.getItem('tk_nostat'); } catch (e) { return false; } };
+  const since = v => v ? new Date(v).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 
   const PAGE = { '/': 'Homepage', '/app/': 'App', '/groep-7/': 'Groep 7', '/groep-8/': 'Groep 8', '/doorstroomtoets/': 'Doorstroomtoets', '/leraren/': 'Leraren', '/oefenen/': 'Uitleg' };
   const EV = { kid_new: 'Kind aangemaakt', round_done: 'Sprong afgerond', instap_done: 'Instaptoets gedaan', proef_done: 'Proeftoets gedaan', signup: 'Account aangemaakt', spellen: 'Spellen geopend', verkeer: 'Verkeersexamen geopend', install: 'App geïnstalleerd', mini_start: 'Mini-sprong gestart (site)', mini_done: 'Mini-sprong afgemaakt (site)', 'pay_maand': 'Betalen: maandpas', 'pay_toetspas': 'Betalen: toetspas', 'pay_jaar': 'Betalen: jaarpas', 'pay_cadeau': 'Betalen: cadeaubon', sub_start: 'Abonnement gestart', sub_pause: 'Abonnement gepauzeerd', sub_cancel: 'Abonnement opgezegd', sub_resume: 'Abonnement hervat', gift_redeem: 'Cadeaubon ingewisseld' };
@@ -72,8 +74,8 @@
     const fm = Math.max(1, ...steps.map(x => x[1]));
     main.innerHTML = `
       <div class="kpis">
-        <div class="k live"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
-        <div class="k"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small>${nf(s.today.views)} pagina's</small></div>
+        <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
+        <div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small>${nf(s.today.views)} pagina's</small></div>
         <div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app</small></div>
         <div class="k"><span>Sprongen ${lbl}</span><b>${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden</small></div>
         <div class="k"><span>Actieve kinderen (7 dagen)</span><b>${nf(k.actief7)}</b><small>van ${nf(k.totaal)} gekoppeld</small></div>
@@ -81,7 +83,15 @@
         <div class="k"><span>Maandomzet leden (MRR)</span><b>${eur(g.mrr)}</b><small>${nf(g.actief)} actieve leden</small></div>
         <div class="k"><span>Accounts</span><b>${nf(a.totaal)}</b><small>+${nf(a.nieuw)} in ${lbl}</small></div>
       </div>
-      <div class="upd" id="upd">Bijgewerkt om ${new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}. Nu online ververst elke 30 seconden.</div>
+      <div class="livebar">
+        <span class="lv"><i></i><span id="upd">Live</span></span>
+        <span class="where" id="where"></span>
+        <span class="sp"></span>
+        <span class="chip" id="sinceChip" hidden></span>
+        <button type="button" class="tg" id="selfBtn" aria-pressed="false"></button>
+        <button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button>
+      </div>
+      <p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p>
 
       <h2>Per dag</h2><div class="card">${chart(s.reeks)}</div>
 
@@ -126,7 +136,7 @@
       <h2>Meespringpas</h2><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button id="meeCopy" hidden>Kopieer</button></div>
       <h2>Herroepingen</h2><div class="card" id="herr"><p class="empty">Laden...</p></div>
       <h2>Wat de app leert van de antwoorden</h2><div class="card" id="items"><p class="empty">Laden...</p></div>`;
-    loadReviews(); loadHerr(); loadItems();
+    loadReviews(); loadHerr(); loadItems(); bar(); live();
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
   }
@@ -160,9 +170,39 @@
     el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; await sb.rpc('sprong_admin_withdrawal_set', { p_id: +b.dataset.id, p_done: b.dataset.v === '1' }); loadHerr(); };
   }
 
+  // knoppen onder de tegels: eigen bezoek aan of uit, en opnieuw beginnen met tellen
+  function bar() {
+    const sb1 = $('#selfBtn'), rb = $('#resetBtn'); if (!sb1) return;
+    const paint = () => { const off = selfOff(); sb1.setAttribute('aria-pressed', off); sb1.textContent = off ? 'Dit apparaat telt niet mee' : 'Dit apparaat telt mee'; };
+    paint();
+    sb1.onclick = () => { try { if (selfOff()) { localStorage.removeItem('tk_nostat'); localStorage.setItem('tk_stat_self', '1'); } else { localStorage.setItem('tk_nostat', '1'); localStorage.removeItem('tk_stat_self'); } } catch (e) {} paint(); };
+    let t = null;
+    rb.onclick = async () => {
+      if (!rb.dataset.sure) { rb.dataset.sure = 1; rb.textContent = 'Zeker? Tellen begint opnieuw'; t = setTimeout(() => { delete rb.dataset.sure; rb.textContent = 'Cijfers resetten'; }, 4000); return; }
+      clearTimeout(t); rb.disabled = true; rb.textContent = 'Bezig...';
+      const { data, error } = await sb.rpc('sprong_admin_reset_stats');
+      if (error || !data || data.error) { rb.disabled = false; delete rb.dataset.sure; rb.textContent = 'Resetten lukte niet'; return; }
+      load();
+    };
+  }
+
+  const setNum = (el, v) => { if (!el) return; const t = nf(v); if (el.textContent === t) return; el.textContent = t; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+
   async function live() {
-    const { data } = await sb.rpc('sprong_admin_stats', { p_days: 1 });
-    if (data && !data.error) { const k = document.querySelector('.k.live'); if (k) { k.querySelector('b').textContent = nf(data.online); k.querySelector('small').textContent = nf(data.online_app) + ' in de app'; } }
+    const { data } = await sb.rpc('sprong_admin_online');
+    if (!data || data.error) return;
+    lastLive = Date.now();
+    const k = $('#kLive'), d = $('#kToday');
+    if (k) { setNum(k.querySelector('b'), data.online); k.querySelector('small').textContent = nf(data.online_app) + ' in de app'; }
+    if (d) { setNum(d.querySelector('b'), data.today.bezoekers); d.querySelector('small').textContent = nf(data.today.views) + " pagina's"; }
+    const wh = $('#where'); if (wh) wh.innerHTML = (data.waar || []).map(r => `<span class="chip on">${E(PAGE[r.name] || r.name)}${r.n > 1 ? ' · ' + nf(r.n) : ''}</span>`).join('');
+    const sc = $('#sinceChip'); if (sc) { sc.hidden = !data.since; sc.textContent = data.since ? 'Telt vanaf ' + since(data.since) : ''; }
+    tick();
+  }
+  function tick() {
+    const u = $('#upd'); if (!u || !lastLive) return;
+    const s = Math.round((Date.now() - lastLive) / 1000);
+    u.textContent = s < 2 ? 'Live, zojuist bijgewerkt' : `Live, ${s} seconden geleden bijgewerkt`;
   }
 
   async function start() {
@@ -172,8 +212,12 @@
     $('#out').hidden = false;
     if (!isA) return claim();
     $('#seg').hidden = false;
+    // eigen bezoek van de beheerder telt standaard niet mee, tenzij je dat hier zelf aanzet
+    try { if (!localStorage.getItem('tk_stat_self')) localStorage.setItem('tk_nostat', '1'); } catch (e) {}
     await load();
-    clearInterval(timer); timer = setInterval(() => { if (!document.hidden) live(); }, 30000);
+    let n = 0;
+    clearInterval(timer); timer = setInterval(() => { if (document.hidden) return; tick(); if (++n % 10 === 0) live(); }, 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) live(); });
   }
   $('#seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); load(); };
   $('#out').onclick = async () => { await sb.auth.signOut(); clearInterval(timer); login(); };

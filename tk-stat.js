@@ -1,9 +1,15 @@
-/* Toetskikker meten zonder cookies en zonder iets op te slaan in de browser.
-   Stuurt alleen: pagina, waar je vandaan kwam (domein), soort apparaat en klikken op knoppen. */
+/* Toetskikker meten zonder cookies.
+   Stuurt alleen: pagina, waar je vandaan kwam (domein), soort apparaat en klikken op knoppen.
+   Telt pas mee als er echt iemand kijkt: na een tik, scroll of toets, of na 15 seconden zichtbaar.
+   Bots en voorvertoningen vallen daardoor af. Alleen op het apparaat van de beheerder staat een
+   vlaggetje (tk_nostat) zodat eigen bezoek niet meetelt. */
 (function () {
-  const URL = 'https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/sprong_track';
+  const API = 'https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/';
   const KEY = 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM';
-  if (navigator.doNotTrack === '1' || /localhost|127\.0\.0\.1/.test(location.hostname) && !window.TK_STAT_TEST) return;
+  const noop = { event() {}, view() {} };
+  if (navigator.doNotTrack === '1' || navigator.webdriver || /localhost|127\.0\.0\.1/.test(location.hostname) && !window.TK_STAT_TEST) { window.TKStat = noop; return; }
+  try { if (localStorage.getItem('tk_nostat')) { window.TKStat = noop; return; } } catch (e) {}
+
   const app = location.pathname.startsWith('/app');
   const w = Math.min(screen.width, innerWidth);
   const dev = w < 760 ? 'mobiel' : w < 1100 ? 'tablet' : 'desktop';
@@ -11,18 +17,46 @@
   try { const r = new URL(document.referrer); if (r.hostname !== location.hostname) ref = r.hostname.replace(/^www\./, ''); } catch (e) {}
   const qs = new URLSearchParams(location.search);
   const src = qs.get('utm_source') || qs.get('bron') || '';
-  const send = (kind, name) => {
+  const path = () => location.pathname.replace(/index\.html$/, '') || '/';
+
+  const post = (fn, body) => {
     try {
-      fetch(URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
-        body: JSON.stringify({ p_kind: kind, p_name: String(name).slice(0, 120), p_ref: ref, p_src: src, p_dev: dev, p_app: app }) }).catch(() => {});
+      fetch(API + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) }).catch(() => {});
     } catch (e) {}
   };
-  const path = () => location.pathname.replace(/index\.html$/, '') || '/';
+
+  // tot er een mens is: bewaren, niet versturen
+  let human = false, queue = [], beat = null, seen = 0, last = 0;
+  const send = (kind, name) => {
+    const row = { p_kind: kind, p_name: String(name).slice(0, 120), p_ref: ref, p_src: src, p_dev: dev, p_app: app };
+    if (human) post('sprong_track', row); else if (queue.length < 20) queue.push(row);
+  };
+  const ping = () => { if (human && !document.hidden) post('sprong_ping', { p_app: app, p_name: path() }); };
+  const SIG = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'wheel'];
+  const go = () => {
+    if (human) return;
+    human = true;
+    SIG.forEach(t => removeEventListener(t, go, true));
+    clearInterval(wait);
+    queue.forEach(row => post('sprong_track', row)); queue = [];
+    beat = setInterval(ping, 20000);
+  };
+  SIG.forEach(t => addEventListener(t, go, { capture: true, passive: true }));
+  // vangnet voor wie alleen leest: 15 seconden echt zichtbaar
+  const wait = setInterval(() => {
+    const now = Date.now();
+    if (!document.hidden && last) seen += Math.min(now - last, 1500);
+    last = now;
+    if (seen >= 15000) go();
+  }, 1000);
+  document.addEventListener('visibilitychange', () => { last = 0; ping(); });
+
   send('view', path());
   // klikken op knoppen en links die ertoe doen
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-track], a.cta, .cta, a[href*="/app/"], a[href^="app/"], [data-install]');
     if (!a) return;
+    go();
     const label = a.dataset.track || (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) || a.getAttribute('href') || 'knop';
     send('click', path() + ' | ' + label);
   }, { capture: true, passive: true });
