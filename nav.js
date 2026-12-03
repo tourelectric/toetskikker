@@ -68,3 +68,38 @@ if (mb && mm) {
 document.querySelectorAll('[data-season]').forEach(function(e){var r=e.dataset.season.split('-').map(Number),m=new Date().getMonth()+1;if(m>=r[0]&&m<=r[1])e.hidden=false;});
 
 document.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
+
+/* naar-boven-knop: de kikker kijkt over de rand en springt mee omhoog */
+(function () {
+  if (document.getElementById('toTop')) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = document.createElement('style');
+  css.textContent = '#toTop{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--ttl,0px));z-index:39;width:58px;height:58px;padding:0;border-radius:50%;border:3px solid #FFC531;background:#0B4A57;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);cursor:pointer;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(24px) scale(.7);transition:opacity .25s,transform .4s cubic-bezier(.2,.9,.3,1.4),visibility 0s .4s,bottom .3s;-webkit-tap-highlight-color:transparent}' +
+    '#toTop.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .4s cubic-bezier(.2,.9,.3,1.4),bottom .3s}' +
+    '#toTop svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}' +
+    '#toTop .tf{transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}#toTop .ta{transition:transform .25s}' +
+    '#toTop:hover .tf,#toTop:focus-visible .tf{transform:translateY(-5px)}#toTop:hover .ta,#toTop:focus-visible .ta{transform:translateY(-2px)}' +
+    '#toTop:focus-visible{outline:3px solid #fff;outline-offset:3px}#toTop:active{transform:scale(.94)}' +
+    '#toTop.go .tf{transform:translateY(-62px);transition:transform .45s cubic-bezier(.5,-.4,.7,1)}#toTop.go .ta{transform:translateY(-30px);transition:transform .3s}' +
+    '@media print{#toTop{display:none}}@media(prefers-reduced-motion:reduce){#toTop,#toTop *{transition:none!important}}';
+  document.head.appendChild(css);
+  const b = document.createElement('button');
+  b.id = 'toTop'; b.type = 'button'; b.setAttribute('aria-label', 'Naar boven'); b.title = 'Naar boven';
+  b.innerHTML = '<svg viewBox="0 0 58 58" aria-hidden="true"><path class="ta" d="M22 19l7-7 7 7" fill="none" stroke="#FFC531" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="tf"><g transform="translate(6.5 21) scale(.45)"><path d="M50 34c-22 0-38 12-38 30 0 16 15 26 38 26s38-10 38-26c0-18-16-30-38-30z" fill="#2FC468"/><circle cx="31" cy="34" r="16" fill="#2FC468"/><circle cx="69" cy="34" r="16" fill="#2FC468"/><circle cx="31" cy="34" r="12" fill="#fff"/><circle cx="69" cy="34" r="12" fill="#fff"/><ellipse cx="32" cy="32" rx="6" ry="6.6" fill="#0E2A33"/><ellipse cx="70" cy="32" rx="6" ry="6.6" fill="#0E2A33"/><circle cx="34.4" cy="29.2" r="2.2" fill="#fff"/><circle cx="72.4" cy="29.2" r="2.2" fill="#fff"/><ellipse cx="23" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><ellipse cx="77" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><path d="M35 62q15 13 30 0" stroke="#0E2A33" stroke-width="3.6" fill="none" stroke-linecap="round"/></g></g></svg>';
+  document.body.appendChild(b);
+  const st = document.getElementById('stick');
+  let tick = false;
+  const upd = () => {
+    tick = false;
+    b.classList.toggle('on', scrollY > Math.max(600, innerHeight * .9));
+    b.style.setProperty('--ttl', st && st.classList.contains('on') && getComputedStyle(st).display !== 'none' ? (st.offsetHeight + 10) + 'px' : '0px');
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+  if (st) new MutationObserver(upd).observe(st, { attributes: true, attributeFilter: ['class'] });
+  b.addEventListener('click', () => {
+    b.classList.add('go');
+    scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    setTimeout(() => b.classList.remove('go'), 900);
+  });
+  upd();
+})();
