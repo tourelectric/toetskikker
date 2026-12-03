@@ -917,6 +917,7 @@ $('#opts').addEventListener('click',e=>{
 });
 function hintFor(it){const u=UITLEG[it.skill];if(u)return u.stappen[0];return (it.u||'').split('. ')[0]+'.'}
 function answer(ok,given,btn){
+  if(!window._f3l){window._f3l=1;try{const s=document.createElement('script');s.type='module';s.src='../frog3d.js';document.head.append(s)}catch(e){}}
   const it=Q.items[Q.i];const p=P();
   const ms=Date.now()-Q.qt;
   if(Q.tries===0){
@@ -948,7 +949,7 @@ function answer(ok,given,btn){
   const firstOk=Q.res[Q.i];
   if(ok){sGood();buzz(15)}else{sBad();buzz([30,40,30])}
   $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
-  $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):'Bijna! Zo zit het:';
+  $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Zo zit het:');
   $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
   if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan.';
   $('#fb').className='fb on '+(ok?'good':'bad');
@@ -1457,7 +1458,7 @@ if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=tru
 /* print */
 $('#printGo').onclick=()=>window.print();$('#printClose').onclick=()=>document.body.classList.remove('show-print');
 /* start */
-show('welkom');syncAll();{const bt=document.getElementById('boot');if(bt){const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const wait=Math.max(0,(app?1100:350)-performance.now());setTimeout(()=>{bt.classList.add('weg');setTimeout(()=>bt.remove(),400)},wait)}}if(location.hash==='#probeer'){history.replaceState(null,'',location.pathname);if(!S.profiles.length){const gp={id:'k'+Date.now().toString(36),name:'Kikker',c:pick(COLORS),groep:8,created:Date.now(),log:[],rounds:[],guest:1};S.profiles.push(gp);save();cur=gp.id;window.TKStat&&TKStat.event('gast_start');setTimeout(()=>start('mix'),700)}}if(location.hash==='#account'||location.hash==='#ouder'){if(location.hash==='#account')aTab='account';history.replaceState(null,'',location.pathname);setTimeout(openGate,50)}if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast(ME.sub&&ME.sub.status==='active'?'Welkom als lid.':'Je toetspas is actief.');syncAll()}}},3000)}}).catch(()=>{})}
+{const h0=location.hash;if(!h0&&S.profiles.length===1){cur=S.profiles[0].id;show('home')}else if(!h0&&!S.profiles.length){draft={c:pick(COLORS),groep:8};$('#nName').value='';$('#nSave').disabled=true;renderNew();show('nieuw')}else show('welkom')}syncAll();{const bt=document.getElementById('boot');if(bt){const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const wait=Math.max(0,(app?450:250)-performance.now());setTimeout(()=>{bt.classList.add('weg');setTimeout(()=>bt.remove(),400)},wait)}}if(location.hash==='#probeer'){history.replaceState(null,'',location.pathname);if(!S.profiles.length){const gp={id:'k'+Date.now().toString(36),name:'Kikker',c:pick(COLORS),groep:8,created:Date.now(),log:[],rounds:[],guest:1};S.profiles.push(gp);save();cur=gp.id;window.TKStat&&TKStat.event('gast_start');setTimeout(()=>start('mix'),700)}}if(location.hash==='#account'||location.hash==='#ouder'){if(location.hash==='#account')aTab='account';history.replaceState(null,'',location.pathname);setTimeout(openGate,50)}if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast(ME.sub&&ME.sub.status==='active'?'Welkom als lid.':'Je toetspas is actief.');syncAll()}}},3000)}}).catch(()=>{})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(!b)return;const t=b.parentElement.querySelector('table');if(!t)return;const rows=[...t.querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.textContent.trim().replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=b.dataset.csv+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();toast('Bestand gedownload.')});
 window.TKG={P,save,frog,SFX,toast,openMini,tafelWeak,say:s=>speakSegs([s])};

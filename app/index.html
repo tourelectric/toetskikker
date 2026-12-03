@@ -6,6 +6,7 @@
 <title>Toetskikker | Oefenen voor de doorstroomtoets</title>
 <meta name="description" content="Toetskikker: reclamevrij oefenen voor de doorstroomtoets in groep 7 en 8. Rekenen, taal en begrijpend lezen, met overzicht voor ouders en leraren.">
 <meta name="theme-color" content="#0B4A57">
+<meta name="color-scheme" content="only light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://kkigybjlqkebbcwziqae.supabase.co; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://toetskikker.nl/app/">
@@ -26,11 +27,10 @@
    PICTURE: de Toetskikker op een kronkelpad van lelieblaadjes richting toetsdag
    COLOUR and TYPE: vijverblauw-groen veld, leliegroen, zonnegeel accent, koraal voor fout; Baloo 2 + Nunito
    LAYOUT: één kolom, grote duimknoppen, ouderdeel met tabbladen en grafieken */
-:root{color-scheme:light dark;
+:root{color-scheme:only light;
 --bg:light-dark(#F8F6F0,#0B2229);--card:light-dark(#FFFFFF,#12313A);--ink:light-dark(#0E2A33,#EAF6F3);--soft:light-dark(#5B7178,#9DB9BD);
 --pond:light-dark(#0B4A57,#08343E);--pond2:light-dark(#138A99,#0E6070);--lily:light-dark(#17964A,#2FC468);--lilyd:light-dark(#0F7438,#1E9C55);
 --sun:#FFC531;--coral:#FF5A36;--line:light-dark(#E7E1D3,#1E4650);--tint:light-dark(#F3EEE2,#173A44)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -381,11 +381,11 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 <script src="stack.js"></script>
 <link rel="stylesheet" href="../kikker.css">
 <style>
-#boot{animation:bootout 0s 7s forwards;position:fixed;inset:0;z-index:10000;background:#F8F6F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .35s ease,transform .35s ease}
+#boot{animation:bootout 0s 7s forwards;position:fixed;inset:0;z-index:10000;background:#0B4A57;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .35s ease,transform .35s ease}
 #boot.weg{opacity:0;transform:scale(1.04);pointer-events:none}
 #boot .bf{animation:bhop 1.1s cubic-bezier(.3,0,.3,1) infinite;transform-origin:50% 100%}
-#boot .bs{width:60px;height:12px;border-radius:50%;background:#17964A;opacity:.22;margin-top:-14px;animation:bsh 1.1s cubic-bezier(.3,0,.3,1) infinite}
-.bw{display:inline-flex;align-items:center;letter-spacing:-.4px;line-height:1}.bw>span{color:#17964A}.bw .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible;flex:none}#boot .bw{font:800 40px/1 "Baloo 2",Nunito,system-ui,sans-serif;color:#0E2A33;margin-top:8px;letter-spacing:-.5px;display:inline-flex;align-items:center}#boot .bw span{color:#17964A}#boot .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible}
+#boot .bs{width:60px;height:12px;border-radius:50%;background:#062F38;opacity:.55;margin-top:-14px;animation:bsh 1.1s cubic-bezier(.3,0,.3,1) infinite}
+.bw{display:inline-flex;align-items:center;letter-spacing:-.4px;line-height:1}.bw>span{color:#17964A}.bw .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible;flex:none}#boot .bw{font:800 40px/1 "Baloo 2",Nunito,system-ui,sans-serif;color:#fff;margin-top:8px;letter-spacing:-.5px;display:inline-flex;align-items:center}#boot .bw span{color:#2FC468}#boot .bweye{width:.92em;height:.92em;margin:0 .02em;overflow:visible}
 #boot .bl{display:flex;gap:8px;margin-top:6px}#boot .bl i{width:10px;height:10px;border-radius:50%;background:#17964A;opacity:.25;animation:bdot 1.1s ease-in-out infinite}
 #boot .bl i:nth-child(2){animation-delay:.18s}#boot .bl i:nth-child(3){animation-delay:.36s}
 @keyframes bootout{to{opacity:0;visibility:hidden}}
@@ -451,11 +451,12 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .pcard.rq{margin-bottom:12px}
 .tile.verhaal .ti{background:#F1ECFF}
 
-.startlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px;margin:26px auto 22px}
-.slink{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s}.slink:hover{transform:translateY(-2px);border-color:var(--lily)}
-.slink .sli{flex:none;width:42px;height:42px;border-radius:50%;background:#E9F8EE;color:#17964A;display:grid;place-items:center}.slink b{display:block;font:800 17px/1.2 "Baloo 2",Nunito,sans-serif}.slink small{display:block;color:var(--soft);font-weight:700;font-size:13px;line-height:1.3}
-@media(max-width:560px){.startlinks{grid-template-columns:1fr}}
-#v-welkom .startlinks+p.small{margin:0 0 40px!important;padding-bottom:30px}
+.startlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;max-width:620px;margin:26px auto 10px}
+.slink{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;padding:8px 6px;cursor:pointer;color:var(--soft);border-radius:12px;transition:color .15s}.slink:hover,.slink:focus-visible{color:var(--lilyd)}
+.slink .sli{flex:none;display:grid;place-items:center;color:var(--lily)}.slink .sli svg{width:18px;height:18px}.slink b{font:700 15px/1.2 Nunito,system-ui,sans-serif;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:4px}.slink:hover b{text-decoration-color:currentColor}.slink small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wfoot{text-align:center;margin:0 0 40px;padding-bottom:30px}.wfoot a{color:inherit;display:inline-block;padding:8px 4px}
+.nalt{display:block;margin:16px auto 0;background:none;border:0;min-height:44px;padding:8px;color:var(--soft);font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
 #v-home .hlay{padding-bottom:44px!important}#v-home>.wrap:last-child{padding-bottom:50px}
 /* uitleg-bolletjes */
 .hlp{position:relative}.hlp::after{content:'';position:absolute;inset:-9px}.hlp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:#E3F4EA;color:#17964A;font:800 13px/1 Nunito,sans-serif;cursor:pointer;margin-left:6px;vertical-align:2px;flex:none}.hlp:hover{background:#17964A;color:#fff}
@@ -516,7 +517,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 </style>
 </head>
 <body>
-<div id="boot" aria-label="Toetskikker laadt" role="status"><div class="bf"><svg class="fk" width="132" height="132" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/><g class="fk-all"><path d="M22 88c-6-2-8-8-3-11 4-2 9 1 10 5zM78 88c6-2 8-8 3-11-4-2-9 1-10 5z" fill="#116c35"/><path d="M50 34c-22 0-38 12-38 30 0 16 15 26 38 26s38-10 38-26c0-18-16-30-38-30z" fill="#17964A"/><path d="M24 74c7 8 18 11 26 11s19-3 26-11c-6 3-15 5-26 5s-20-2-26-5z" fill="#116c35" opacity=".5"/><ellipse cx="27" cy="50" rx="7" ry="3.2" fill="#fff" opacity=".45" transform="rotate(-30 27 50)"/><circle cx="31" cy="34" r="16" fill="#17964A"/><circle cx="69" cy="34" r="16" fill="#17964A"/><circle cx="31" cy="34" r="12" fill="#fff"/><circle cx="69" cy="34" r="12" fill="#fff"/><g class="fk-pup"><ellipse cx="32.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><ellipse cx="70.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><circle cx="34.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="72.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="30.6" cy="38.4" r="1" fill="#fff"/><circle cx="68.6" cy="38.4" r="1" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="34" rx="12.6" ry="12.6" fill="#17964A" transform="scale(1 0)"/><ellipse cx="69" cy="34" rx="12.6" ry="12.6" fill="#17964A" transform="scale(1 0)"/></g><circle cx="46" cy="54" r="1.3" fill="#116c35"/><circle cx="54" cy="54" r="1.3" fill="#116c35"/><ellipse cx="23" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><ellipse cx="77" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><path class="fk-mouth" d="M35 62q15 13 30 0" stroke="#0E2A33" stroke-width="3.6" fill="none" stroke-linecap="round"/></g></svg></div><div class="bs"></div><span class="bw" aria-label="toetskikker">t<svg class="fk bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<span>kikker</span></span><div class="bl"><i></i><i></i><i></i></div></div>
+<div id="boot" aria-label="Toetskikker laadt" role="status"><div class="bf"><svg class="fk" width="132" height="132" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/><g class="fk-all"><path d="M22 88c-6-2-8-8-3-11 4-2 9 1 10 5zM78 88c6-2 8-8 3-11-4-2-9 1-10 5z" fill="#1E9C55"/><path d="M50 34c-22 0-38 12-38 30 0 16 15 26 38 26s38-10 38-26c0-18-16-30-38-30z" fill="#2FC468"/><path d="M24 74c7 8 18 11 26 11s19-3 26-11c-6 3-15 5-26 5s-20-2-26-5z" fill="#1E9C55" opacity=".5"/><ellipse cx="27" cy="50" rx="7" ry="3.2" fill="#fff" opacity=".45" transform="rotate(-30 27 50)"/><circle cx="31" cy="34" r="16" fill="#2FC468"/><circle cx="69" cy="34" r="16" fill="#2FC468"/><circle cx="31" cy="34" r="12" fill="#fff"/><circle cx="69" cy="34" r="12" fill="#fff"/><g class="fk-pup"><ellipse cx="32.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><ellipse cx="70.5" cy="35.5" rx="6" ry="6.6" fill="#0E2A33"/><circle cx="34.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="72.8" cy="32.6" r="2.2" fill="#fff"/><circle cx="30.6" cy="38.4" r="1" fill="#fff"/><circle cx="68.6" cy="38.4" r="1" fill="#fff"/></g><g class="fk-lid"><ellipse cx="31" cy="34" rx="12.6" ry="12.6" fill="#2FC468" transform="scale(1 0)"/><ellipse cx="69" cy="34" rx="12.6" ry="12.6" fill="#2FC468" transform="scale(1 0)"/></g><circle cx="46" cy="54" r="1.3" fill="#1E9C55"/><circle cx="54" cy="54" r="1.3" fill="#1E9C55"/><ellipse cx="23" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><ellipse cx="77" cy="62" rx="5.5" ry="3.2" fill="#FF6F91" opacity=".6"/><path class="fk-mouth" d="M35 62q15 13 30 0" stroke="#0E2A33" stroke-width="3.6" fill="none" stroke-linecap="round"/></g></svg></div><div class="bs"></div><span class="bw" aria-label="toetskikker">t<svg class="fk bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<span>kikker</span></span></div>
 
 <!-- WELKOM -->
 <section class="view" id="v-welkom">
@@ -531,7 +532,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
     <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Code gekregen?</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Voor ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div>
-    <p class="small" style="text-align:center;margin:-24px 0 32px">Toetskikker is een handelsnaam van BouwMijnShop.nl · Stephanusstraat 21, 6363 BM Wijnandsrade · KvK 95665293 · btw NL005168650B28 · hallo@toetskikker.nl<br><a href="../privacy.html" style="color:inherit">Privacy</a> · <a href="../voorwaarden/" style="color:inherit">Voorwaarden</a> · <a href="../veiligheid/" style="color:inherit">Veiligheid</a></p>
+    <p class="small wfoot"><a href="../veiligheid/">Over Toetskikker</a> · <a href="../privacy.html">Privacy</a> · <a href="../voorwaarden/">Voorwaarden</a></p>
   </div>
 </section>
 
@@ -551,6 +552,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
     <label class="l">In welke groep zit je?</label>
     <div class="seg" id="groepSeg"><button aria-pressed="false" data-g="7">Groep 7</button><button aria-pressed="true" data-g="8">Groep 8</button></div>
     <button class="big" id="nSave" disabled>Klaar, springen!</button>
+    <button class="nalt" data-go="welkom">Heb je een code, of ben je ouder of leraar?</button>
   </div></div>
 </section>
 
@@ -657,7 +659,6 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 <script src="app.js"></script>
 <script src="games.js"></script>
 <script src="verkeer.js"></script>
-<script type="module" src="../frog3d.js"></script>
 <script src="../install.js"></script>
 <script src="../tk-stat.js"></script>
 </body>
