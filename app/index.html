@@ -73,7 +73,7 @@ input.t{width:100%;font:700 22px "Baloo 2";padding:14px 16px;border-radius:16px;
 .sw{width:64px;height:64px;border-radius:20px;border:3px solid transparent;display:grid;place-items:center;background:var(--tint);transition:transform .15s}
 .sw[aria-pressed=true]{border-color:var(--ink);transform:scale(1.06)}
 .seg{display:flex;background:var(--tint);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;min-height:48px;border-radius:12px;font:800 18px "Baloo 2";color:var(--soft);transition:background .2s,color .2s}
+.seg button{flex:1;min-height:48px;border-radius:12px;font:800 18px "Baloo 2";color:#4A6067;transition:background .2s,color .2s}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
 .big{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;min-height:64px;border-radius:20px;background:var(--lily);color:#fff;font:800 24px "Baloo 2";box-shadow:0 6px 0 var(--lilyd);transition:transform .1s,box-shadow .1s;margin-top:26px}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--lilyd)}
@@ -457,7 +457,9 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .wfoot{text-align:center;margin:0 0 40px;padding-bottom:30px}.wfoot a{color:inherit;display:inline-block;padding:8px 4px}
 .nalt{display:block;margin:16px auto 0;background:none;border:0;min-height:44px;padding:8px;color:var(--soft);font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
-#v-home .hlay{padding-bottom:44px!important}#v-home>.wrap:last-child{padding-bottom:50px}
+#v-home .hlay{padding-bottom:44px!important}@media(max-width:860px){#v-home:not(.nieuw) .hlay{padding-bottom:6px!important;gap:0}}.hside:empty{display:none}
+#dailyBtn.aslink{background:none!important;box-shadow:none!important;border:0;color:#fff;font:700 16px/1.2 Nunito,system-ui,sans-serif;padding:10px;min-height:44px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:5px;transform:none}#dailyBtn.aslink:disabled{opacity:.5}
+.instap #instapBtn{width:100%;font-size:22px;padding-block:18px}#v-home>.wrap:last-child{padding-bottom:50px}
 /* uitleg-bolletjes */
 .hlp{position:relative}.hlp::after{content:'';position:absolute;inset:-9px}.hlp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:#E3F4EA;color:#17964A;font:800 13px/1 Nunito,sans-serif;cursor:pointer;margin-left:6px;vertical-align:2px;flex:none}.hlp:hover{background:#17964A;color:#fff}
 .pond .hlp.lt{background:rgba(255,255,255,.18);color:#fff}
