@@ -498,6 +498,7 @@ const R={
   $('#v-home').classList.toggle('nieuw',first);{const gc=$('#guestCard');if(gc){gc.style.display=p.guest&&!first?'flex':'none';if(p.guest&&!first){document.querySelectorAll('#gGroep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==p.groep));}}}$('#nieuwNote').hidden=!first;
   $('#dailyBtn').textContent=first?'Spring! Je eerste sprong':'Spring! Sprong van vandaag';
   $('#instapCard').style.display=(!first&&!p.guest&&!p.instapDone&&(p.rounds||[]).length<4)?'flex':'none';
+  {const iv=$('#instapCard').style.display!=='none',db=$('#dailyBtn');db.classList.toggle('aslink',iv);if(iv)db.textContent='Liever meteen springen'}
   $('#dailyBtn').disabled=done;document.querySelectorAll('.subj').forEach(b=>b.disabled=done);
   const due=srsDue(p).length,nw=(p.log||[]).slice(-300).filter(x=>!x.ok).length;
   const fb=$('#foutBtn');fb.style.display=(due||nw>=3)?'flex':'none';fb.disabled=done;fb.innerHTML=`Oefen je lastige vragen${due?` <span class="pill y num">${due}</span>`:''}`;
@@ -521,7 +522,7 @@ const R={
   {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
   {const pcH=progCard(p);{const sm=$('#progSum');if(sm){const st=streakOf(p),nb=(p.badges||[]).length;sm.textContent=(st>0?st+(st===1?' dag':' dagen')+' op rij':'Jouw voortgang')+(nb?' · '+nb+(nb===1?' badge':' badges'):'')}}$('#progSide').innerHTML=pcH;['#progSide','#progSlot'].forEach(id=>{const ps=$(id);ps.innerHTML=pcH;ps.onclick=e=>{const tg=e.target.closest('.tgo');if(tg){sTap();if(roundsToday(p)>=limitFor(p)){toast('Je sprongen voor vandaag zijn op. Morgen verder.');return}start(tg.dataset.task);return}const b=e.target.closest('.bdg');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();toast(b.classList.contains('off')?d[2]:d[1]+': gehaald!')}});window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
-  $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel <button class="hlp lt" data-help="weekdoel" aria-label="Uitleg">?</button></span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk} / ${goal} min</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
+  $('#homeNote').innerHTML=esc(txt)+`<span class="wk"><span>Weekdoel <button class="hlp lt" data-help="weekdoel" aria-label="Uitleg">?</button></span><span class="meter"><i style="width:${Math.min(100,wk/goal*100)}%"></i></span><b class="num">${wk>=goal?'Gehaald!':(n=>`nog ${n} ${n===1?'sprong':'sprongen'}`)(Math.ceil((goal-wk)/10))}</b></span>`+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
 };
@@ -974,6 +975,7 @@ function finish(){
   p.rounds.push({t:Date.now(),sub:Q.sub,n,tot,stars:st,secs:Math.round((Date.now()-Q.t0)/1000)});
   $('#resExtra').innerHTML='';
   if(Q.sub==='instap'){p.instapDone=true;const lv=levelOf(p);$('#resExtra').innerHTML=`<div class="panel resbox"><b>We weten nu waar je staat.</b><p>${lv===1?'We beginnen rustig en bouwen het stap voor stap op.':lv===2?'Je zit op een mooi niveau. We gaan je uitdagen.':'Sterk! Je krijgt meteen de pittige vragen.'}</p></div>`+(ME?'':`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouder-account krijgen zij elke zondag een overzicht van wat je oefent, met een tip om thuis te helpen.</p><button class="btn2 dark" id="toOuder">Voor je ouder: account maken</button></div>`);setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{window.__gateTab='account';openGate()}},0)}
+  else if(!ME&&!Q.exam&&p.rounds.length===1){$('#resExtra').innerHTML=`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouder-account krijgen zij elke zondag een overzicht van wat je oefent, met een tip om thuis te helpen.</p><button class="btn2 dark" id="toOuder">Voor je ouder: account maken</button></div>`;setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{window.__gateTab='account';openGate()}},0)}
   if(Q.exam){
     const by={};Q.items.forEach((it,i)=>{const s=it.sub;(by[s]=by[s]||{n:0,ok:0});by[s].n++;if(Q.res[i])by[s].ok++});
     const sc={};for(const s in by)sc[s]=Math.round(by[s].ok/by[s].n*100);
@@ -1302,7 +1304,7 @@ async function renderOuder(B,my){
        <label class="srow"><span>Reeks pauzeren<br><span class="small">Bij vakantie of ziekte blijft de reeks staan${p.pauseUntil&&new Date(p.pauseUntil)>=new Date(new Date().toDateString())?`, nu tot ${new Date(p.pauseUntil).toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}`:''}</span></span><select id="kPause"><option value="0">Niet</option><option value="7">1 week</option><option value="14">2 weken</option><option value="21">3 weken</option></select></label>
        <div class="srow" style="flex-wrap:wrap"><span>Oefendagen</span><span class="days" id="kDays">${['ma','di','wo','do','vr','za','zo'].map((d,i)=>`<button type="button" aria-pressed="${(p.planDays||[1,2,3,4,5]).includes(i+1)}" data-d="${i+1}">${d}</button>`).join('')}</span></div>
        <label class="srow">Seintje op oefendagen <input type="checkbox" id="kRemind" ${p.remind?'checked':''}></label>
-       <div class="small" style="margin:-4px 0 8px">Heeft je kind om half vijf op een oefendag nog niet geoefend? Dan komt er één melding op het apparaat van je kind. Je kind moet meldingen daar één keer toestaan.</div>
+       <div class="small" style="margin:-4px 0 8px">Heeft je kind op een oefendag nog niet geoefend? Dan komt er één melding, rond de tijd dat je kind meestal oefent. Na drie gemiste meldingen stopt het vanzelf tot je kind weer oefent. Je kind moet meldingen daar één keer toestaan.</div>
        <label class="srow" style="flex-wrap:wrap">Welke toets maakt de school? <select id="kToets"><option value="">Weet ik nog niet</option>${Object.entries(TOETSEN).map(([k,v])=>`<option value="${k}" ${p.toets===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
        <label class="srow" style="flex-wrap:wrap">Datum van de toets <input class="fld" type="date" id="kDatum" min="2026-12-01" max="2032-12-31" value="${esc(p.toetsDatum||'')}" style="max-width:180px"></label>
        <div class="small" style="margin:-4px 0 8px">De proeftoets en het aftellen passen zich hierop aan. De datum hoor je van school.</div>
