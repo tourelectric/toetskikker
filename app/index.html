@@ -416,6 +416,20 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .rshop .rsb{display:block;height:8px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}.rshop .rsb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC531,#FF8A4C)}
 .rshop .rsn{display:flex;align-items:center;gap:4px;font:800 22px "Baloo 2",Nunito,sans-serif}
 @media(prefers-reduced-motion:reduce){.dkist,.tile .newdot{animation:none}}
+.ktabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.ktabs::-webkit-scrollbar{display:none}.ktabs button{flex:none;white-space:nowrap}
+.kbub{position:relative;background:#fff;border-radius:14px;padding:7px 12px;font-weight:800;font-size:14px;margin:4px 0 6px;box-shadow:0 2px 0 rgba(0,0,0,.06);animation:kbin .5s ease-out}.kbub::before{content:"";position:absolute;left:-6px;top:12px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+@keyframes kbin{from{opacity:0;transform:translateY(4px) scale(.96)}}
+.kdl{display:block;width:max-content;margin:4px 0 0!important;font:800 12px Nunito,sans-serif;background:#FF5A36;color:#fff;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:2px}
+.kitem.deal{border-color:#FF8A4C;background:#FFF3E8}.kitem .kdeal,.kitem .krare{position:absolute;top:-8px;right:-4px;font:800 11px Nunito,sans-serif;font-style:normal;background:#FF5A36;color:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 #C9401F}
+.kitem.rare{background:linear-gradient(160deg,#FFF8DC,#FFE9A8);border-color:#FFC531}.kitem .krare{background:#B8860B;box-shadow:0 2px 0 #7A5A00}.kitem.rare.st-mine .krare{display:none}
+.kitem.rare::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);background-size:250% 100%;animation:kshine 3.2s ease-in-out infinite}
+@keyframes kshine{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+.kitem s{opacity:.55;margin-right:2px}
+.kprev{position:relative}.kprev .fk.pop{animation:kpopf .6s cubic-bezier(.3,1.6,.5,1)}@keyframes kpopf{0%{transform:scale(1)}35%{transform:scale(1.25) rotate(-4deg)}100%{transform:scale(1)}}
+.kmin{position:absolute;right:16px;top:8px;font:800 22px "Baloo 2",Nunito,sans-serif;color:#E0A300;animation:kmin 1s ease-out forwards;pointer-events:none}@keyframes kmin{to{transform:translateY(-26px);opacity:0}}
+.kspark{position:absolute;left:52px;top:50%;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:ksp .8s ease-out forwards}@keyframes ksp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.kitem.rare::after,.kbub,.kprev .fk.pop{animation:none}}
+.kidsel .kidmng{border:2px dashed var(--line)!important;background:transparent;color:var(--soft);padding:6px 14px!important;font:800 14px Nunito,sans-serif}.kidsel .kidmng:hover{color:var(--ink);border-color:#C9C2B2!important}
 </style>
 <script src="stack.js"></script>
 <link rel="stylesheet" href="../kikker.css">
@@ -585,7 +599,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .psumc{margin-top:14px}.mfree{margin:6px 0 10px;font-weight:700}
 .wait{opacity:.55}
 a.btn2{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
-[hidden]{display:none!important}#aTabs{min-width:0;flex:1}#aTabs button{padding:8px 12px}@media(max-width:600px){#aTabs{gap:0;padding:3px}.atop .sp{display:none}#aTabs button{padding:8px 7px;font-size:13.5px}}
+[hidden]{display:none!important}#aTabs{min-width:0;flex:1;display:flex}#aTabs button{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;padding:8px 12px}@media(max-width:600px){#aTabs{gap:0;padding:3px}.atop .sp{display:none}#aTabs button{padding:8px 2px;font-size:13px}}
 .dangerrow{margin-top:18px;border-top:2px solid var(--line)!important;padding-top:16px}details.refd{margin:2px 0 10px}details.refd summary{font:800 15px Nunito,system-ui,sans-serif;color:var(--soft);padding:8px 0;cursor:pointer}
 .socs{display:flex;gap:10px}.socbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--ink);border:2px solid var(--line);transition:transform .15s,background .15s}.socbtn svg{width:24px;height:24px}.socbtn:hover{background:#fff;transform:translateY(-2px)}.socbtn:active{transform:scale(.94)}
 </style>
