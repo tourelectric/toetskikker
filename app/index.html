@@ -722,6 +722,13 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 #pinDots.shake{animation:shake .4s}
 .pad button{transition:transform .08s,background .08s;-webkit-tap-highlight-color:transparent}.pad button:active{transform:scale(.92);background:#E3DCC8}
 #gForm{margin-top:8px}#gForm p{margin:0 0 8px;color:var(--soft)}#gForm input{width:100%;box-sizing:border-box;font:700 17px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);margin-bottom:8px}
+.tmeer summary .tchev{flex:none;color:var(--soft);transition:transform .2s}.tmeer[open] summary .tchev{transform:rotate(180deg)}
+.tmeer .tile small{white-space:normal;overflow:visible;text-overflow:clip}
+.tmeer .tile.thema{grid-column:1/-1;background:linear-gradient(135deg,color-mix(in srgb,var(--tc,#2B7DE9) 22%,#fff),color-mix(in srgb,var(--tc,#2B7DE9) 8%,#fff));border-color:color-mix(in srgb,var(--tc,#2B7DE9) 45%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--tc,#2B7DE9) 35%,#fff)}
+.tmeer .tile.thema b{font-size:20px}
+.tmeer .tile[data-act=uitleg]{background:transparent;box-shadow:none;border:2px dashed var(--line);grid-column:1/-1}
+.tmeer .tile[data-act=uitleg] b{font-size:16px;color:var(--soft)}
+.tmeer .tile{grid-column:1/-1}
 </style>
 </head>
 <body>
