@@ -906,6 +906,31 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 .bsheet.fresh{align-items:center}.bsnew{font:800 14px Nunito;letter-spacing:.08em;text-transform:uppercase;color:#B26A00;background:#FFF1C9;border-radius:999px;display:inline-block;padding:5px 14px;margin-bottom:6px}
 .bsic.pop svg{animation:bpop .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes bpop{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
 .bsmore{font-size:15px!important;color:var(--soft)!important;margin:-6px 0 14px!important}
+
+@media(max-width:600px){
+#v-quiz.on{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+#v-quiz>.wrap{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#v-quiz .qtop{flex:none;padding:10px 0 6px}
+#v-quiz .qmid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px}
+#v-quiz .qmid::-webkit-scrollbar{display:none}
+#v-quiz .qcard{padding:16px 16px;margin-top:0;border-radius:22px}
+#v-quiz .opts{gap:9px;margin:12px 0 4px}
+#v-quiz .opt{min-height:52px;padding:9px 13px;font-size:19px;border-radius:18px}
+#v-quiz .opt .k{width:32px;height:32px;font-size:16px;border-radius:10px}
+#v-quiz .qbot{flex:none;padding-top:6px}
+#v-quiz .fb{padding:11px 14px;margin:0 0 8px;gap:10px;border-radius:18px}
+#v-quiz #fbFrog{width:42px}
+#v-quiz .fb b{font-size:18px}
+#v-quiz .fb p{font-size:15px;line-height:1.38;margin-top:1px;max-height:7.2em;overflow-y:auto}
+#v-quiz #uitlegBtn{width:auto!important;margin:0 auto 6px!important;padding:6px 14px;min-height:0;font-size:14px;text-decoration:underline;background:none;border:0}
+#v-quiz #nextBtn{margin:0!important;padding:13px;min-height:54px}
+}
+
+@media(max-width:600px){#v-quiz #fbFrog{width:46px;margin-right:2px}#v-quiz #fbFrog svg{width:46px;height:auto;margin-top:4px}}
+@media(max-width:600px) and (max-height:760px){
+#v-quiz .qtop{padding:6px 0 4px}#v-quiz .qcard{padding:12px 14px}#v-quiz .qcard h2{font-size:21px;line-height:1.25;margin:8px 0 0}
+#v-quiz .opts{gap:7px;margin:9px 0 2px}#v-quiz .opt{min-height:46px;padding:7px 12px;font-size:18px}
+#v-quiz .fb{padding:9px 12px;margin-bottom:6px}#v-quiz .fb p{font-size:14.5px}#v-quiz #uitlegBtn{padding:3px 12px;margin-bottom:4px!important}#v-quiz #nextBtn{min-height:50px;padding:11px}}
 </style>
 </head>
 <body>
@@ -986,11 +1011,15 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 <section class="view" id="v-quiz">
   <div class="wrap">
     <div class="qtop"><button class="icon-btn" style="background:var(--tint)" id="qClose" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="dots"></div><span class="timer num" id="timer" style="display:none">45:00</span></div>
+    <div class="qmid">
     <div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="qtag" id="qTag"></span><button class="ghost" id="speakBtn" style="padding:9px 16px;background:#E6F6EB;color:#0E6B32;border:2px solid #BFE5CB;font-weight:800;font-size:16px;border-radius:999px;flex:none" aria-label="Lees de vraag voor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Voorlezen</button></div><div id="qPassage"></div><div class="qtext" id="qText"></div></div>
     <div class="opts" id="opts"></div>
+    </div>
+    <div class="qbot">
     <div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p></div></div>
     <button class="ghost" id="uitlegBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Uitleg over dit onderdeel</button>
     <button class="big" id="nextBtn" style="display:none;margin:8px 0 30px">Verder</button>
+    </div>
   </div>
 </section>
 
