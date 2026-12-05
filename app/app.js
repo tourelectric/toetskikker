@@ -448,7 +448,23 @@ function pickTx(p,list){if(!list.length)return null;const lv=leesLv(p);const see
 function longText(){const L=LEZEN.filter(x=>x.lang);return L.length?pick(L):pick(LEZEN)}
 function themaNu(){const T=TKC.themas||{};const d=new Date();const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(T[k])return{k,...T[k]};const ks=Object.keys(T).filter(x=>x<=k).sort();return ks.length?{k:ks[ks.length-1],...T[ks[ks.length-1]]}:null}
 function srsDue(p){const now=Date.now();return Object.values(p.srs||{}).filter(x=>x.due<=now)}
+/* Per kind per dag nooit dezelfde opdracht twee keer: dubbele vragen worden vervangen door nieuwe */
 function makeRound(sub,n=10){
+  const out=makeRound0(sub,n),p=P();
+  if(!p||sub==='fout')return out;
+  const dag=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})();
+  if(p.seenQd!==dag){p.seenQd=dag;p.seenQ=[]}
+  const seen=new Set(p.seenQ),used=new Set();
+  const key=q=>String(q.q||'')+'|'+String(q.a||'')+(q.passage?'|'+q.passage.t:'');
+  const take=q=>{const k=key(q);if(seen.has(k)||used.has(k))return false;used.add(k);return true};
+  const res=out.map(q=>take(q)?q:null);
+  for(let t=0;t<10&&res.includes(null);t++){const extra=makeRound0(sub,n);let ei=0;for(let i=0;i<res.length;i++){if(res[i]!==null)continue;while(ei<extra.length&&!take(extra[ei]))ei++;if(ei<extra.length)res[i]=extra[ei++]}}
+  const fin=res.map((q,i)=>q||out[i]);
+  fin.forEach(q=>p.seenQ.push(key(q)));p.seenQ=p.seenQ.slice(-2500);
+  try{save()}catch(e){}
+  return fin;
+}
+function makeRound0(sub,n=10){
   const p=P();const out=[];
   if(sub==='fout'){
     for(const s of srsDue(p).slice(0,n)){const q=s.q?findBank(s.q):skillQ(s.skill);if(q){q.srs=s.k;if(q.sub==='rekenen'&&typeable(q.a))q.type=Math.random()<.4;out.push(q)}}
@@ -1494,6 +1510,6 @@ $('#printGo').onclick=()=>window.print();$('#printClose').onclick=()=>document.b
 {const h0=location.hash;if(!h0&&S.profiles.length===1){cur=S.profiles[0].id;show('home')}else if(!h0&&!S.profiles.length){draft={c:pick(COLORS),groep:8};$('#nName').value='';$('#nSave').disabled=true;renderNew();show('nieuw')}else show('welkom')}syncAll();{const bt=document.getElementById('boot');if(bt){const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const wait=Math.max(0,(app?450:250)-performance.now());setTimeout(()=>{bt.classList.add('weg');setTimeout(()=>bt.remove(),400)},wait)}}if(location.hash==='#probeer'){history.replaceState(null,'',location.pathname);if(!S.profiles.length){const gp={id:'k'+Date.now().toString(36),name:'Kikker',c:pick(COLORS),groep:8,created:Date.now(),log:[],rounds:[],guest:1};S.profiles.push(gp);save();cur=gp.id;window.TKStat&&TKStat.event('gast_start');setTimeout(()=>start('mix'),700)}}if(location.hash==='#account'||location.hash==='#ouder'){if(location.hash==='#account')aTab='account';history.replaceState(null,'',location.pathname);setTimeout(openGate,50)}if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast(ME.sub&&ME.sub.status==='active'?'Welkom als lid.':'Je toetspas is actief.');syncAll()}}},3000)}}).catch(()=>{})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(!b)return;const t=b.parentElement.querySelector('table');if(!t)return;const rows=[...t.querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.textContent.trim().replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=b.dataset.csv+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();toast('Bestand gedownload.')});
-window.TKG={P,save,frog,SFX,cheer,toast,openMini,tafelWeak,say:s=>speakSegs([s])};
+window.TKG={makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 }
