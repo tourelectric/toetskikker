@@ -870,6 +870,39 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 .prog .badges,.hside .badges{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px 10px;overflow:visible!important}
 .prog .badges .bdg,.hside .badges .bdg{width:auto;font-size:10.5px;letter-spacing:-.1px;word-break:break-word;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;min-width:0}
 .prog .badges .bdg svg{width:52px;height:52px}
+
+#kast .kdet{position:sticky;bottom:0;margin:16px -16px -28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;padding:16px 18px calc(14px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;border-top:4px solid var(--tr,#2FC468);box-shadow:0 -10px 30px rgba(0,0,0,.16)}
+#kast .kdp{width:92px;margin:0}#kast .kdp .fk{width:92px;height:92px}#kast .kdp.room{width:132px}
+#kast .kdi>b{font-size:21px}#kast .kdi small{font-size:14px}
+#kast .kda{grid-column:1/-1;flex-direction:column;align-items:stretch;gap:8px}
+#kast .kdbuy{width:100%;font-size:22px!important;padding:14px 16px!important;min-height:58px;box-shadow:0 5px 0 #C99300}
+#kast .kdbuy .kst{color:#7A5200}
+#kast .kheart{align-self:center;padding:8px 16px;border-width:2px}
+#kast .kdneed{background:var(--tint);border-radius:14px;padding:12px;font-size:16px}
+#kast .kdx{position:absolute;top:10px;right:12px;left:auto;width:36px;height:36px;border-radius:50%;background:var(--tint);padding:0;display:grid;place-items:center}
+#kast .kdet{padding-right:18px}#kast .kdi{padding-right:34px}
+#kast #kastBody:has(.kdet){padding-bottom:0}
+.kitem .kbuy{background:#fff!important;border:2px solid #FFC531;color:#7A5200!important}
+@media(max-width:480px){#kast .kdet{margin:16px -16px -28px}}
+.ktabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+
+.storyb:has(>.stxt){display:flex;flex-direction:column;height:100dvh;min-height:0;padding:62px 16px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+.storyb:has(>.stxt) .sx{top:12px}
+.storyb:has(>.stxt) .stag{align-self:flex-start;margin-top:-2px}
+.storyb:has(>.stxt) h2{font-size:25px;margin:6px 0 8px}
+.storyb:has(>.stxt) .svoice{padding:9px 14px;margin:0 0 10px;font-size:16px;flex:none}
+.storyb:has(>.stxt) .stxt{flex:0 1 auto;min-height:0;overflow:auto;margin:0 0 10px;padding:12px 16px 2px;overscroll-behavior:contain}
+.storyb:has(>.stxt) .stxt p{font-size:clamp(14.5px,2.45vh,18px);line-height:1.5;margin:0 0 10px}
+.storyb:has(>.stxt) .big{flex:none;margin:auto 0 0;padding:14px}
+
+.bsheet{position:fixed;inset:0;z-index:60;background:rgba(6,30,36,.5);display:none;align-items:flex-end;justify-content:center}.bsheet.on{display:flex;animation:in .2s both}
+.bsbox{position:relative;width:min(560px,100%);background:#fff;border-radius:28px 28px 0 0;padding:26px 22px calc(20px + env(safe-area-inset-bottom));text-align:center;animation:kdup .28s ease-out;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.bsic svg{width:104px;height:104px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.12))}.bsic.off svg{filter:grayscale(1) opacity(.45)}
+.bsbox h3{font:800 26px "Baloo 2";margin:8px 0 6px}.bsbox p{font-size:18px;line-height:1.45;margin:10px 0 16px;color:var(--ink)}
+.bsst{display:inline-block;font:800 13px Nunito;border-radius:999px;padding:4px 12px;background:var(--tint);color:var(--soft)}.bsst.ok{background:#DDF3E4;color:#0E6B32}
+.bsx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--tint);display:grid;place-items:center;cursor:pointer}
+.bsbox .big{width:100%}
+.prog .badges .bdg,.hside .badges .bdg{font-size:10px;letter-spacing:-.2px}
 </style>
 </head>
 <body>
