@@ -31,7 +31,7 @@ if todo:
                 voice.synthesize_wav(txt, w, syn_config=cfg) if cfg else voice.synthesize_wav(txt, w)
             except AttributeError:
                 voice.synthesize(txt, w)
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', 'tmp.wav', '-ac', '1', '-b:a', '48k', f'audio/{h}.mp3'], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', 'tmp.wav', '-ac', '1', '-b:a', '40k', f'audio/{h}.mp3'], check=True)
         if i % 100 == 0: print(i, '/', len(todo))
 done = sorted(f[:-4] for f in os.listdir('audio') if f.endswith('.mp3') and f[:-4] in MAN)
 json.dump(done, open('audio/index.json', 'w'))
