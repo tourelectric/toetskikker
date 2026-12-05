@@ -301,7 +301,7 @@
     frogImg('blij'); frogImg('oei');
     const st = { score: 0, lives: 3, fl: 0, lvl: 0, dist: 0, speed: 0, started: false, dead: false, t: 0, phase: 0, phaseK: 1, prevPhase: 0, yoff: 0, vy: 0, jumps: 0, spin: 0, squash: 0, hurt: 0, buf: 0, mood: 'blij', moodT: 0, shake: 0, flash: 0 };
     let obs = [], flies = [], gates = [], parts = [], pops = [], lastGateX = 0, bag = [], quiet = 0;
-    const baseSpeed = () => calmM ? 165 : 235, speedNow = () => Math.min(baseSpeed() + st.score * (calmM ? 3 : 5), calmM ? 240 : 360);
+    /* start rustig en word steeds sneller; bij een fout zakt het tempo even terug */ st.ramp = 0; const baseSpeed = () => calmM ? 95 : 115, speedNow = () => Math.min(baseSpeed() + st.ramp * (calmM ? 4 : 6.5), calmM ? 200 : 330);
     const scr = x => FX + (x - st.dist);
     const addPart = (x, y, n, col, o = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 160) * (.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v - (o.up || 0), life: 0, max: (o.life || .6) * (.6 + Math.random() * .8), c: Array.isArray(col) ? col[rnd(col.length)] : col, s: (o.s || 4) * (.6 + Math.random() * .8), sq: o.sq, g: o.g == null ? 500 : o.g }); } };
     const pop = (x, y, text, col = '#FFE08A') => pops.push({ x, y, text, col, t: 0 });
@@ -343,14 +343,14 @@
       g.done = true; const n = g.opts.length; let pick = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; pick = i; } }
       g.res = pick; const good = pick === g.zOk, by = gy - FR - ZY[pick];
       if (good) {
-        st.score++; st.flash = .5; T().SFX.goed(); if (st.score % 3 === 0) T().SFX.vonk(); setMood('blij', .8); st.spin = Math.max(st.spin, 1);
+        st.score++; st.ramp++; st.flash = .5; T().SFX.goed(); if (st.score % 3 === 0) T().SFX.vonk(); setMood('blij', .8); st.spin = Math.max(st.spin, 1);
         addPart(scr(g.x), by, 22, ['#2FC468', '#FFE08A', '#fff', '#8EE6A8'], { v: 240, up: 120, life: .8, s: 5 }); pop(FX + 20, by - 40, st.score > 1 && st.score % 5 === 0 ? 'Wat een reeks!' : ['Goed!', 'Top!', 'Yes!', 'Lekker!'][rnd(4)], '#8EE6A8');
         const s = D.getElementById('gScore'); if (s) { s.textContent = st.score;  }
         setQ(`<b class="ok">${g.q.q}</b><small class="ok2">Goed!</small>`);
         T().cheer && T().cheer(st.score % 5 === 0 ? 'reeks' : 'goed', .22);
         if (st.score % 6 === 0) { st.lvl = Math.floor(st.score / 6); phaseTo(st.phase + 1); T().SFX.level(); pop(sw / 2 - 10, 120, 'Sneller!', '#FFC531'); }
       } else {
-        st.lives--; st.shake = .35; setMood('oei', 1.1); T().SFX.fout(); hearts(); addPart(scr(g.x), by, 14, ['#FF5A36', '#FFB09A'], { v: 180, up: 60, life: .6, s: 4 });
+        st.lives--; st.ramp = Math.max(0, st.ramp - 4); st.shake = .35; setMood('oei', 1.1); T().SFX.fout(); hearts(); addPart(scr(g.x), by, 14, ['#FF5A36', '#FFB09A'], { v: 180, up: 60, life: .6, s: 4 });
         const ok = g.q.okSet ? g.q.okSet.join(' of ') : g.q.ok; setQ(`<b>${g.q.q}</b><small>Goed was: ${ok}</small>`); T().cheer && T().cheer('fout', .2);
         if (st.lives <= 0) { st.dead = true; R.to = setTimeout(() => { if (!R.dead) { cleanup(); end('dash', 'Kikkerdash', st.score, st.score === 1 ? 'goed antwoord' : 'goede antwoorden'); } }, 1100); return; }
       }
