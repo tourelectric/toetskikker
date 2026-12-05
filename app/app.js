@@ -602,7 +602,7 @@ const R={
   $('#hiName').textContent=(p.guest||p.name==='Kikker')?'':p.name;$('#v-home').classList.toggle('guest',!!p.guest);
   const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
   $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
-  {const nul=!(p.log||[]).length&&!(p.rounds||[]).length;const geen=starsOf(p)===0&&streakOf(p)===0;$('#starChip').hidden=geen;$('#streakChip').hidden=geen;const pm=$('#progMore');if(pm)pm.hidden=nul||!(p.rounds||[]).length}
+  {const nul=!(p.log||[]).length&&!(p.rounds||[]).length;const geen=starsOf(p)===0&&streakOf(p)===0;$('#starChip').hidden=false;$('#streakChip').hidden=false;const pm=$('#progMore');if(pm)pm.hidden=nul||!(p.rounds||[]).length}
   soundIcon();
   $('#path').innerHTML=pathSVG(p);
   const acc=s=>{const l=(p.log||[]).filter(x=>x.sub===s).slice(-40);return l.length?Math.round(l.filter(x=>x.ok).length/l.length*100):0};
@@ -877,7 +877,7 @@ function pathSVG(p){
   s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
   pts.forEach(([x,y],i)=>{const on=i<pos;const r=i===9?56:46;s+=`<ellipse cx="${x}" cy="${y+8}" rx="${r}" ry="${r*.36}" fill="rgba(0,0,0,.15)"/><path d="M${x} ${y} L${x+r*.55} ${y-r*.3} A${r} ${r*.36} 0 1 1 ${x+r*.2} ${y-r*.36} Z" fill="${on?'#2FC468':'#2B6772'}"/>`;if(i===9)s+=`<g class="chest" transform="translate(${x-22},${y-50})"><rect x="2" y="16" width="40" height="26" rx="5" fill="#B5722E"/><path d="M2 22c0-12 40-12 40 0v4H2z" fill="#D08A3E"/><rect x="2" y="24" width="40" height="5" fill="#FFC531"/><rect x="18" y="22" width="8" height="11" rx="2" fill="#FFC531" stroke="#B07800" stroke-width="1.5"/></g>`;if(on)s+=`<g transform="translate(${x-13},${y-14}) scale(1.1)">${star().replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`});
   const [fx,fy]=pts[Math.min(pos,9)];
-  s+=`<g class="pfrogtap" role="button" tabindex="0" aria-label="Open de Winkel" style="cursor:pointer" transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
+  s+=`<g class="pfrogtap" role="button" tabindex="0" aria-label="Open de Winkel" style="cursor:pointer" transform="translate(${fx-62},${fy-112})"><g transform="scale(1.25)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
   return s;
 }
 function soundIcon(){const sb=$('#soundBtn');if(!sb)return;sb.innerHTML=S.settings.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
