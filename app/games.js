@@ -47,7 +47,7 @@
 
 .kd2{position:relative;width:100%;max-width:900px;height:min(calc(100dvh - 150px),680px);min-height:360px;border-radius:24px;overflow:hidden;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:#0B4A57;box-shadow:0 8px 0 rgba(0,0,0,.18)}.kd2 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .kdq2{position:absolute;left:10px;right:10px;top:10px;z-index:3;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(7,40,50,.72);border-radius:18px;padding:8px 14px;font:800 clamp(22px,5.6vw,32px)/1.15 "Baloo 2";pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.kdq2:empty{display:none}.kdq2 small{font:800 15px Nunito;color:#FFE08A;margin-top:2px}.kdq2 .ok{color:#8EE6A8}.kdq2 .ok2{color:#8EE6A8}
-.kdgo{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(7,40,50,.7);text-align:center;padding:20px}.kdgo b{font:800 clamp(28px,7vw,40px) "Baloo 2";margin-bottom:4px}.kdgo span{font:800 17px Nunito;opacity:.95}.kdtmp{display:flex;gap:6px;margin-top:10px}.kdtmp button{font:800 15px Nunito;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;min-height:40px}.kdtmp button[aria-pressed=true]{background:#FFC531;color:#2A1B00;border-color:#FFC531}.kdgo small{font:700 14px Nunito;opacity:.8;margin-top:8px;max-width:30ch}
+.kdjoy{position:absolute;left:16px;bottom:14px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.4);z-index:3;display:none;touch-action:none}.kdjoy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.25);pointer-events:none}.kdjoy::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(transparent 55%,rgba(255,255,255,.08) 56%)}.kdjump{position:absolute;right:18px;bottom:20px;width:88px;height:88px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,197,49,.9);color:#3B2A00;font:800 17px 'Baloo 2',Nunito,sans-serif;z-index:3;display:none;box-shadow:0 5px 0 rgba(0,0,0,.28);touch-action:none}.kdjump:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}.kdgo{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(7,40,50,.7);text-align:center;padding:20px}.kdgo b{font:800 clamp(28px,7vw,40px) "Baloo 2";margin-bottom:4px}.kdgo span{font:800 17px Nunito;opacity:.95}.kdtmp{display:flex;gap:6px;margin-top:10px}.kdtmp button{font:800 15px Nunito;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;min-height:40px}.kdtmp button[aria-pressed=true]{background:#FFC531;color:#2A1B00;border-color:#FFC531}.kdgo small{font:700 14px Nunito;opacity:.8;margin-top:8px;max-width:30ch}
 .kdleg{display:flex;align-items:flex-end;gap:10px;height:54px;margin:0 0 8px}.kdleg i{width:46px;border-radius:14px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}.kdleg i:nth-child(1){height:14px}.kdleg i:nth-child(2){height:30px}.kdleg i:nth-child(3){height:48px}
 .gcat{max-width:620px;text-align:center}.gcats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .mijnw{margin-top:16px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px 14px;text-align:left}.mijnw textarea{width:100%;border-radius:12px;border:0;padding:10px;font:16px Nunito;margin:6px 0}
@@ -290,10 +290,10 @@
   function dash_() {
     stop(); title.textContent = 'Kikkerdash'; run = { tw: [] }; const R = run;
     stat.innerHTML = '<span id="gScore">0</span><span id="gFl" title="Vliegjes"><svg width="18" height="14" viewBox="0 0 40 30" style="vertical-align:-1px"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#fff"/></svg> <b id="gFlN">0</b></span><span id="gLives">♥♥♥</span>';
-    body.innerHTML = '<div class="kd2" id="kd"><canvas id="kdc" aria-label="Kikkerdash spel"></canvas><div class="kdq2" id="kdq"></div><div class="kdgo" id="kdgo"><b>Tik om te starten</b><div class="kdleg"><i></i><i></i><i></i></div><span>Op de grond: onderste antwoord</span><span>1 sprong: middelste antwoord</span><span>2 sprongen: bovenste antwoord</span><div class="kdtmp" id="kdtmp"><button data-t="r">Rustig</button><button data-t="n">Normaal</button><button data-t="s">Snel</button></div><small>Spring over hindernissen en wespen. Vang vliegjes voor een extra hartje. Gouden vuurvlieg: extra hartje, magneet trekt vliegjes aan, klok vertraagt.</small></div></div>';
+    body.innerHTML = '<div class="kd2" id="kd"><canvas id="kdc" aria-label="Kikkerdash spel"></canvas><div class="kdq2" id="kdq"></div><div class="kdjoy" id="kdjoy" aria-label="Joystick"><i></i></div><button class="kdjump" id="kdjump" aria-label="Spring">Spring</button><div class="kdgo" id="kdgo"><b>Tik om te starten</b><div class="kdleg"><i></i><i></i><i></i></div><span>Op de grond: onderste antwoord</span><span>1 sprong: middelste antwoord</span><span>2 sprongen: bovenste antwoord</span><div class="kdtmp" id="kdtmp"><button data-t="r">Rustig</button><button data-t="n">Normaal</button><button data-t="s">Snel</button></div><small>Links de joystick om te lopen, rechts de knop om te springen. Spring over hindernissen en wespen. Vang vliegjes voor een extra hartje. Gouden vuurvlieg: extra hartje, magneet trekt vliegjes aan, klok vertraagt.</small></div></div>';
     const kd = body.querySelector('#kd'), cv = body.querySelector('#kdc'), qEl = body.querySelector('#kdq'), goEl = body.querySelector('#kdgo'), ctx = cv.getContext('2d');
     const p = prof(), seen = kdSeenDay(), hist = [], zoneHist = [], calmM = calm(), SEAS = (window.TKSeason && TKSeason.now) ? TKSeason.now() : null;
-    const ZY = [0, 126, 240], FR = 24, FRH = 17, GR = 1500, V1 = 700, V2 = 720, FX = 78; /* zweviger: lager zwaartekracht, grotere dubbele sprong, ruimere botsing */
+    const ZY = [0, 126, 240], FR = 24, FRH = 17, GR = 1500, V1 = 700, V2 = 720; let FX = 78; /* zweviger: lager zwaartekracht, grotere dubbele sprong, ruimere botsing */
     let W = 0, H = 0, S = 1, gy = 0, dpr = 1, sw = 430;
     const size = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = kd.clientWidth; H = kd.clientHeight; cv.width = W * dpr; cv.height = H * dpr; S = Math.min(H / 460, W / 430); sw = W / S; gy = H * .8 / S; };
     size(); const ro = window.ResizeObserver ? new ResizeObserver(size) : null; ro && ro.observe(kd);
@@ -321,7 +321,7 @@
       let x = Math.max(prev + sp * 1.3, st.dist + sp * 1.5, st.dist + sw - FX + 50); const end = gx - sp * 3.2 /* leesstrook: vlak voor de vraag geen hindernissen */, kinds = SEAS && ['kerst', 'winter', 'sinterklaas', 'driekoningen', 'nieuwjaar'].includes(SEAS.id) ? 'den' : SEAS && ['halloween', 'herfst', 'sintmaarten'].includes(SEAS.id) ? 'pompoen' : SEAS && SEAS.id === 'pasen' ? 'ei' : 'riet';
       const neutral = snow ? ['stronk', 'steen', 'plas', 'sneeuwpop'] : ['stronk', 'steen', 'plas'], maxN = st.ramp < 3 ? 1 : [0, 1, 1, 2][rnd(4)];
       let cnt = 0; while (x < end && cnt < maxN) { if (st.ramp >= 3 && Math.random() < .18) { flies.push({ x: x + 10, y: 40, kind: 'wesp', got: false, ph: Math.random() * 6 }); x += sp * (1.6 + Math.random() * .8); cnt++; continue; } const seas = Math.random() < .35, kind = seas ? kinds : neutral[rnd(neutral.length)], dbl = seas && st.lvl >= 1 && rnd(3) === 0, dim = { stronk: [34, 28], steen: [32, 24], plas: [48, 10], sneeuwpop: [30, 46] }[kind] || [dbl ? 54 : 28, dbl ? 50 : 44 + rnd(14)]; const o = { x, w: dim[0], h: dim[1], kind, hit: false }; obs.push(o); if (Math.random() < .8) for (let i = 0; i < 3; i++) { const u = (i + 1) / 4, fx = o.x + o.w / 2 + (u - .5) * (sp * .55); flies.push({ x: fx, y: 70 + Math.sin(u * Math.PI) * 78, got: false, ph: Math.random() * 6 }); } x += sp * (1.6 + Math.random() * .8); cnt++; }
-      if (Math.random() < (st.lives < 3 ? .42 : .3)) flies.push({ x: end + sp * (.5 + Math.random() * 1.2), y: 70 + Math.random() * 110, kind: (st.lives < 3 ? ['vuur', 'vuur', 'magneet', 'klok'] : ['vuur', 'magneet', 'klok'])[rnd(st.lives < 3 ? 4 : 3)], got: false, ph: Math.random() * 6 });
+      if (Math.random() < (st.lives < 3 ? .42 : .3)) flies.push({ x: Math.max(end + sp * (.5 + Math.random() * 1.2), st.dist + sw - FX + 60), y: 70 + Math.random() * 110, kind: (st.lives < 3 ? ['vuur', 'vuur', 'magneet', 'klok'] : ['vuur', 'magneet', 'klok'])[rnd(st.lives < 3 ? 4 : 3)], got: false, ph: Math.random() * 6 });
       lastGateX = gx;
       return g;
     };
@@ -333,16 +333,24 @@
     const setMood = (m, t) => { st.mood = m; st.moodT = t; };
     const jump = () => {
       if (R.dead || st.dead) return;
-      if (!st.started) { st.started = true; goEl.style.display = 'none'; const g = newGate(); showQ(g); T().cheer && T().cheer('spel', .5); }
+      if (!st.started) { st.started = true; goEl.style.display = 'none'; joy.style.display = 'block'; jbtn.style.display = 'block'; const g = newGate(); showQ(g); T().cheer && T().cheer('spel', .5); }
       if (st.yoff <= .5) { st.vy = V1; st.jumps = 1; st.squash = -.25; T().SFX.boing(); addPart(FX, gy, 6, '#fff', { v: 70, up: 30, life: .35, s: 3 }); }
       else if (st.jumps < 2) { st.vy = V2; st.jumps = 2; st.spin = 1; T().SFX.boing(); addPart(FX, gy - FR - st.yoff, 8, ['#FFE08A', '#fff'], { v: 90, life: .4, s: 3 }); }
       else st.buf = .12;
     };
     const tmpEl = body.querySelector('#kdtmp'), tmpSet = () => { let t = 'n'; try { t = localStorage.getItem('tk-kdtempo') || 'n'; } catch (e) {} tmpEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); };
     tmpSet(); tmpEl.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('tk-kdtempo', b.dataset.t); } catch (x) {} tmpSet(); T().SFX.tik(); });
+    const joy = body.querySelector('#kdjoy'), knob = joy.firstElementChild, jbtn = body.querySelector('#kdjump'), kx = { l: 0, r: 0 }; st.jx = 0; let jid = null, upOn = false;
+    const jset = (cx, cy) => { const r = joy.getBoundingClientRect(), R0 = r.width / 2 - 22; let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2); const d = Math.hypot(dx, dy); if (d > R0) { dx = dx / d * R0; dy = dy / d * R0; } knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; const nx = dx / R0; st.jx = Math.abs(nx) < .18 ? 0 : nx; const wantUp = dy < -R0 * .6; if (wantUp && !upOn) jump(); upOn = wantUp; };
+    joy.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch (x) {} jset(e.clientX, e.clientY); });
+    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jset(e.clientX, e.clientY); });
+    const jend = e => { if (e.pointerId !== jid) return; jid = null; st.jx = 0; upOn = false; knob.style.transform = ''; };
+    joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
+    jbtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jump(); });
     kd.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
-    const key = e => { if (!gm.classList.contains('on') || R.dead) { D.removeEventListener('keydown', key); return; } if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'Enter') { e.preventDefault(); jump(); } };
-    D.addEventListener('keydown', key);
+    const key = e => { if (!gm.classList.contains('on') || R.dead) { D.removeEventListener('keydown', key); return; } if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'Enter') { e.preventDefault(); jump(); } if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); kx.l = 1; } if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); kx.r = 1; } };
+    const keyUp = e => { if (e.key === 'ArrowLeft' || e.key === 'a') kx.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') kx.r = 0; };
+    D.addEventListener('keydown', key); D.addEventListener('keyup', keyUp);
 
     const resolve = g => {
       g.done = true; const n = g.opts.length; let pick = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; pick = i; } }
@@ -408,7 +416,7 @@
       ctx.restore(); };
     const drawFly = f => { if (f.kind) return drawSpec(f); const x = scr(f.x), y = gy - f.y - 4 * Math.sin(st.t * 5 + f.ph); if (x < -20 || x > sw + 20) return; ctx.save(); ctx.translate(x, y); const fl = Math.sin(st.t * 40 + f.ph) * .5 + .5; ctx.fillStyle = 'rgba(221,243,255,.92)'; ctx.beginPath(); ctx.ellipse(-5, -5 - fl * 2, 6, 3.5, -.5, 0, 7); ctx.ellipse(5, -5 - fl * 2, 6, 3.5, .5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0E2A33'; ctx.beginPath(); ctx.arc(-2, -1, 1.2, 0, 7); ctx.arc(2, -1, 1.2, 0, 7); ctx.fill(); ctx.restore(); };
     const drawFrog = () => {
-      const cy = gy - FR - st.yoff, sz = 74; ctx.save(); ctx.translate(FX + (st.lunge || 0) * 46, cy);
+      const cy = gy - FR - st.yoff, sz = 74; ctx.save(); ctx.translate(FX, cy);
       // schaduw
       ctx.save(); ctx.translate(0, st.yoff + FR - 2); const ss = Math.max(.35, 1 - st.yoff / 300); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 26 * ss, 5 * ss, 0, 0, 7); ctx.fill(); ctx.restore();
       if (st.hurt > 0 && Math.floor(st.hurt * 14) % 2) ctx.globalAlpha = .45;
@@ -455,13 +463,14 @@
       step(dt); draw();
     };
     function stepFrog(dt) {
-      st.t += dt; if (st.yoff > 0 || st.vy > 0) { st.vy -= GR * dt; st.yoff += st.vy * dt; if (st.yoff <= 0) { const hard = st.vy < -500; st.yoff = 0; st.vy = 0; st.jumps = 0; st.spin = 0; if (hard) { st.squash = .3; T().SFX.landing(); addPart(FX, gy, 7, ['#fff', '#CFEFD8'], { v: 80, up: 20, life: .4, s: 3 }); } if (st.buf > 0) { st.buf = 0; jump(); } } }
+      st.t += dt; if (st.started) { const ax = st.jx || (kx.r - kx.l); FX = Math.max(34, Math.min(sw * .6, FX + ax * 250 * dt)); }
+ if (st.yoff > 0 || st.vy > 0) { st.vy -= GR * dt; st.yoff += st.vy * dt; if (st.yoff <= 0) { const hard = st.vy < -500; st.yoff = 0; st.vy = 0; st.jumps = 0; st.spin = 0; if (hard) { st.squash = .3; T().SFX.landing(); addPart(FX, gy, 7, ['#fff', '#CFEFD8'], { v: 80, up: 20, life: .4, s: 3 }); } if (st.buf > 0) { st.buf = 0; jump(); } } }
       if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 2.4); if (st.squash) st.squash *= Math.pow(.0005, dt); if (Math.abs(st.squash) < .01) st.squash = 0;
       if (st.buf > 0) st.buf -= dt; if (st.moodT > 0) { st.moodT -= dt; if (st.moodT <= 0) st.mood = 'blij'; }
       if (st.hurt > 0) st.hurt -= dt; if (st.shake > 0) st.shake -= dt; if (st.flash > 0) st.flash -= dt; if (st.phaseK < 1) st.phaseK += dt / 1.6;
     }
     function step(dt) {
-      stepFrog(dt); st.speed += (speedNow() - st.speed) * Math.min(1, dt * 2); const sp = st.speed; st.lunge = (st.lunge || 0) + ((st.yoff > 2 ? 1 : 0) - (st.lunge || 0)) * Math.min(1, dt * 10); st.dist += (sp + st.lunge * Math.max(95, sp * .85)) * dt; /* in de lucht spring je vooruit */
+      stepFrog(dt); st.speed += (speedNow() - st.speed) * Math.min(1, dt * 2); const sp = st.speed; st.dist += sp * dt;
       // obstakels
       const fcy = gy - FR - st.yoff;
       obs.forEach(o => { if (o.hit) return; const x = scr(o.x); if (x > FX + FRH + o.w || x + o.w < FX - FRH) return; const dx = Math.max(x - FX, 0, FX - (x + o.w)), dy = Math.max((gy - o.h) - fcy, 0, fcy - gy); if (dx * dx + dy * dy < 12 * 12 && st.hurt <= 0) { o.hit = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au!', '#FFB09A'); addPart(FX, fcy, 10, ['#C9A66B', '#fff'], { v: 140, up: 90, life: .5, s: 3 }); } });
