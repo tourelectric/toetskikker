@@ -1936,7 +1936,7 @@ function demoClass(){
    return{id:'d'+i,name:(r(),n),s:{mins:cnt?Math.round(cnt*.45):0,acc:cnt?Math.round(base):null,count:cnt,sub:{rekenen:cnt?Math.round(Math.min(99,base+(r()-.5)*20)):null,taal:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null,lezen:cnt?Math.round(Math.min(99,base+(r()-.5)*24)):null},skills:cnt?sk:[],last:cnt?Date.now()-r()*4*864e5:null}}});
 }
 /* koppelcode op kindapparaat */
-$('#pairOpen').onclick=()=>{sTap();if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
+$('#pairOpen').onclick=()=>{sTap();{const pi=$('#pIcon');if(pi&&!pi.dataset.d){pi.dataset.d=1;pi.innerHTML=frog('#2FC468',52,'blij','')+'<span class="gl"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></span>'}}if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
 $('#pairCancel').onclick=()=>$('#pairModal').classList.remove('on');
 $('#pairGo').onclick=async e=>{
   const code=$('#pairIn').value.replace(/\s/g,'').toUpperCase();if(code.length!==8){$('#pairErr').textContent='De code heeft 8 tekens.';return}
