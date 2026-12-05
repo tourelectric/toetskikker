@@ -1260,6 +1260,7 @@ function startMini(mode){const p=P();const box=$('#miniField');const md=miniDay(
     if(G){if(fast)f._tw=G.to(f,{x:(Math.random()<.5?-1:1)*W*.4,duration:.9+Math.random()*.4,repeat:-1,yoyo:true,ease:'sine.inOut'});
       else if(zig)f._tw=G.to(f,{keyframes:[{x:-70,y:30},{x:70,y:-10},{x:-50,y:60},{x:60,y:15}],duration:2.6,repeat:-1,ease:'sine.inOut'});
       else if(circ){const o={a:Math.random()*6.28};f._tw=G.to(o,{a:o.a+6.28,duration:2.4+Math.random(),repeat:-1,ease:'none',onUpdate:()=>G.set(f,{x:Math.cos(o.a)*70,y:Math.sin(o.a)*40})})}
+      else if(lbl)f._tw=G.to(f,{x:()=>(Math.random()-.5)*80,y:()=>(Math.random()-.5)*44,duration:2.6+Math.random()*1.2,repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'});
       else f._tw=G.to(f,{x:()=>(Math.random()-.5)*190,y:()=>(Math.random()-.5)*110,duration:1.2+Math.random(),repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'})}
     f.onpointerdown=e=>{e.preventDefault();if(f._got||!MG)return;f._got=true;const rc=f.getBoundingClientRect(),br=box.getBoundingClientRect();const fx=rc.left+rc.width/2-br.left,fy=rc.top+rc.height/2-br.top;const ox=W/2,oy=H-70;const l=$('#tline');l.setAttribute('x1',ox);l.setAttribute('y1',oy);
       if(G){G.fromTo(l,{attr:{x2:ox,y2:oy}},{attr:{x2:fx,y2:fy},duration:.09,yoyo:true,repeat:1,ease:'power2.out'});G.to(f,{scale:0,duration:.15,delay:.09,onComplete:()=>{f.remove()}});const fr=box.querySelector('.mfrog .fk');fr&&Kikker.hop(fr)}else f.remove();
