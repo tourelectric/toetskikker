@@ -86,7 +86,19 @@
 @keyframes gb{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .gpad:active svg{transform:translateY(3px)}.gpad svg{transition:transform .1s}
 @media (prefers-reduced-motion:reduce){.gintroc,.gstreak{animation:none}.gburst{display:none}}
-@media (prefers-reduced-motion:reduce){.gpick button,.pizza path{transition:none}}`;
+.gqs{font-size:clamp(30px,8.5vw,54px);line-height:1.1}
+.gpl span{font-size:26px}
+.jopts{display:grid;gap:10px;margin:8px 0}.jopt{border:0;border-radius:18px;padding:14px 16px;background:#fff;color:#0E2A33;font:700 17px/1.3 Nunito,system-ui;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer;min-height:52px}.jopt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}.jopt.ok{background:#7EE2A3}.jopt.no{background:#FFB09A;opacity:.85}
+.fmtxt{background:#fff;color:#0E2A33;border-radius:20px;padding:20px 18px;font:800 22px/1.35 Nunito,system-ui;margin:8px 0 16px}.fmrow{display:flex;gap:12px;justify-content:center}.fmrow .gbtn{flex:1;max-width:200px}
+.gbon{display:inline-block;background:rgba(7,40,50,.6);border-radius:999px;padding:4px 14px;font:800 15px Nunito,system-ui;color:#FFE08A}
+.gm .gpick small{font-size:14.5px;opacity:1;color:#0E2A33;font-weight:700}
+.gpick .rec.new{background:#FF5A36;color:#fff}.gpick .rec.done{background:#17964A;color:#fff}
+.gfor{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:24px;padding:14px 16px;color:#0E2A33;text-align:left;font-family:inherit;cursor:pointer;margin:6px 0 10px;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .12s}.gfor:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.gforic .gi{width:64px;height:64px;display:block}.gfort{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.gforl{align-self:flex-start;background:#0E2A33;color:#FFE08A;border-radius:999px;padding:2px 10px;font:800 12px Nunito,system-ui;letter-spacing:.3px;margin-bottom:3px}.gfor b{font:800 22px/1.1 "Baloo 2"}.gfor small{font:700 14.5px/1.3 Nunito,system-ui}
+.gfgo{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center}.gfgo svg{width:22px;height:22px;margin-left:3px}
+.gm .gcalm{justify-content:space-between;gap:12px;padding:10px 14px}.gct{display:flex;flex-direction:column;min-width:0}.gct b{font:800 16px "Baloo 2"}.gct small{font:700 13px/1.3 Nunito,system-ui;opacity:.85}
+.gsw{position:relative;width:52px;height:30px;flex:none}.gm .gsw input.gswi{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}.gsw i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.28);transition:background .2s;pointer-events:none}.gsw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .2s}.gsw input:checked+i{background:#2FC468}.gsw input:checked+i::after{transform:translateX(22px)}.gsw input:focus-visible+i{outline:3px solid #FFC531;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.gpick button,.pizza path{transition:none}.gsw i,.gsw i::after{transition:none}}`;
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
   const gm = D.createElement('div'); gm.className = 'gm'; gm.setAttribute('role', 'dialog'); gm.setAttribute('aria-modal', 'true'); gm.setAttribute('aria-label', 'Spellen');
@@ -110,10 +122,21 @@
   const startTimer = (sec, onEnd) => { if (calm()) sec *= 2; run.left = sec; run.timer = setInterval(() => { if (!run) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
   const score = n => { if (n > lastN) { streak++; burst(); if (streak >= 3) { hideStreak(); const c = D.createElement('div'); c.className = 'gstreak'; c.textContent = 'Reeks van ' + streak; gm.appendChild(c); } } lastN = n; const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } };
 
+  /* antwoorden gaan naar het logboek van de app, zodat ouders het zien en de app weet wat lastig is */
+  let qT = Date.now();
+  const qs = () => { qT = Date.now(); };
+  const lg = (sub, skill, ok, o = {}) => { try { const now = Date.now(); T().logAns(Object.assign({ sub, skill, ok, ms: now - qT }, o)); qT = now; } catch (e) {} };
+  const grp = () => { const p = prof(); return p && +p.groep >= 8 ? 8 : 7; };
+  const nl = n => Number(n).toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 3 });
+  const dayK = () => new Date().toDateString();
+  const doneToday = () => { const b = (prof() || {}).gameBon; return b && b.d === dayK() ? b.k : []; };
+  /* een spel levert per dag 1 ster op (2 bij een nieuw record), zodat spelen meetelt voor de kikker */
+  function gameBonus(key, nw, n) { const p = prof(); if (!p || !n) return 0; if (!p.gameBon || p.gameBon.d !== dayK()) p.gameBon = { d: dayK(), k: [] }; if (p.gameBon.k.includes(key)) return 0; p.gameBon.k.push(key); const add = nw ? 2 : 1; p.bonus = (p.bonus || 0) + add; T().save(); return add; }
+
   function end(key, name, n, unit) {
-    const old = rec(key), nw = setRec(key, n); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
+    const old = rec(key), nw = setRec(key, n); const bon = gameBonus(key, nw, n); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
     const p = prof();
-    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p><button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} ${bon === 1 ? 'ster' : 'sterren'} voor je kikker</span></p>` : ''}<button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
     if (nw && n) T().SFX.level(); else T().SFX.goed();
     if (G() && !reduce) G().from(body.querySelectorAll('.gstars svg.on'), { scale: 0, rotation: -40, duration: .5, stagger: .18, delay: .2, ease: 'back.out(3)', onStart() { try { T().SFX.munt(); } catch (e) {} } });
     const f = body.querySelector('.fk'); f && window.Kikker && (n ? Kikker.hop(f) : Kikker.wobble(f));
@@ -129,16 +152,17 @@
     const weak = (T().tafelWeak && p) ? T().tafelWeak(p) : [];
     const next = () => {
       if (!run) return;
-      const pool = weak.length && Math.random() < .5 ? weak : [2, 3, 4, 5, 6, 7, 8, 9, 10];
-      const a = pool[rnd(pool.length)], b = 2 + rnd(9), ans = a * b;
+      const hi = grp() >= 8 ? 12 : 10; const pool = weak.length && Math.random() < .5 ? weak : Array.from({ length: hi - 1 }, (_, i) => i + 2);
+      const a = pool[rnd(pool.length)], b = 2 + rnd(hi - 1), ans = a * b;
       const opts = new Set([ans]);
       [ans + a, ans - a, ans + b, ans - b, (a + 1) * b, a * (b + 1), ans + 1, ans - 1].sort(() => Math.random() - .5).forEach(v => { if (opts.size < 4 && v > 0) opts.add(v); });
-      body.querySelector('#tq').textContent = `${a} × ${b}`;
+      body.querySelector('#tq').textContent = `${a} × ${b}`; qs(); let first = true;
       const tp = body.querySelector('#tp');
       tp.innerHTML = shuf([...opts]).map(v => `<button class="gpad" data-v="${v}">${pad()}<span>${v}</span></button>`).join('');
       G() && !reduce && G().from(tp.children, { scale: .6, opacity: 0, duration: .25, stagger: .05, ease: 'back.out(2)' });
       tp.onclick = e => {
         const btn = e.target.closest('.gpad'); if (!btn || !run) return;
+        if (first) { first = false; lg('rekenen', 'tafels', +btn.dataset.v === ans, { q: `${a} × ${b}`, g: btn.dataset.v, a: ans, tafel: a }); }
         if (+btn.dataset.v === ans) {
           run.n++; score(run.n); T().SFX.combo(run.n); flash('#2FC468');
           const fr = body.querySelector('#tf'), r = btn.getBoundingClientRect(), fb = fr.getBoundingClientRect();
@@ -157,7 +181,7 @@
     const next = () => {
       if (!run) return;
       const [t, n, slices] = LEVELS[Math.min(run.n, LEVELS.length - 1) - (run.n >= LEVELS.length ? rnd(6) : 0)];
-      const need = t * slices / n; const sel = new Set();
+      const need = t * slices / n; const sel = new Set(); let tried = false; qs();
       let paths = '';
       for (let i = 0; i < slices; i++) {
         const a0 = (i / slices) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / slices) * Math.PI * 2 - Math.PI / 2;
@@ -176,6 +200,7 @@
         body.querySelector('#pzc').textContent = `${sel.size} van ${slices} stukken gekozen`;
       };
       body.querySelector('#pzok').onclick = () => {
+        if (!tried) { tried = true; lg('rekenen', 'breuken', sel.size === need, { q: `${t}/${n} deel`, g: sel.size, a: need }); }
         if (sel.size === need) { run.n++; score(run.n); T().SFX.combo(run.n); flash('#2FC468'); G() && !reduce ? G().to(pz, { rotation: 360, scale: .2, opacity: 0, duration: .45, ease: 'power2.in', transformOrigin: '50% 50%', onComplete: next }) : next(); }
         else {
           T().SFX.fout(); flash('#FF5A36'); G() && !reduce && G().fromTo(pz, { x: -10 }, { x: 0, duration: .4, ease: 'elastic.out(1,.3)' });
@@ -199,24 +224,49 @@
     ['Het verhaal eindig_ goed.', 't'], ['Mijn broer zen_ een appje.', 'dt'], ['Ik zen_ je een kaart.', 'd'], ['Zen_ jij hem een mail?', 'd'],
     ['Hij vergeet_ niets.', ''], ['Hij verbrand_e zijn hand.', 'd'], ['We schaats_en op het ijs.', 't'], ['Zij rust_e even uit.', 't']
   ].filter(w => w[1]);
+  /* woordenregen maakt zijn zinnen zelf: veel meer variatie, en groep 8 krijgt meer verleden tijd */
+  const RG_D = [['wor', 'boos'], ['wor', 'moe'], ['wor', 'groot'], ['vin', 'het leuk'], ['vin', 'de film mooi'], ['hou', 'van pizza'], ['hou', 'de bal vast'], ['rij', 'naar school'], ['rij', 'op de fiets'], ['antwoor', 'snel'], ['bie', 'hulp aan'], ['bin', 'de veters vast'], ['laa', 'de vaatwasser in']];
+  const RG_T = [['zi', 'op de bank'], ['ee', 'een appel'], ['wee', 'het antwoord'], ['praa', 'te veel']];
+  const RG_PT = [['werk', 'hard'], ['kook', 'soep'], ['fiets', 'naar school'], ['stop', 'bij het licht'], ['wacht', 'op de bus'], ['praat', 'te veel'], ['lach', 'om de grap'], ['dans', 'op het feest'], ['schaats', 'op het ijs'], ['blaf', 'hard'], ['rust', 'even uit'], ['zet', 'thee'], ['pak', 'zijn tas'], ['kus', 'haar oma'], ['hoop', 'op mooi weer']];
+  const RG_PD = [['speel', 'buiten'], ['leer', 'voor de toets'], ['bel', 'haar oma'], ['woon', 'in Maastricht'], ['hoor', 'een vogel'], ['wandel', 'door het bos'], ['luister', 'naar muziek'], ['deel', 'zijn koek'], ['vul', 'de fles'], ['bouw', 'een hut']];
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  function rgItem() {
+    const g = grp(), r = Math.random();
+    if (r < .2) { const L = rnd(2) ? EIJ : AUOU; const [w, a] = L[rnd(L.length)]; return [w, a, a === 'ei' || a === 'ij' ? ['ei', 'ij'] : ['au', 'ou']]; }
+    if (r < .28) { const w = WOORDEN[rnd(WOORDEN.length)]; return [w[0], w[1], ['d', 't', 'dt']]; }
+    const DT = ['d', 't', 'dt'];
+    if (r < (g >= 8 ? .5 : .82)) {
+      if (rnd(5) === 0) { const [st, rest] = pick(RG_T); return [`${pick(['Ik', 'Hij', 'Jij', 'Zij'])} ${st}_ ${rest}.`, 't', DT]; }
+      const [st, rest] = pick(RG_D);
+      if (rnd(4) === 0) return [`${cap(st)}_ jij ${rest}?`, 'd', DT];
+      const sub = pick(['Ik', 'Hij', 'Zij', 'Jij', 'Het meisje', 'Mijn zus', 'De juf', 'Sem', 'Mila']);
+      return [`${sub} ${st}_ ${rest}.`, sub === 'Ik' ? 'd' : 'dt', DT];
+    }
+    const useT = rnd(2) === 0, list = useT ? RG_PT : RG_PD, ans = useT ? 't' : 'd';
+    if (rnd(5) < 2) { const L2 = list.filter(x => !/t$/.test(x[0]) && x[0] !== 'lach'); const [st] = pick(L2); const sub = pick(['Ik', 'Wij', 'Mila']); return [`Gisteren ${sub === 'Ik' ? 'heb' : sub === 'Wij' ? 'hebben' : 'heeft'} ${sub.toLowerCase() === 'ik' ? 'ik' : sub.toLowerCase() === 'wij' ? 'wij' : 'Mila'} ge${st}_.`, ans, DT]; }
+    const [st, rest] = pick(list); const pl = rnd(2) === 0;
+    return [`${pl ? pick(['Wij', 'De kinderen', 'Mila en Sem']) : pick(['Ik', 'Hij', 'Zij', 'Mijn broer', 'De juf'])} ${st}_${pl ? 'en' : 'e'} ${rest}.`, ans, DT];
+  }
   function regen() {
     stop(); run = { n: 0, miss: 0, tw: [] }; title.textContent = 'Woordenregen';
     stat.innerHTML = `<span id="gScore">0</span><span id="gLife">❤❤❤</span>`;
-    body.innerHTML = '<div class="rain" id="rn"></div><div class="water"></div><div class="dkeys" id="dk"><button data-k="d">d</button><button data-k="t">t</button><button data-k="dt">dt</button></div>';
-    const rn = body.querySelector('#rn'); let cur = null; let speed = calm() ? 13 : 7.5; const deck = shuf(WOORDEN); let di = 0;
+    body.innerHTML = '<div class="rain" id="rn"></div><div class="water"></div><div class="dkeys" id="dk"></div>';
+    const rn = body.querySelector('#rn'), dk = body.querySelector('#dk'); let cur = null; let speed = calm() ? 13 : (grp() >= 8 ? 6.5 : 7.5); const recent = [];
+    const skOf = a => ['d', 't', 'dt'].includes(a) ? 'werkwoorden' : 'spelling';
     const lose = () => { run.miss++; D.getElementById('gLife').textContent = '❤❤❤'.slice(0, Math.max(0, 3 - run.miss)) || '·'; if (run.miss >= 3) { setTimeout(() => end('regen', 'Woordenregen', run.n, run.n === 1 ? 'woord goed' : 'woorden goed'), 500); return true; } return false; };
     const drop = () => {
       if (!run || run.dead) return;
-      const [zin, ans] = deck[di++ % deck.length];
-      const el = D.createElement('div'); el.className = 'drop'; el.innerHTML = zin.replace('_', '<u>_</u>'); rn.appendChild(el); cur = { el, ans };
+      let it; for (let t = 0; t < 14; t++) { it = rgItem(); if (!recent.includes(it[0])) break; } recent.push(it[0]); if (recent.length > 40) recent.shift();
+      const [zin, ans, opts] = it; dk.innerHTML = opts.map(k => `<button data-k="${k}">${k}</button>`).join(''); qs();
+      const el = D.createElement('div'); el.className = 'drop'; el.innerHTML = zin.replace('_', '<u>_</u>'); rn.appendChild(el); cur = { el, ans, zin };
       const H = rn.clientHeight - 170;
-      if (G() && !reduce) { cur.tw = G().fromTo(el, { y: -60, rotation: (Math.random() - .5) * 8 }, { y: H, rotation: 0, duration: speed, ease: 'none', onComplete: () => { if (!run || cur.el !== el) return; T().SFX.plons(); flash('#FF5A36'); el.remove(); cur = null; if (!lose()) run.to = setTimeout(drop, 400); } }); run.tw.push(cur.tw); }
+      if (G() && !reduce) { cur.tw = G().fromTo(el, { y: -60, rotation: (Math.random() - .5) * 8 }, { y: H, rotation: 0, duration: speed, ease: 'none', onComplete: () => { if (!run || cur.el !== el) return; lg('taal', skOf(ans), false, { q: zin, g: '', a: ans, ms: speed * 1000 }); T().SFX.plons(); flash('#FF5A36'); el.remove(); cur = null; if (!lose()) run.to = setTimeout(drop, 400); } }); run.tw.push(cur.tw); }
       else { el.style.top = '30%'; }
     };
-    body.querySelector('#dk').onclick = e => {
+    dk.onclick = e => {
       const b = e.target.closest('button'); if (!b || !cur || !run) return;
       const c = cur; cur = null; c.tw && c.tw.kill();
-      const u = c.el.querySelector('u');
+      const u = c.el.querySelector('u'); lg('taal', skOf(c.ans), b.dataset.k === c.ans, { q: c.zin, g: b.dataset.k, a: c.ans });
       if (b.dataset.k === c.ans) { u.textContent = c.ans; u.style.color = '#17964A'; u.style.borderColor = '#17964A'; run.n++; score(run.n); T().SFX.combo(run.n); speed = Math.max(calm() ? 8 : 3.2, speed - (calm() ? .1 : .25)); G() && !reduce ? G().to(c.el, { y: '-=40', scale: 1.15, opacity: 0, duration: .45, delay: .25, onComplete: () => c.el.remove() }) : c.el.remove(); run.to = setTimeout(drop, 650); }
       else { u.textContent = c.ans; T().SFX.fout(); flash('#FF5A36'); G() && !reduce && G().fromTo(c.el, { x: -8 }, { x: 0, duration: .4, ease: 'elastic.out(1,.3)' }); if (!lose()) { run.to = setTimeout(() => { c.el.remove(); drop(); }, 1300); } }
     };
@@ -268,6 +318,7 @@
     sy() { const [w, ok, a, b] = KD.sy[rnd(KD.sy.length)]; return { q: `Bijna hetzelfde als "${w}"`, o: three(ok, [a, b]), ok, key: `sy${w}` }; },
     soort() { const zin = ZINNEN[rnd(ZINNEN.length)], soort = ['zn', 'ww', 'bn'][rnd(3)], goed = zin.filter(x => x.s === soort); if (!goed.length) return KDGEN.soort(); const fout = shuf(zin.filter(x => x.s !== soort && x.s !== 'lw')).slice(0, 2).map(x => x.t); if (fout.length < 2) return KDGEN.soort(); const g = goed[rnd(goed.length)].t; return { q: zin.map(x => x.t).join(' '), sub: `Pak het ${SOORT[soort]}`, o: [g, ...fout], ok: null, okSet: goed.map(x => x.t), key: `s${soort}${zin.map(x => x.t).join('')}`, sent: zin.map(x => x.t).join(' ') }; }
   };
+  const KDM = { tafel: ['rekenen', 'tafels'], delen: ['rekenen', 'delen'], plus: ['rekenen', 'hoofdrekenen'], min: ['rekenen', 'hoofdrekenen'], dubbel: ['rekenen', 'hoofdrekenen'], afronden: ['rekenen', 'afronden'], procent: ['rekenen', 'procenten'], breuk: ['rekenen', 'breuken'], kwadraat: ['rekenen', 'vermenigvuldigen'], dt: ['taal', 'werkwoorden'], eij: ['taal', 'spelling'], lid: ['taal', 'grammatica'], mv: ['taal', 'spelling'], vk: ['taal', 'spelling'], tg: ['taal', 'woordenschat'], sy: ['taal', 'woordenschat'], soort: ['taal', 'grammatica'] };
   const KDREK = ['tafel', 'delen', 'plus', 'min', 'dubbel', 'afronden', 'procent', 'breuk', 'kwadraat'], KDTAAL = ['dt', 'eij', 'lid', 'mv', 'vk', 'tg', 'sy', 'soort'];
   function kdQuestion(l, seen, hist) {
     for (let tr = 0; tr < 40; tr++) {
@@ -355,6 +406,7 @@
     const resolve = g => {
       g.done = true; const n = g.opts.length; let pick = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; pick = i; } }
       g.res = pick; const good = pick === g.zOk, by = gy - FR - ZY[pick];
+      { const m = KDM[g.q.t] || ['rekenen', 'hoofdrekenen']; lg(m[0], m[1], good, { q: String(g.q.q).slice(0, 60), g: g.opts[pick], a: g.q.ok, ms: 7000 }); }
       if (good) {
         st.score++; st.ramp++; st.flash = .5; T().SFX.goed(); if (st.score % 3 === 0) T().SFX.vonk(); setMood('blij', .8); st.spin = Math.max(st.spin, 1);
         addPart(scr(g.x), by, 22, ['#2FC468', '#FFE08A', '#fff', '#8EE6A8'], { v: 240, up: 120, life: .8, s: 5 }); pop(FX + 20, by - 40, st.score > 1 && st.score % 5 === 0 ? 'Wat een reeks!' : ['Goed!', 'Top!', 'Yes!', 'Lekker!'][rnd(4)], '#8EE6A8');
@@ -502,6 +554,7 @@
   const DICTEE = {
     'ei of ij': ['trein', 'klein', 'plein', 'geit', 'reis', 'tijd', 'prijs', 'fijn', 'wijs', 'schrijven', 'pijl', 'blij'],
     'au of ou': ['koud', 'hout', 'goud', 'fout', 'zout', 'auto', 'blauw', 'saus', 'pauw', 'gauw'],
+    'lastige woorden': ['restaurant', 'ongeveer', 'bijvoorbeeld', 'nauwkeurig', 'gemakkelijk', 'verschillend', 'tegenwoordig', 'uitzondering', 'beschrijving', 'toevallig'],
     '-heid, -ig en -lijk': ['vrijheid', 'gezondheid', 'waarheid', 'moedig', 'prettig', 'gezellig', 'vrolijk', 'eerlijk', 'duidelijk', 'mogelijk'],
     'verkleinwoorden': ['boompje', 'bloemetje', 'koninkje', 'kettinkje', 'karretje', 'wieltje', 'dakje', 'balletje', 'raampje', 'ringetje'],
     'een of twee medeklinkers': ['bomen', 'bommen', 'manen', 'mannen', 'lopen', 'poppen', 'raken', 'takken', 'regen', 'zeggen'],
@@ -521,12 +574,12 @@
     stat.innerHTML = `<span id="gScore">0</span><span>${words.length} woorden</span>`;
     const show = () => {
       if (i >= words.length) return end('dictee', 'Dictee', good, `van de ${words.length} woorden in één keer goed`);
-      const w = words[i]; tries = 0;
+      const w = words[i]; tries = 0; qs();
       body.innerHTML = `<div class="dct"><div class="gsub">Woord ${i + 1} van ${words.length}</div><button class="dplay" id="dPlay" aria-label="Luister">${canSpeak() ? '🔊' : '👀'}<span>${canSpeak() ? 'Luister' : 'Kijk goed'}</span></button><div class="dflash" id="dFlash"></div><input id="dIn" class="din" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Typ het woord"><div class="dfb" id="dFb"></div><button class="gbtn" id="dGo">Controleren</button></div>`;
       const inp = body.querySelector('#dIn'), fb = body.querySelector('#dFb');
       const play = () => { if (canSpeak() && speak(w)) return; const f = body.querySelector('#dFlash'); f.textContent = w; setTimeout(() => f.textContent = '', 1300); };
       body.querySelector('#dPlay').onclick = play; setTimeout(play, 300); inp.focus();
-      const check = () => { const v = inp.value.trim().toLowerCase(); if (!v) return;
+      const check = () => { const v = inp.value.trim().toLowerCase(); if (!v) return; if (!tries) lg('taal', 'spelling', v === w, { q: w, g: v, a: w });
         if (v === w) { if (!tries) good++; D.getElementById('gScore').textContent = good; T().SFX.goed(); fb.innerHTML = `<b class="ok">Goed zo!</b>`; i++; R.to = setTimeout(show, 800); }
         else { tries++; T().SFX.fout(); const diff = [...w].map((c, k) => v[k] === c ? c : `<u>${c}</u>`).join(''); fb.innerHTML = tries < 2 ? `<b>Bijna.</b> Luister nog eens en probeer het opnieuw.` : `<b>Zo schrijf je het:</b> <span class="dw">${diff}</span>`; if (tries >= 2) { i++; R.to = setTimeout(show, 2200); } else { inp.select(); play(); } } };
       body.querySelector('#dGo').onclick = check; inp.onkeydown = e => { if (e.key === 'Enter') check(); };
@@ -542,11 +595,11 @@
     const next = () => {
       if (n >= tot) return end('ontleed', 'Ontleden', good, `van de ${tot} zinnen helemaal goed`);
       const zin = ZINNEN[rnd(ZINNEN.length)]; const opts = [['pv', 'Tik de persoonsvorm', x => x.r === 'pv'], ['ow', 'Tik het hele onderwerp', x => x.r === 'ow'], ['zn', 'Tik alle zelfstandige naamwoorden', x => x.s === 'zn'], ['ww', 'Tik alle werkwoorden', x => x.s === 'ww'], ['bn', 'Tik alle bijvoeglijke naamwoorden', x => x.s === 'bn']].filter(o => zin.some(o[2]));
-      const [k, vraag, is] = opts[rnd(opts.length)]; const sel = new Set();
+      const [k, vraag, is] = opts[rnd(opts.length)]; const sel = new Set(); qs();
       const tip = { pv: 'Tip: maak de zin vragend. Het woord dat naar voren gaat, is de persoonsvorm.', ow: 'Tip: vraag "wie of wat + persoonsvorm?"', zn: 'Tip: kun je er "de" of "het" voor zetten?', ww: 'Tip: wat doet iemand in de zin?', bn: 'Tip: welk woord zegt iets over hoe iets is?' }[k];
       body.innerHTML = `<div class="ont"><div class="gsub">Zin ${n + 1} van ${tot}</div><h3>${vraag}</h3><div class="zin">${zin.map((w, i) => `<button class="zw" data-i="${i}">${w.t}</button>`).join(' ')}.</div><div class="dfb" id="oFb">${tip}</div><button class="gbtn" id="oGo">Klaar</button><div class="vijver">${DIER.slice(0, good).map((d, i) => `<span style="left:${8 + i * 9}%;animation-delay:${i * .3}s">${d}</span>`).join('')}</div></div>`;
       body.querySelector('.zin').onclick = e => { const b = e.target.closest('.zw'); if (!b) return; const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('sel'); T().SFX.tik(); };
-      body.querySelector('#oGo').onclick = () => { const want = new Set(zin.map((w, i) => is(w) ? i : -1).filter(i => i >= 0)); const right = want.size === sel.size && [...want].every(i => sel.has(i));
+      body.querySelector('#oGo').onclick = () => { const want = new Set(zin.map((w, i) => is(w) ? i : -1).filter(i => i >= 0)); const right = want.size === sel.size && [...want].every(i => sel.has(i)); lg('taal', 'grammatica', right, { q: vraag });
         body.querySelectorAll('.zw').forEach(b => { const i = +b.dataset.i; b.classList.add(want.has(i) ? 'goed' : sel.has(i) ? 'fout' : 'x'); b.disabled = true; });
         if (right) { good++; D.getElementById('gScore').textContent = good; T().SFX.goed(); body.querySelector('#oFb').innerHTML = `<b class="ok">Helemaal goed!</b> Er zwemt een nieuw dier in je vijver.`; }
         else { T().SFX.fout(); body.querySelector('#oFb').innerHTML = `<b>Kijk goed:</b> de groene woorden waren het antwoord. ${tip}`; }
@@ -567,12 +620,36 @@
     () => { const nm = pick(NAMEN), b = 3 + rnd(5), n = 2 + rnd(3), a = b * n + 5 + rnd(15); return { t: `${nm} heeft €${a}. ${nm} koopt ${n} stripboeken van €${b} per stuk. Hoeveel euro houdt ${nm} over?`, a: a - n * b, u: 'euro', som: `${a} − ${n} × ${b}`, hint: 'Reken eerst uit wat de stripboeken samen kosten.' }; },
     () => { const l = 6 + rnd(10), w = 3 + rnd(8); return { t: `Een tuin is ${l} meter lang en ${w} meter breed. Hoeveel vierkante meter is de tuin?`, a: l * w, u: 'm²', som: `${l} × ${w}`, hint: 'Oppervlakte is lengte keer breedte.' }; },
     () => { const h = 8 + rnd(10), m = pick([5, 10, 20, 25, 35, 40, 50]), d = pick([25, 35, 45, 55, 75, 95]); const tot = h * 60 + m + d; const ans = `${Math.floor(tot / 60)}:${String(tot % 60).padStart(2, '0')}`; return { t: `De trein vertrekt om ${h}:${String(m).padStart(2, '0')} uur en rijdt ${d} minuten. Hoe laat komt de trein aan? (bijvoorbeeld 14:05)`, a: ans, u: 'uur', som: `${h}:${String(m).padStart(2, '0')} + ${d} minuten`, hint: 'Tel eerst door tot het volgende hele uur, en dan de rest.' }; }];
+  const VSK = ['vermenigvuldigen', 'procenten', 'delen', 'verhoudingen', 'schaal', 'geld', 'oppervlakte', 'tijd'];
+  const fm = x => nl(Math.round(x * 100) / 100);
+  const VSN = [
+    { g: 7, k: 'meten', f: () => { const m = 1 + rnd(2), c = 1 + rnd(9) * 10; return { t: `Een tafel is ${m} meter en ${c} centimeter lang. Hoeveel centimeter is dat?`, a: m * 100 + c, u: 'cm', som: `${m} × 100 + ${c}`, hint: '1 meter is 100 centimeter.' }; } },
+    { g: 7, k: 'procenten', f: () => { const n = pick([20, 40]), k = pick([10, 20, 25, 50]); return { t: `In een groep zitten ${n} kinderen. ${k}% van hen heeft een huisdier. Hoeveel kinderen hebben een huisdier?`, a: n * k / 100, u: 'kinderen', som: `${k}% van ${n}`, hint: `${k}% is ${k === 50 ? 'de helft' : k === 25 ? 'een kwart' : k === 20 ? 'een vijfde' : 'een tiende'}.` }; } },
+    { g: 7, k: 'breuken', f: () => { const d = pick([3, 4, 5, 6]), t = 1 + rnd(d - 1), n = d * (4 + rnd(6)); return { t: `In een bus zitten ${n} kinderen. ${t}/${d} deel van hen stapt uit. Hoeveel kinderen stappen uit?`, a: n / d * t, u: 'kinderen', som: `${n} : ${d} × ${t}`, hint: `Deel eerst ${n} door ${d}. Dat is 1/${d} deel.` }; } },
+    { g: 7, k: 'verhoudingen', f: () => { const v = pick([10, 12, 14, 16, 18, 20]), h = pick([1.5, 2, 2.5, 3]); return { t: `Een fietser rijdt ${v} kilometer per uur. Hoeveel kilometer fietst hij in ${nl(h)} uur?`, a: v * h, u: 'km', som: `${v} × ${nl(h)}`, hint: 'In een half uur fiets je de helft van de kilometers in een uur.' }; } },
+    { g: 7, k: 'tijd', f: () => { const h = 8 + rnd(3), m = pick([0, 10, 20, 30, 40, 50]), d = pick([70, 80, 95, 100, 110]); const e = h * 60 + m + d; const f = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; return { t: `De les begint om ${f(h * 60 + m)} uur en eindigt om ${f(e)} uur. Hoeveel minuten duurt de les?`, a: d, u: 'minuten', som: `van ${f(h * 60 + m)} tot ${f(e)}`, hint: 'Tel eerst tot het volgende hele uur en dan de rest.' }; } },
+    { g: 7, k: 'afronden', f: () => { let n; do { n = 1000 + rnd(8999); } while (n % 100 === 50); return { t: `Een stad heeft ${n} inwoners. Rond dat getal af op honderdtallen.`, a: Math.round(n / 100) * 100, u: 'inwoners', som: `${n} afgerond op honderdtallen`, hint: 'Kijk naar het tientallen-cijfer. 5 of meer: naar boven.' }; } },
+    { g: 7, k: 'oppervlakte', f: () => { const l = pick([60, 70, 80, 90, 100]), w = pick([40, 50, 60]); return { t: `Een voetbalveld is ${l} meter lang en ${w} meter breed. Hoe ver loop je als je één keer langs de rand loopt?`, a: 2 * (l + w), u: 'meter', som: `2 × (${l} + ${w})`, hint: 'Een rechthoek heeft twee lange en twee korte zijden.' }; } },
+    { g: 7, k: 'geld', f: () => { const p = 2 + rnd(3), n = 3 + rnd(4); return { t: `Een broodje kost €${p},50. Hoeveel euro kosten ${n} broodjes?`, a: n * (p + .5), u: 'euro', som: `${n} × ${p},50`, hint: `Reken ${n} × ${p} en tel dan ${n} keer 50 cent erbij.` }; } },
+    { g: 8, k: 'gemiddelde', f: () => { const m = 6 + rnd(3), l = [m - 2, m + 2, m - 1, m + 1]; return { t: `Mila haalde voor vier toetsen een ${shuf(l).join(', een ')}. Wat is haar gemiddelde cijfer?`, a: m, u: '', som: `(${l.join(' + ')}) : 4`, hint: 'Tel alle cijfers op en deel door het aantal toetsen.' }; } },
+    { g: 8, k: 'inhoud', f: () => { const l = pick([20, 30, 40]), b = pick([10, 20, 30]), h = pick([10, 20]); return { t: `Een aquarium is ${l} cm lang, ${b} cm breed en ${h} cm hoog. Hoeveel kubieke centimeter is de inhoud?`, a: l * b * h, u: 'cm³', som: `${l} × ${b} × ${h}`, hint: 'Inhoud is lengte keer breedte keer hoogte.' }; } },
+    { g: 8, k: 'verhoudingen', f: () => { const a = pick([3, 4, 5, 6]), u = pick([.5, 1, 1.5, 2]), pr = a * u, k = 2 + rnd(3); return { t: `${a} pakjes sap kosten €${fm(pr)}. Hoeveel euro kosten ${a * k} pakjes?`, a: pr * k, u: 'euro', som: `${fm(pr)} × ${k}`, hint: `${a * k} pakjes is ${k} keer zoveel als ${a} pakjes.` }; } },
+    { g: 8, k: 'meten', f: () => { const w = pick([.5, 1.5, 2.5]), n = pick([2, 3, 4]); return { t: `Een pak meel weegt ${nl(w)} kilogram. Hoeveel gram wegen ${n} pakken samen?`, a: Math.round(w * n * 1000), u: 'gram', som: `${nl(w)} × ${n} × 1000`, hint: '1 kilogram is 1000 gram.' }; } },
+    { g: 8, k: 'negatief', f: () => { const a = 3 + rnd(7), b = a + 2 + rnd(8); return { t: `Het is ${a} graden onder nul. Daarna wordt het ${b} graden warmer. Hoeveel graden is het nu?`, a: b - a, u: 'graden', som: `${b} − ${a}`, hint: 'Eerst warm je op tot 0 graden. Wat blijft er dan over?' }; } },
+    { g: 8, k: 'geld', f: () => { const w = 3 + rnd(4), k = 6 + rnd(5), e = 5 + rnd(16), nm = pick(NAMEN); return { t: `${nm} spaart €${w} per week. Na ${k} weken koopt ${nm} een spel van €${w * k - e}. Hoeveel euro houdt ${nm} over?`, a: e, u: 'euro', som: `${k} × ${w} − ${w * k - e}`, hint: `Reken eerst uit hoeveel ${nm} in ${k} weken spaart.` }; } },
+    { g: 8, k: 'procenten', f: () => { const p = pick([20, 30, 40, 48]), k = pick([10, 25, 50]), nw = p * (100 - k) / 100; return { t: `Een spel kost €${p}. Je krijgt ${k}% korting en betaalt met een biljet van €50. Hoeveel euro krijg je terug?`, a: Math.round((50 - nw) * 100) / 100, u: 'euro', som: `50 − (${p} − ${k}% van ${p})`, hint: `Reken eerst de nieuwe prijs uit. Haal die dan van 50 af.` }; } }
+  ];
+  const VSALL = [].concat(VS.map((f, i) => ({ g: 7, k: VSK[i], f })), VSN);
+  function nextVS(R) {
+    if (!R.vs || !R.vs.length) R.vs = shuf(VSALL.filter(x => x.g <= grp()));
+    const o = R.vs.pop(), s = o.f(); s.k = o.k; return s;
+  }
   function verhaaltjes() {
-    stop(); title.textContent = 'Verhaaltjes\u00ADsommen'; run = { tw: [] }; const R = run; let n = 0, good = 0, tries = 0; const tot = 8;
+    stop(); title.textContent = 'Verhaaltjes'; run = { tw: [] }; const R = run; let n = 0, good = 0, tries = 0; const tot = 8;
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} sommen</span>`;
     const next = () => {
       if (n >= tot) return end('verhaal', 'Verhaaltjessommen', good, `van de ${tot} sommen in één keer goed`);
-      const s = VS[rnd(VS.length)](); tries = 0;
+      const s = nextVS(R); tries = 0; qs();
       body.innerHTML = `<div class="vsom"><div class="gsub">Som ${n + 1} van ${tot}</div><div class="vtxt">${s.t}</div><div class="vrow"><input id="vIn" class="din" inputmode="${typeof s.a === 'string' ? 'text' : 'decimal'}" autocomplete="off" aria-label="Jouw antwoord"><span class="vu">${s.u}</span></div><div class="dfb" id="vFb"></div><div class="vbtns"><button class="gbtn alt" id="vHelp">Rekenhulp</button><button class="gbtn" id="vGo">Controleren</button></div>
         <div class="rhulp" id="rHulp" hidden><b>Rekenhulp</b><ol><li>Lees de som rustig en goed door.</li><li>Welke som moet je maken? <input id="vKlad" placeholder="typ hier je som" autocomplete="off"></li><li>Reken de som uit. Gebruik je kladblaadje.</li><li>Reken na: past je antwoord bij het verhaal?</li></ol><button class="gbtn alt" id="vTip">Geef een tip</button><div id="vTipT" class="small"></div></div>
         <div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div></div>`;
@@ -580,7 +657,7 @@
       body.querySelector('#vHelp').onclick = () => { body.querySelector('#rHulp').hidden = !body.querySelector('#rHulp').hidden; T().SFX.tik(); };
       body.querySelector('#vTip').onclick = () => { body.querySelector('#vTipT').textContent = s.hint; };
       const norm = v => String(v).trim().replace(/\s/g, '').replace('€', '').replace(/\.(?=\d{2}$)/, ':').replace(',', '.');
-      const check = () => { const v = norm(inp.value); if (!v) return; const right = typeof s.a === 'string' ? v === s.a || v === s.a.padStart(5, '0') : Math.abs(parseFloat(v) - s.a) < .001;
+      const check = () => { const v = norm(inp.value); if (!v) return; const right = typeof s.a === 'string' ? v === s.a || v === s.a.padStart(5, '0') : Math.abs(parseFloat(v) - s.a) < .001; if (!tries) lg('rekenen', s.k, right, { q: s.t, g: v, a: s.a });
         if (right) { if (!tries) good++; D.getElementById('gScore').textContent = good; T().SFX.goed(); fb.innerHTML = `<b class="ok">Goed!</b> De som was ${s.som} = ${typeof s.a === 'number' ? s.a.toLocaleString('nl-NL') : s.a} ${s.u}.`; n++; R.to = setTimeout(next, 1800); }
         else { tries++; T().SFX.fout(); if (tries < 2) { fb.innerHTML = `<b>Nog niet.</b> ${s.hint}`; body.querySelector('#rHulp').hidden = false; inp.select(); } else { fb.innerHTML = `<b>Het antwoord is ${typeof s.a === 'number' ? s.a.toLocaleString('nl-NL') : s.a} ${s.u}.</b> De som was ${s.som}.`; n++; R.to = setTimeout(next, 3200); } } };
       body.querySelector('#vGo').onclick = check; inp.onkeydown = e => { if (e.key === 'Enter') check(); };
@@ -591,25 +668,122 @@
   /* ---------- Snelrekenen: automatiseren, snelheid telt pas als het goed gaat ---------- */
   function snel() {
     stop(); title.textContent = 'Snelrekenen'; stat.innerHTML = '';
-    const SOORTEN = { tafels: 'Tafels', delen: 'Deelsommen', plusmin: 'Plus en min tot 100', mix: 'Alles door elkaar' };
+    const SOORTEN = { tafels: 'Tafels', delen: 'Deelsommen', plusmin: 'Plus en min tot 100', groot: 'Grotere sommen', mix: 'Alles door elkaar' };
     body.innerHTML = `<div class="gcat"><p class="gsub">Typ zo snel als je kunt het antwoord. Je tijd telt pas mee als je bijna alles goed hebt.</p><div class="gcats">${Object.entries(SOORTEN).map(([k, n]) => `<button class="gbtn alt" data-s="${k}">${n}</button>`).join('')}</div></div>`;
     body.querySelectorAll('[data-s]').forEach(b => b.onclick = () => snelRun(b.dataset.s));
   }
   function snelRun(soort) {
     stop(); run = { tw: [] }; const R = run; let good = 0, tot = 0, q = null, inp = '';
-    const mk = () => { const s = soort === 'mix' ? pick(['tafels', 'delen', 'plusmin']) : soort; const a = 2 + rnd(9), b = 2 + rnd(9);
-      if (s === 'tafels') return { t: `${a} × ${b}`, a: a * b }; if (s === 'delen') return { t: `${a * b} : ${a}`, a: b };
-      const x = 10 + rnd(80), y = 1 + rnd(Math.min(x, 99 - x)); return rnd(2) ? { t: `${x} + ${y}`, a: x + y } : { t: `${x} − ${y}`, a: x - y }; };
+    const mk = () => { const s = soort === 'mix' ? pick(grp() >= 8 ? ['tafels', 'delen', 'plusmin', 'groot'] : ['tafels', 'delen', 'plusmin']) : soort; const a = 2 + rnd(9), b = 2 + rnd(9);
+      if (s === 'tafels') return { t: `${a} × ${b}`, a: a * b, k: 'tafels', tf: a }; if (s === 'delen') return { t: `${a * b} : ${a}`, a: b, k: 'delen' };
+      if (s === 'groot') { const t = rnd(4); if (t === 0) { const x = 120 + rnd(780), y = 110 + rnd(600); return { t: `${x} + ${y}`, a: x + y, k: 'hoofdrekenen' }; } if (t === 1) { const x = 500 + rnd(480), y = 110 + rnd(380); return { t: `${x} − ${y}`, a: x - y, k: 'hoofdrekenen' }; } const c = 11 + rnd(9), d = 3 + rnd(8); return t === 2 ? { t: `${c} × ${d}`, a: c * d, k: 'vermenigvuldigen' } : { t: `${c * d} : ${d}`, a: c, k: 'delen' }; }
+      const x = 10 + rnd(80), y = 1 + rnd(Math.min(x, 99 - x)); return rnd(2) ? { t: `${x} + ${y}`, a: x + y, k: 'hoofdrekenen' } : { t: `${x} − ${y}`, a: x - y, k: 'hoofdrekenen' }; };
     timerStat(60);
     body.innerHTML = `<div class="snel"><div class="gq" id="sQ"></div><div class="sin num" id="sIn">&nbsp;</div><div class="npad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
     const qEl = body.querySelector('#sQ'), iEl = body.querySelector('#sIn');
-    const show = () => { q = mk(); inp = ''; qEl.textContent = q.t + ' ='; iEl.innerHTML = '&nbsp;'; };
-    const press = k => { if (k === '⌫') inp = inp.slice(0, -1); else if (k === '✓') { if (!inp) return; tot++; if (+inp === q.a) { good++; score(good); T().SFX.goed(); flash('rgba(47,196,104,.45)'); } else { T().SFX.fout(); flash('rgba(255,90,54,.45)'); } show(); return; } else if (inp.length < 4) inp += k; iEl.textContent = inp || ' '; };
+    const show = () => { q = mk(); qs(); inp = ''; qEl.textContent = q.t + ' ='; iEl.innerHTML = '&nbsp;'; };
+    const press = k => { if (k === '⌫') inp = inp.slice(0, -1); else if (k === '✓') { if (!inp) return; tot++; lg('rekenen', q.k, +inp === q.a, { q: q.t, g: inp, a: q.a, tafel: q.tf }); if (+inp === q.a) { good++; score(good); T().SFX.goed(); flash('rgba(47,196,104,.45)'); } else { T().SFX.fout(); flash('rgba(255,90,54,.45)'); } show(); return; } else if (inp.length < 5) inp += k; iEl.textContent = inp || ' '; };
     body.querySelector('.npad').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
     const key = e => { if (!gm.classList.contains('on') || R.dead) { D.removeEventListener('keydown', key); return; } if (/^\d$/.test(e.key)) press(e.key); if (e.key === 'Backspace') press('⌫'); if (e.key === 'Enter') press('✓'); };
     D.addEventListener('keydown', key);
     show();
     startTimer(60, () => { D.removeEventListener('keydown', key); const pct = tot ? good / tot : 0; end('snel', 'Snelrekenen', pct >= .8 ? good : 0, pct >= .8 ? `sommen goed in 1 minuut (${Math.round(pct * 100)}% goed)` : `punten. Je had ${good} van de ${tot} goed. Eerst nauwkeurig, dan snel`); });
+  }
+
+  /* ---------- gedeelde snelle antwoordrace (omrekenen en korting) ---------- */
+  function padRace(key, naam, sec, gen, unitOne, unitMany) {
+    stop(); run = { n: 0, tw: [] }; title.textContent = naam; timerStat(sec);
+    const p = prof();
+    body.innerHTML = `<div class="gq gqs" id="tq"></div><div class="gpads" id="tp"></div><div class="gfrog" id="tf">${T().frog(p ? p.c : '#17964A', 70, 'blij', p ? p.outfit || '' : '')}</div>`;
+    const next = () => {
+      if (!run) return;
+      const it = gen(); let first = true, done = false; qs();
+      body.querySelector('#tq').textContent = it.q;
+      const tp = body.querySelector('#tp'), long = Math.max(...it.o.map(x => String(x).length)) > 7;
+      tp.innerHTML = shuf(it.o).map(v => `<button class="gpad${long ? ' gpl' : ''}" data-v="${v}">${pad()}<span>${v}</span></button>`).join('');
+      G() && !reduce && G().from(tp.children, { scale: .6, opacity: 0, duration: .25, stagger: .05, ease: 'back.out(2)' });
+      tp.onclick = e => {
+        const btn = e.target.closest('.gpad'); if (!btn || !run || done || btn.disabled) return;
+        const right = btn.dataset.v === it.ok;
+        if (first) { first = false; lg('rekenen', it.sk, right, { q: it.q, g: btn.dataset.v, a: it.ok }); }
+        if (right) {
+          done = true; run.n++; score(run.n); T().SFX.combo(run.n); flash('#2FC468');
+          const fr = body.querySelector('#tf'), r = btn.getBoundingClientRect(), fb = fr.getBoundingClientRect();
+          if (G() && !reduce) G().timeline().to(fr, { x: r.left + r.width / 2 - (fb.left + fb.width / 2) + (G().getProperty(fr, 'x') || 0), y: r.top - fb.top - 30 + (G().getProperty(fr, 'y') || 0), duration: .3, ease: 'power2.out' }).to(fr, { x: 0, y: 0, duration: .25, delay: .05 });
+          setTimeout(next, 260);
+        } else { T().SFX.fout(); flash('#FF5A36'); btn.disabled = true; btn.style.opacity = .35; run.left = Math.max(1, run.left - 2); }
+      };
+    };
+    next(); startTimer(sec, () => end(key, naam, run.n, run.n === 1 ? unitOne : unitMany));
+  }
+  const options4 = (ok, cands, fmt) => { const set = new Set([fmt(ok)]); shuf(cands).forEach(v => { if (set.size < 4 && v > 0 && isFinite(v)) set.add(fmt(v)); }); let k = 2; while (set.size < 4) set.add(fmt(ok * k++)); return [...set]; };
+
+  /* ---------- Omreken-race: lengte, gewicht, inhoud en tijd ---------- */
+  const OMT = [
+    { sk: 'meten', big: 'm', small: 'cm', f: 100 }, { sk: 'meten', big: 'km', small: 'm', f: 1000 }, { sk: 'meten', big: 'kg', small: 'g', f: 1000 },
+    { sk: 'meten', big: 'l', small: 'ml', f: 1000 }, { sk: 'meten', big: 'cm', small: 'mm', f: 10 }, { sk: 'tijd', big: 'uur', small: 'minuten', f: 60 }
+  ];
+  const r3 = x => Math.round(x * 1000) / 1000;
+  const omGen = () => {
+    const g = grp(), t = pick(OMT);
+    let B = pick(g >= 8 ? [.5, 1.5, 2.5, .25, .75, 3.5, 4.5, 2, 3, 5, 6, 8, 12, .2, .8] : [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, .5, 1.5]);
+    if (t.sk === 'tijd') B = pick(g >= 8 ? [.5, 1.5, 2.5, .25, .75, 3.5, 1, 2, 3, 4] : [.5, 1, 1.5, 2, 3, 4]);
+    if (t.f === 10) B = pick([2, 3, 4, 5, 7, 8, 1.5, 2.5, 6.5]);
+    const S = r3(B * t.f), up = rnd(2) === 0, ok = up ? S : B;
+    const c = [ok * 10, ok / 10, ok * 100, ok / 100, up ? B : S, ok + (up ? 50 : .5)]; if (t.sk === 'tijd' && up) c.push(r3(B * 100));
+    return { q: up ? `${nl(B)} ${t.big} = ? ${t.small}` : `${nl(S)} ${t.small} = ? ${t.big}`, ok: nl(ok), o: options4(ok, c.map(r3), nl), sk: t.sk };
+  };
+  function omreken() { padRace('omreken', 'Omreken-race', 60, omGen, 'som goed', 'sommen goed'); }
+
+  /* ---------- Korting-race: procenten in de winkel ---------- */
+  const kortGen = () => {
+    const g = grp(), pr = 20 * (2 + rnd(9)), k = pick(g >= 8 ? [10, 20, 25, 30, 50, 75, 15, 5] : [10, 20, 25, 50]), kor = pr * k / 100, nw = pr - kor, eur = x => '€ ' + nl(x);
+    if (rnd(10) < 3) return { q: `${k}% van €${pr} =`, ok: eur(kor), o: options4(kor, [pr - kor, kor * 2, kor / 2, k, kor + 5, kor + 10], eur), sk: 'procenten' };
+    return { q: `€${pr}, ${k}% korting. Je betaalt:`, ok: eur(nw), o: options4(nw, [kor, pr - k, pr + kor, nw + 10, nw - 10, nw + 5], eur), sk: 'procenten' };
+  };
+  function korting() { padRace('korting', 'Korting-race', 60, kortGen, 'prijs goed', 'prijzen goed'); }
+
+  /* ---------- Woordjager: wat betekent dit woord? ---------- */
+  const WJ = [['gretig', 'heel graag iets willen'], ['nauwkeurig', 'precies en zonder fouten'], ['schaars', 'er is te weinig van'], ['overvloed', 'heel veel, meer dan genoeg'], ['twijfelen', 'niet zeker weten wat je moet kiezen'], ['gewoonte', 'iets wat je steeds op dezelfde manier doet'], ['nieuwsgierig', 'graag nieuwe dingen willen weten'], ['opmerkelijk', 'zo bijzonder dat het opvalt'], ['verdwijnen', 'ergens niet meer te zien zijn'], ['tevreden', 'blij met wat je hebt of krijgt'], ['beschermen', 'zorgen dat iemand of iets geen gevaar loopt'], ['gigantisch', 'enorm groot'], ['vermoeden', 'denken dat iets zo is, maar het niet zeker weten'], ['uitzondering', 'iets dat niet bij de regel past'], ['ontdekken', 'voor het eerst iets vinden of zien'], ['zeldzaam', 'je ziet het bijna nooit'], ['onmiddellijk', 'meteen, zonder te wachten'], ['bezorgd', 'je maakt je zorgen'], ['talent', 'iets waar je van nature goed in bent'], ['verbazing', 'je schrikt omdat je iets niet verwachtte'], ['bewijzen', 'laten zien dat iets waar is'], ['samenwerken', 'met elkaar aan iets werken'], ['streng', 'je let goed op de regels en laat weinig toe'], ['hulpeloos', 'je kunt jezelf niet helpen'], ['verplicht', 'het moet van iemand'], ['uitvinden', 'iets nieuws bedenken en maken'], ['verstandig', 'je denkt goed na en kiest iets slims'], ['zorgeloos', 'zonder zorgen'], ['koppig', 'je wilt niet veranderen, ook al zeggen anderen iets anders'], ['aarzelen', 'even wachten omdat je niet zeker weet of je het durft'], ['beleefd', 'je bent vriendelijk en let op je manieren'], ['sluw', 'slim op een manier waarbij je anderen soms te slim af bent'], ['bescheiden', 'je doet niet alsof je beter bent dan een ander'], ['kostbaar', 'heel veel waard'], ['dreigen', 'laten merken dat er iets vervelends kan gebeuren'], ['ruim', 'met veel plaats']];
+  function jager() {
+    stop(); run = { tw: [] }; const R = run; title.textContent = 'Woordjager'; let n = 0, good = 0; const tot = 10, deck = shuf(WJ).slice(0, tot);
+    stat.innerHTML = `<span id="gScore">0</span><span>${tot} woorden</span>`;
+    const next = () => {
+      if (n >= tot) return end('jager', 'Woordjager', good, `van de ${tot} woorden in één keer goed`);
+      const [w, m] = deck[n], opts = shuf([m, ...shuf(WJ.filter(x => x[0] !== w)).slice(0, 3).map(x => x[1])]); let tries = 0; qs();
+      body.innerHTML = `<div class="vsom"><div class="gsub">Woord ${n + 1} van ${tot}</div><div class="gq gqs">${w}</div><p class="gsub">Wat betekent dit woord?</p><div class="jopts">${opts.map((o, i) => `<button class="jopt" data-i="${i}">${o}</button>`).join('')}</div><div class="dfb" id="jFb"></div><div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div></div>`;
+      const fb = body.querySelector('#jFb');
+      body.querySelector('.jopts').onclick = e => {
+        const b = e.target.closest('.jopt'); if (!b || b.disabled) return; const right = opts[+b.dataset.i] === m;
+        if (!tries) lg('taal', 'woordenschat', right, { q: w, g: opts[+b.dataset.i], a: m });
+        if (right) { if (!tries) { good++; D.getElementById('gScore').textContent = good; } b.classList.add('ok'); body.querySelectorAll('.jopt').forEach(x => x.disabled = true); T().SFX.goed(); fb.innerHTML = `<b class="ok">Goed!</b> ${w} is: ${m}.`; n++; R.to = setTimeout(next, 1600); }
+        else { tries++; b.classList.add('no'); b.disabled = true; T().SFX.fout(); if (tries < 2) fb.innerHTML = '<b>Nog niet.</b> Probeer nog een keer.'; else { body.querySelectorAll('.jopt').forEach(x => { x.disabled = true; if (opts[+x.dataset.i] === m) x.classList.add('ok'); }); fb.innerHTML = `<b>${w} is: ${m}.</b>`; n++; R.to = setTimeout(next, 2600); } }
+      };
+    };
+    next();
+  }
+
+  /* ---------- Feit of mening: begrijpend lezen in het klein ---------- */
+  const FM = [['Een week heeft zeven dagen.', 'f'], ['Amsterdam is de hoofdstad van Nederland.', 'f'], ['Een spin heeft acht poten.', 'f'], ['Een kwartier heeft vijftien minuten.', 'f'], ['Maastricht ligt in Limburg.', 'f'], ['Een driehoek heeft drie hoeken.', 'f'], ['Een jaar heeft twaalf maanden.', 'f'], ['De maan draait om de aarde.', 'f'], ['Een kilo is duizend gram.', 'f'], ['Een voetbalteam heeft elf spelers in het veld.', 'f'], ['De Eiffeltoren staat in Parijs.', 'f'], ['Een rechthoek heeft vier rechte hoeken.', 'f'], ['Een vlinder komt uit een rups.', 'f'], ['Nederland heeft twaalf provincies.', 'f'], ['Planten hebben water en licht nodig om te groeien.', 'f'], ['Een kat heeft vier poten.', 'f'],
+    ['Pizza is het lekkerste eten.', 'm'], ['Honden zijn betere huisdieren dan katten.', 'm'], ['Rekenen is saai.', 'm'], ['De zomer is de mooiste tijd van het jaar.', 'm'], ['Voetbal is leuker dan hockey.', 'm'], ['Die film is veel te eng.', 'm'], ['Kinderen moeten meer huiswerk krijgen.', 'm'], ['Rood is de mooiste kleur.', 'm'], ['Het is oneerlijk dat we geen snoep op school mogen eten.', 'm'], ['Spruitjes smaken vies.', 'm'], ['Een stad is fijner om te wonen dan een dorp.', 'm'], ['Dit boek is het spannendste boek ooit.', 'm'], ['Tekenen is moeilijker dan zingen.', 'm'], ['Katten zijn mooier dan konijnen.', 'm'], ['Je moet altijd eerst je huiswerk maken.', 'm'], ['De winter is vervelender dan de herfst.', 'm']];
+  function feitmening() {
+    stop(); run = { tw: [] }; const R = run; title.textContent = 'Feit of mening'; let n = 0, good = 0; const tot = 10, deck = shuf(FM).slice(0, tot);
+    stat.innerHTML = `<span id="gScore">0</span><span>${tot} zinnen</span>`;
+    const next = () => {
+      if (n >= tot) return end('feit', 'Feit of mening', good, `van de ${tot} zinnen goed`);
+      const [z, k] = deck[n]; qs();
+      body.innerHTML = `<div class="vsom"><div class="gsub">Zin ${n + 1} van ${tot}</div><div class="fmtxt">${z}</div><div class="fmrow"><button class="gbtn" data-k="f">Feit</button><button class="gbtn" data-k="m" style="background:#B39DFF;box-shadow:0 5px 0 #7A63D6">Mening</button></div><div class="dfb" id="fFb">Een feit kun je controleren. Een mening is wat iemand vindt.</div><div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div></div>`;
+      const fb = body.querySelector('#fFb');
+      body.querySelector('.fmrow').onclick = e => {
+        const b = e.target.closest('button'); if (!b || b.disabled) return; const right = b.dataset.k === k; lg('lezen', 'feitmening', right, { q: z, g: b.dataset.k, a: k });
+        body.querySelectorAll('.fmrow button').forEach(x => x.disabled = true);
+        if (right) { good++; D.getElementById('gScore').textContent = good; T().SFX.goed(); }
+        else T().SFX.fout();
+        fb.innerHTML = `<b class="${right ? 'ok' : ''}">${right ? 'Goed!' : 'Nog niet.'}</b> ${k === 'f' ? 'Dit is een feit. Je kunt het controleren of opzoeken.' : 'Dit is een mening. Een ander kan het er niet mee eens zijn. Let op woorden als mooiste, leukste, beter dan en moeten.'}<br><button class="gbtn" id="fNext" style="margin-top:10px">${n + 1 >= tot ? 'Klaar' : 'Volgende'}</button>`;
+        body.querySelector('#fNext').onclick = () => { n++; next(); };
+      };
+    };
+    next();
   }
 
   const GAMES = {
@@ -621,11 +795,15 @@
     tafel: { vak: 'rekenen', naam: 'Tafelrace', sub: 'Spring naar het goede antwoord', kleur: '#FFC531', play: tafel, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><text x="30" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="28" fill="#0E2A33">7×8</text></svg>' },
     pizza: { vak: 'rekenen', naam: 'Breukenpizza', sub: 'Pak precies het goede deel', kleur: '#FF8A5B', play: pizza, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#E0A04A"/><circle cx="30" cy="30" r="23" fill="#FFE3A3"/><path d="M30 30V7A23 23 0 0 1 53 30z" fill="#FF5A36"/><path d="M30 7v46M7 30h46" stroke="#C98A2B" stroke-width="2"/></svg>' },
     regen: { vak: 'taal', naam: 'Woordenregen', sub: 'd, t of dt? Kies snel, voor het woord valt', kleur: '#7EC8FF', play: regen, icon: '<svg class="gi" viewBox="0 0 60 60"><rect x="6" y="14" width="48" height="24" rx="10" fill="#fff"/><text x="30" y="32" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#FF5A36">wor_</text><path d="M14 48q8-6 16 0t16 0" stroke="#fff" stroke-width="3" fill="none"/></svg>' },
-    vlieg: { vak: 'pauze', naam: 'Vliegen vangen', sub: 'Geen sommen. Even pauze', kleur: '#8EE6A8', play: () => { gm.classList.remove('on'); T().openMini(); }, icon: '<svg class="gi" viewBox="0 0 60 60"><ellipse cx="22" cy="22" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="38" cy="22" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="30" cy="34" rx="12" ry="11" fill="#0E2A33"/></svg>' }
+    omreken: { vak: 'rekenen', naam: 'Omreken-race', sub: 'cm, m, km, gram, liter en uren', kleur: '#8FD3FF', play: omreken, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><rect x="7" y="22" width="46" height="17" rx="3" fill="#FFC531" stroke="#0E2A33" stroke-width="2.5"/><path d="M14 22v8M21 22v5M28 22v8M35 22v5M42 22v8" stroke="#0E2A33" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+    korting: { vak: 'rekenen', naam: 'Korting-race', sub: 'Procenten in de winkel', kleur: '#FFA7C4', play: korting, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><path d="M10 30L30 10h20v20L30 50z" fill="#fff" stroke="#0E2A33" stroke-width="2.5" stroke-linejoin="round"/><circle cx="42" cy="18" r="3" fill="#0E2A33"/><text x="28" y="37" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#FF5A36">%</text></svg>' },
+    jager: { vak: 'lezen', naam: 'Woordjager', sub: 'Wat betekent dit woord?', kleur: '#FFD27A', play: jager, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><text x="24" y="36" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#0E2A33">Aa</text><circle cx="38" cy="28" r="10" fill="none" stroke="#FF5A36" stroke-width="4"/><path d="M45 36l8 8" stroke="#FF5A36" stroke-width="5" stroke-linecap="round"/></svg>' },
+    feit: { vak: 'lezen', naam: 'Feit of mening', sub: 'Kun je het controleren?', kleur: '#B8E986', play: feitmening, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><rect x="6" y="9" width="30" height="21" rx="7" fill="#fff"/><path d="M13 20l6 6 11-12" stroke="#17964A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="30" width="30" height="21" rx="7" fill="#FFC531"/><text x="39" y="46" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#0E2A33">?</text></svg>' },
+    vlieg: { vak: 'pauze', naam: 'Vliegen vangen', sub: 'Geen sommen. Even pauze', kleur: '#8EE6A8', play: () => { gm.classList.remove('on'); T().openMini(); }, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><path d="M22 36l-9 7M38 36l9 7M21 41l-7 8M39 41l7 8" stroke="#0E2A33" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="20" cy="21" rx="10" ry="6.5" transform="rotate(-25 20 21)" fill="#fff" stroke="#0E2A33" stroke-width="2"/><ellipse cx="40" cy="21" rx="10" ry="6.5" transform="rotate(25 40 21)" fill="#fff" stroke="#0E2A33" stroke-width="2"/><ellipse cx="30" cy="36" rx="9" ry="11" fill="#0E2A33"/><circle cx="30" cy="22" r="6.5" fill="#0E2A33"/><circle cx="27.5" cy="21" r="2.4" fill="#FF5A36"/><circle cx="32.5" cy="21" r="2.4" fill="#FF5A36"/></svg>' }
   };
 
   /* korte uitleg voor elk spel, zoals bij Kikkerdash, met record en Start */
-  const RULES = { ontleed: 'Tik de persoonsvorm en het onderwerp aan in de zin.', verhaal: 'Lees het verhaaltje en reken uit. Je krijgt twee kansen per som.', tafel: 'Tik de goede sprong. Een fout kost je 2 seconden.', pizza: 'Tik precies de stukken die de vraag vraagt.', regen: 'Kies de goede spelling voordat het woord het water raakt.' };
+  const RULES = { ontleed: 'Tik de persoonsvorm en het onderwerp aan in de zin.', verhaal: 'Lees het verhaaltje en reken uit. Je krijgt twee kansen per som.', tafel: 'Tik de goede sprong. Een fout kost je 2 seconden.', pizza: 'Tik precies de stukken die de vraag vraagt.', regen: 'Kies de goede spelling voordat het woord het water raakt.', omreken: 'Reken om en tik het goede antwoord. Een fout kost je 2 seconden.', korting: 'Reken uit wat je betaalt. Een fout kost je 2 seconden.', jager: 'Kies bij elk woord wat het betekent. Je krijgt twee kansen.', feit: 'Is de zin een feit of een mening?' };
   Object.keys(RULES).forEach(k => {
     const g = GAMES[k], orig = g.play;
     g.play = skip => {
@@ -637,15 +815,29 @@
     };
   });
 
+  /* welk spel past nu het best bij dit kind? Eerst wat nog lastig gaat, daarna wat vandaag nog niet is gespeeld */
+  const SK2G = { tafels: 'tafel', hoofdrekenen: 'snel', delen: 'snel', vermenigvuldigen: 'snel', afronden: 'snel', breuken: 'pizza', procenten: 'korting', meten: 'omreken', tijd: 'omreken', werkwoorden: 'regen', spelling: 'dictee', grammatica: 'ontleed', woordenschat: 'jager', feitmening: 'feit', geld: 'verhaal', schaal: 'verhaal', oppervlakte: 'verhaal', verhoudingen: 'verhaal', gemiddelde: 'verhaal', negatief: 'verhaal', inhoud: 'verhaal', kommagetallen: 'verhaal' };
+  function forYou() {
+    let w = []; try { w = T().gameWeak ? T().gameWeak() : []; } catch (e) {}
+    for (const x of w) { const g = SK2G[x.k]; if (g && GAMES[g] && x.pct < 85) return { g, why: `${T().skillName(x.k)} gaat nog lastig (${x.pct}% goed). Hier oefen je dat.` }; }
+    const today = doneToday(), order = ['dash', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed'];
+    const g = order.find(k => !today.includes(k) && GAMES[k] && !rec(k)) || order.find(k => !today.includes(k) && GAMES[k]) || 'dash';
+    return { g, why: rec(g) ? 'Nog niet gespeeld vandaag.' : 'Een nieuw spel. Probeer het eens!' };
+  }
   function picker() {
     try { if (window.TKSeason) TKSeason.decorate(gm, { n: 12 }); } catch (e) {}
     stop(); title.textContent = 'Spellen'; stat.innerHTML = '';
-    const tile = ([k, g]) => `<button data-g="${k}" style="background:${g.kleur}"><span class="gtop">${g.icon}${k !== 'vlieg' && rec(k) ? `<span class="rec">Record ${rec(k)}</span>` : ''}</span><b>${g.naam}</b><small>${g.sub}</small></button>`;
+    const today = doneToday();
+    const chip = k => k === 'vlieg' ? '' : today.includes(k) ? '<span class="rec done">✓ Vandaag</span>' : rec(k) ? `<span class="rec">Record ${rec(k)}</span>` : '<span class="rec new">Nieuw</span>';
+    const tile = ([k, g]) => `<button data-g="${k}" style="background:${g.kleur}"><span class="gtop">${g.icon}${chip(k)}</span><b>${g.naam}</b><small>${g.sub}</small></button>`;
     const sec = (t, v) => { const l = Object.entries(GAMES).filter(([k, g]) => v.includes(g.vak)); return l.length ? `<h3 class="gsec">${t}</h3><div class="gpick">${l.map(tile).join('')}</div>` : ''; };
-    body.innerHTML = '<div class="gwrap"><p class="gintro">Kies een spel. Onder elke naam staat wat je doet.</p><label class="gcalm"><input type="checkbox" id="gCalm"' + (calm() ? ' checked' : '') + '><span><b>Rustig aan</b> Langzamer en twee keer zo veel tijd</span></label>' + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
-    G() && !reduce && G().from(body.querySelectorAll('.gpick button'), { y: 16, opacity: 0, duration: .3, stagger: .04, ease: 'power2.out', clearProps: 'transform,opacity' });
+    const fy = forYou(), fg = GAMES[fy.g];
+    const hero = `<button class="gfor" data-g="${fy.g}" style="background:${fg.kleur}"><span class="gforic">${fg.icon}</span><span class="gfort"><span class="gforl">Voor jou</span><b>${fg.naam}</b><small>${fy.why}</small></span><span class="gfgo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#0E2A33"/></svg></span></button>`;
+    const calmSw = '<label class="gcalm"><span class="gct"><b>Rustig aan</b><small>Langzamer en twee keer zo veel tijd</small></span><span class="gsw"><input type="checkbox" id="gCalm" class="gswi"' + (calm() ? ' checked' : '') + '><i></i></span></label>';
+    body.innerHTML = '<div class="gwrap">' + hero + calmSw + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Lezen en woorden', ['lezen']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
+    G() && !reduce && G().from(body.querySelectorAll('.gpick button, .gfor'), { y: 16, opacity: 0, duration: .3, stagger: .035, ease: 'power2.out', clearProps: 'transform,opacity' });
     body.querySelector('#gCalm').onchange = e => { try { localStorage.setItem('tk-rustig', e.target.checked ? '1' : '0'); } catch (x) {} T().SFX.tik(); };
-    body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
+    body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button, .gfor'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
 
   window.TKGames = { question: (l, seen, hist) => kdQuestion(l, seen, hist), words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
