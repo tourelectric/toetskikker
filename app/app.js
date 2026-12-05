@@ -91,7 +91,13 @@ function kwaakSample(){const c=acx();if(!c)return;
 const sGood=()=>{combo++;combo>=3?SFX.combo(combo):SFX.goed()};
 const sBad=()=>{combo=0;SFX.fout()};
 const sTap=()=>SFX.tik();
-if(window.Kikker)Kikker.onKwaak=()=>SFX.kwaak();
+// tik op de kikker: echte kwaak (sample), elke keer een iets andere toonhoogte; synth alleen als het sample nog niet geladen is
+function loadKw(){const c=acx();if(!c||kwBuf||kwLoad)return;kwLoad=true;fetch('../sfx/kwaak.m4a').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(d=>{kwBuf=d}).catch(()=>{kwLoad=false})}
+function kwaakTap(){const c=acx();if(!c)return;
+  if(!kwBuf){loadKw();SFX.kwaak();return}
+  try{const s=c.createBufferSource(),g=c.createGain();s.buffer=kwBuf;s.playbackRate.value=.9+Math.random()*.24;g.gain.value=.85*volF();s.connect(g).connect(c.destination);s.start()}catch(e){SFX.kwaak()}}
+document.addEventListener('pointerdown',loadKw,{once:true});
+if(window.Kikker)Kikker.onKwaak=()=>kwaakTap();
 const fkAnim=(sel,ok,d=0)=>setTimeout(()=>{const f=document.querySelector(sel+' .fk');if(f&&window.Kikker)ok?Kikker.hop(f):Kikker.wobble(f)},d);
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
