@@ -1547,7 +1547,7 @@ function renderInst(B){
     <div class="set"><div><b>Rustige muziek</b><div class="small">Zachte muziek op de achtergrond. Staat standaard uit.</div></div>${tg('sMus',!!S.settings.music,'Rustige muziek')}</div>
     <div class="set"><div><b>Klok bij de proeftoets</b><div class="small">Wordt je kind onrustig van een klok? Zet hem uit.</div></div>${tg('sKlok',S.settings.proefKlok!==false,'Klok bij de proeftoets')}</div>
     <div class="sgrp">Kinderen op dit apparaat</div>
-    ${S.profiles.length?S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,40,'blij',p.outfit||'')}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan je account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Weghalen</button></div>`).join(''):'<p class="small" style="margin:6px 0 4px">Nog geen kinderen op dit apparaat.</p>'}
+    ${S.profiles.length?S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,40,'blij',p.outfit||'')}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan je account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Weghalen</button></div><div class="set rst"><button class="btn2" data-rg="${esc(p.id)}">Spelrecords wissen</button><button class="btn2 red" data-ra="${esc(p.id)}">Alles op nul</button></div>`).join(''):'<p class="small" style="margin:6px 0 4px">Nog geen kinderen op dit apparaat.</p>'}
     <div class="sgrp">Veiligheid</div>
     <div class="set"><div><b>Pincode voor ouders</b><div class="small">Hiermee blijven kopen en instellingen voor je kind dicht. Na wijzigen kies je bij de volgende keer een nieuwe.</div></div><button class="btn2" id="sPin">Wijzigen</button></div>
     <details class="adv"><summary>Back-up zonder account</summary>
@@ -1563,6 +1563,13 @@ function renderInst(B){
   $('#sPin').onclick=e=>{S.settings.pin=null;save();e.target.textContent='Gedaan'};
   $('#sCopy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S.profiles.map(({key,...r})=>r),null,1));e.target.textContent='Gekopieerd'}catch(err){e.target.textContent='Lukt niet'}};
   $('#sRestBtn').onclick=e=>{try{const a=JSON.parse($('#sRest').value);if(!Array.isArray(a))throw 0;a.forEach(p=>{if(p&&p.id&&p.name&&!S.profiles.find(x=>x.id===p.id))S.profiles.push({id:String(p.id),name:String(p.name).slice(0,14),c:COLORS.includes(p.c)?p.c:COLORS[0],groep:+p.groep||8,created:+p.created||Date.now(),log:Array.isArray(p.log)?p.log:[],rounds:Array.isArray(p.rounds)?p.rounds:[]})});save();renderAdmin()}catch(err){e.target.textContent='Klopt niet'}};
+  const resetKid=async(p,all)=>{let ok=true;if(sb&&p.key){try{const {error}=await sb.rpc('sprong_kid_reset',{p_key:p.key,p_all:all});if(error)ok=false}catch(e){ok=false}}
+    p.games={};['gameDay','kdSeen'].forEach(k=>delete p[k]);
+    if(all){p.log=[];p.rounds=[];p.sl=0;p.sr=0;p.bonus=0;p.spent=0;p.bestStreak=0;p.questDay=0;p.bdayT=0;p.outfit='';p.niv={};p.focus=[];['inv','unlocked','frozen','chests','celebrated','thDone','myWords','readStories','badges','chalDone'].forEach(k=>{p[k]=[]});['srs','seenQ','seenQd','seenTx'].forEach(k=>delete p[k])}
+    save();renderAdmin();toast(ok?(all?'Alles staat weer op nul.':'Spelrecords gewist.'):'Gewist op dit apparaat. Geen verbinding met je account: doe het later nog een keer.')};
+  const sure=(b,txt,fn)=>{if(b.dataset.sure){fn()}else{b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=txt}},4000)}};
+  B.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const k=S.profiles.find(x=>x.id===b.dataset.rg);k&&sure(b,'Spelrecords wissen',()=>resetKid(k,false))});
+  B.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const k=S.profiles.find(x=>x.id===b.dataset.ra);k&&sure(b,'Alles op nul',()=>resetKid(k,true))});
   B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){S.profiles=S.profiles.filter(p=>p.id!==b.dataset.del);save();renderAdmin()}else{b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer'}});
 }
 function demoClass(){
