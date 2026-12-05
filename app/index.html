@@ -559,6 +559,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 #guestCard input{flex:none;width:100%;box-sizing:border-box}#guestCard .gseg button{flex:1}#guestCard #gSave{background:#fff;color:var(--lily,#1FA35B);border:2px solid var(--lily,#1FA35B);box-shadow:none;min-height:46px;font-size:17px}#guestCard{gap:10px}
 .tmeer summary>span:first-child{background:none;padding:0;border-radius:0}.tmeer summary>span:first-child small{background:none;padding:0}
 .subj:disabled,.tile:disabled{opacity:.6;filter:saturate(.35);position:relative}.subj:disabled::after,.tile:disabled::after{content:'';position:absolute;top:8px;right:8px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7C85' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+#v-welkom .profiles .prof.add:not(.first){grid-column:1/-1;min-height:0!important;height:auto!important;padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;border-radius:18px}#v-welkom .profiles .prof.add:not(.first)>span{display:flex;align-items:center;gap:10px}#v-welkom .profiles .prof.add:not(.first) br{display:none}#v-welkom .profiles .prof.add:not(.first) svg{width:22px;height:22px}#v-welkom .hero h1{max-width:none;text-wrap:balance}
 </style>
 </head>
 <body>
@@ -569,15 +570,15 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
   <div class="hero">
     <div class="wrap">
       <div class="brand wm" aria-label="toetskikker">t<svg class="fk lgeye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<b>kikker</b></div>
-      <h1>Wie gaat er oefenen?</h1>
-      <p>Elke dag een kleine sprong. Klaar voor de doorstroomtoets.</p>
+      <h1>Wie oefent er?</h1>
+      <p>Elke dag een kleine sprong. Geen reclame, geen account nodig.</p>
     </div>
     <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg>
   </div>
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
     <ul class="wchips" id="wChips"><li>Geen reclame</li><li>Geen achternaam nodig</li><li>Gratis proberen</li></ul>
-    <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Code invoeren</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div><p class="nomore">Geen reclame. Geen account nodig.</p>
+    <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Code invoeren</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div>
     <p class="small wfoot"><a href="../veiligheid/">Over Toetskikker</a> · <a href="../privacy.html">Privacy</a> · <a href="../voorwaarden/">Voorwaarden</a></p>
   </div>
 </section>
