@@ -648,5 +648,5 @@
     body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
 
-  window.TKGames = { words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
+  window.TKGames = { question: (l, seen, hist) => kdQuestion(l, seen, hist), words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
 })();
