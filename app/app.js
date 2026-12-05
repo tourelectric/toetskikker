@@ -599,7 +599,7 @@ const R={
   const p=P();if(!p)return show('welkom');
   freezeTick(p);
   if(!p.tourDone&&(p.rounds||[]).length>=1&&(p.log||[]).length<60&&!$('#dailyBtn').disabled)setTimeout(()=>{if(document.querySelector('#v-home').offsetParent&&!p.tourDone&&!$('#dailyBtn').disabled)startTour(p)},1400);
-  $('#hiName').textContent=(p.guest||p.name==='Kikker')?'Hoi!':'Hoi '+p.name+'!';$('#v-home').classList.toggle('guest',!!p.guest);
+  $('#hiName').textContent=(p.guest||p.name==='Kikker')?'':p.name;$('#v-home').classList.toggle('guest',!!p.guest);
   const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
   $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
   {const nul=!(p.log||[]).length&&!(p.rounds||[]).length;const geen=starsOf(p)===0&&streakOf(p)===0;$('#starChip').hidden=geen;$('#streakChip').hidden=geen;const pm=$('#progMore');if(pm)pm.hidden=nul||!(p.rounds||[]).length}
@@ -876,8 +876,10 @@ function pathSVG(p){
   s+=`<g class="pfrogtap" role="button" tabindex="0" aria-label="Open de Winkel" style="cursor:pointer" transform="translate(${fx-50},${fy-92})"><g transform="scale(1)">${frog(p.c,100,'blij',p.outfit||'').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`;
   return s;
 }
-function soundIcon(){$('#soundBtn').innerHTML=S.settings.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
-$('#soundBtn').onclick=()=>{S.settings.sound=!S.settings.sound;save();soundIcon();sTap();MUSIC.sync()};
+function soundIcon(){const sb=$('#soundBtn');if(!sb)return;sb.innerHTML=S.settings.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
+function toggleSound(){S.settings.sound=!S.settings.sound;save();soundIcon();MUSIC.sync();return S.settings.sound}
+const sbEl=$('#soundBtn');if(sbEl)sbEl.onclick=()=>{toggleSound();sTap()};
+document.addEventListener('click',e=>{const o=e.target.closest('#gNameOpen');if(!o)return;o.hidden=true;const r=$('#gNameRow');r.hidden=false;const i=$('#gName');i&&i.focus()});
 
 /* profielen */
 let draft={c:COLORS[0],groep:8};
@@ -1747,6 +1749,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(
 let _lgT=0;
 function logAns(o){const p=P();if(!p)return;p.log=p.log||[];p.log.push({t:Date.now(),sub:o.sub,skill:o.skill,ok:!!o.ok,ms:Math.max(1500,Math.min(o.ms||5000,20000)),q:String(o.q||'').slice(0,90),g:String(o.g==null?'':o.g).slice(0,40),a:o.a==null?'':o.a,tafel:o.tafel,spel:1});if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}clearTimeout(_lgT);_lgT=setTimeout(save,1500)}
 function gameWeak(){const p=P();if(!p)return[];const sk={};(p.log||[]).slice(-300).forEach(x=>{if(!x.skill)return;(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.n>=4&&v.no>0).map(([k,v])=>({k,n:v.n,pct:Math.round((1-v.no/v.n)*100)})).sort((a,b)=>a.pct-b.pct)}
-window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
+window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 }

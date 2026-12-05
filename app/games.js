@@ -834,8 +834,11 @@
     const fy = forYou(), fg = GAMES[fy.g];
     const hero = `<button class="gfor" data-g="${fy.g}" style="background:${fg.kleur}"><span class="gforic">${fg.icon}</span><span class="gfort"><span class="gforl">Voor jou</span><b>${fg.naam}</b><small>${fy.why}</small></span><span class="gfgo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#0E2A33"/></svg></span></button>`;
     const calmSw = '<label class="gcalm"><span class="gct"><b>Rustig aan</b><small>Langzamer en twee keer zo veel tijd</small></span><span class="gsw"><input type="checkbox" id="gCalm" class="gswi"' + (calm() ? ' checked' : '') + '><i></i></span></label>';
-    body.innerHTML = '<div class="gwrap">' + hero + calmSw + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Lezen en woorden', ['lezen']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
+    const sndOn = (() => { try { return T().soundOn(); } catch (e) { return true; } })();
+    const sndSw = '<label class="gcalm"><span class="gct"><b>Geluid</b><small>Geluidjes bij goed en fout</small></span><span class="gsw"><input type="checkbox" id="gSnd" class="gswi"' + (sndOn ? ' checked' : '') + '><i></i></span></label>';
+    body.innerHTML = '<div class="gwrap">' + hero + calmSw + sndSw + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Lezen en woorden', ['lezen']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
     G() && !reduce && G().from(body.querySelectorAll('.gpick button, .gfor'), { y: 16, opacity: 0, duration: .3, stagger: .035, ease: 'power2.out', clearProps: 'transform,opacity' });
+    body.querySelector('#gSnd').onchange = e => { try { if (T().soundOn() !== e.target.checked) T().toggleSound(); } catch (x) {} };
     body.querySelector('#gCalm').onchange = e => { try { localStorage.setItem('tk-rustig', e.target.checked ? '1' : '0'); } catch (x) {} T().SFX.tik(); };
     body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button, .gfor'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
