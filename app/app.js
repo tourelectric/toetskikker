@@ -620,7 +620,7 @@ const R={
   {const iv=$('#instapCard').style.display!=='none',db=$('#dailyBtn');db.classList.toggle('aslink',iv);if(iv)db.textContent='Liever meteen springen'}
   $('#dailyBtn').disabled=reached;{const ivx=$('#instapCard').style.display!=='none';$('#dailyBtn').classList.toggle('klaar',!!reached&&!ivx);if(reached&&!ivx)$('#dailyBtn').textContent='Klaar voor vandaag. Tot morgen!'}document.querySelectorAll('.subj').forEach(b=>b.disabled=done);
   const due=srsDue(p).length,nw=(p.log||[]).slice(-300).filter(x=>!x.ok).length;
-  const fb=$('#foutBtn');fb.style.display=(due||nw>=3)?'flex':'none';fb.disabled=done;fb.innerHTML=`Oefen je lastige vragen${due?` <span class="pill y num">${due}</span>`:''}`;
+  const fb=$('#foutBtn');fb.style.display=((due||nw>=3)&&$('#instapCard').style.display==='none')?'flex':'none';fb.disabled=done;fb.innerHTML=`Oefen je lastige vragen${due?` <span class="pill y num">${due}</span>`:''}`;
   // extra tegels
   const proefToday=(p.rounds||[]).some(r=>r.sub==='proef'&&dayKey(r.t)===dayKey(Date.now()));
   const tiles=[];
