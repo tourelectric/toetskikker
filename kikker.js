@@ -7,6 +7,10 @@
   const g = () => W.gsap;
 
   const ACC = {
+    kerstmuts: '<g transform="translate(0 -9)"><path d="M27 22C26 4 44 -5 62 1c13 4 21 15 25 30-7-7-14-10-21-10z" fill="#E53935"/><path d="M33 20C33 8 44 1 57 3c-9 3-15 9-17 17z" fill="#FF6B5E" opacity=".55"/><path d="M60 3c10 3 18 12 22 24" stroke="#B71C1C" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/><circle cx="87" cy="33" r="7" fill="#fff"/><rect x="22" y="18" width="56" height="12" rx="6" fill="#fff"/><circle cx="30" cy="24" r="3" fill="#F1ECE2"/><circle cx="48" cy="28" r="2.5" fill="#F1ECE2"/><circle cx="66" cy="24" r="3" fill="#F1ECE2"/></g>',
+    mijter: '<path d="M32 24L40 -4Q50 -12 60 -4L68 24z" fill="#E53935"/><path d="M40 -4Q50 -12 60 -4L58 6Q50 0 42 6z" fill="#FFC531"/><rect x="31" y="19" width="38" height="6" rx="3" fill="#FFC531"/><path d="M50 4v13M44 10h12" stroke="#FFC531" stroke-width="3.5" stroke-linecap="round"/><path d="M68 24c4 4 6 10 5 16M32 24c-4 4-6 10-5 16" stroke="#FFC531" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    hartje: '<path d="M50 22c-14-8-17-17-10-21 4-2 8 0 10 4 2-4 6-6 10-4 7 4 4 13-10 21z" fill="#FF5A8A"/><path d="M42 6c1-2 3-3 5-2" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>',
+    lampion: '<path d="M84 94V74" stroke="#6B3F1D" stroke-width="2.5"/><rect x="74" y="52" width="20" height="24" rx="6" fill="#FFC531"/><rect x="74" y="52" width="20" height="24" rx="6" fill="none" stroke="#E8792B" stroke-width="2.5"/><path d="M77 56h14M77 72h14" stroke="#E8792B" stroke-width="2.5"/><circle cx="84" cy="64" r="5" fill="#fff" opacity=".85"/><path d="M84 52v-4" stroke="#6B3F1D" stroke-width="2"/>',
     oorwarmers: '<path d="M16 36a34 30 0 0 1 68 0" stroke="#FF8AB8" stroke-width="5" fill="none"/><circle cx="16" cy="40" r="9" fill="#fff" stroke="#FF8AB8" stroke-width="2"/><circle cx="84" cy="40" r="9" fill="#fff" stroke="#FF8AB8" stroke-width="2"/>',
     sneeuwbal: '<circle cx="89" cy="76" r="9" fill="#F4FBFF" stroke="#BFE3F5" stroke-width="2"/><path d="M85 73a4 4 0 0 1 5-2" stroke="#fff" stroke-width="2" fill="none"/>',
     clownsneus: '<circle cx="50" cy="48" r="7" fill="#E53935"/><circle cx="47.5" cy="45.5" r="2" fill="#fff" opacity=".7"/>',
@@ -67,6 +71,7 @@
   function svg(c = '#17964A', s = 90, mood = 'blij', acc = '') {
     const d = shade(c, -.28), l = shade(c, .22);
     const accs = String(acc || '').split('+').filter(Boolean);
+    if (W.TKSeason && !accs.includes('nohat')) { const sz = W.TKSeason.now(); if (sz) { if (sz.head && !accs.some(a => HEAD.has(a))) accs.push(sz.head); if (sz.extra && !accs.includes(sz.extra)) accs.push(sz.extra); } }
     const wings = accs.includes('vleugels') ? '<path d="M24 58C4 40 -2 54 6 66c-8 2-6 14 4 14 2 6 12 6 16-2z" fill="#E9F6FF" stroke="#9CCFF0" stroke-width="2"/><path d="M76 58c20-18 26-4 18 8 8 2 6 14-4 14-2 6-12 6-16-2z" fill="#E9F6FF" stroke="#9CCFF0" stroke-width="2"/>' : '';
     const cape = accs.includes('cape') ? '<path d="M18 46C2 66 4 86 10 98h80c6-12 8-32-8-52z" fill="#FF5A36"/><path d="M18 46C8 62 8 80 12 96" stroke="#C9401F" stroke-width="3" fill="none"/>' : '';
     const mouth = mood === 'oei'
@@ -152,6 +157,74 @@
   if (!W.gsap) document.documentElement.classList.add('no-gsap');
 
   document.addEventListener('click', e => { const t = e.target.closest('[data-kwaak]'); if (!t) return; const f = t.matches('.fk') ? t : t.querySelector('.fk'); if (f) kwaak(f, t.dataset.kwaak || 'Kwaak!'); });
+
+
+  /* ---------- Seizoenen en feestdagen: de kikker, de app en de site wisselen vanzelf mee ---------- */
+  const HEAD = new Set('pet koks feest koptel gamerset blokhoed cowboy viking kroon tiara gewei oorwarmers muts narrenkap konijn kuiken oranjepruik zonnehoed herfstblad regenhoed pompoen heks vleermuis hoed ster bloem kerstmuts mijter hartje'.split(' '));
+  const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g2 = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g2 + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const day = (y, m, d) => new Date(y, m - 1, d), addD = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+  // volgorde = voorrang. deco: soort deeltjes, kl: kleuren
+  const SEAS = [
+    { id: 'nieuwjaar', naam: 'Oud en nieuw', head: 'feest', deco: 'confetti', kl: ['#FFC531', '#FF5A36', '#7EC8FF', '#fff', '#FF8AB8'], r: y => [day(y - 1, 12, 27), day(y, 1, 3)], r2: y => [day(y, 12, 27), day(y + 1, 1, 3)] },
+    { id: 'driekoningen', naam: 'Driekoningen', head: 'kroon', deco: 'ster', kl: ['#FFC531', '#FFE08A'], r: y => [day(y, 1, 4), day(y, 1, 7)] },
+    { id: 'valentijn', naam: 'Valentijn', head: 'hartje', deco: 'hart', kl: ['#FF5A8A', '#FF8AB8', '#fff'], r: y => [day(y, 2, 8), day(y, 2, 14)] },
+    { id: 'carnaval', naam: 'Carnaval', head: 'narrenkap', deco: 'confetti', kl: ['#E53935', '#FFC531', '#2FC468', '#fff'], r: y => { const e = easter(y); return [addD(e, -52), addD(e, -46)]; } },
+    { id: 'pasen', naam: 'Pasen', head: 'konijn', deco: 'ei', kl: ['#FFB3CF', '#7EC8FF', '#FFE08A', '#B9F0C8'], r: y => { const e = easter(y); return [addD(e, -9), addD(e, 1)]; } },
+    { id: 'koningsdag', naam: 'Koningsdag', head: 'oranjepruik', deco: 'confetti', kl: ['#FF7A00', '#fff', '#FFB066'], r: y => [day(y, 4, 20), day(y, 4, 27)] },
+    { id: 'halloween', naam: 'Halloween', head: 'pompoen', deco: 'stip', kl: ['#FF7A00', '#7B5CE0', '#3A2A5C'], r: y => [day(y, 10, 24), day(y, 11, 1)] },
+    { id: 'sintmaarten', naam: 'Sint-Maarten', head: 'herfstblad', extra: 'lampion', deco: 'gloed', kl: ['#FFC531', '#FFE08A', '#FF9A3C'], r: y => [day(y, 11, 8), day(y, 11, 12)] },
+    { id: 'sinterklaas', naam: 'Sinterklaas', head: 'mijter', deco: 'noot', kl: ['#B7793F', '#8A5A2B', '#E53935', '#fff'], r: y => [day(y, 11, 13), day(y, 12, 4)] },
+    { id: 'kerst', naam: 'Kerst', head: 'kerstmuts', deco: 'sneeuw', kl: ['#fff', '#DDF3FF'], r: y => [day(y, 12, 5), day(y, 12, 26)] },
+    { id: 'winter', naam: 'Winter', head: 'muts', deco: 'sneeuw', kl: ['#fff', '#DDF3FF'], r: y => [day(y, 1, 8), day(y, 3, 19)] },
+    { id: 'lente', naam: 'Lente', head: 'bloem', deco: 'blad', kl: ['#FFB3CF', '#fff', '#FFD6E6'], r: y => [day(y, 3, 20), day(y, 6, 20)] },
+    { id: 'zomer', naam: 'Zomer', head: 'zonnehoed', deco: 'bel', kl: ['rgba(255,255,255,.55)', 'rgba(255,230,140,.6)'], r: y => [day(y, 6, 21), day(y, 9, 21)] },
+    { id: 'herfst', naam: 'Herfst', head: 'regenhoed', deco: 'blad', kl: ['#E8792B', '#C9601C', '#FFC531', '#B5472A'], r: y => [day(y, 9, 22), day(y, 11, 7)] }
+  ];
+  function seasonOn(dt) {
+    const t = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime(), y = dt.getFullYear();
+    for (const s of SEAS) for (const f of [s.r, s.r2].filter(Boolean)) for (const yy of [y - 1, y, y + 1]) { const [a, b] = f(yy); if (t >= a.getTime() && t <= b.getTime()) return s; }
+    return null;
+  }
+  const qs = new URLSearchParams(location.search), force = qs.get('seizoen');
+  W.TKSeason = {
+    list: SEAS,
+    now(dt) { if (force && !dt) return SEAS.find(s => s.id === force) || null; return seasonOn(dt || new Date()); },
+    // sfeerlaag met vallende deeltjes in een kop of header
+    decorate(el, o = {}) {
+      const s = o.season || this.now(); if (!el || !s || reduce || el.querySelector(':scope > .tks-deco')) return;
+      if (!document.getElementById('tks-css')) {
+        const st = document.createElement('style'); st.id = 'tks-css';
+        st.textContent = '.tks-deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}.tks-deco i{position:absolute;top:-16px;display:block;will-change:transform;animation:tksfall linear infinite}.tks-deco i.up{top:auto;bottom:-16px;animation-name:tksrise}@keyframes tksfall{0%{transform:translate3d(0,-20px,0) rotate(0)}50%{transform:translate3d(var(--dx),50%,0) rotate(var(--rot))}100%{transform:translate3d(0,calc(var(--h) + 20px),0) rotate(calc(var(--rot) * 2))}}@keyframes tksrise{0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:1}100%{transform:translate3d(var(--dx),calc(var(--h) * -1 - 20px),0);opacity:0}}@keyframes tkstw{50%{opacity:.25;transform:scale(.7)}}';
+        document.head.appendChild(st);
+      }
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      const L = document.createElement('div'); L.className = 'tks-deco'; L.setAttribute('aria-hidden', 'true'); el.insertBefore(L, el.firstChild);
+      const h = el.offsetHeight || 360, n = Math.min(o.n || 22, Math.round((el.clientWidth || 360) / 22)), svg = {
+        hart: c => `<svg width="14" height="13" viewBox="0 0 14 13"><path d="M7 12C-3 6 1-2 7 3c6-5 10 3 0 9z" fill="${c}"/></svg>`,
+        ster: c => `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 0l2 4.5 5 .6-3.7 3.4 1 4.9L7 10.8 2.7 13.4l1-4.9L0 5.1l5-.6z" fill="${c}"/></svg>`,
+        blad: c => `<svg width="13" height="16" viewBox="0 0 13 16"><path d="M6.5 0C13 5 13 12 6.5 16 0 12 0 5 6.5 0z" fill="${c}"/></svg>`,
+        ei: c => `<svg width="11" height="14" viewBox="0 0 11 14"><ellipse cx="5.5" cy="7.5" rx="5.2" ry="6.5" fill="${c}"/><path d="M1 8c2-1.5 7-1.5 9 0" stroke="#fff" stroke-width="1.4" fill="none"/></svg>`,
+        noot: c => `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.6" fill="${c}"/><circle cx="3.5" cy="3.6" r="1" fill="rgba(255,255,255,.35)"/></svg>`
+      };
+      for (let k = 0; k < n; k++) {
+        const e = document.createElement('i'), c = s.kl[k % s.kl.length], d = 6 + Math.random() * 8, sz = 4 + Math.random() * 5;
+        e.style.left = (Math.random() * 100).toFixed(1) + '%'; e.style.setProperty('--dx', ((Math.random() - .5) * 60).toFixed(0) + 'px'); e.style.setProperty('--h', h + 'px'); e.style.setProperty('--rot', ((Math.random() - .5) * 360).toFixed(0) + 'deg');
+        e.style.animationDuration = d.toFixed(1) + 's'; e.style.animationDelay = (-Math.random() * d).toFixed(1) + 's';
+        const t = s.deco;
+        if (svg[t]) e.innerHTML = svg[t](c);
+        else if (t === 'confetti') { e.style.width = (5 + Math.random() * 4) + 'px'; e.style.height = (8 + Math.random() * 6) + 'px'; e.style.background = c; e.style.borderRadius = '1px'; }
+        else if (t === 'bel') { e.className = 'up'; e.style.width = e.style.height = (6 + Math.random() * 10) + 'px'; e.style.border = '1.5px solid rgba(255,255,255,.55)'; e.style.background = 'rgba(255,255,255,.12)'; e.style.borderRadius = '50%'; }
+        else if (t === 'gloed') { e.className = 'up'; e.style.width = e.style.height = (5 + Math.random() * 6) + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.boxShadow = '0 0 8px 2px ' + c; }
+        else if (t === 'stip') { e.style.width = e.style.height = (3 + Math.random() * 4) + 'px'; e.style.background = c; e.style.borderRadius = '50%'; }
+        else { e.style.width = e.style.height = sz + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.opacity = .85; }
+        L.appendChild(e);
+      }
+    }
+  };
+
+  // elke pagina met een kop of vijver krijgt de seizoenssfeer (sneeuw, confetti, bladeren)
+  const auto = () => { if (W.TKSeason && W.TKSeason.now()) document.querySelectorAll('.hero, .pond, .phero').forEach(el => W.TKSeason.decorate(el)); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 
   W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck, shade };
 })();

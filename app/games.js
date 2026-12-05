@@ -45,12 +45,10 @@
 .dkeys button:active{transform:translateY(4px);box-shadow:0 1px 0 #D99A00}
 .gflash{position:absolute;inset:0;pointer-events:none;opacity:0}
 
-.kd{position:relative;width:100%;max-width:820px;height:min(62vh,460px);background:linear-gradient(#1290A0,#0B4A57);border-radius:24px;overflow:hidden;touch-action:none;cursor:pointer}
-.kdq{position:absolute;left:0;right:0;top:0;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.18);font:800 24px "Baloo 2";z-index:3}.kdq small{font:700 14px Nunito;color:#FFE08A}
-.kdlanes{position:absolute;inset:60px 0 0}.kdl{height:33.33%;border-bottom:3px dashed rgba(255,255,255,.12)}
-.kdfrog{position:absolute;left:8%;z-index:2;width:80px;height:80px;display:grid;place-items:center}
-.kdi{position:absolute;left:0;top:0;min-width:64px;height:48px;padding:0 14px;display:grid;place-items:center;background:#fff;color:#0E2A33;border-radius:16px;font:800 24px "Baloo 2";box-shadow:0 5px 0 rgba(0,0,0,.2);z-index:1;white-space:nowrap}
-.kdhint{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:13px;opacity:.6}
+.kd2{position:relative;width:100%;max-width:900px;height:min(calc(100dvh - 150px),680px);min-height:360px;border-radius:24px;overflow:hidden;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:#0B4A57;box-shadow:0 8px 0 rgba(0,0,0,.18)}.kd2 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kdq2{position:absolute;left:10px;right:10px;top:10px;z-index:3;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(7,40,50,.72);border-radius:18px;padding:8px 14px;font:800 clamp(22px,5.6vw,32px)/1.15 "Baloo 2";pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.kdq2:empty{display:none}.kdq2 small{font:800 15px Nunito;color:#FFE08A;margin-top:2px}.kdq2 .ok{color:#8EE6A8}.kdq2 .ok2{color:#8EE6A8}
+.kdgo{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(7,40,50,.7);text-align:center;padding:20px}.kdgo b{font:800 clamp(28px,7vw,40px) "Baloo 2";margin-bottom:4px}.kdgo span{font:800 17px Nunito;opacity:.95}.kdgo small{font:700 14px Nunito;opacity:.8;margin-top:8px;max-width:30ch}
+.kdleg{display:flex;align-items:flex-end;gap:10px;height:54px;margin:0 0 8px}.kdleg i{width:46px;border-radius:14px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}.kdleg i:nth-child(1){height:14px}.kdleg i:nth-child(2){height:30px}.kdleg i:nth-child(3){height:48px}
 .gcat{max-width:620px;text-align:center}.gcats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .mijnw{margin-top:16px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px 14px;text-align:left}.mijnw textarea{width:100%;border-radius:12px;border:0;padding:10px;font:16px Nunito;margin:6px 0}
 .dct,.ont,.vsom,.snel{width:100%;max-width:620px;text-align:center}
@@ -210,44 +208,235 @@
   const SOORT = { zn: 'zelfstandig naamwoord', ww: 'werkwoord', bn: 'bijvoeglijk naamwoord', lw: 'lidwoord', vz: 'voorzetsel' };
   const dash = (a, b) => a.replace('_', b);
 
-  /* ---------- Kikkerdash: renspel, spring naar het goede antwoord ---------- */
-  function kdQuestion(lvl) {
-    const t = rnd(lvl < 3 ? 3 : 4);
-    if (t === 0) { const a = 2 + rnd(9), b = 2 + rnd(9), ok = a * b; const w = new Set([ok]); while (w.size < 3) w.add(ok + (rnd(2) ? 1 : -1) * (1 + rnd(3)) * (rnd(2) ? 1 : b)); return { q: `${a} × ${b}`, o: shuf([...w].map(String)), ok: String(ok) }; }
-    if (t === 1) { const [w, a] = DT[rnd(DT.length)]; return { q: w.replace('_', '…'), o: ['d', 't', 'dt'], ok: a }; }
-    if (t === 2) { const L = rnd(2) ? EIJ : AUOU; const [w, a, full] = L[rnd(L.length)]; const pair = a === 'ei' || a === 'ij' ? ['ei', 'ij'] : ['au', 'ou']; return { q: 'Welke is goed?', o: shuf(pair.map(x => dash(w, x))), ok: full }; }
-    const zin = ZINNEN[rnd(ZINNEN.length)], soort = ['zn', 'ww', 'bn'][rnd(3)], goed = zin.filter(x => x.s === soort);
-    if (!goed.length) return kdQuestion(0);
-    const fout = shuf(zin.filter(x => x.s !== soort && x.s !== 'lw')).slice(0, 2).map(x => x.t);
-    return { q: `Pak het ${SOORT[soort]}`, o: shuf([goed[rnd(goed.length)].t, ...fout]), ok: null, okSet: goed.map(x => x.t) };
+  /* ---------- Kikkerdash: ren door de vijver, spring naar het goede antwoord ----------
+     Op de grond kies je het onderste antwoord, met 1 sprong het middelste, met 2 sprongen het bovenste.
+     Riet en stenen zijn om overheen te springen (struikelen kost geen hartje). Vliegjes zijn bonus: 10 vliegjes = een hartje erbij.
+     Elke vraag komt per dag maar 1 keer voor, en het goede antwoord staat nooit 3 keer op dezelfde hoogte. */
+  const KD = {
+    lid: [['de', 'school tafel stoel fiets boom bloem kat hond vis deur lamp klok straat auto trein vrouw man jas broek tas pen taart soep appel banaan zon maan ster regen sneeuw zee rivier berg stad tuin keuken kamer vogel koe bal fles kast bank kaas melk juf trui sok mand taart wolk brug']
+      , ['het', 'huis boek raam bed water brood kind paard schaap varken konijn dier licht geld meisje jongetje weer kleed dak hoofd been oog oor hart haar vlees ijs zout zand gras blad land dorp plein station gebouw nummer gezin feest spel speelgoed fruit ei eiland mes glas bos park lied']],
+    mv: [['fiets', 'fietsen', 'fietsens', 'fietsjes'], ['auto', "auto's", 'autos', 'autoos'], ['baby', "baby's", 'babies', 'babys'], ['foto', "foto's", 'fotos', 'fotoos'], ['kind', 'kinderen', 'kinders', 'kinden'], ['ei', 'eieren', 'eien', 'eiers'], ['blad', 'bladeren', 'bladen', 'bladers'], ['stad', 'steden', 'stads', 'stadden'], ['schip', 'schepen', 'schippen', 'schips'], ['lied', 'liederen', 'lieden', 'liedjes'], ['dag', 'dagen', 'daggen', 'dags'], ['jas', 'jassen', 'jasen', 'jassens'], ['bal', 'ballen', 'balen', 'bals'], ['boom', 'bomen', 'boomen', 'boommen'], ['maan', 'manen', 'maanen', 'mannen'], ['raam', 'ramen', 'raamen', 'rammen'], ['tafel', 'tafels', 'tafelen', 'tafelles'], ['lepel', 'lepels', 'lepelen', 'leppels'], ['opa', "opa's", 'opas', 'opaas'], ['paraplu', "paraplu's", 'paraplus', 'paraplues'], ['zebra', "zebra's", 'zebras', 'zebraas'], ['weg', 'wegen', 'weggen', 'wegs'], ['hoed', 'hoeden', 'hoeds', 'hoedden'], ['les', 'lessen', 'lesen', 'lessens'], ['tas', 'tassen', 'tasen', 'tassens'], ['kip', 'kippen', 'kipen', 'kipjes']],
+    vk: [['boom', 'boompje', 'boomtje', 'boometje'], ['ring', 'ringetje', 'ringje', 'ringtje'], ['raam', 'raampje', 'raamtje', 'raametje'], ['bloem', 'bloemetje', 'bloempje', 'bloemtje'], ['koning', 'koninkje', 'koningje', 'koningetje'], ['stoel', 'stoeltje', 'stoelje', 'stoelpje'], ['pen', 'pennetje', 'penje', 'pentje'], ['bal', 'balletje', 'baltje', 'balje'], ['kam', 'kammetje', 'kampje', 'kamtje'], ['huis', 'huisje', 'huistje', 'huisetje'], ['bed', 'bedje', 'bedtje', 'bedetje'], ['mand', 'mandje', 'mandtje', 'mandetje'], ['hand', 'handje', 'handtje', 'handetje'], ['zon', 'zonnetje', 'zonje', 'zontje'], ['wiel', 'wieltje', 'wielje', 'wielpje'], ['jas', 'jasje', 'jastje', 'jasetje'], ['tak', 'takje', 'taktje', 'takkie'], ['appel', 'appeltje', 'appelje', 'appelpje'], ['vogel', 'vogeltje', 'vogelje', 'vogelpje'], ['kar', 'karretje', 'karje', 'kartje']],
+    tg: [['snel', 'langzaam', 'vlug', 'rustig'], ['groot', 'klein', 'lang', 'dik'], ['warm', 'koud', 'heet', 'lauw'], ['binnen', 'buiten', 'onder', 'boven'], ['dag', 'nacht', 'avond', 'ochtend'], ['blij', 'verdrietig', 'boos', 'bang'], ['dik', 'dun', 'zwaar', 'breed'], ['lang', 'kort', 'smal', 'groot'], ['open', 'dicht', 'leeg', 'vol'], ['sterk', 'zwak', 'snel', 'stil'], ['vol', 'leeg', 'zwaar', 'groot'], ['rijk', 'arm', 'gelukkig', 'dom'], ['hoog', 'laag', 'kort', 'smal'], ['vroeg', 'laat', 'snel', 'traag'], ['nat', 'droog', 'koud', 'vies'], ['schoon', 'vuil', 'nat', 'klein'], ['zacht', 'hard', 'groot', 'warm'], ['moedig', 'bang', 'sterk', 'boos'], ['winnen', 'verliezen', 'spelen', 'vallen'], ['gooien', 'vangen', 'rennen', 'kijken']],
+    sy: [['mooi', 'fraai', 'lelijk', 'groot'], ['snel', 'vlug', 'traag', 'zacht'], ['boos', 'kwaad', 'blij', 'moe'], ['huilen', 'wenen', 'lachen', 'zingen'], ['praten', 'spreken', 'zwijgen', 'kijken'], ['bang', 'angstig', 'boos', 'moe'], ['rennen', 'hollen', 'lopen', 'zitten'], ['begin', 'start', 'einde', 'midden'], ['kleren', 'kledij', 'schoenen', 'tassen'], ['dom', 'onnozel', 'slim', 'trots']],
+    stam: [['wor', 'd'], ['vin', 'd'], ['hou', 'd'], ['rij', 'd'], ['antwoor', 'd'], ['bran', 'd'], ['bie', 'd'], ['laa', 'd'], ['bin', 'd'], ['zi', 't'], ['ee', 't'], ['bij', 't']]
+  };
+  const kdSeenDay = () => { const p = prof(); if (!p) return new Set(); const d = new Date().toDateString(); if (!p.kdSeen || p.kdSeen.d !== d) p.kdSeen = { d, k: [] }; return new Set(p.kdSeen.k); };
+  const kdSave = set => { const p = prof(); if (!p) return; p.kdSeen = { d: new Date().toDateString(), k: [...set].slice(-1500) }; T().save(); };
+  const three = (ok, w) => { const s = new Set([ok]); w.forEach(x => { x = String(x); if (s.size < 3 && x !== ok) s.add(x); }); let k = 1; while (s.size < 3) s.add(String(+ok + k++)); return [...s]; };
+  const near = (n, d = 1) => { const w = new Set(); [1, -1, 2, -2, 10, -10, 3].forEach(k => { if (n + k * d > 0) w.add(n + k * d); }); return shuf([...w]).slice(0, 4); };
+  const KDGEN = {
+    tafel(l) { const hi = l >= 3 ? 12 : 10, a = 2 + rnd(hi - 1), b = 2 + rnd(hi - 1), ok = a * b; return { q: `${a} × ${b}`, o: three(String(ok), [ok + a, ok - a, ok + b, ok - b, ok + 10, ok - 10]), ok: String(ok), key: `t${Math.min(a, b)}x${Math.max(a, b)}` }; },
+    delen(l) { const a = 2 + rnd(l >= 3 ? 11 : 9), b = 2 + rnd(l >= 3 ? 11 : 9), p = a * b; return { q: `${p} : ${a}`, o: three(String(b), [b + 1, b - 1, b + 2, a, b + 10].filter(x => x > 0)), ok: String(b), key: `d${p}:${a}` }; },
+    plus(l) { const big = l >= 2, a = big ? 120 + rnd(780) : 12 + rnd(88), b = big ? 110 + rnd(700) : 11 + rnd(70), ok = a + b; return { q: `${a} + ${b}`, o: three(String(ok), [ok + 10, ok - 10, ok + 100, ok - 100, ok + 1, ok - 1]), ok: String(ok), key: `p${a}+${b}` }; },
+    min(l) { const big = l >= 2, a = big ? 400 + rnd(580) : 40 + rnd(60), b = big ? 110 + rnd(280) : 11 + rnd(30), ok = a - b; return { q: `${a} − ${b}`, o: three(String(ok), [ok + 10, ok - 10, ok + 100, ok - 100, ok + 1, ok - 1, a + b]), ok: String(ok), key: `m${a}-${b}` }; },
+    dubbel() { const a = 14 + rnd(180), half = rnd(2); const q = half ? `De helft van ${a * 2}` : `Het dubbele van ${a}`, ok = half ? a : a * 2; return { q, o: three(String(ok), near(ok, half ? 2 : 4)), ok: String(ok), key: `h${half}${a}` }; },
+    afronden() { const n = 100 + rnd(890), tien = rnd(2), ok = tien ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100; if (n % 10 === 5 && tien) return KDGEN.afronden(); return { q: `Rond af op ${tien ? 'tientallen' : 'honderdtallen'}: ${n}`, o: three(String(ok), [ok + (tien ? 10 : 100), ok - (tien ? 10 : 100), n]), ok: String(ok), key: `a${tien}${n}` }; },
+    procent() { const pct = [10, 25, 50, 20][rnd(4)], base = pct === 25 ? 4 * (2 + rnd(24)) : pct === 20 ? 5 * (2 + rnd(20)) : 10 * (2 + rnd(30)), ok = base * pct / 100; return { q: `${pct}% van ${base}`, o: three(String(ok), [ok * 2, ok / 2 === Math.floor(ok / 2) ? ok / 2 : ok + 1, base - ok, ok + 5, ok + 10].filter(x => x > 0)), ok: String(ok), key: `%${pct}v${base}` }; },
+    breuk() { const d = [2, 4, 5, 10][rnd(4)], n = 1 + rnd(d - 1), m = d * (1 + rnd(5)), ok = m / d * n; return { q: `${n}/${d} van ${m}`, o: three(String(ok), [m / d, ok + m / d, m - ok, ok + 1, ok * 2]), ok: String(ok), key: `b${n}/${d}v${m}` }; },
+    kwadraat() { const a = 3 + rnd(10); return { q: `${a} × ${a}`, o: three(String(a * a), [a * a + a, a * a - a, a * (a + 1), a * 2]), ok: String(a * a), key: `k${a}` }; },
+    dt() { const [s, e] = KD.stam[rnd(KD.stam.length)], sub = ['ik', 'hij', 'zij', 'het meisje', 'jij', 'de man'][rnd(6)], inv = rnd(4) === 0; let ok = e === 'd' ? ((inv || sub === 'ik') ? 'd' : 'dt') : 't'; const q = inv ? `${s}… jij?` : `${sub} ${s}…`; return { q, o: ['d', 't', 'dt'], ok, key: `dt${q}` }; },
+    eij() { const L = rnd(2) ? EIJ : AUOU; const [w, a, full] = L[rnd(L.length)]; const pair = a === 'ei' || a === 'ij' ? ['ei', 'ij'] : ['au', 'ou']; const o = pair.map(x => dash(w, x)); return { q: 'Welk woord is goed?', o, ok: full, key: `eij${full}` }; },
+    lid() { const de = rnd(2), l = KD.lid[de][1].split(' '), w = l[rnd(l.length)]; return { q: `___ ${w}`, o: ['de', 'het'], ok: KD.lid[de][0], key: `lid${w}` }; },
+    mv() { const [s, ok, a, b] = KD.mv[rnd(KD.mv.length)]; return { q: `Meervoud van "${s}"`, o: three(ok, [a, b]), ok, key: `mv${s}` }; },
+    vk() { const [s, ok, a, b] = KD.vk[rnd(KD.vk.length)]; return { q: `Verkleinwoord van "${s}"`, o: three(ok, [a, b]), ok, key: `vk${s}` }; },
+    tg() { const [w, ok, a, b] = KD.tg[rnd(KD.tg.length)]; return { q: `Het tegenovergestelde van "${w}"`, o: three(ok, [a, b]), ok, key: `tg${w}` }; },
+    sy() { const [w, ok, a, b] = KD.sy[rnd(KD.sy.length)]; return { q: `Bijna hetzelfde als "${w}"`, o: three(ok, [a, b]), ok, key: `sy${w}` }; },
+    soort() { const zin = ZINNEN[rnd(ZINNEN.length)], soort = ['zn', 'ww', 'bn'][rnd(3)], goed = zin.filter(x => x.s === soort); if (!goed.length) return KDGEN.soort(); const fout = shuf(zin.filter(x => x.s !== soort && x.s !== 'lw')).slice(0, 2).map(x => x.t); if (fout.length < 2) return KDGEN.soort(); const g = goed[rnd(goed.length)].t; return { q: zin.map(x => x.t).join(' '), sub: `Pak het ${SOORT[soort]}`, o: [g, ...fout], ok: null, okSet: goed.map(x => x.t), key: `s${soort}${zin.map(x => x.t).join('')}`, sent: zin.map(x => x.t).join(' ') }; }
+  };
+  const KDREK = ['tafel', 'delen', 'plus', 'min', 'dubbel', 'afronden', 'procent', 'breuk', 'kwadraat'], KDTAAL = ['dt', 'eij', 'lid', 'mv', 'vk', 'tg', 'sy', 'soort'];
+  function kdQuestion(l, seen, hist) {
+    for (let tr = 0; tr < 40; tr++) {
+      const rekenen = rnd(2) === 0, pool = rekenen ? KDREK.slice(0, l < 1 ? 3 : l < 2 ? 5 : l < 3 ? 7 : 9) : KDTAAL;
+      let t = pool[rnd(pool.length)]; if (hist.length >= 2 && hist[hist.length - 1] === t && hist[hist.length - 2] === t) continue;
+      let it; try { it = KDGEN[t](l); } catch (e) { continue; } if (!it || !it.q) continue;
+      if (seen.has(it.key) && tr < 38) continue;
+      it.t = t; return it;
+    }
+    return KDGEN.tafel(l);
   }
+  const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const mixc = (a, b, k) => { const x = hexRgb(a), y = hexRgb(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',') + ')'; };
+  const KDPAL = [
+    { top: '#3FB8D4', bot: '#C8F0F4', h1: '#2C9C7C', h2: '#1B7A63', gr: '#17964A', gt: '#2FC468', wa: '#0B4A57', sun: '#FFD54A' },
+    { top: '#7A56C4', bot: '#FFA574', h1: '#5A3F9C', h2: '#3E2D78', gr: '#157A42', gt: '#26A857', wa: '#1B2D5C', sun: '#FF7A5A' },
+    { top: '#0A1A3C', bot: '#24518A', h1: '#16345E', h2: '#0F2748', gr: '#0F5A34', gt: '#1A8A4B', wa: '#071D33', sun: '#E6EEF7' },
+    { top: '#FF8FA3', bot: '#FFE1A8', h1: '#B8688C', h2: '#8E4B73', gr: '#1A8A48', gt: '#33B866', wa: '#2A3F6E', sun: '#FFB347' }];
+
   function dash_() {
     stop(); title.textContent = 'Kikkerdash'; run = { tw: [] }; const R = run;
-    stat.innerHTML = '<span id="gScore">0</span><span id="gLives">♥♥♥</span>';
-    body.innerHTML = `<div class="kd" id="kd"><div class="kdq" id="kdq"></div><div class="kdlanes">${[0, 1, 2].map(i => `<div class="kdl" data-l="${i}"></div>`).join('')}</div><div class="kdfrog" id="kdf">${T().frog(prof() ? prof().c : '#17964A', 64, 'blij', prof() ? prof().outfit || '' : '')}</div><div class="kdhint">Tik op een baan of gebruik ↑ ↓</div></div>`;
-    const kd = body.querySelector('#kd'), fEl = body.querySelector('#kdf'), qEl = body.querySelector('#kdq');
-    let lane = 1, score = 0, lives = 3, speed = calm() ? .55 : 1, cur = null, items = [], last = performance.now(), dead = false, lvl = 0;
-    const H = () => kd.clientHeight, laneY = l => (l + .5) * (H() - 60) / 3 + 60;
-    const setLane = l => { lane = Math.max(0, Math.min(2, l)); G() && !reduce ? G().to(fEl, { top: laneY(lane) - 40, duration: .18, ease: 'power2.out' }) : (fEl.style.top = (laneY(lane) - 40) + 'px'); T().SFX.tik(); };
-    fEl.style.top = (laneY(1) - 40) + 'px';
-    const spawn = () => { cur = kdQuestion(lvl); qEl.innerHTML = `<b>${cur.q}</b>`; items.forEach(i => i.el.remove()); items = cur.o.slice(0, 3).map((t, i) => { const el = D.createElement('div'); el.className = 'kdi'; el.textContent = t; kd.appendChild(el); return { el, t, l: i, x: kd.clientWidth + 40 + i * 6 }; }); };
-    const ok = t => cur.okSet ? cur.okSet.includes(t) : t === cur.ok;
-    const hit = it => {
-      items.forEach(i => i.el.remove()); items = [];
-      if (ok(it.t)) { score++; lvl = Math.floor(score / 5); speed = calm() ? .55 + score * .015 : 1 + score * .06; score_(score); T().SFX.goed(); flash('rgba(47,196,104,.6)'); G() && G().fromTo(fEl, { y: 0 }, { y: -26, duration: .18, yoyo: true, repeat: 1 }); }
-      else { lives--; D.getElementById('gLives').textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives); T().SFX.fout(); flash('rgba(255,90,54,.6)'); qEl.innerHTML = `<b>${cur.q}</b><small>Goed was: ${cur.okSet ? cur.okSet.join(' of ') : cur.ok}</small>`; if (lives <= 0) { dead = true; setTimeout(() => end('dash', 'Kikkerdash', score, score === 1 ? 'goed antwoord' : 'goede antwoorden'), 900); return; } }
-      R.to = setTimeout(() => !R.dead && spawn(), ok(it.t) ? 250 : 1100);
+    stat.innerHTML = '<span id="gScore">0</span><span id="gFl" title="Vliegjes"><svg width="18" height="14" viewBox="0 0 40 30" style="vertical-align:-1px"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#fff"/></svg> <b id="gFlN">0</b></span><span id="gLives">♥♥♥</span>';
+    body.innerHTML = '<div class="kd2" id="kd"><canvas id="kdc" aria-label="Kikkerdash spel"></canvas><div class="kdq2" id="kdq"></div><div class="kdgo" id="kdgo"><b>Tik om te starten</b><div class="kdleg"><i></i><i></i><i></i></div><span>Op de grond: onderste antwoord</span><span>1 sprong: middelste antwoord</span><span>2 sprongen: bovenste antwoord</span><small>Spring over riet en stenen. Vang vliegjes voor een extra hartje.</small></div></div>';
+    const kd = body.querySelector('#kd'), cv = body.querySelector('#kdc'), qEl = body.querySelector('#kdq'), goEl = body.querySelector('#kdgo'), ctx = cv.getContext('2d');
+    const p = prof(), seen = kdSeenDay(), hist = [], zoneHist = [], calmM = calm(), SEAS = (window.TKSeason && TKSeason.now) ? TKSeason.now() : null;
+    const ZY = [0, 126, 240], FR = 24, FRH = 17, GR = 2400, V1 = 780, V2 = 740, FX = 78;
+    let W = 0, H = 0, S = 1, gy = 0, dpr = 1, sw = 430;
+    const size = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = kd.clientWidth; H = kd.clientHeight; cv.width = W * dpr; cv.height = H * dpr; S = Math.min(H / 460, W / 430); sw = W / S; gy = H * .8 / S; };
+    size(); const ro = window.ResizeObserver ? new ResizeObserver(size) : null; ro && ro.observe(kd);
+    const imgs = {}; const frogImg = mood => { if (imgs[mood]) return imgs[mood]; const svg = T().frog(p ? p.c : '#17964A', 160, mood, p ? p.outfit || '' : '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return imgs[mood] = im; };
+    frogImg('blij'); frogImg('oei');
+    const st = { score: 0, lives: 3, fl: 0, lvl: 0, dist: 0, speed: 0, started: false, dead: false, t: 0, phase: 0, phaseK: 1, prevPhase: 0, yoff: 0, vy: 0, jumps: 0, spin: 0, squash: 0, hurt: 0, buf: 0, mood: 'blij', moodT: 0, shake: 0, flash: 0 };
+    let obs = [], flies = [], gates = [], parts = [], pops = [], lastGateX = 0, bag = [], quiet = 0;
+    const baseSpeed = () => calmM ? 165 : 235, speedNow = () => Math.min(baseSpeed() + st.score * (calmM ? 3 : 5), calmM ? 240 : 360);
+    const scr = x => FX + (x - st.dist);
+    const addPart = (x, y, n, col, o = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 160) * (.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v - (o.up || 0), life: 0, max: (o.life || .6) * (.6 + Math.random() * .8), c: Array.isArray(col) ? col[rnd(col.length)] : col, s: (o.s || 4) * (.6 + Math.random() * .8), sq: o.sq, g: o.g == null ? 500 : o.g }); } };
+    const pop = (x, y, text, col = '#FFE08A') => pops.push({ x, y, text, col, t: 0 });
+    const zoneBag = n => { if (!bag.length) bag = shuf([0, 1, 2]); let z = bag.pop(); if (z >= n) z = rnd(n); const l = zoneHist.length; if (l >= 2 && zoneHist[l - 1] === z && zoneHist[l - 2] === z) z = (z + 1 + rnd(n - 1)) % n; zoneHist.push(z); return z; };
+    // een nieuwe vraag met poort, vooraf wat obstakels
+    const newGate = () => {
+      const q = kdQuestion(st.lvl, seen, hist); hist.push(q.t); seen.add(q.key); if (seen.size % 4 === 0) kdSave(seen);
+      const n = q.o.length, zOk = zoneBag(n); let opts;
+      if (q.okSet) { const g = q.o.filter(x => q.okSet.includes(x)), bad = q.o.filter(x => !q.okSet.includes(x)); opts = new Array(n).fill(null); opts[zOk] = g[0]; let bi = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = bad[bi++] || '?'; }
+      else { const wr = shuf(q.o.filter(x => x !== q.ok)); opts = new Array(n); opts[zOk] = q.ok; let k = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = wr[k++]; }
+      ctx.font = '800 22px "Baloo 2",Nunito,sans-serif'; const wd = opts.map(t => Math.max(64, ctx.measureText(t).width + 30));
+      const sp = speedNow(), prev = lastGateX, gx = Math.max(prev + sp * 3.2, st.dist + sp * 3.1);
+      const g = { x: gx, q, opts, zOk, wd, done: false, res: null };
+      gates.push(g);
+      // obstakels tussen de vorige poort en deze, met vliegjes in een boog erboven
+      let x = Math.max(prev + sp * .9, st.dist + sp * 1.2); const end = gx - sp * 1.15, kinds = SEAS && ['kerst', 'winter', 'sinterklaas', 'driekoningen', 'nieuwjaar'].includes(SEAS.id) ? 'den' : SEAS && ['halloween', 'herfst', 'sintmaarten'].includes(SEAS.id) ? 'pompoen' : SEAS && SEAS.id === 'pasen' ? 'ei' : 'riet';
+      let cnt = 0; while (x < end && cnt < 4) { const dbl = st.lvl >= 1 && rnd(3) === 0; const o = { x, w: dbl ? 54 : 28, h: dbl ? 50 : 44 + rnd(14), kind: kinds, hit: false }; obs.push(o); if (Math.random() < .8) for (let i = 0; i < 3; i++) { const u = (i + 1) / 4, fx = o.x + o.w / 2 + (u - .5) * (sp * .55); flies.push({ x: fx, y: 70 + Math.sin(u * Math.PI) * 78, got: false, ph: Math.random() * 6 }); } x += sp * (1.15 + Math.random() * .7); cnt++; }
+      lastGateX = gx;
+      return g;
     };
-    const score_ = n => { const s = D.getElementById('gScore'); if (s) s.textContent = n; };
-    const loop = now => { if (R.dead || dead) return; const dt = Math.min(50, now - last); last = now; const fx = fEl.offsetLeft + 40;
-      items.forEach(i => { i.x -= dt * .16 * speed; i.el.style.transform = `translate(${i.x}px,${laneY(i.l) - 24}px)`; });
-      const near = items.find(i => i.x < fx + 10 && i.x > fx - 70 && i.l === lane); if (near) hit(near);
-      else if (items.length && items.every(i => i.x < -120)) { lives--; D.getElementById('gLives').textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(3 - Math.max(0, lives)); items.forEach(i => i.el.remove()); items = []; T().SFX.fout(); if (lives <= 0) { dead = true; end('dash', 'Kikkerdash', score, 'goede antwoorden'); return; } R.to = setTimeout(spawn, 600); }
-      requestAnimationFrame(loop); };
-    kd.addEventListener('pointerdown', e => { const r = kd.getBoundingClientRect(); const y = e.clientY - r.top; setLane(Math.floor((y - 60) / ((H() - 60) / 3))); });
-    const key = e => { if (!gm.classList.contains('on') || R.dead) { D.removeEventListener('keydown', key); return; } if (e.key === 'ArrowUp') { e.preventDefault(); setLane(lane - 1); } if (e.key === 'ArrowDown') { e.preventDefault(); setLane(lane + 1); } };
+    const curGate = () => gates.find(g => !g.done);
+    const setQ = html => { qEl.innerHTML = html; };
+    const showQ = g => setQ(`<b>${g.q.q}</b>${g.q.sub ? `<small>${g.q.sub}</small>` : ''}`);
+    const hearts = () => { const e = D.getElementById('gLives'); if (e) e.textContent = '♥'.repeat(Math.max(0, st.lives)) + '♡'.repeat(Math.max(0, 3 - st.lives)); };
+    const phaseTo = k => { st.prevPhase = st.phase; st.phase = k % KDPAL.length; st.phaseK = 0; };
+    const setMood = (m, t) => { st.mood = m; st.moodT = t; };
+    const jump = () => {
+      if (R.dead || st.dead) return;
+      if (!st.started) { st.started = true; goEl.style.display = 'none'; const g = newGate(); showQ(g); T().cheer && T().cheer('spel', .5); }
+      if (st.yoff <= .5) { st.vy = V1; st.jumps = 1; st.squash = -.25; T().SFX.boing(); addPart(FX, gy, 6, '#fff', { v: 70, up: 30, life: .35, s: 3 }); }
+      else if (st.jumps < 2) { st.vy = V2; st.jumps = 2; st.spin = 1; T().SFX.boing(); addPart(FX, gy - FR - st.yoff, 8, ['#FFE08A', '#fff'], { v: 90, life: .4, s: 3 }); }
+      else st.buf = .12;
+    };
+    kd.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+    const key = e => { if (!gm.classList.contains('on') || R.dead) { D.removeEventListener('keydown', key); return; } if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'Enter') { e.preventDefault(); jump(); } };
     D.addEventListener('keydown', key);
-    spawn(); requestAnimationFrame(loop);
+
+    const resolve = g => {
+      g.done = true; const n = g.opts.length; let pick = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; pick = i; } }
+      g.res = pick; const good = pick === g.zOk, by = gy - FR - ZY[pick];
+      if (good) {
+        st.score++; st.flash = .5; T().SFX.goed(); if (st.score % 3 === 0) T().SFX.vonk(); setMood('blij', .8); st.spin = Math.max(st.spin, 1);
+        addPart(scr(g.x), by, 22, ['#2FC468', '#FFE08A', '#fff', '#8EE6A8'], { v: 240, up: 120, life: .8, s: 5 }); pop(FX + 20, by - 40, st.score > 1 && st.score % 5 === 0 ? 'Wat een reeks!' : ['Goed!', 'Top!', 'Yes!', 'Lekker!'][rnd(4)], '#8EE6A8');
+        const s = D.getElementById('gScore'); if (s) { s.textContent = st.score;  }
+        setQ(`<b class="ok">${g.q.q}</b><small class="ok2">Goed!</small>`);
+        T().cheer && T().cheer(st.score % 5 === 0 ? 'reeks' : 'goed', .22);
+        if (st.score % 6 === 0) { st.lvl = Math.floor(st.score / 6); phaseTo(st.phase + 1); T().SFX.level(); pop(sw / 2 - 10, 120, 'Sneller!', '#FFC531'); }
+      } else {
+        st.lives--; st.shake = .35; setMood('oei', 1.1); T().SFX.fout(); hearts(); addPart(scr(g.x), by, 14, ['#FF5A36', '#FFB09A'], { v: 180, up: 60, life: .6, s: 4 });
+        const ok = g.q.okSet ? g.q.okSet.join(' of ') : g.q.ok; setQ(`<b>${g.q.q}</b><small>Goed was: ${ok}</small>`); T().cheer && T().cheer('fout', .2);
+        if (st.lives <= 0) { st.dead = true; R.to = setTimeout(() => { if (!R.dead) { cleanup(); end('dash', 'Kikkerdash', st.score, st.score === 1 ? 'goed antwoord' : 'goede antwoorden'); } }, 1100); return; }
+      }
+      R.to = setTimeout(() => { if (R.dead || st.dead) return; const ng = curGate() || newGate(); if (ng) showQ(ng); }, good ? 700 : 1500);
+      if (!gates.some(x => !x.done)) newGate();
+    };
+    const cleanup = () => { D.removeEventListener('keydown', key); ro && ro.disconnect(); };
+    
+
+    /* ------- tekenen ------- */
+    const rrect = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+    const snow = SEAS && ['kerst', 'winter', 'nieuwjaar'].includes(SEAS.id);
+    const drawObs = o => {
+      const x = scr(o.x), y = gy; ctx.save();
+      if (o.kind === 'den') { const n = o.w > 40 ? 2 : 1; for (let i = 0; i < n; i++) { const cx = x + 14 + i * 26; ctx.fillStyle = '#0E6B3A'; ctx.beginPath(); ctx.moveTo(cx, y - o.h); ctx.lineTo(cx + 15, y - 8); ctx.lineTo(cx - 15, y - 8); ctx.fill(); ctx.fillStyle = '#17964A'; ctx.beginPath(); ctx.moveTo(cx, y - o.h + 8); ctx.lineTo(cx + 13, y - 14); ctx.lineTo(cx - 13, y - 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(cx, y - o.h); ctx.lineTo(cx + 6, y - o.h + 14); ctx.lineTo(cx - 6, y - o.h + 14); ctx.fill(); ctx.fillStyle = '#6B3F1D'; ctx.fillRect(cx - 3, y - 8, 6, 8); ctx.fillStyle = '#FFC531'; ctx.beginPath(); ctx.arc(cx, y - o.h - 2, 3, 0, 7); ctx.fill(); } }
+      else if (o.kind === 'pompoen') { const n = o.w > 40 ? 2 : 1; for (let i = 0; i < n; i++) { const cx = x + 14 + i * 28, r = 17 + (i ? -2 : 3); ctx.fillStyle = '#E8792B'; ctx.beginPath(); ctx.ellipse(cx, y - r, r + 3, r, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#C9601C'; ctx.beginPath(); ctx.ellipse(cx - 7, y - r, 5, r - 2, 0, 0, 7); ctx.ellipse(cx + 7, y - r, 5, r - 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#3F8A3A'; ctx.fillRect(cx - 2, y - 2 * r - 6, 5, 8); } }
+      else if (o.kind === 'ei') { const n = o.w > 40 ? 2 : 1; const cols = ['#FF8AB8', '#7EC8FF']; for (let i = 0; i < n; i++) { const cx = x + 14 + i * 27, c = cols[(i + Math.floor(o.x)) % 2]; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, y - 22, 14, 21, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 13, y - 22); ctx.quadraticCurveTo(cx - 6, y - 30, cx, y - 22); ctx.quadraticCurveTo(cx + 6, y - 14, cx + 13, y - 22); ctx.stroke(); } }
+      else { const n = o.w > 40 ? 2 : 1; for (let i = 0; i < n; i++) { const cx = x + 14 + i * 26, h = o.h - (i ? 8 : 0); ctx.strokeStyle = '#0E6B3A'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, y); ctx.quadraticCurveTo(cx + 4 * Math.sin(st.t * 2 + i), y - h / 2, cx, y - h + 8); ctx.stroke(); ctx.fillStyle = '#7A4A22'; rrect(cx - 6, y - h - 8, 12, 26, 6); ctx.fill(); ctx.strokeStyle = '#17964A'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, y - 8); ctx.quadraticCurveTo(cx - 16, y - 24, cx - 20, y - 36); ctx.stroke(); } }
+      ctx.restore();
+    };
+    const drawGate = g => {
+      const x = scr(g.x), n = g.opts.length; if (x > sw + 200 || x < -200) return;
+      // beslislijn
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy - FR - ZY[2] - 40); ctx.stroke(); ctx.setLineDash([]);
+      const act = g.done ? -1 : (() => { let b = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; b = i; } } return b; })();
+      g.opts.forEach((t, i) => {
+        const w = g.wd[i], h = 46, cy = gy - FR - ZY[i], isAct = i === act && x < sw - 40, res = g.done, good = i === g.zOk;
+        let sc = 1 + (isAct ? .08 : 0); if (res && (good || i === g.res)) sc = 1.1;
+        // blad of paal onder het antwoord
+        if (i > 0) { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, cy + 34, w * .45, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = good && res ? '#2FC468' : '#3DC677'; ctx.beginPath(); ctx.ellipse(x, cy + 30, w * .45, 9, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#17964A'; ctx.beginPath(); ctx.ellipse(x, cy + 33, w * .42, 6, 0, 0, Math.PI); ctx.fill(); }
+        ctx.save(); ctx.translate(x, cy); ctx.scale(sc, sc);
+        let bg = '#fff', fg = '#0E2A33'; if (res) { if (good) { bg = '#2FC468'; fg = '#fff'; } else if (i === g.res) { bg = '#FF5A36'; fg = '#fff'; } else { bg = 'rgba(255,255,255,.55)'; } }
+        if (isAct && !res) { ctx.shadowColor = '#FFE08A'; ctx.shadowBlur = 18; }
+        ctx.fillStyle = 'rgba(0,0,0,.22)'; rrect(-w / 2, -h / 2 + 5, w, h, 16); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = bg; rrect(-w / 2, -h / 2, w, h, 16); ctx.fill();
+        if (isAct && !res) { ctx.strokeStyle = '#FFC531'; ctx.lineWidth = 3; rrect(-w / 2, -h / 2, w, h, 16); ctx.stroke(); }
+        ctx.fillStyle = fg; ctx.font = '800 22px "Baloo 2",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 0, 2); ctx.restore();
+      });
+      ctx.restore();
+    };
+    const drawFly = f => { const x = scr(f.x), y = gy - f.y - 4 * Math.sin(st.t * 5 + f.ph); if (x < -20 || x > sw + 20) return; ctx.save(); ctx.translate(x, y); const fl = Math.sin(st.t * 40 + f.ph) * .5 + .5; ctx.fillStyle = 'rgba(221,243,255,.92)'; ctx.beginPath(); ctx.ellipse(-5, -5 - fl * 2, 6, 3.5, -.5, 0, 7); ctx.ellipse(5, -5 - fl * 2, 6, 3.5, .5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0E2A33'; ctx.beginPath(); ctx.arc(-2, -1, 1.2, 0, 7); ctx.arc(2, -1, 1.2, 0, 7); ctx.fill(); ctx.restore(); };
+    const drawFrog = () => {
+      const cy = gy - FR - st.yoff, sz = 74; ctx.save(); ctx.translate(FX, cy);
+      // schaduw
+      ctx.save(); ctx.translate(0, st.yoff + FR - 2); const ss = Math.max(.35, 1 - st.yoff / 300); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 26 * ss, 5 * ss, 0, 0, 7); ctx.fill(); ctx.restore();
+      if (st.hurt > 0 && Math.floor(st.hurt * 14) % 2) ctx.globalAlpha = .45;
+      let sx = 1, sy = 1; if (st.yoff > 1) { const k = Math.min(.18, Math.abs(st.vy) / 5000); sx = 1 - k; sy = 1 + k; } if (st.squash) { sx += st.squash * .6; sy -= st.squash * .6; }
+      ctx.rotate((st.spin > 0 ? (1 - st.spin) * 6.283 : 0) + (st.hurt > .5 ? Math.sin(st.t * 40) * .15 : 0)); ctx.scale(sx, sy);
+      const im = frogImg(st.mood); if (im.complete && im.naturalWidth) ctx.drawImage(im, -sz / 2, -sz / 2 - 2, sz, sz); else { ctx.fillStyle = '#17964A'; ctx.beginPath(); ctx.arc(0, 0, 24, 0, 7); ctx.fill(); }
+      ctx.restore();
+    };
+    const draw = () => {
+      ctx.setTransform(dpr * S, 0, 0, dpr * S, 0, 0); const sk = st.shake > 0 ? (Math.random() - .5) * 8 * st.shake : 0; ctx.translate(sk, sk);
+      const k = Math.min(1, st.phaseK), A = KDPAL[st.prevPhase], B = KDPAL[st.phase], c = key => mixc(A[key], B[key], k);
+      const hh = H / S, gr = ctx.createLinearGradient(0, 0, 0, gy); gr.addColorStop(0, c('top')); gr.addColorStop(1, c('bot')); ctx.fillStyle = gr; ctx.fillRect(-20, -20, sw + 40, hh + 40);
+      // zon of maan en sterren
+      const night = (st.phase === 2 ? k : st.prevPhase === 2 ? 1 - k : 0); if (night > 0) { ctx.fillStyle = `rgba(255,255,255,${.7 * night})`; for (let i = 0; i < 26; i++) { const sx = (i * 97.3) % sw, sy = (i * 53.7) % (gy * .6); ctx.globalAlpha = night * (.4 + .6 * Math.abs(Math.sin(st.t * 1.5 + i))); ctx.fillRect(sx, sy, 2, 2); } ctx.globalAlpha = 1; }
+      ctx.fillStyle = c('sun'); ctx.globalAlpha = .95; ctx.beginPath(); ctx.arc(sw * .78, gy * .3, 30, 0, 7); ctx.fill(); ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(sw * .78, gy * .3, 50, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      // wolken
+      ctx.fillStyle = 'rgba(255,255,255,' + (.55 - night * .4) + ')'; for (let i = 0; i < 4; i++) { const x = ((i * 190 - st.dist * .05 + st.t * 6) % (sw + 160) + sw + 160) % (sw + 160) - 80, y = 40 + (i * 37) % 90; ctx.beginPath(); ctx.ellipse(x, y, 34, 11, 0, 0, 7); ctx.ellipse(x + 20, y - 7, 22, 12, 0, 0, 7); ctx.ellipse(x - 20, y - 4, 18, 9, 0, 0, 7); ctx.fill(); }
+      // heuvels met parallax
+      const hill = (col, sp, amp, off, base) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-10, gy); for (let x = -10; x <= sw + 10; x += 16) { const u = x + st.dist * sp; ctx.lineTo(x, gy - base - amp * (Math.sin(u * .011 + off) * .6 + Math.sin(u * .027 + off * 2) * .4)); } ctx.lineTo(sw + 10, gy); ctx.fill(); };
+      hill(c('h1'), .12, 34, 1, 60); hill(c('h2'), .26, 28, 4, 24);
+      // water onder de oever
+      ctx.fillStyle = c('wa'); ctx.fillRect(-10, gy + 10, sw + 20, hh - gy);
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = gy + 30 + i * 18; ctx.beginPath(); for (let x = -10; x <= sw + 10; x += 12) ctx.lineTo(x, y + Math.sin((x + st.dist * (.6 + i * .1)) * .06 + i) * 2.5); ctx.stroke(); }
+      // oever
+      ctx.fillStyle = c('gr'); ctx.fillRect(-10, gy, sw + 20, 18); ctx.fillStyle = snow ? '#F4FAFF' : c('gt'); ctx.fillRect(-10, gy - 3, sw + 20, 9);
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; const off = (st.dist % 40); for (let x = -off; x < sw + 40; x += 40) ctx.fillRect(x, gy + 8, 18, 4);
+      if (snow) { ctx.fillStyle = '#fff'; for (let x = -off; x < sw + 40; x += 40) { ctx.beginPath(); ctx.arc(x + 10, gy - 3, 7, Math.PI, 0); ctx.fill(); } }
+      // riet op de voorgrond (alleen sfeer)
+      ctx.strokeStyle = 'rgba(14,107,58,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = (((i * 83 - st.dist * .55) % (sw + 80)) + sw + 80) % (sw + 80) - 40; ctx.beginPath(); ctx.moveTo(x, gy + 14); ctx.quadraticCurveTo(x + 3 * Math.sin(st.t + i), gy - 6, x + 5, gy - 16 - (i % 3) * 5); ctx.stroke(); }
+      gates.forEach(drawGate); obs.forEach(drawObs); flies.forEach(f => !f.got && drawFly(f)); drawFrog();
+      parts.forEach(q => { const a = 1 - q.life / q.max; ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = q.c; if (q.sq) ctx.fillRect(q.x - q.s, q.y - q.s, q.s * 2, q.s * 2); else { ctx.beginPath(); ctx.arc(q.x, q.y, q.s * (.5 + a * .5), 0, 7); ctx.fill(); } }); ctx.globalAlpha = 1;
+      pops.forEach(o => { const a = 1 - o.t / 1; ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = o.col; ctx.font = '800 26px "Baloo 2",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 5; ctx.strokeText(o.text, o.x, o.y - o.t * 46); ctx.fillText(o.text, o.x, o.y - o.t * 46); }); ctx.globalAlpha = 1;
+      if (snow || (SEAS && SEAS.id === 'winter')) { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 38; i++) { const x = (((i * 61.7 + st.t * (14 + (i % 5) * 4) - st.dist * .1) % sw) + sw) % sw, y = ((i * 43.3 + st.t * (34 + (i % 4) * 14)) % (gy + 20)); ctx.beginPath(); ctx.arc(x, y, 1.4 + (i % 3) * .7, 0, 7); ctx.fill(); } }
+      if (st.flash > 0) { ctx.fillStyle = `rgba(47,196,104,${st.flash * .25})`; ctx.fillRect(-20, -20, sw + 40, hh + 40); }
+    };
+
+    /* ------- bijwerken ------- */
+    let last = performance.now(), paused = false;
+    D.addEventListener('visibilitychange', () => { paused = D.hidden; last = performance.now(); });
+    const loop = now => {
+      if (R.dead) { cleanup(); return; }
+      requestAnimationFrame(loop); if (paused) return; let dt = Math.min(.04, (now - last) / 1000); last = now; if (!st.started) { st.t += dt; st.phaseK = 1; stepFrog(dt); draw(); return; }
+      if (st.dead) { st.t += dt; stepFrog(dt); step(dt * .4); draw(); return; }
+      step(dt); draw();
+    };
+    function stepFrog(dt) {
+      st.t += dt; if (st.yoff > 0 || st.vy > 0) { st.vy -= GR * dt; st.yoff += st.vy * dt; if (st.yoff <= 0) { const hard = st.vy < -500; st.yoff = 0; st.vy = 0; st.jumps = 0; st.spin = 0; if (hard) { st.squash = .3; T().SFX.landing(); addPart(FX, gy, 7, ['#fff', '#CFEFD8'], { v: 80, up: 20, life: .4, s: 3 }); } if (st.buf > 0) { st.buf = 0; jump(); } } }
+      if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 2.4); if (st.squash) st.squash *= Math.pow(.0005, dt); if (Math.abs(st.squash) < .01) st.squash = 0;
+      if (st.buf > 0) st.buf -= dt; if (st.moodT > 0) { st.moodT -= dt; if (st.moodT <= 0) st.mood = 'blij'; }
+      if (st.hurt > 0) st.hurt -= dt; if (st.shake > 0) st.shake -= dt; if (st.flash > 0) st.flash -= dt; if (st.phaseK < 1) st.phaseK += dt / 1.6;
+    }
+    function step(dt) {
+      stepFrog(dt); st.speed += (speedNow() - st.speed) * Math.min(1, dt * 2); const sp = st.speed; st.dist += sp * dt;
+      // obstakels
+      const fcy = gy - FR - st.yoff;
+      obs.forEach(o => { if (o.hit) return; const x = scr(o.x); if (x > FX + FRH + o.w || x + o.w < FX - FRH) return; const dx = Math.max(x - FX, 0, FX - (x + o.w)), dy = Math.max((gy - o.h) - fcy, 0, fcy - gy); if (dx * dx + dy * dy < FRH * FRH * .8 && st.hurt <= 0) { o.hit = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au!', '#FFB09A'); addPart(FX, fcy, 10, ['#C9A66B', '#fff'], { v: 140, up: 90, life: .5, s: 3 }); } });
+      // vliegjes
+      flies.forEach(f => { if (f.got) return; const x = scr(f.x), y = gy - f.y; if (Math.abs(x - FX) < 24 && Math.abs(y - fcy) < 30) { f.got = true; st.fl++; const e = D.getElementById('gFlN'); if (e) e.textContent = st.fl; T().SFX.munt(); addPart(x, y, 6, ['#fff', '#DDF3FF'], { v: 110, life: .4, s: 3, g: 0 }); if (st.fl % 10 === 0 && st.lives < 3) { st.lives++; hearts(); T().SFX.level(); pop(FX + 20, fcy - 50, 'Extra hartje!', '#FF8AB8'); } } });
+      // poort oplossen
+      const g = curGate(); if (g && scr(g.x) <= FX) resolve(g);
+      if (g && !g.done && scr(g.x) < sw && !g.zoemed) { g.zoemed = 1; T().SFX.klok(); }
+      // opruimen
+      obs = obs.filter(o => scr(o.x) > -120); flies = flies.filter(f => scr(f.x) > -40); gates = gates.filter(x => scr(x.x) > -260);
+      parts.forEach(q => { q.life += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; }); parts = parts.filter(q => q.life < q.max); pops.forEach(o => o.t += dt); pops = pops.filter(o => o.t < 1);
+      // sporen van de kikker
+      if (st.yoff > 20 && Math.random() < dt * 30) addPart(FX - 10, gy - FR - st.yoff + 4, 1, ['#FFE08A', '#8EE6A8'], { v: 20, life: .35, s: 2.5, g: 0 });
+    }
+    st.speed = baseSpeed(); hearts(); try { D.fonts && D.fonts.load('800 22px "Baloo 2"'); } catch (e) { } requestAnimationFrame(loop);
   }
 
   /* ---------- Dictee: hoor het woord en typ het ---------- */

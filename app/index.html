@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Toetskikker | Oefenen voor de doorstroomtoets</title>
 <meta name="description" content="Toetskikker: reclamevrij oefenen voor de doorstroomtoets in groep 7 en 8. Rekenen, taal en begrijpend lezen, met overzicht voor ouders en leraren.">
 <meta name="theme-color" content="#0B4A57">
@@ -32,7 +32,7 @@
 --pond:light-dark(#0B4A57,#08343E);--pond2:light-dark(#138A99,#0E6070);--lily:light-dark(#17964A,#2FC468);--lilyd:light-dark(#0F7438,#1E9C55);
 --sun:#FFC531;--coral:#FF5A36;--line:light-dark(#E7E1D3,#1E4650);--tint:light-dark(#F3EEE2,#173A44)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.kid{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -129,10 +129,10 @@ input.t{width:100%;font:700 22px "Baloo 2";padding:14px 16px;border-radius:16px;
 .tikzin{font:700 24px/1.9 "Baloo 2";text-align:center}.tw{font:inherit;border:0;background:#fff;border-bottom:3px dashed var(--line);border-radius:8px;padding:0 6px;cursor:pointer}.tw.ok{background:#E3F4EA;border-color:var(--lily)}.tw.no{background:#FDEAE5;border-color:var(--coral)}
 .kast{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.kitem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;font:inherit}.kitem b{font:800 16px "Baloo 2"}.kitem small{color:var(--soft);font-weight:700}.kitem.on{border-color:var(--lily);background:#E3F4EA}.kitem:disabled{opacity:.5;cursor:default}
 .icon-btn.dark{background:var(--tint);color:var(--ink);font-size:26px;width:40px;height:40px}
-.minibox{max-width:520px;width:100%;padding:14px}.minitop{display:flex;align-items:center;gap:10px;margin-bottom:10px}.minitop h3{flex:1;font-size:22px}.mstat{font-weight:800;color:var(--soft)}.mstat b{color:var(--ink);font-size:20px}
-.minifield{position:relative;height:min(62vh,440px);border-radius:18px;overflow:hidden;background:linear-gradient(#BFE9F2,#8FD3E0 70%,#17964A 70%,#17964A);touch-action:manipulation;user-select:none}
+.minibox{max-width:760px;width:100%;padding:14px}.minitop{display:flex;align-items:center;gap:10px;margin-bottom:10px}.minitop h3{flex:1;font-size:22px}.mstat{font-weight:800;color:var(--soft)}.mstat b{color:var(--ink);font-size:20px}
+.minifield{position:relative;height:min(64vh,520px);border-radius:18px;overflow:hidden;background:linear-gradient(#BFE9F2,#8FD3E0 70%,#17964A 70%,#17964A);touch-action:manipulation;user-select:none}
 .mfrog{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}.tongue{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.fly{position:absolute;width:52px;height:40px;border:0;background:none;padding:0;cursor:pointer}.fly svg{width:100%;height:100%}
+.fly.gold{filter:drop-shadow(0 0 8px #FFC531)}.fly{position:absolute;width:58px;height:44px;border:0;background:none;padding:0;cursor:pointer}.fly svg{width:100%;height:100%}
 .miniend{text-align:center;padding:12px 0 0}.miniend b{font:800 26px "Baloo 2"}
 #starChip{cursor:pointer}
 .vdtop{display:flex;gap:12px;align-items:center;margin-bottom:10px}.vdtop b{font:800 22px "Baloo 2"}.vdsteps{padding-left:22px;margin:6px 0 12px}.vdsteps li{margin:6px 0;font-weight:700}
@@ -377,6 +377,7 @@ table.stack.klas td:nth-child(n+2):nth-child(-n+5){font-weight:800;font-variant-
 table.stack.klas td:nth-child(6){grid-area:3/1/4/5;color:var(--soft)}
 table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend: ";font-size:inherit}
 }
+
 </style>
 <script src="stack.js"></script>
 <link rel="stylesheet" href="../kikker.css">
@@ -517,6 +518,20 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .toast{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transform:translate(-50%,-30px)!important}.toast.on{transform:translate(-50%,0)!important}
 
 .psum{margin:0 0 14px;font-size:18px}
+/* startschermen op de telefoon */
+#v-welkom.on{display:flex;flex-direction:column;min-height:100dvh}#v-welkom>.wrap{flex:1;display:flex;flex-direction:column;width:100%}#v-welkom .wfoot{margin-top:auto}
+#v-welkom .hero{padding-bottom:0}
+.wchips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:2px auto 0;padding:0;max-width:560px}.wchips[hidden]{display:none}
+.wchips li{display:inline-flex;align-items:center;gap:7px;background:#E6F5EC;color:#0F6B38;font:800 14px/1 Nunito,system-ui,sans-serif;border-radius:999px;padding:9px 13px}.wchips li:before{content:"";width:7px;height:7px;border-radius:50%;background:#17964A}
+.trybtn{grid-column:1/-1;display:block;margin:14px auto 0;background:none;border:0;min-height:44px;padding:8px 10px;color:var(--lilyd);font:800 16px Nunito,system-ui,sans-serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.startlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:22px auto 8px;width:100%}
+.slink{justify-content:center;gap:9px;min-height:54px;padding:10px 12px;background:#fff;border:2px solid var(--line);border-radius:18px;text-align:left;color:var(--ink);transition:transform .12s,border-color .15s}.slink:active{transform:translateY(2px)}.slink:hover{border-color:#CFE9DA;color:var(--ink)}.slink b{text-decoration:none;font:800 15px/1.2 Nunito,system-ui,sans-serif}
+@media(max-width:400px){.slink b{font-size:14px}}
+.nfield{position:relative}.nfield .t{padding-right:64px}.dice{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:14px;border:0;background:#E6F5EC;color:#0F6B38;display:grid;place-items:center;cursor:pointer;transition:transform .15s}.dice svg{width:26px;height:26px}.dice:active{transform:translateY(-50%) rotate(-18deg) scale(.94)}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.sw{width:auto;height:auto;aspect-ratio:1/1;border-radius:18px}.sw span{width:56%!important;height:56%!important;border-radius:12px!important}
+#nSave:disabled{opacity:1;background:#B7CBC3;color:#fff;box-shadow:0 6px 0 #9DB3AA;cursor:default}
+.nhint{display:none;text-align:center;margin:10px 0 0;font:700 15px Nunito,system-ui,sans-serif;color:var(--soft)}#nSave:disabled~.nhint{display:block}
+#v-nieuw .sheet #newFrog .fk{filter:drop-shadow(0 10px 14px rgba(14,42,51,.16))}
 </style>
 </head>
 <body>
@@ -534,6 +549,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
   </div>
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
+    <ul class="wchips" id="wChips"><li>Geen reclame</li><li>Geen achternaam nodig</li><li>Gratis proberen</li></ul>
     <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Code gekregen?</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Voor ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div>
     <p class="small wfoot"><a href="../veiligheid/">Over Toetskikker</a> · <a href="../privacy.html">Privacy</a> · <a href="../voorwaarden/">Voorwaarden</a></p>
   </div>
@@ -548,13 +564,14 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
   <div class="sheet"><div class="wrap">
     <div style="display:grid;place-items:center" id="newFrog" data-kwaak="Hoi!"></div>
     <label class="l" for="nName">Je bijnaam</label>
-    <input class="t" id="nName" maxlength="14" autocomplete="off" placeholder="Bijv. Raketje">
+    <div class="nfield"><input class="t" id="nName" maxlength="14" autocomplete="off" placeholder="Bijv. Raketje"><button type="button" class="dice" id="nDice" aria-label="Verras me met een bijnaam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg></button></div>
     <p class="small" style="margin:6px 0 0">Gebruik geen achternaam. Alleen een bijnaam is genoeg.</p>
     <label class="l">Kies een kleur</label>
     <div class="swatches" id="swatches"></div>
     <label class="l">In welke groep zit je?</label>
     <div class="seg" id="groepSeg"><button aria-pressed="false" data-g="7">Groep 7</button><button aria-pressed="true" data-g="8">Groep 8</button></div>
     <button class="big" id="nSave" disabled>Klaar, springen!</button>
+    <p class="nhint" id="nHint">Typ eerst een bijnaam, of tik op de dobbelsteen.</p>
     <button class="nalt" data-go="welkom">Heb je een code, of ben je ouder of leraar?</button>
   </div></div>
 </section>
