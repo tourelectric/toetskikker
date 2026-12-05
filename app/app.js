@@ -491,6 +491,12 @@ const XGEN={
  tafels(t){t=t||rnd(2,10);const b=rnd(2,10);const a=t*b;const r=opts(a,[a+t,a-t,a+b,(t+1)*b]);return{q:`${t} × ${b} = ?`,a:String(r.a),o:r.o.map(String),u:`${t} × ${b} = ${a}. Tip: ${b} × ${t} is hetzelfde.`,tafel:t,type:true}},
  engels(){const pair=pick(TKC.engels);const dir=Math.random()<.5;const others=shuf(TKC.engels.filter(x=>x!==pair)).slice(0,3);if(dir)return{q:`Wat is "${pair[0]}" in het Engels?`,a:pair[1],o:shuf([pair[1],...others.map(x=>x[1])]),u:`${pair[0]} = ${pair[1]}.`};return{q:`Wat betekent "${pair[1]}"?`,a:pair[0],o:shuf([pair[0],...others.map(x=>x[0])]),u:`${pair[1]} = ${pair[0]}.`}}
 };
+// Vaste reeks vragen per soort en niveau: zo heeft elke gemaakte vraag een echte voorleesstem (mp3)
+const POOL=40;let POOLN=null,inPool=0;
+(()=>{const hs=k=>{let h=7;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);return h>>>0};
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const wrapAll=o=>{for(const k in o){const f=o[k];if(typeof f!=='function')continue;const kh=hs(k);o[k]=function(...a){if(inPool)return f.apply(this,a);inPool=1;const n=POOLN!==null?POOLN:Math.floor(Math.random()*POOL),r=Math.random;Math.random=rng((LV*1000+n)*7919+kh);try{return f.apply(this,a)}finally{Math.random=r;inPool=0}}}};
+wrapAll(GEN);wrapAll(TGEN);if(location.hash==='#selftest')window.__pool=(tab,k,l,n)=>{const o=tab==='T'?TGEN:GEN;LV=l;POOLN=n;try{return o[k]()}finally{POOLN=null;LV=2}}})();
 function skillQ(k){
   if(GEN[k]){return{sub:'rekenen',skill:k,...GEN[k]()}}
   if(k==='grammatica'&&Math.random()<.2)return tikWoordQ();
