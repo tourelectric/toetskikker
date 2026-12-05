@@ -66,6 +66,26 @@
 .sin{font:800 44px "Baloo 2";min-height:56px;margin-bottom:10px;color:#FFE08A}
 .npad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto}.npad button{font:800 28px "Baloo 2";height:62px;border-radius:18px;border:0;background:#fff;color:#0E2A33;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer}.npad button:active{transform:translateY(3px);box-shadow:none}
 .gm .gbody{overflow:auto}
+
+/* gedeelde spellaag: zelfde sfeer als Kikkerdash */
+.gm{background:radial-gradient(120% 70% at 50% 0%,#1290A0 0%,#0B4A57 55%,#08343E 100%)}
+.gm::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70px 24px at 10% 90%,rgba(47,196,104,.34),transparent 72%),radial-gradient(90px 28px at 86% 94%,rgba(47,196,104,.28),transparent 72%),radial-gradient(54px 18px at 64% 82%,rgba(255,255,255,.07),transparent 72%),radial-gradient(60px 20px at 24% 70%,rgba(255,255,255,.05),transparent 72%)}
+.gm .gtop{position:relative;z-index:1}
+.gm .gst span{background:rgba(7,40,50,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);padding:6px 13px}
+#gScore::before{content:"\\2605";color:#FFC531;margin-right:6px}
+#gTime::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l3 2M9 3h6'/%3E%3C/svg%3E") center/contain no-repeat}
+.gm .gbody{z-index:1}
+.gintroc{text-align:center;max-width:420px;width:100%;animation:gpop .35s cubic-bezier(.2,1.4,.4,1)}
+.gintroc .gi{width:96px;height:96px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+.gintroc h3{font:800 34px "Baloo 2";margin:8px 0 2px}.gintroc p{font:700 17px/1.4 Nunito;margin:0 0 16px;opacity:.92}
+.gintroc .grec{display:inline-block;background:rgba(7,40,50,.6);border-radius:999px;padding:4px 12px;font:800 14px Nunito;margin-bottom:12px}
+@keyframes gpop{from{opacity:0;transform:scale(.88) translateY(14px)}}
+.gstars{display:flex;justify-content:center;gap:8px;margin:2px 0 4px}.gstars svg{width:54px;height:54px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}.gstars .st path{fill:rgba(255,255,255,.18)}.gstars .st.on path{fill:#FFC531}
+.gstreak{position:absolute;left:50%;top:64px;z-index:5;transform:translateX(-50%);pointer-events:none;background:#FFC531;color:#3A2A00;font:800 18px "Baloo 2";padding:4px 14px;border-radius:999px;box-shadow:0 4px 0 #C99300;animation:gpop .3s cubic-bezier(.2,1.4,.4,1)}
+.gburst{position:absolute;left:50%;top:46%;z-index:5;pointer-events:none}.gburst i{position:absolute;width:9px;height:9px;border-radius:50%;animation:gb .75s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes gb{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.gpad:active svg{transform:translateY(3px)}.gpad svg{transition:transform .1s}
+@media (prefers-reduced-motion:reduce){.gintroc,.gstreak{animation:none}.gburst{display:none}}
 @media (prefers-reduced-motion:reduce){.gpick button,.pizza path{transition:none}}`;
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
@@ -78,22 +98,26 @@
   gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); };
 
   const pad = (fill = '#2FC468') => `<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="64" rx="94" ry="40" fill="rgba(0,0,0,.2)"/><ellipse cx="100" cy="55" rx="94" ry="40" fill="${fill}"/><path d="M100 55 L150 17 A94 40 0 0 1 172 28 Z" fill="#0B4A57"/><ellipse cx="80" cy="44" rx="40" ry="10" fill="#fff" opacity=".18"/></svg>`;
-  const flash = c => { const f = gm.querySelector('#gFlash'); f.style.background = c; G() && !reduce ? G().fromTo(f, { opacity: .35 }, { opacity: 0, duration: .4 }) : 0; };
+  let streak = 0, lastN = 0;
+  const hideStreak = () => { const o = gm.querySelector('.gstreak'); if (o) o.remove(); };
+  const burst = () => { if (reduce) return; const b = D.createElement('div'); b.className = 'gburst'; const cl = ['#FFC531', '#2FC468', '#fff', '#7EC8FF', '#FF8AB8']; for (let i = 0; i < 12; i++) { const e = D.createElement('i'), a = (i / 12) * 6.283 + Math.random() * .4, d = 60 + Math.random() * 70; e.style.background = cl[i % 5]; e.style.setProperty('--dx', Math.cos(a) * d + 'px'); e.style.setProperty('--dy', Math.sin(a) * d + 'px'); b.appendChild(e); } gm.appendChild(b); setTimeout(() => b.remove(), 800); };
+  const flash = c => { if (c === '#FF5A36') { streak = 0; hideStreak(); } const f = gm.querySelector('#gFlash'); f.style.background = c; G() && !reduce ? G().fromTo(f, { opacity: .35 }, { opacity: 0, duration: .4 }) : 0; };
   const prof = () => T().P();
   const rec = k => ((prof() || {}).games || {})[k] || 0;
   const setRec = (k, v) => { const p = prof(); if (!p) return false; p.games = p.games || {}; p.gameDay = Date.now(); const nw = v > (p.games[k] || 0); if (nw) p.games[k] = v; T().save(); return nw; };
-  const timerStat = (sec, extra = '') => { stat.innerHTML = `<span id="gScore">0</span><span id="gTime">${sec}</span>${extra}`; };
+  const timerStat = (sec, extra = '') => { streak = 0; lastN = 0; hideStreak(); stat.innerHTML = `<span id="gScore">0</span><span id="gTime">${sec}</span>${extra}`; };
   const calm = () => { try { return localStorage.getItem('tk-rustig') === '1'; } catch (e) { return false; } };
   const startTimer = (sec, onEnd) => { if (calm()) sec *= 2; run.left = sec; run.timer = setInterval(() => { if (!run) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
-  const score = n => { const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } };
+  const score = n => { if (n > lastN) { streak++; burst(); if (streak >= 3) { hideStreak(); const c = D.createElement('div'); c.className = 'gstreak'; c.textContent = 'Reeks van ' + streak; gm.appendChild(c); } } lastN = n; const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } };
 
   function end(key, name, n, unit) {
-    const nw = setRec(key, n); stop(); stat.innerHTML = '';
+    const old = rec(key), nw = setRec(key, n); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
     const p = prof();
-    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p><button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p><button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
     if (nw && n) T().SFX.level(); else T().SFX.goed();
+    if (G() && !reduce) G().from(body.querySelectorAll('.gstars svg.on'), { scale: 0, rotation: -40, duration: .5, stagger: .18, delay: .2, ease: 'back.out(3)', onStart() { try { T().SFX.munt(); } catch (e) {} } });
     const f = body.querySelector('.fk'); f && window.Kikker && (n ? Kikker.hop(f) : Kikker.wobble(f));
-    body.querySelector('#gAgain').onclick = () => GAMES[key].play();
+    body.querySelector('#gAgain').onclick = () => GAMES[key].play(true);
     body.querySelector('#gBack').onclick = picker;
   }
 
@@ -565,7 +589,21 @@
     vlieg: { vak: 'pauze', naam: 'Vliegen vangen', sub: 'Geen sommen. Even pauze', kleur: '#8EE6A8', play: () => { gm.classList.remove('on'); T().openMini(); }, icon: '<svg class="gi" viewBox="0 0 60 60"><ellipse cx="22" cy="22" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="38" cy="22" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="30" cy="34" rx="12" ry="11" fill="#0E2A33"/></svg>' }
   };
 
+  /* korte uitleg voor elk spel, zoals bij Kikkerdash, met record en Start */
+  const RULES = { ontleed: 'Tik de persoonsvorm en het onderwerp aan in de zin.', verhaal: 'Lees het verhaaltje en reken uit. Je krijgt twee kansen per som.', tafel: 'Tik de goede sprong. Een fout kost je 2 seconden.', pizza: 'Tik precies de stukken die de vraag vraagt.', regen: 'Kies de goede spelling voordat het woord het water raakt.' };
+  Object.keys(RULES).forEach(k => {
+    const g = GAMES[k], orig = g.play;
+    g.play = skip => {
+      if (skip === true) return orig();
+      stop(); title.textContent = g.naam; stat.innerHTML = ''; hideStreak();
+      body.innerHTML = `<div class="gintroc">${g.icon}<h3>${g.naam.replace('\u00AD', '')}</h3><p>${RULES[k]}</p>${rec(k) ? `<span class="grec">Record ${rec(k)}</span><br>` : ''}<button class="gbtn" id="gGo">Start</button><button class="gbtn alt" id="gBk">Terug</button></div>`;
+      body.querySelector('#gGo').onclick = () => { T().SFX.whoosh(); orig(); };
+      body.querySelector('#gBk').onclick = picker;
+    };
+  });
+
   function picker() {
+    try { if (window.TKSeason) TKSeason.decorate(gm, { n: 12 }); } catch (e) {}
     stop(); title.textContent = 'Spellen'; stat.innerHTML = '';
     const tile = ([k, g]) => `<button data-g="${k}" style="background:${g.kleur}"><span class="gtop">${g.icon}${k !== 'vlieg' && rec(k) ? `<span class="rec">Record ${rec(k)}</span>` : ''}</span><b>${g.naam}</b><small>${g.sub}</small></button>`;
     const sec = (t, v) => { const l = Object.entries(GAMES).filter(([k, g]) => v.includes(g.vak)); return l.length ? `<h3 class="gsec">${t}</h3><div class="gpick">${l.map(tile).join('')}</div>` : ''; };
