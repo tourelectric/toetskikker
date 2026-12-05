@@ -714,6 +714,9 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 .pathhint .phq{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font:800 13px Nunito,sans-serif}
 .instap .stp{display:inline-block;font:800 12px Nunito,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:#0E4A5A;color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:6px}
 .tks-deco{z-index:0!important}.pond .hmain>*,.pond .htop{position:relative;z-index:1}
+.tile{position:relative}.tile .ti{position:static}.tile .ti .newdot,.tile .newdot{position:absolute;top:10px;right:12px;left:auto}
+.daily:has(.aslink){flex-wrap:nowrap}#dailyBtn.aslink,.daily:has(.aslink) .ghost2{font-size:15px!important;padding:9px 14px!important}
+.daily:has(.aslink) .ghost2[style*="none"]{display:none!important}.tile .ti .newdot,.tile .newdot{top:-5px;right:-5px}
 </style>
 </head>
 <body>
@@ -770,7 +773,7 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
     </div></div>
     <div class="wrap wide hlay">
       <div class="hmain">
-        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg><button class="pathhint" data-help="route" type="button"><span class="phq" aria-hidden="true">?</span><span>Elk blad is een sprong. Spring door naar de schatkist!</span></button></div>
+        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg><button class="pathhint" data-help="route" type="button"><span class="phq" aria-hidden="true">?</span><span>Elk blad is een sprong. 10 sprongen zijn 1 hoofdstuk. Daarna wacht een schatkist!</span></button></div>
         <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
         <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
