@@ -774,6 +774,20 @@ button.tile,button.tile.kast{grid-template-columns:40px minmax(0,1fr)!important}
 .prod.jaar .btn2{width:100%;min-height:50px;font-size:18px}.prod.jaar .btn2.wait{opacity:.5}
 .prod.jaar .jsub{margin:0 0 8px;font:800 15px Nunito;color:#0F7438}
 .agree.dark{gap:12px;padding:14px}.agree.dark input{width:24px;height:24px;margin-top:2px}.agree.dark span{hyphens:manual;overflow-wrap:break-word}
+/* Welkomscherm: echte knoppen, brede kindkaart, rustige voet */
+#v-welkom .startlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px!important}
+#v-welkom .startlinks .slink{background:#fff;border:2px solid var(--line);border-radius:18px;box-shadow:0 3px 0 var(--line);min-height:58px;padding:10px 8px;gap:7px;color:var(--ink);justify-content:center}
+#v-welkom .startlinks .slink:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#v-welkom .startlinks .slink b{font:800 14px/1.15 Nunito,system-ui,sans-serif;text-decoration:none;white-space:normal;text-align:left}
+#v-welkom .startlinks .slink .sli svg{width:20px;height:20px}
+#v-welkom .wfoot{border-top:1px solid var(--line);padding:14px 0 max(22px,env(safe-area-inset-bottom));margin:auto 0 0;font-size:14px}
+#v-welkom .wfoot a{text-decoration-color:var(--line);text-underline-offset:3px}
+#v-welkom .profiles:has(>.prof:not(.add):first-child:nth-last-child(2)){grid-template-columns:1fr}
+#v-welkom .profiles>.prof:not(.add):first-child:nth-last-child(2){display:grid;grid-template-columns:auto 1fr 28px;grid-template-rows:auto auto;column-gap:16px;align-items:center;align-content:center;text-align:left;padding:14px 18px;width:min(100%,460px);margin:0 auto}
+#v-welkom .profiles>.prof:not(.add):first-child:nth-last-child(2)>svg{grid-row:1/3;width:76px;height:76px}
+#v-welkom .profiles>.prof:not(.add):first-child:nth-last-child(2) b{margin:0;align-self:end;font-size:26px}
+#v-welkom .profiles>.prof:not(.add):first-child:nth-last-child(2) small{align-self:start;font-size:15px}
+#v-welkom .profiles>.prof:not(.add):first-child:nth-last-child(2)::after{content:"";grid-row:1/3;grid-column:3;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317964A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -785,7 +799,7 @@ button.tile,button.tile.kast{grid-template-columns:40px minmax(0,1fr)!important}
     <div class="wrap">
       <div class="brand wm" aria-label="toetskikker">t<svg class="fk lgeye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<b>kikker</b></div>
       <h1>Wie oefent er?</h1>
-      <p>Elke dag een kleine sprong. Geen reclame, geen account nodig.</p>
+      <p>Elke dag een kleine sprong.<br>Geen reclame, geen account nodig.</p>
     </div>
     <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg>
   </div>
