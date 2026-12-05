@@ -1383,7 +1383,7 @@ function answer(ok,given,btn){
   if(ok){sGood();if(firstOk&&++kwN%3===0)kwaakSample();buzz(15);cheer(combo>=4?'reeks':(firstOk?'goed':'hint'),firstOk?.3:.6)}else{sBad();buzz([30,40,30]);cheer('fout',.25)}
   $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
   $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Nog niet. Zo zit het:');
-  $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
+  $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Lees rustig: snel klikken geeft geen sterren.':'');
   if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan.';
   $('#fb').className='fb on '+(ok?'good':'bad');
   document.querySelectorAll('#dots i')[Q.i]&&(document.querySelectorAll('#dots i')[Q.i].className=firstOk?'ok':'no');
