@@ -823,6 +823,24 @@ button.tile,button.tile.kast{grid-template-columns:40px minmax(0,1fr)!important}
 .minifield::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:18px;z-index:6}.minifield.okf::after{animation:fok .42s ease-out;box-shadow:inset 0 0 0 6px #2FBF5B,inset 0 0 60px rgba(47,191,91,.55)}.minifield.badf::after{animation:fok .42s ease-out;box-shadow:inset 0 0 0 6px #E5483A,inset 0 0 60px rgba(229,72,58,.5)}@keyframes fok{0%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.minifield.okf::after,.minifield.badf::after{animation-duration:.01s}}
 .mq{max-width:94%;width:max-content;padding:8px 16px}.mq.long{font-size:19px;line-height:1.2}.mq.long small{font-size:12px}.fly.lbl{min-height:54px;padding:4px 16px 4px 8px}
 .passage,.passage.long{max-height:27vh}.qtag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#uxModal{padding:0;place-items:stretch;z-index:40;background:#F8F6F0}
+#uxModal .uxbox{width:min(720px,100%);max-width:none;min-height:100dvh;max-height:none;margin:0 auto;padding:0 18px 36px;border-radius:0;box-shadow:none;background:#F8F6F0;overflow:visible}
+#uxModal .uxx{position:sticky;top:12px;left:auto;margin:12px 0 4px;z-index:3;display:grid;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+#uxModal h3{font-size:32px;margin:6px 0 4px;padding-right:0}
+.ug{display:inline-block;font:800 13px Nunito;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 12px;background:#E3EEFF;color:#1F5DB8;margin:10px 0 0}
+h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580B}.ug.lezen{background:#DDF3E4;color:#0E6B32}.ug.tafels,.ug.brugklas{background:#EFE6FF;color:#5B3CC4}
+.uxlist{display:grid;gap:8px}
+.uxitem{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;font:800 17px Nunito;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.uxitem::after{content:"";width:9px;height:9px;border-right:3px solid #9AA9AE;border-top:3px solid #9AA9AE;transform:rotate(45deg);flex:none;margin-right:4px}
+.uxitem:active{transform:translateY(2px);box-shadow:none}
+#uxModal .lead2{color:var(--ink);background:#fff;border:2px solid var(--line);border-left:6px solid #FFC531;border-radius:16px;padding:14px 16px;font-size:18px;line-height:1.45;margin:12px 0 14px}
+#uxModal ol.steps{list-style:none;padding:0;margin:8px 0;counter-reset:st;display:grid;gap:8px}
+#uxModal ol.steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;margin:0;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.45;font-weight:700}
+#uxModal ol.steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:#FFC531;color:#3A2A00;display:grid;place-items:center;font:800 15px "Baloo 2"}
+#uxModal .worked{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+#uxModal #uxPractice,#uxModal #uxClose2{position:sticky;bottom:14px;margin-top:18px;width:100%;box-shadow:0 4px 0 #C99300,0 10px 24px rgba(0,0,0,.16)}
+@media (prefers-reduced-motion:reduce){.uxitem:active{transform:none}}
 </style>
 </head>
 <body>
