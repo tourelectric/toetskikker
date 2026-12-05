@@ -1245,9 +1245,9 @@ function startMini(mode){const p=P();const box=$('#miniField');const md=miniDay(
   const drop=f=>{f._tw&&f._tw.kill();MG&&(MG.flies=MG.flies.filter(x=>x!==f))};
   const refill=()=>{if(!MG||MG.left<=0||slim)return;if(MG.flies.filter(x=>x._k!=='zwerm').length<target())spawn()};
   const isOk=x=>MG.q.okSet?MG.q.okSet.includes(x):x===MG.q.ok;
-  const nextQ=()=>{if(!MG||MG.left<=0)return;const q=TKGames.question(Math.min(3,Math.floor(MG.right/4)),MG.seen,MG.hist);MG.hist.push(q.t);MG.seen.add(q.key);MG.q=q;$('#mQ').innerHTML='<b>'+q.q+'</b>'+(q.sub?'<small>'+q.sub+'</small>':'');const o=q.o.slice(0,4).sort(()=>Math.random()-.5);o.forEach((t,i)=>setTimeout(()=>spawn('lbl',t),i*130))};
+  const nextQ=()=>{if(!MG||MG.left<=0)return;const q=TKGames.question(Math.min(3,Math.floor(MG.right/4)),MG.seen,MG.hist);MG.hist.push(q.t);MG.seen.add(q.key);MG.q=q;$('#mQ').innerHTML='<b>'+q.q+'</b>'+(q.sub?'<small>'+q.sub+'</small>':'');const o=q.o.slice(0,4).sort(()=>Math.random()-.5);const pq=$('#mQ');pq.classList.toggle('long',q.q.length>26);MG.lanes={top:(pq.offsetHeight||60)+22,n:o.length};o.forEach((t,i)=>setTimeout(()=>spawn('lbl',t,i),i*130))};
   const setCombo=m=>{const c=$('#mCombo');if(!c)return;if(m>1){c.hidden=false;c.textContent='x'+m;if(G)G.fromTo(c,{scale:1.5},{scale:1,duration:.35,ease:'back.out(3)'})}else c.hidden=true};
-  function spawn(kind,label){if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';const lbl=kind==='lbl';const k=lbl?'lbl':(typeof kind==='string'?kind:pickKind());f._k=k;f._lbl=label;
+  function spawn(kind,label,idx){if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';const lbl=kind==='lbl';const k=lbl?'lbl':(typeof kind==='string'?kind:pickKind());f._k=k;f._lbl=label;
     f.setAttribute('aria-label',lbl?'Antwoord '+label:k==='wesp'?'Wesp, niet vangen':k==='lieve'?'Lieveheersbeestje, niet vangen':'Vliegje');
     const gold=k==='gold'||k==='vuur'||k==='zwerm';f._pts={normaal:1,gold:3,vuur:5,zwerm:2,wesp:-2,lieve:-1,lbl:0}[k];if(gold)f.classList.add('gold');if(k==='vuur')f.classList.add('vuur');if(k==='wesp'||k==='lieve')f.classList.add('bad');Math.random()<.5&&SFX.zoem();
     const wings='<g class="wl"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".92" stroke="#fff" stroke-width=".8"/><path d="M6 9h14" stroke="#9CCBE0" stroke-width=".6"/></g><g class="wr"><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".92" stroke="#fff" stroke-width=".8"/><path d="M20 9h14" stroke="#9CCBE0" stroke-width=".6"/></g>';
@@ -1256,11 +1256,12 @@ function startMini(mode){const p=P();const box=$('#miniField');const md=miniDay(
     if(lbl)f.classList.add('lbl');
     const t=elapsed(),r=Math.random();const fast=k==='gold'||k==='zwerm'||(!lbl&&!slim&&t>8&&r<.18),zig=!lbl&&!fast&&t>5&&r<.4,circ=!lbl&&!fast&&!zig&&t>9&&r<.6;
     const topMin=slim?74:6;let x0=60+Math.random()*(W-210),y0=topMin+Math.random()*(H*.5-topMin);if(fast)x0=W/2-29;
+    let laneAmp=0;if(lbl&&MG.lanes&&idx!==undefined){const L=MG.lanes,avail=Math.max(L.n*56,H*.8-L.top),slot=Math.min(76,avail/L.n);laneAmp=Math.max(0,Math.min(8,(slot-58)/2));y0=L.top+idx*slot+(slot-58)/2;x0=24+Math.random()*Math.max(0,W-290)}
     f.style.left=x0+'px';f.style.top=y0+'px';box.appendChild(f);MG.flies.push(f);
     if(G){if(fast)f._tw=G.to(f,{x:(Math.random()<.5?-1:1)*W*.4,duration:.9+Math.random()*.4,repeat:-1,yoyo:true,ease:'sine.inOut'});
       else if(zig)f._tw=G.to(f,{keyframes:[{x:-70,y:30},{x:70,y:-10},{x:-50,y:60},{x:60,y:15}],duration:2.6,repeat:-1,ease:'sine.inOut'});
       else if(circ){const o={a:Math.random()*6.28};f._tw=G.to(o,{a:o.a+6.28,duration:2.4+Math.random(),repeat:-1,ease:'none',onUpdate:()=>G.set(f,{x:Math.cos(o.a)*70,y:Math.sin(o.a)*40})})}
-      else if(lbl)f._tw=G.to(f,{x:()=>(Math.random()-.5)*80,y:()=>(Math.random()-.5)*44,duration:2.6+Math.random()*1.2,repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'});
+      else if(lbl)f._tw=G.to(f,{x:()=>(Math.random()-.5)*60,y:()=>(Math.random()*2-1)*laneAmp,duration:2.6+Math.random()*1.2,repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'});
       else f._tw=G.to(f,{x:()=>(Math.random()-.5)*190,y:()=>(Math.random()-.5)*110,duration:1.2+Math.random(),repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'})}
     f.onpointerdown=e=>{e.preventDefault();if(f._got||!MG)return;f._got=true;const rc=f.getBoundingClientRect(),br=box.getBoundingClientRect();const fx=rc.left+rc.width/2-br.left,fy=rc.top+rc.height/2-br.top;const ox=W/2,oy=H-70;const l=$('#tline');l.setAttribute('x1',ox);l.setAttribute('y1',oy);
       if(G){G.fromTo(l,{attr:{x2:ox,y2:oy}},{attr:{x2:fx,y2:fy},duration:.09,yoyo:true,repeat:1,ease:'power2.out'});G.to(f,{scale:0,duration:.15,delay:.09,onComplete:()=>{f.remove()}});const fr=box.querySelector('.mfrog .fk');fr&&Kikker.hop(fr)}else f.remove();
