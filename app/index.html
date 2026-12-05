@@ -860,6 +860,16 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 .sbub.no{background:#FFF1EE;border-color:#F4B7AC;color:#8A2A1C}.sbub.no::before{border-color:#F4B7AC}
 .sbub b{margin-right:6px}
 .skf{cursor:pointer;-webkit-tap-highlight-color:transparent}.skf:active{transform:scale(.94)}
+
+.quests{background:linear-gradient(#FFF8E1,#fff 55%);border-color:#F3DFA2}
+.qrew{margin-left:auto;font:800 13px Nunito;background:#FFC531;color:#3A2A00;border-radius:999px;padding:3px 10px;box-shadow:0 2px 0 #C99300}.qrew.got{background:#2FC468;color:#fff;box-shadow:0 2px 0 #17964A}
+.quests .hlp{margin-left:0}
+.rh .flame{flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}.rh .snum{margin-left:-2px}
+.wdays{gap:5px}.wdays i{height:28px;border-radius:10px}.wdays span{font-size:11.5px}
+.badges .bcount{margin-left:8px;font:800 13px Nunito;background:var(--tint);color:var(--soft);border-radius:999px;padding:3px 10px}
+.prog .badges,.hside .badges{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px 10px;overflow:visible!important}
+.prog .badges .bdg,.hside .badges .bdg{width:auto;font-size:10.5px;letter-spacing:-.1px;word-break:break-word;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;min-width:0}
+.prog .badges .bdg svg{width:52px;height:52px}
 </style>
 </head>
 <body>
@@ -916,7 +926,7 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
     </div></div>
     <div class="wrap wide hlay">
       <div class="hmain">
-        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg><button class="pathhint" data-help="route" type="button"><span class="phq" aria-hidden="true">?</span><span>Elk blad is een sprong. 10 sprongen zijn 1 hoofdstuk. Daarna wacht een schatkist!</span></button></div>
+        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg></div>
         <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
         <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
