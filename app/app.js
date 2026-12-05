@@ -1574,19 +1574,24 @@ function shopPanel(){
   else if(st==='paused')lid=`<div class="panel lid"><b>Je lidmaatschap staat op pauze tot ${dt(sub.paused_until)}.</b><div class="small">Daarna gaat het vanzelf weer door voor ${eur(sub.price||MAAND.price)} per maand. ${sub.paid_until&&new Date(sub.paid_until)>new Date()?'Je kunt tot '+dt(sub.paid_until)+' gewoon blijven oefenen.':''}</div><div class="lidacts"><button class="btn2 dark" data-sub="resume">Nu weer starten</button><button class="btn2 ghostred" data-sub="stop">Opzeggen</button></div><div id="subBox"></div></div>`;
   else if(st==='canceled'&&sub.paid_until&&new Date(sub.paid_until)>new Date())lid=`<div class="panel lid"><b>Je hebt opgezegd.</b><div class="small">Je kunt nog oefenen tot ${dt(sub.paid_until)}. Er wordt niets meer afgeschreven.</div></div>`;
   const showJoin=st!=='active'&&st!=='paused';
+  const agreeBox=`<label class="agree dark" id="agreeBox"><input type="checkbox" id="agree"><span><b>Eerst even akkoord</b>Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen. Bij de maandpas wordt elke maand ${eur(MAAND.price)} afgeschreven tot ik pauzeer of opzeg. De geld-terug-garantie van 14 dagen blijft gelden.</span></label>`;
+  const agreeHint=`<p class="agreehint" aria-live="polite">Vink eerst het vakje aan, dan kun je verder.</p>`;
   const join=showJoin?`<div class="maand"><span class="badge">Handig voor groep 8</span><div class="mtop"><div><b>Maandpas</b><div class="mprice num">${eur(MAAND.price)} <small>per maand</small></div></div>${frog('#2FC468',64,'blij','muts')}</div>
-    <p class="small mfree">Gratis krijg je 1 sprong per dag. Lid worden opent alles.</p><ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Pauzeren of opzeggen met één klik, hier in de app</li><li>Je prijs blijft gelijk zolang je lid bent</li></ul>
-    ${parent?`<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>`:''}</div>`:'';
-  const mnd=new Date().getMonth()+1;const prods=PRODUCTS.filter(pr=>!pr.season||own.has(pr.id)||(mnd>=pr.season[0]&&mnd<=pr.season[1])).filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='jaar'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x))&&st!=='active':own.has(pr.id)&&st!=='active';return `<div class="prod"><div><b>${esc(pr.name)}${pr.id==='jaar'&&!have?' <span class="pill g">Handig voor groep 7</span>':''}</b><div class="small">${esc(pr.desc)}</div>${pr.id==='jaar'?`<div class="small"><b>${eur(pr.price/12)} per maand</b></div>`:''}</div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
+    <ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Pauzeren of opzeggen met één klik, hier in de app</li><li>Je prijs blijft gelijk zolang je lid bent</li></ul>
+    ${parent?`${agreeBox}<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>${agreeHint}`:''}</div>`:'';
+  const mnd=new Date().getMonth()+1;const prods=PRODUCTS.filter(pr=>!pr.season||own.has(pr.id)||(mnd>=pr.season[0]&&mnd<=pr.season[1])).filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='jaar'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x))&&st!=='active':own.has(pr.id)&&st!=='active';if(pr.id==='jaar')return `<div class="prod jaar"><div class="jhd"><b>${esc(pr.name)}</b>${have?'':'<span class="pill g">Handig voor groep 7</span>'}</div><div class="jpr"><span class="num">${eur(pr.price)}</span><small>één keer betalen</small><em>${eur(pr.price/12)} per maand</em></div><ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Een jaar lang, stopt vanzelf</li><li>Je bespaart ${eur(12*MAAND.price-pr.price)} vergeleken met 12 losse maanden</li></ul>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Koop de Jaarpas</button>${agreeHint}`:''}</div>`;
+    return `<div class="prod"><div><b>${esc(pr.name)}${''}</b><div class="small">${esc(pr.desc)}</div>${pr.id==='jaar'?`<div class="small"><b>${eur(pr.price/12)} per maand</b></div>`:''}</div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
   if(st==='active')return lid;
   return trialCard+lid+`<div class="panel shop"><h3>Lid worden</h3>
-  ${parent&&(showJoin||prods)?`<label class="agree dark"><input type="checkbox" id="agree"> Ik wil direct toegang en weet dat ik daarmee afzie van mijn herroepingsrecht van 14 dagen. Bij de maandpas wordt elke maand ${eur(MAAND.price)} afgeschreven tot ik pauzeer of opzeg. De geld-terug-garantie van 14 dagen blijft gelden.</label>`:''}
+  <p class="small shopintro">Gratis krijg je 1 sprong per dag. Lid worden opent alles. De maandpas zeg je op wanneer je wilt, met één klik.</p>
+  ${parent&&!showJoin&&prods?agreeBox:''}
   ${join}
   ${prods?`<p class="small" style="margin:16px 0 8px"><b>${st==='active'?'':'Liever één keer betalen?'}</b></p><div class="prods">${prods}</div>`:''}
   ${parent?'':`<div class="acts" style="margin-top:12px"><div class="small">Log in als ouder om lid te worden.</div><button class="btn2 dark" data-tab="account">Inloggen</button></div>`}
   <p class="small" style="margin-top:10px">Prijzen inclusief btw. Betalen met iDEAL of Bancontact, daarna maandelijks via automatische incasso.</p></div>`;
 }
-function bindShop(){{const ag=$('#agree');if(ag){const sync=()=>document.querySelectorAll('[data-join],[data-buy]').forEach(b=>b.classList.toggle('wait',!ag.checked));ag.addEventListener('change',sync);sync()}}
+function needAgree(){const bx=$('#agreeBox');toast('Vink eerst het vakje aan.');if(bx){bx.scrollIntoView({behavior:'smooth',block:'center'});bx.classList.remove('pulse');void bx.offsetWidth;bx.classList.add('pulse')}}
+function bindShop(){{const ag=$('#agree');if(ag){const sync=()=>{document.querySelectorAll('[data-join],[data-buy]').forEach(b=>b.classList.toggle('wait',!ag.checked));document.querySelectorAll('.agreehint').forEach(h=>h.hidden=ag.checked);const bx=$('#agreeBox');bx&&bx.classList.toggle('ok',ag.checked)};ag.addEventListener('change',sync);sync()}}
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pay(b,b.dataset.buy));
   const j=document.querySelector('[data-join]');if(j)j.onclick=()=>subAct(j,'start');
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const a=b.dataset.sub;const box=$('#subBox');
@@ -1595,7 +1600,7 @@ function bindShop(){{const ag=$('#agree');if(ag){const sync=()=>document.querySe
     if(a==='stop'){box.innerHTML=`<div class="subq"><b>Weet je het zeker?</b><div class="small">Je kunt ook pauzeren, bijvoorbeeld in de zomervakantie. Dan blijven de voortgang en de ledenspullen van je kind bewaard en houd je je prijs.</div><div class="lidacts"><button class="btn2 dark" data-pz="1">1 maand pauzeren</button><button class="btn2 red" id="stopYes">Toch opzeggen</button></div></div>`;box.querySelector('[data-pz]').onclick=e=>subAct(e.target,'pause',1);$('#stopYes').onclick=e=>subAct(e.target,'cancel');}
   })}
 async function subAct(btn,action,months){
-  if(action==='start'){const ag=$('#agree');if(!ag||!ag.checked){toast('Vink eerst het vakje hierboven aan.');ag&&ag.focus();return}}
+  if(action==='start'){const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
   window.TKStat&&TKStat.event('sub_'+action);
   const {data,error}=await sb.functions.invoke('sprong-sub',{body:{action,months,back:location.href.split('#')[0]}});
@@ -1606,7 +1611,7 @@ async function subAct(btn,action,months){
   await loadMe();renderAdmin();
 }
 async function pay(btn,product='toetspas'){
-  const ag=$('#agree');if(!ag||!ag.checked){toast('Vink eerst het vakje hierboven aan.');ag&&ag.focus();return}
+  const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
   window.TKStat&&TKStat.event('pay_'+product);
   const {data,error}=await sb.functions.invoke('sprong-pay',{body:{back:location.href.split('#')[0],product}});

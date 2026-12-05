@@ -760,6 +760,18 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 .tile.spel .ti svg,.tile.kast .ti svg,.tile.klas .ti svg,.tile[data-act=verkeer] .ti svg{width:26px;height:26px}
 .tile.spel .ti{background:#FFF0C2}.tile.kast .ti{background:#FFE7D6}.tile.klas .ti{background:#E5F5EB}.tile[data-act=verkeer] .ti{background:#FDE6E3}
 button.tile,button.tile.kast{grid-template-columns:40px minmax(0,1fr)!important}
+/* Betaalscherm */
+.shopintro{margin:4px 0 6px;font-weight:700}
+.agree.dark{background:#FFF8E1;border:2px solid #F2D27A;border-radius:16px;padding:12px 14px;margin:6px 0 12px;font-size:14px;line-height:1.45;font-weight:700;transition:background .2s,border-color .2s}
+.agree.dark span{display:block}.agree.dark span b{display:block;font:800 17px "Baloo 2";margin-bottom:2px}
+.agree.dark.ok{background:#EAF7EE;border-color:var(--lily)}
+.agree.dark.pulse{animation:agpulse .7s ease 2}@keyframes agpulse{50%{box-shadow:0 0 0 6px rgba(255,197,49,.55)}}
+.agreehint{margin:8px 0 0;text-align:center;font-size:14px;font-weight:800;color:var(--soft)}.agreehint[hidden]{display:none}
+.maand .big.wait{opacity:.5}
+.prod.jaar{display:block;border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;margin-top:4px}
+.prod.jaar .jhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prod.jaar .jhd b{font:800 22px "Baloo 2"}
+.prod.jaar .jpr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 4px}.prod.jaar .jpr .num{font:800 32px "Baloo 2";color:var(--pond)}.prod.jaar .jpr small{font:700 15px Nunito;color:var(--soft)}.prod.jaar .jpr em{font:800 13px Nunito;font-style:normal;background:#E5F5EB;color:#0F7438;border-radius:999px;padding:3px 10px}
+.prod.jaar .btn2{width:100%;min-height:50px;font-size:18px}.prod.jaar .btn2.wait{opacity:.5}
 </style>
 </head>
 <body>
