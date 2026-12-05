@@ -1318,7 +1318,7 @@ function renderQ(){
   if(Q.exam&&!Q.pauzed&&Q.i===Math.floor(Q.items.length/2)){Q.pauzed=1;return kikkerPauze()}
   const it=Q.items[Q.i];Q.tries=0;clearTimeout(Q.hintT);
   $('#dots').innerHTML=Q.items.length>20?`<span class="prog num">Vraag ${Q.i+1} van ${Q.items.length}</span><span class="pbar"><i style="width:${Q.i/Q.items.length*100}%"></i></span>`:Q.items.map((_,i)=>`<i class="${i<Q.i?(Q.exam?'ok':Q.res[i]?'ok':'no'):i===Q.i?'cur':''}"></i>`).join('');
-  $('#qTag').textContent=(SUBNAME[it.sub]||'')+' · '+(SKILLNAME[it.skill]||'');
+  $('#qTag').textContent=it.sub==='lezen'?'Lezen':(SUBNAME[it.sub]||'')+' · '+(SKILLNAME[it.skill]||'');
   $('#qPassage').innerHTML=it.passage?`<div class="passage${it.passage.lang?' long':''}"><b>${esc(it.passage.t)}</b><br>${esc(it.passage.p).replace(/\n\n/g,'<br><br>')}</div>`:'';
   $('#qText').textContent=it.q;
   {const pe=document.querySelector('#qPassage .passage');if(pe){const fit=()=>{const big=pe.scrollHeight>pe.clientHeight+12||pe.classList.contains('open');let b=$('#pMore');if(!big){b&&b.remove();pe.classList.remove('clip');return}if(!b){b=document.createElement('button');b.id='pMore';b.type='button';b.className='pmore';pe.after(b);b.onclick=()=>{Q.passOpen=!pe.classList.contains('open');pe.classList.toggle('open',Q.passOpen);pe.classList.toggle('clip',!Q.passOpen);b.textContent=Q.passOpen?'Tekst inklappen':'Lees de hele tekst';if(!Q.passOpen)pe.scrollIntoView({block:'start',behavior:'smooth'})}}pe.classList.toggle('open',!!Q.passOpen);pe.classList.toggle('clip',!Q.passOpen);b.textContent=Q.passOpen?'Tekst inklappen':'Lees de hele tekst'};if(Q.passKey!==it.passage.t){Q.passKey=it.passage.t;Q.passOpen=false}fit()}}
