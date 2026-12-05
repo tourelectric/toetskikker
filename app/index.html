@@ -707,6 +707,13 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 @media(prefers-reduced-motion:reduce){.sbanner.snow::before,.sbanner.snow::after,button.kegg.on .kegi svg{animation:none}}
 .uxbox{padding-top:70px}.gm .gx svg,.icon-btn svg{display:block}.modal .box>div:first-child>.icon-btn{flex:none}
 .kdet .kdp{margin-top:30px}.kdet .kdi{padding-top:6px}
+/* beginscherm opgeruimd */
+.daily:has(.aslink){display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+#dailyBtn.aslink,.daily:has(.aslink) .ghost2{display:flex!important;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.12)!important;color:#fff!important;border:2px solid rgba(255,255,255,.3)!important;border-radius:999px!important;font:800 16px "Baloo 2",Nunito,sans-serif!important;padding:9px 18px!important;min-height:44px;text-decoration:none!important;box-shadow:none!important;width:auto}
+.pathhint{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 6px;padding:8px 10px;border:0;background:none;color:rgba(255,255,255,.85);font:700 14px/1.25 Nunito,sans-serif;cursor:pointer;text-align:left}
+.pathhint .phq{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font:800 13px Nunito,sans-serif}
+.instap .stp{display:inline-block;font:800 12px Nunito,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:#0E4A5A;color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.tks-deco{z-index:0!important}.pond .hmain>*,.pond .htop{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -763,9 +770,9 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
     </div></div>
     <div class="wrap wide hlay">
       <div class="hmain">
-        <div class="pathbox"><button class="hlp lt rhelp" data-help="route" aria-label="Uitleg over je route">?</button><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 0 760 270" aria-label="Jouw pad naar toetsdag"></svg></div>
+        <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg><button class="pathhint" data-help="route" type="button"><span class="phq" aria-hidden="true">?</span><span>Elk blad is een sprong. Spring door naar de schatkist!</span></button></div>
         <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
-        <div class="instap" id="instapCard" style="display:none"><div><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
+        <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
         <p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Dit gaat open na je eerste sprong"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Spellen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verhalen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">Dit gaat open na je eerste sprong.</p>
       </div>
