@@ -627,13 +627,14 @@ const R={
   if(p.groep<=7||(p.games||{}).verkeer!=null)tiles.push(`<button class="tile" data-act="verkeer"><span class="ti"><svg viewBox="0 0 48 48"><path d="M24 4l20 36H4z" fill="#D7261E"/><path d="M24 14l12 22H12z" fill="#fff"/><circle cx="24" cy="29" r="4" fill="#0E2A33"/></svg></span><b>Verkeersexamen</b><small>Borden en regels</small></button>`);
   tiles.push(`<button class="tile spel" data-act="spellen"><span class="ti"><svg viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="22" rx="11" fill="#FFC531"/><path d="M15 20v10M10 25h10" stroke="#0E2A33" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="22" r="2.6" fill="#FF5A36"/><circle cx="37" cy="28" r="2.6" fill="#17964A"/></svg></span><b>Spellen</b><small>Kikkerdash, dictee en meer</small></button>`);
   {const v=verhaalNext(p);tiles.push(`<button class="tile verhaal" data-act="verhaal" data-id="${v.id}"><span class="ti"><svg viewBox="0 0 48 48"><path d="M6 10c6-2 12-2 18 2v28c-6-4-12-4-18-2z" fill="#7B5CE0"/><path d="M42 10c-6-2-12-2-18 2v28c6-4 12-4 18-2z" fill="#9C7DF0"/><path d="M11 18h8M11 24h8M29 18h8M29 24h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Verhalen</b><small>Nieuw verhaal</small></button>`)}
+  tiles.push(`<button class="tile kast" data-act="kast"><span class="ti"><svg viewBox="0 0 48 48"><path d="M6 24L24 8l18 16v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#FF8A4C"/><path d="M4 25L24 7l20 18" fill="none" stroke="#D95F22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="27" width="10" height="15" rx="2" fill="#fff"/><circle cx="24" cy="19" r="3.2" fill="#fff"/></svg></span><b>Winkel</b><small>Kleed je kikker</small></button>`);
   tiles.push(`<button class="tile" data-act="uitleg"><span class="ti">${ICON.uitleg}</span><b>Uitleg</b><small>Hoe werkt het?</small></button>`);
   {const th=themaNu();if(th){const open=hasPass(p),gedaan=(p.rounds||[]).some(r=>r.sub==='thema'&&(r.t>=new Date(th.k+'-01').getTime()));tiles.push(`<button class="tile thema${gedaan?' gedaan':''}" ${gedaan?'data-done="1" ':''}data-act="${open?'thema':'themaLock'}" style="--tc:${th.kleur}"><span class="ti"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${th.kleur}" opacity=".15"/><path d="M24 10l3.6 8.4 9 .8-6.8 6 2 8.8L24 29.4 16.2 34l2-8.8-6.8-6 9-.8z" fill="${th.kleur}"/></svg></span><b>${esc(th.naam)}</b><small>${!open?'Voor leden':gedaan?'Gedaan. Volgende maand nieuw':'Maandthema: 2 teksten en 10 vragen'}</small></button>`)}}
   if(hasPass(p))tiles.push(`<button class="tile" data-act="proef" ${proefToday?'disabled':''}><span class="ti">${ICON.proef}</span><b>Proeftoets</b><small>${proefToday?'Morgen weer':'Echte toets'}</small></button>`);
   if(owns(p,'tafels'))tiles.push(`<button class="tile" data-act="tafels" ${done?'disabled':''}><span class="ti">${ICON.tafels}</span><b>Tafeldiploma</b><small>${9-tafelWeak(p).length} van 9 tafels</small></button>`);
   if(owns(p,'brugklas'))tiles.push(`<button class="tile" data-act="brugklas" ${done?'disabled':''}><span class="ti">${ICON.brugklas}</span><b>Brugklas</b><small>Engels en plannen</small></button>`);
   if(owns(p,'zomer')){const zd=(p.rounds||[]).filter(r=>r.sub==='zomer');const zToday=zd.some(r=>dayKey(r.t)===dayKey(Date.now()));tiles.push(`<button class="tile" data-act="zomer" ${zToday?'disabled':''}><span class="ti">${ICON.zomer}</span><b>Zomerdag ${Math.min(30,zd.length+(zToday?0:1))}</b><small>${zd.length} van 30 klaar</small></button>`)}
-  {const pr=['spellen','proef','verhaal','uitleg','thema','themaLock'];const rank=h=>{if(h.includes('data-done="1"'))return 98;const m=h.match(/data-act="([a-zA-Z]+)"/);const i=m?pr.indexOf(m[1]):-1;return i<0?99:i};const srt=tiles.map((h,i)=>[rank(h),i,h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);const top=srt.slice(0,3),rest=srt.slice(3);$('#tiles').innerHTML=top.join('')+(rest.length?`<details class="tmeer"${S.settings.tilesOpen?' open':''}><summary><span>Meer om te doen<small class="tmn">${esc(rest.map(h=>(h.match(/<b>([^<]+)<\/b>/)||[])[1]).filter(Boolean).slice(0,3).join(', '))}</small></span><span class="num">${rest.length}</span></summary><div class="tiles">${rest.join('')}</div></details>`:'');const dm=$('#tiles .tmeer');if(dm)dm.ontoggle=()=>{S.settings.tilesOpen=dm.open;save()}}
+  {const pr=['spellen','kast','proef','verhaal','uitleg','thema','themaLock'];const rank=h=>{if(h.includes('data-done="1"'))return 98;const m=h.match(/data-act="([a-zA-Z]+)"/);const i=m?pr.indexOf(m[1]):-1;return i<0?99:i};const srt=tiles.map((h,i)=>[rank(h),i,h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);const top=srt.slice(0,3),rest=srt.slice(3);$('#tiles').innerHTML=top.join('')+(rest.length?`<details class="tmeer"${S.settings.tilesOpen?' open':''}><summary><span>Meer om te doen<small class="tmn">${esc(rest.map(h=>(h.match(/<b>([^<]+)<\/b>/)||[])[1]).filter(Boolean).slice(0,3).join(', '))}</small></span><span class="num">${rest.length}</span></summary><div class="tiles">${rest.join('')}</div></details>`:'');const dm=$('#tiles .tmeer');if(dm)dm.ontoggle=()=>{S.settings.tilesOpen=dm.open;save()}}
   // dag, weekdoel, beloning
   const dow=((new Date().getDay()+6)%7)+1;const planDay=!p.planDays||p.planDays.includes(dow);
   const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;
@@ -1041,7 +1042,7 @@ function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').inne
 $('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#miniDone').onclick=closeMini;
 $('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
 
-$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='uitleg')return openUitlegList();if(a==='verhaal')return openVerhaal(b.dataset.id);if(a==='spellen'){if(P().gamesAfter&&!roundsToday(P())){toast('Eerst je sprong van vandaag, dan gaan de spellen open.');return}window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verkeer'){window.TKStat&&TKStat.event('verkeer');return window.TKVerkeer&&TKVerkeer.open()}if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='kast')return openKast();if(a==='uitleg')return openUitlegList();if(a==='verhaal')return openVerhaal(b.dataset.id);if(a==='spellen'){if(P().gamesAfter&&!roundsToday(P())){toast('Eerst je sprong van vandaag, dan gaan de spellen open.');return}window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verkeer'){window.TKStat&&TKStat.event('verkeer');return window.TKVerkeer&&TKVerkeer.open()}if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').textContent=`${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen in ${TV.min} minuten, in de vorm van ${P().toets?'de '+TV.n:'de doorstroomtoets'}.${TV.adapt?' De vragen worden moeilijker of makkelijker, net als bij Route 8.':''} Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -1454,7 +1455,7 @@ function planPanel(p,s,who){
 const loading='<div class="empty"><span class="spin"></span>Gegevens ophalen...</div>';
 let aTab='ouder',aKid=null;
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aTab=b.dataset.t;renderAdmin()});
-$('#aBody').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){aTab=t.dataset.tab;renderAdmin()}});
+$('#aBody').addEventListener('click',async e=>{const t=e.target.closest('[data-tab]');if(t){aTab=t.dataset.tab;await renderAdmin();if(t.dataset.jump){const el=document.querySelector('#aBody .panel.lid, #aBody .panel.shop');if(el){try{el.scrollIntoView({block:'start'})}catch(_){}window.scrollBy(0,-70)}}else window.scrollTo(0,0)}});
 async function renderAdmin(){
   document.querySelectorAll('#aTabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===aTab);if(b.dataset.t==='leraar')b.hidden=!!(ME&&ME.role==='ouder')});
   const B=$('#aBody');const my=++busy;
@@ -1503,7 +1504,7 @@ async function renderOuder(B,my){
        <label class="srow" style="flex-wrap:wrap">Beloning bij weekdoel <input class="fld" id="kReward" maxlength="60" placeholder="Bijv. samen pannenkoeken bakken" value="${esc(p.reward||'')}" style="flex:1;min-width:180px"></label>
        <div class="srow" style="flex-wrap:wrap;margin-top:6px"><span><b>Kind verwijderen</b><br><span class="small">Wist ${esc(p.name)}, alle oefendata en de koppeling. Dit kan niet ongedaan worden.</span></span><button class="btn2 red" id="kidDel">Verwijderen</button></div></div>
    </div></details>`;
-  B.innerHTML=`${online?'':banner()}<div class="kidsel">${list.map(k=>`<button aria-pressed="${k.id===aKid}" data-k="${esc(k.id)}">${frog(k.c,32)}${esc(k.name)}${!k.remote&&online?' <small class="dev">niet gekoppeld</small>':''}</button>`).join('')}</div>${acts}${kidDetail(p,'ouder')}${setup}${shopPanel()}${printPanel()}${reviewPanel()}`;
+  B.innerHTML=`${online?'':banner()}<div class="kidsel">${list.map(k=>`<button aria-pressed="${k.id===aKid}" data-k="${esc(k.id)}">${frog(k.c,32)}${esc(k.name)}${!k.remote&&online?' <small class="dev">niet gekoppeld</small>':''}</button>`).join('')}</div>${acts}${online?'<div style="margin:-4px 0 12px"><button class="lnk" data-tab="account">Kinderen hernoemen of verwijderen</button></div>':''}${kidDetail(p,'ouder')}${setup}${shopPanel()}${printPanel()}${reviewPanel()}`;
   B.querySelector('.kidsel').onclick=e=>{const b=e.target.closest('button');if(b){aKid=b.dataset.k;renderAdmin()}};
   bindShop();bindReview();document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>openPrint(b.dataset.print,p.name));
   const lb=$('#linkBtn');if(lb)lb.onclick=async()=>{lb.disabled=true;const {data,error}=await sb.rpc('sprong_link_kid',{p_nickname:p.name,p_color:p.c,p_groep:p.groep});if(error){toast(errText(error));lb.disabled=false;return}p.key=data.device_key;p.remoteId=data.id;p.sl=0;p.sr=0;save();await syncKid(p);RK=null;aKid='r_'+data.id;toast(p.name+' is gekoppeld.');renderAdmin()};
@@ -1552,6 +1553,37 @@ function classTable(rows,demo){
   <div class="panel"><h3>Lastigste vaardigheden in de klas</h3>${ws.map(x=>`<div class="row"><span>${esc(SKILLNAME[x.k]||x.k)}</span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></div>`).join('')||'<div class="empty">Nog geen gegevens</div>'}
   ${ws[0]?`<div class="tip"><b>Instructie-idee:</b> korte herhaling ${esc((SKILLNAME[ws[0].k]||'').toLowerCase())} in de kleine kring met de leerlingen met het signaal Aandacht.</div>`:''}</div></div>`;
 }
+async function kidsMng(){
+  const box=$('#kidsMng');if(!box)return;
+  try{if(RK===null)await loadParent()}catch(e){box.innerHTML='<div class="small">Kinderen laden lukte niet.</div>';return}
+  const rids=new Set((RK||[]).map(r=>r.remoteId));
+  const loc=S.profiles.filter(p=>!p.remoteId||!rids.has(p.remoteId)).filter(p=>!p.key);
+  const rows=[...(RK||[]).map(k=>({id:k.remoteId,name:k.name,c:k.c,remote:1,g:k.groep})),...loc.map(k=>({id:k.id,name:k.name,c:k.c,remote:0,g:k.groep}))];
+  if(!rows.length){box.innerHTML='<div class="small">Nog geen kinderen. Maak ze op het startscherm met Nieuw kind.</div>';return}
+  box.innerHTML=rows.map(k=>`<div class="set kmrow" data-id="${esc(k.id)}" data-r="${k.remote}"><div style="display:flex;gap:10px;align-items:center;min-width:0">${frog(k.c,40,'blij','')}<div style="min-width:0"><b class="kmn">${esc(k.name)}</b><div class="small">${k.remote?'Gekoppeld aan je account':'Alleen op dit apparaat'}${k.g?' · groep '+esc(k.g):''}</div></div></div><span class="kmb"><button class="btn2" data-a="rn">Naam</button><button class="btn2 red" data-a="del">Verwijderen</button></span></div>`).join('');
+  box.onclick=async e=>{
+    const b=e.target.closest('button[data-a]');if(!b)return;
+    const row=b.closest('.kmrow'),id=row.dataset.id,remote=row.dataset.r==='1';
+    const k=rows.find(x=>String(x.id)===id);if(!k)return;
+    if(b.dataset.a==='del'){
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Verwijderen'}},4000);return}
+      b.disabled=true;
+      if(remote){const {data,error}=await sb.rpc('sprong_kid_delete',{p_kid:id});if(error||!data){toast(error?errText(error):'Verwijderen lukte niet.');b.disabled=false;return}
+        S.profiles=S.profiles.filter(x=>x.remoteId!==id)}
+      else S.profiles=S.profiles.filter(x=>x.id!==id);
+      save();RK=null;aKid=null;toast(k.name+' is verwijderd.');kidsMng();return}
+    if(b.dataset.a==='rn'){
+      const nm=row.querySelector('.kmn');const inp=document.createElement('input');inp.className='fld';inp.maxLength=14;inp.value=k.name;inp.setAttribute('aria-label','Nieuwe naam');inp.style.cssText='font-size:16px;padding:6px 10px;width:140px';
+      nm.replaceWith(inp);b.textContent='Opslaan';b.dataset.a='ok';inp.focus();return}
+    if(b.dataset.a==='ok'){
+      const inp=row.querySelector('input');const v=(inp.value||'').trim().slice(0,14);if(!v){toast('Vul een naam in.');return}
+      b.disabled=true;
+      if(remote){const {error}=await sb.from('sprong_kids').update({nickname:v}).eq('id',id);if(error){toast(errText(error));b.disabled=false;return}
+        const lp=S.profiles.find(x=>x.remoteId===id);if(lp)lp.name=v}
+      else{const lp=S.profiles.find(x=>x.id===id);if(lp)lp.name=v}
+      save();RK=null;toast('Naam opgeslagen.');kidsMng()}
+  }
+}
 function renderAccount(B){
   if(!sb){B.innerHTML='<div class="empty">De online functies laden niet. Controleer je internet en vernieuw de pagina.</div>';return}
   if(recovery){B.innerHTML=`<div class="panel form"><h3>Nieuw wachtwoord</h3><label class="l2" for="np">Nieuw wachtwoord (minimaal 8 tekens)</label><input class="fld" id="np" type="password" autocomplete="new-password"><button class="big" id="npBtn">Opslaan</button></div>`;
@@ -1559,8 +1591,9 @@ function renderAccount(B){
   if(ME){B.innerHTML=`<div class="panel form"><h3>Je account</h3>
     <div class="set"><div><b>E-mail</b><div class="small">${esc(ME.user.email)}${ME.role==='leraar'?' · Leraar':''}</div></div><button class="btn2" id="outBtn">Uitloggen</button></div>
     <div id="admRow"></div>
+    ${ME.role==='ouder'?'<div class="sgrp">Mijn kinderen</div><div id="kidsMng"><div class="small"><span class="spin"></span>Laden...</div></div>':''}
     <div class="sgrp">Lidmaatschap</div>
-    ${ME.role==='ouder'?`<div class="set"><div><b>Lidmaatschap</b><div class="small">${ME.sub&&ME.sub.status==='active'?'Lid, '+ME.sub.months+' '+(ME.sub.months===1?'maand':'maanden'):ME.sub&&ME.sub.status==='paused'?'Gepauzeerd':ME.paid?'Toetspas actief':'Nog geen lid'}</div></div>${ME.paid?'':'<button class="btn2" data-tab="ouder">Bekijk</button>'}</div>`:''}
+    ${ME.role==='ouder'?`<div class="set"><div><b>Lidmaatschap</b><div class="small">${ME.sub&&ME.sub.status==='active'?'Lid, '+ME.sub.months+' '+(ME.sub.months===1?'maand':'maanden'):ME.sub&&ME.sub.status==='paused'?'Gepauzeerd':ME.paid?'Toetspas actief':'Nog geen lid'}</div></div>${ME.paid?'':'<button class="btn2" data-tab="ouder" data-jump="shop">Bekijk</button>'}</div>`:''}
     <div class="set" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Cadeaubon</b><div class="small">Heb je een code gekregen? Vul hem hier in.</div></div><span class="inrow"><input class="fld" id="giftIn" maxlength="14" placeholder="KADO-...." autocapitalize="characters" autocomplete="off" style="width:170px"><button class="btn2" id="giftBtn">Inwisselen</button></span></div>
     ${ME.role==='ouder'?`<div class="set" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Aanbrengbonus</b><div class="small">Deel je code. Koopt iemand een pakket, dan krijg jij er gratis een extra pakket bij.</div><div class="code-big num" style="font-size:28px">${esc(ME.ref||'')}</div></div><button class="btn2 dark" id="refCopy">Kopieer en deel</button></div>
     ${!ME.referred&&Date.now()-Date.parse(ME.created_at||0)<30*864e5?`<details class="adv refd"><summary>Heb je een aanbrengcode van een andere ouder?</summary><div class="small" style="margin:6px 0 8px">Vul hem in de eerste 30 dagen in. Die ouder krijgt dan een bonus.</div><span class="inrow"><input class="fld" id="refIn" maxlength="8" placeholder="KIK....." style="width:150px"><button class="btn2" id="refBtn">Opslaan</button></span></details>`:''}
@@ -1576,6 +1609,7 @@ function renderAccount(B){
     const wm=$('#wkMail');if(wm)wm.onchange=async e=>{const {error}=await sb.from('sprong_accounts').update({weekly_mail:e.target.checked}).eq('id',ME.user.id);if(error){toast(errText(error));return}ME.weekly=e.target.checked;toast(e.target.checked?'Je krijgt het weekoverzicht.':'Geen weekoverzicht meer.')};
     const rc=$('#refCopy');if(rc)rc.onclick=async()=>{const t=`Wij oefenen voor de doorstroomtoets met Toetskikker: zonder reclame, €4,95 per maand. Probeer het 7 dagen gratis op toetskikker.nl en vul bij Account mijn code ${ME.ref} in.`;try{await navigator.clipboard.writeText(t);toast('Bericht gekopieerd. Plak het in WhatsApp.')}catch(e){toast('Je code is '+ME.ref)}};
     const rb=$('#refBtn');if(rb)rb.onclick=async()=>{const {data,error}=await sb.rpc('sprong_set_referrer',{p_code:$('#refIn').value});if(error||data.error){toast(data&&data.error==='bad_code'?'Deze code bestaat niet.':data&&data.error==='too_late'?'Een code invullen kan alleen in de eerste 30 dagen.':errText(error||{}));return}ME.referred=true;toast('Code opgeslagen. Dank je.');renderAdmin()};
+    if(ME.role==='ouder')kidsMng();
     $('#outBtn').onclick=async()=>{await sb.auth.signOut();ME=null;RK=null;RC=null;RCK={};toast('Uitgelogd.');renderAdmin()};
     $('#delBtn').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer';return}b.disabled=true;const {error}=await sb.functions.invoke('sprong-delete-account',{body:{}});if(error){toast('Verwijderen lukte niet. Probeer het opnieuw.');b.disabled=false;return}S.profiles.forEach(p=>{delete p.key;delete p.remoteId});S.settings.paid=false;save();await sb.auth.signOut();ME=null;RK=null;RC=null;toast('Je account is verwijderd.');renderAdmin()};
     return}
