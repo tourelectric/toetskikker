@@ -42,6 +42,13 @@ function note(f,d,t=0,type='triangle',v=.07,f2){const c=acx();if(!c)return;const
 function noise(d,t=0,v=.12,fq=900,q=.8,fq2){const c=acx();if(!c)return;const len=Math.floor(c.sampleRate*d),b=c.createBuffer(1,len,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*(1-i/len);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime+t;s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(fq,n);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,n+d);f.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f).connect(g).connect(c.destination);s.start(n)}
 const pluck=(f,t=0,v=.06,d=.32)=>{note(f,d,t,'sine',v);note(f*4,d*.25,t,'sine',v*.35);note(f*2.01,d*.5,t,'triangle',v*.3)};
 const bell=(f,t=0,v=.05,d=.5)=>{note(f,d,t,'sine',v);note(f*2.76,d*.5,t,'sine',v*.4);note(f*5.4,d*.25,t,'sine',v*.2)};
+/* rustige muziek: zachte akkoorden en plukjes, standaard uit */
+const MUSIC=(()=>{let tm=null,i=0;const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],BASS=[130.8,110,87.3,98];
+  const stop=()=>{clearInterval(tm);tm=null};
+  const step=()=>{if(document.hidden||!S.settings.sound||!S.settings.music){stop();return}const bar=Math.floor(i/8)%4,ch=CH[bar],k=i%8;if(k===0)note(BASS[bar],3,0,'sine',.035);if(k%2===0||Math.random()<.25)pluck(ch[(k>>1)%3]*(k>5?2:1),0,.026,.55);if(Math.random()<.12)bell(ch[Math.floor(Math.random()*3)]*2,.1,.018,.9);i++};
+  const start=()=>{if(tm||!S.settings.music||!S.settings.sound)return;tm=setInterval(step,430)};
+  return{sync(){S.settings.music&&S.settings.sound?start():stop()}}})();
+document.addEventListener('pointerdown',()=>MUSIC.sync(),{once:true});document.addEventListener('visibilitychange',()=>MUSIC.sync());
 const rpick=a=>a[Math.floor(Math.random()*a.length)];
 const SFX={
   goed:()=>rpick([
@@ -385,7 +392,7 @@ GEN.hoeken=function(){const k=pick([['scherpe hoek',rnd(25,75)],['rechte hoek',9
 GEN.lijngrafiek=function(){const dg=['ma','di','wo','do','vr'];let v;do{v=dg.map(()=>rnd(4,20))}while(v.filter(t=>t===Math.max(...v)).length>1);const x=i=>30+i*50,y=t=>130-t*5.5;let ax='';for(let t=0;t<=20;t+=5)ax+=`<line x1="24" y1="${y(t)}" x2="250" y2="${y(t)}" stroke="#E7E1D3"/><text x="18" y="${y(t)+4}" font-size="10" text-anchor="end" fill="${INK}">${t}</text>`;
  const line=v.map((t,i)=>(i?'L':'M')+x(i)+' '+y(t)).join('');const dots=v.map((t,i)=>`<circle cx="${x(i)}" cy="${y(t)}" r="4.5" fill="${LILY}" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="146" font-size="11" text-anchor="middle" fill="${INK}">${dg[i]}</text>`).join('');
  const svg=svgWrap(260,152,`<text x="130" y="12" font-size="12" font-weight="700" text-anchor="middle" fill="${INK}">Temperatuur in graden</text>${ax}<path d="${line}" fill="none" stroke="${POND}" stroke-width="3" stroke-linejoin="round"/>${dots}`,'qimg chart');const alt='Een lijngrafiek van de temperatuur: '+dg.map((d,i)=>d+' '+v[i]).join(', ')+'.';
- const mx=Math.max(...v),mn=Math.min(...v);if(Math.random()<.5){const i=v.indexOf(mx);return{q:'Op welke dag was het het warmst?',a:dg[i],o:shuf(dg.slice()),u:`Het hoogste punt is ${mx} graden op ${dg[i]}.`,svg,alt}}
+ const mx=Math.max(...v),mn=Math.min(...v);if(Math.random()<.5){const i=v.indexOf(mx);return{q:'Op welke dag was het het warmst?',a:dg[i],o:shuf([dg[i],...shuf(dg.filter((d,k)=>k!==i)).slice(0,3)]),u:`Het hoogste punt is ${mx} graden op ${dg[i]}.`,svg,alt}}
  const a=mx-mn;const r=opts(a,[a+2,a-2,mx,a+5]);return{q:'Hoeveel graden is het verschil tussen de warmste en de koudste dag?',a:String(r.a),o:r.o.map(String),u:`Warmste ${mx}, koudste ${mn}. ${mx} - ${mn} = ${a}.`,svg,alt}};
 Object.assign(SKILLNAME,{taartdiagram:'Taartdiagram lezen',thermometer:'Thermometer',liniaal:'Meten met een liniaal',munten:'Munten tellen',breukplaatje:'Breuken aflezen',omtrekraster:'Omtrek en oppervlakte',maatbeker:'Maatbeker aflezen',hoeken:'Hoeken',lijngrafiek:'Lijngrafiek lezen'});
 Object.assign(TIPS,{taartdiagram:'Bekijk samen een taartdiagram in de krant en vraag welk stuk het grootst is en hoeveel procent het is.',thermometer:'Lees samen de buitenthermometer af en vraag hoeveel graden het was gisteren.',liniaal:'Laat je kind een potlood meten, ook als je niet bij 0 begint.',munten:'Laat je kind munten tellen op tafel, eerst de grote, dan de kleine.',breukplaatje:'Vouw een papier in 8 stukken en kleur er 3. Vraag welk deel gekleurd is.',omtrekraster:'Teken een rechthoek op ruitjespapier. Tel de rand (omtrek) en de vakjes (oppervlakte).',maatbeker:'Laat je kind bij het bakken zelf de melk afmeten in een maatbeker.',hoeken:'Zoek hoeken in huis: een deur, een klok, een schaar. Welke is scherp, recht of stomp?',lijngrafiek:'Teken samen de temperatuur van een week en kijk wanneer het het warmst was.'});
@@ -811,7 +818,7 @@ function pathSVG(p){
   return s;
 }
 function soundIcon(){$('#soundBtn').innerHTML=S.settings.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
-$('#soundBtn').onclick=()=>{S.settings.sound=!S.settings.sound;save();soundIcon();sTap()};
+$('#soundBtn').onclick=()=>{S.settings.sound=!S.settings.sound;save();soundIcon();sTap();MUSIC.sync()};
 
 /* profielen */
 let draft={c:COLORS[0],groep:8};
@@ -1498,6 +1505,7 @@ function renderInst(B){
     <div class="sgrp">Oefenen</div>
     <div class="set"><div><b>Sprongen per dag</b><div class="small">Een sprong duurt ongeveer 10 minuten. Daarna krijgt je kind een pauze tot morgen.</div></div><div class="step" role="group" aria-label="Sprongen per dag"><button id="sMin" aria-label="Minder">−</button><b id="sMax" class="num">${mx}</b><button id="sPlus" aria-label="Meer">+</button></div></div>
     <div class="set"><div><b>Geluid</b><div class="small">Geluidjes bij goed en fout, en de stem die voorleest.</div></div>${tg('sSnd',!!S.settings.sound,'Geluid')}</div>
+    <div class="set"><div><b>Rustige muziek</b><div class="small">Zachte muziek op de achtergrond. Staat standaard uit.</div></div>${tg('sMus',!!S.settings.music,'Rustige muziek')}</div>
     <div class="set"><div><b>Klok bij de proeftoets</b><div class="small">Wordt je kind onrustig van een klok? Zet hem uit.</div></div>${tg('sKlok',S.settings.proefKlok!==false,'Klok bij de proeftoets')}</div>
     <div class="sgrp">Kinderen op dit apparaat</div>
     ${S.profiles.length?S.profiles.map(p=>`<div class="set"><div style="display:flex;gap:10px;align-items:center">${frog(p.c,40,'blij',p.outfit||'')}<div><b>${esc(p.name)}</b><div class="small">${p.key?'Gekoppeld aan je account':'Alleen op dit apparaat'}</div></div></div><button class="btn2 red" data-del="${esc(p.id)}">Weghalen</button></div>`).join(''):'<p class="small" style="margin:6px 0 4px">Nog geen kinderen op dit apparaat.</p>'}
@@ -1512,7 +1520,7 @@ function renderInst(B){
   const setMx=d=>{const v=Math.max(1,Math.min(8,(S.settings.maxRounds||3)+d));S.settings.maxRounds=v;save();$('#sMax').textContent=v;window.gsap&&gsap.fromTo('#sMax',{scale:1.35},{scale:1,duration:.3,ease:'back.out(3)'})};
   $('#sMin').onclick=()=>setMx(-1);$('#sPlus').onclick=()=>setMx(1);
   const flip=(id,fn)=>{$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);fn(on);save()}};
-  flip('#sSnd',on=>{S.settings.sound=on;on&&SFX.goed()});flip('#sKlok',on=>{S.settings.proefKlok=on});
+  flip('#sSnd',on=>{S.settings.sound=on;on&&SFX.goed();MUSIC.sync()});flip('#sMus',on=>{S.settings.music=on;MUSIC.sync()});flip('#sKlok',on=>{S.settings.proefKlok=on});
   $('#sPin').onclick=e=>{S.settings.pin=null;save();e.target.textContent='Gedaan'};
   $('#sCopy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S.profiles.map(({key,...r})=>r),null,1));e.target.textContent='Gekopieerd'}catch(err){e.target.textContent='Lukt niet'}};
   $('#sRestBtn').onclick=e=>{try{const a=JSON.parse($('#sRest').value);if(!Array.isArray(a))throw 0;a.forEach(p=>{if(p&&p.id&&p.name&&!S.profiles.find(x=>x.id===p.id))S.profiles.push({id:String(p.id),name:String(p.name).slice(0,14),c:COLORS.includes(p.c)?p.c:COLORS[0],groep:+p.groep||8,created:+p.created||Date.now(),log:Array.isArray(p.log)?p.log:[],rounds:Array.isArray(p.rounds)?p.rounds:[]})});save();renderAdmin()}catch(err){e.target.textContent='Klopt niet'}};
