@@ -1938,6 +1938,35 @@ function demoClass(){
 /* koppelcode op kindapparaat */
 $('#pairOpen').onclick=()=>{sTap();{const pi=$('#pIcon');if(pi&&!pi.dataset.d){pi.dataset.d=1;pi.innerHTML=frog('#2FC468',52,'blij','')+'<span class="gl"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></span>'}}if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
 $('#pairCancel').onclick=()=>$('#pairModal').classList.remove('on');
+/* Juridische pagina's in de app: zelfde tekst als de site, zonder de app te verlaten */
+const LEGAL={'privacy.html':['Privacy','privacy.html'],'voorwaarden':['Voorwaarden','voorwaarden/'],'veiligheid':['Over Toetskikker','veiligheid/'],'herroepen':['Aankoop herroepen','herroepen/'],'verwerkersovereenkomst':['Voor scholen','verwerkersovereenkomst/'],'toegankelijkheid':['Toegankelijkheid','toegankelijkheid/']};
+let legalStack=[];
+function legalKey(href){try{const u=new URL(href,location.href);if(u.origin!==location.origin)return null;const parts=u.pathname.replace(/index\.html$/,'').split('/').filter(Boolean);return parts.length===1&&LEGAL[parts[0]]?{k:parts[0],h:u.hash}:null}catch(e){return null}}
+async function openLegal(k,hash){
+  const L=LEGAL[k],f=$('#legalF'),m=$('#legalM'),url=location.origin+'/'+L[1];
+  legalStack.push(k);$('#legal').classList.add('on');$('#legalT').textContent=L[0];$('#legalW').href=url;
+  f.classList.remove('ok');m.hidden=false;m.textContent='Even laden...';
+  try{
+    const r=await fetch(url);if(!r.ok)throw 0;
+    const d=new DOMParser().parseFromString(await r.text(),'text/html');
+    d.querySelectorAll('script,header.nav,.mmenu,.xbar,.ftop,footer,.jprint,.skip').forEach(x=>x.remove());
+    const b=d.createElement('base');b.href=url;d.head.prepend(b);
+    const st=d.createElement('style');st.textContent='html{scroll-padding-top:12px}body{background:transparent!important;overflow-x:hidden}.jw{max-width:none!important;padding:20px 18px 48px!important}.jw h1{font-size:clamp(28px,8vw,38px)!important}.jw h2{scroll-margin-top:12px}';d.head.append(st);
+    f.onload=()=>{const doc=f.contentDocument;if(!doc)return;
+      doc.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.getAttribute('href')||'';
+        if(h[0]==='#'){e.preventDefault();const t=doc.getElementById(decodeURIComponent(h.slice(1)));t&&t.scrollIntoView({behavior:'smooth'});return}
+        if(/^(mailto|tel):/i.test(h))return;e.preventDefault();
+        const lk=legalKey(a.href);if(lk)openLegal(lk.k,lk.h);else window.open(a.href,'_blank','noopener')});
+      if(hash){const t=doc.getElementById(decodeURIComponent(hash.slice(1)));t&&t.scrollIntoView()}
+      m.hidden=true;f.classList.add('ok')};
+    f.srcdoc='<!DOCTYPE html>'+d.documentElement.outerHTML;
+  }catch(e){f.removeAttribute('srcdoc');m.hidden=false;m.innerHTML='Deze tekst laadt alleen met internet.<br>Probeer het later opnieuw.'}
+}
+function closeLegal(){legalStack.pop();const k=legalStack.pop();if(k)openLegal(k);else{legalStack=[];$('#legal').classList.remove('on')}}
+$('#legalX').onclick=closeLegal;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#legal').classList.contains('on'))closeLegal()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.closest('#legal'))return;const lk=legalKey(a.getAttribute('href'));if(lk){e.preventDefault();e.stopPropagation();openLegal(lk.k,lk.h)}},true);
+
 $('#pairGo').onclick=async e=>{
   const code=$('#pairIn').value.replace(/\s/g,'').toUpperCase();if(code.length!==8){$('#pairErr').textContent='De code heeft 8 tekens.';return}
   e.target.disabled=true;const {data,error}=await sb.rpc('sprong_pair',{p_code:code});e.target.disabled=false;
