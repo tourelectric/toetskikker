@@ -741,6 +741,7 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 #pairIn{display:block;width:100%;box-sizing:border-box;text-align:center;letter-spacing:4px;text-transform:uppercase;font:800 24px "Baloo 2",Nunito,sans-serif;padding:14px;border-radius:16px;border:2px solid var(--line);background:#fff;outline:none;transition:border-color .15s}
 #pairIn::placeholder{color:#C4BDAA;opacity:1}#pairIn:focus{border-color:#F2B90F;box-shadow:none}
 #pairModal .err{min-height:22px;margin:8px 0 4px}
+#gate .gatehd h3{white-space:normal;font-size:20px;line-height:1.1}
 </style>
 </head>
 <body>
@@ -856,7 +857,7 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 <div class="modal" id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="box">
     <div class="gatehd"><button class="icon-btn dark" id="pairCancel" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="pT">Kikker koppelen</h3><span class="gicon" id="pIcon" aria-hidden="true"></span></div>
-    <p class="pairp">Vraag je ouder om een code van 8 tekens. Die staat bij <b>Voor ouders</b>, dan <b>Ander apparaat koppelen</b>.</p>
+    <p class="pairp">Vraag je ouder om een code van 8 tekens. Die staat bij <b>Ouders en leraren</b>, dan <b>Ander apparaat koppelen</b>.</p>
     <input class="t num" id="pairIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234" aria-label="Code van je ouder">
     <div class="err" id="pairErr"></div>
     <button class="big" id="pairGo" style="margin-top:4px;width:100%">Koppelen</button>
@@ -873,7 +874,7 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
   <div class="box">
-    <div class="gatehd"><button class="icon-btn dark" id="gCancel" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="gT">Voor ouders</h3><span class="gicon" id="gIcon" aria-hidden="true"></span></div>
+    <div class="gatehd"><button class="icon-btn dark" id="gCancel" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="gT">Ouders en leraren</h3><span class="gicon" id="gIcon" aria-hidden="true"></span></div>
     <p id="gP"></p>
     <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div>
     <div class="err" id="gErr"></div>
