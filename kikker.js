@@ -199,7 +199,7 @@
       }
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
       const L = document.createElement('div'); L.className = 'tks-deco'; L.setAttribute('aria-hidden', 'true'); el.insertBefore(L, el.firstChild);
-      const h = el.offsetHeight || 360, n = Math.min(o.n || 22, Math.round((el.clientWidth || 360) / 22)), svg = {
+      const h = el.offsetHeight || 360, n = Math.min(o.n || 22, Math.round((el.clientWidth || 360) / 22), (W.innerWidth < 500 || (navigator.hardwareConcurrency || 8) <= 4) ? 12 : 99), svg = {
         hart: c => `<svg width="14" height="13" viewBox="0 0 14 13"><path d="M7 12C-3 6 1-2 7 3c6-5 10 3 0 9z" fill="${c}"/></svg>`,
         ster: c => `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 0l2 4.5 5 .6-3.7 3.4 1 4.9L7 10.8 2.7 13.4l1-4.9L0 5.1l5-.6z" fill="${c}"/></svg>`,
         blad: c => `<svg width="13" height="16" viewBox="0 0 13 16"><path d="M6.5 0C13 5 13 12 6.5 16 0 12 0 5 6.5 0z" fill="${c}"/></svg>`,
@@ -207,7 +207,7 @@
         noot: c => `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.6" fill="${c}"/><circle cx="3.5" cy="3.6" r="1" fill="rgba(255,255,255,.35)"/></svg>`
       };
       for (let k = 0; k < n; k++) {
-        const e = document.createElement('i'), c = s.kl[k % s.kl.length], d = 6 + Math.random() * 8, sz = 4 + Math.random() * 5;
+        const e = document.createElement('i'), c = s.kl[k % s.kl.length], d = 6 + Math.random() * 8, sz = s.deco === 'sneeuw' ? 2.5 + Math.random() * 3 : 4 + Math.random() * 5;
         e.style.left = (Math.random() * 100).toFixed(1) + '%'; e.style.setProperty('--dx', ((Math.random() - .5) * 60).toFixed(0) + 'px'); e.style.setProperty('--h', h + 'px'); e.style.setProperty('--rot', ((Math.random() - .5) * 360).toFixed(0) + 'deg');
         e.style.animationDuration = d.toFixed(1) + 's'; e.style.animationDelay = (-Math.random() * d).toFixed(1) + 's';
         const t = s.deco;
@@ -216,7 +216,7 @@
         else if (t === 'bel') { e.className = 'up'; e.style.width = e.style.height = (6 + Math.random() * 10) + 'px'; e.style.border = '1.5px solid rgba(255,255,255,.55)'; e.style.background = 'rgba(255,255,255,.12)'; e.style.borderRadius = '50%'; }
         else if (t === 'gloed') { e.className = 'up'; e.style.width = e.style.height = (5 + Math.random() * 6) + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.boxShadow = '0 0 8px 2px ' + c; }
         else if (t === 'stip') { e.style.width = e.style.height = (3 + Math.random() * 4) + 'px'; e.style.background = c; e.style.borderRadius = '50%'; }
-        else { e.style.width = e.style.height = sz + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.opacity = .85; }
+        else { e.style.width = e.style.height = sz + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.opacity = s.deco === 'sneeuw' ? .55 : .85; }
         L.appendChild(e);
       }
     }
