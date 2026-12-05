@@ -999,7 +999,7 @@ function start(sub){
 function kikkerPauze(){const t0=Date.now();const o=document.createElement('div');o.className='kpauze';o.setAttribute('role','dialog');o.setAttribute('aria-label','Kikkerpauze');o.innerHTML=`<div class="kpbox"><div class="kpfrog">${frog(P().c,120,'blij',P().outfit||'')}</div><h3>Kikkerpauze</h3><p>Je bent op de helft. Adem rustig mee met de kikker: in als hij groot wordt, uit als hij klein wordt.</p><p class="small">De klok staat stil.</p><button class="big" id="kpGo">Ik ga verder</button></div>`;document.body.appendChild(o);const go=()=>{if(Q&&Q.end)Q.end+=Date.now()-t0;o.remove();renderQ()};o.querySelector('#kpGo').onclick=go;setTimeout(()=>{const b=o.querySelector('#kpGo');b&&b.focus()},50)}
 function renderQ(){
   if(Q.exam&&!Q.pauzed&&Q.i===Math.floor(Q.items.length/2)){Q.pauzed=1;return kikkerPauze()}
-  const it=Q.items[Q.i];Q.tries=0;
+  const it=Q.items[Q.i];Q.tries=0;clearTimeout(Q.hintT);
   $('#dots').innerHTML=Q.items.length>20?`<span class="prog num">Vraag ${Q.i+1} van ${Q.items.length}</span><span class="pbar"><i style="width:${Q.i/Q.items.length*100}%"></i></span>`:Q.items.map((_,i)=>`<i class="${i<Q.i?(Q.exam?'ok':Q.res[i]?'ok':'no'):i===Q.i?'cur':''}"></i>`).join('');
   $('#qTag').textContent=(SUBNAME[it.sub]||'')+' · '+(SKILLNAME[it.skill]||'');
   $('#qPassage').innerHTML=it.passage?`<div class="passage${it.passage.lang?' long':''}"><b>${esc(it.passage.t)}</b><br>${esc(it.passage.p).replace(/\n\n/g,'<br><br>')}</div>`:'';
@@ -1023,13 +1023,14 @@ $('#opts').addEventListener('click',e=>{
   const b=e.target.closest('.opt');if(!b||Q.locked||b.disabled)return;
   answer(b.dataset.v===Q.items[Q.i].a,b.dataset.v,b);
 });
+const HINT_WAIT=8000;
 function hintFor(it){const u=UITLEG[it.skill];if(u)return u.stappen[0];return (it.u||'').split('. ')[0]+'.'}
 function answer(ok,given,btn){
   if(!window._f3l){window._f3l=1;try{const s=document.createElement('script');s.type='module';s.src='../frog3d.js';document.head.append(s)}catch(e){}}
-  const it=Q.items[Q.i];const p=P();
+  const it=Q.items[Q.i];const p=P();clearTimeout(Q.hintT);
   const ms=Date.now()-Q.qt;
   if(Q.tries===0){
-    const fast=ms<(it.passage?6000:2500);Q.fast=fast?Q.fast+1:0;Q.ff=Q.ff||[];Q.ff[Q.i]=Q.fast>=3;Q.res[Q.i]=ok;
+    const fast=ms<(it.passage?6000:2500);Q.fast=fast?Q.fast+1:0;Q.ff=Q.ff||[];Q.ff[Q.i]=Q.fast>=3;Q.res[Q.i]=ok;Q.wr=ok?0:(Q.wr||0)+1;
     p.log.push({t:Date.now(),sub:it.sub,skill:it.skill,ok,ms:Math.min(ms,120000),fast,q:it.q.slice(0,90),g:String(given).slice(0,40),a:it.a,tafel:it.tafel});
     if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}
     // herhalen op het juiste moment (1, 3, 7 dagen)
@@ -1039,6 +1040,7 @@ function answer(ok,given,btn){
     const lvr=Q.exam||it.alt?null:skUpdate(p,it,ok,fast);
     if(lvr==='up')setTimeout(()=>toast('Dit gaat goed! Het wordt een beetje moeilijker.'),400);
     if(lvr==='down'){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}
+    if(Q.wr>=3&&!Q.exam&&!Q.adapt&&Q.sub!=='instap'){Q.calm=1;const nx=Q.items[Q.i+1];if(!it.alt&&!(nx&&nx.alt)){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}}
     save();
   }
   if(Q.adapt){const nx=Q.items[Q.i+1];if(nx&&nx.sub==='rekenen'){const adv=REKEN.filter(k=>!BASIC.includes(k));Q.items[Q.i+1]={...rekenQ(null,ok?pick(adv):pick(BASIC)),type:false}}}
@@ -1047,17 +1049,19 @@ function answer(ok,given,btn){
   if(!ok&&Q.tries===0&&!Q.ff[Q.i]){
     Q.tries=1;sBad();buzz(30);
     if(btn){btn.classList.add('no');btn.disabled=true}else if($('#typeIn')){const i=$('#typeIn');i.classList.add('shake');i.select()}
-    $('#fbFrog').innerHTML=frog(p.c,52,'oei',p.outfit||'');fkAnim('#fbFrog',false);$('#fbT').textContent='Kijk nog eens';{const mh=it.mis&&it.mis[String(given)];$('#fbP').textContent=mh?mh:'Hint: '+hintFor(it);if(mh){p.misN=(p.misN||0)+1}}$('#fb').className='fb on hint';
+    $('#fbFrog').innerHTML=frog(p.c,52,'oei',p.outfit||'');fkAnim('#fbFrog',false);$('#fbT').textContent='Nog niet';$('#fbP').textContent='Kijk rustig nog eens. Zo meteen komt er een hint.';$('#fb').className='fb on hint wait';
+    {const qi=Q.i;Q.hintT=setTimeout(()=>{if(!Q||Q.locked||Q.i!==qi||Q.tries!==1)return;const mh=it.mis&&it.mis[String(given)];$('#fbP').textContent=mh?mh:'Hint: '+hintFor(it);if(mh){p.misN=(p.misN||0)+1;save()}$('#fb').classList.remove('wait')},HINT_WAIT)}
     return;
   }
   Q.locked=true;
+  if(Q.tries===1){const l=p.log[p.log.length-1];if(l&&!l.ok&&l.r==null){l.r=ok?1:0;save()}}
   if(btn||!it.type)document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===it.a)x.classList.add('ok');else if(x===btn)x.classList.add('no');else x.classList.add('dim')});
   else if($('#typeIn')){const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
   if(it.kind)$('#opts').querySelectorAll('button').forEach(b=>b.disabled=true);
   const firstOk=Q.res[Q.i];
   if(ok){sGood();buzz(15);cheer(combo>=4?'reeks':(firstOk?'goed':'hint'),firstOk?.3:.6)}else{sBad();buzz([30,40,30]);cheer('fout',.25)}
   $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
-  $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Zo zit het:');
+  $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Nog niet. Zo zit het:');
   $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
   if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan.';
   $('#fb').className='fb on '+(ok?'good':'bad');
@@ -1066,7 +1070,9 @@ function answer(ok,given,btn){
   $('#nextBtn').textContent=Q.i===Q.items.length-1?'Klaar!':'Verder';$('#nextBtn').style.display='flex';
   $('#nextBtn').focus({preventScroll:true});
 }
-function next(){sTap();if(Q.i<Q.items.length-1){Q.i++;const it=Q.items[Q.i];renderQ();if(it.voordoen&&!it.vdShown){it.vdShown=true;openVoordoen(it.voordoen,()=>{})}}else finish()}
+function next(){sTap();if(Q.calm&&Q.i<Q.items.length-1){Q.calm=0;Q.wr=0;rustPauze(step);return}step()}
+function step(){if(Q.i<Q.items.length-1){Q.i++;const it=Q.items[Q.i];renderQ();if(it.voordoen&&!it.vdShown){it.vdShown=true;openVoordoen(it.voordoen,()=>{})}}else finish()}
+function rustPauze(done){const p=P();const o=document.createElement('div');o.className='kpauze';o.setAttribute('role','dialog');o.setAttribute('aria-label','Even rust');o.innerHTML=`<div class="kpbox"><div class="kpfrog">${frog(p.c,120,'blij',p.outfit||'')}</div><h3>Even rust</h3><p>Drie lastige vragen op rij. Dat hoort erbij als je iets nieuws leert.</p><p>Adem rustig mee met de kikker. Daarna komt er een makkelijkere vraag.</p><button class="big" id="rpGo">Ik ga verder</button></div>`;document.body.appendChild(o);o.querySelector('#rpGo').onclick=()=>{o.remove();done()};setTimeout(()=>{const b=o.querySelector('#rpGo');b&&b.focus()},50)}
 $('#nextBtn').onclick=next;
 $('#uitlegBtn').onclick=()=>{const it=Q&&Q.items[Q.i];if(it)openUitleg(it.skill,true)};
 $('#speakBtn').onclick=()=>{sTap();speak()};
@@ -1166,9 +1172,10 @@ function statsFor(p,days=7){
   const activeDays=new Set(L.map(x=>dayKey(x.t))).size;
   const last=(p.log||[]).length?p.log[p.log.length-1].t:null;
   const guess=L.filter(x=>x.fast&&!x.ok).length;
+  const stuck=L.filter(x=>!x.ok&&x.r!=null).length,solved=L.filter(x=>!x.ok&&x.r===1).length;
   const ready={};const SK={rekenen:Object.keys(GEN),taal:['werkwoorden','spelling','leestekens','woordenschat','grammatica'],lezen:['hoofdgedachte','verwijswoord','woordbetekenis','feitmening','tekstdoel','conclusie','volgorde']};
   for(const s in SK){const cov=SK[s].filter(k=>(p.log||[]).filter(x=>x.skill===k).length>=3).length/SK[s].length;ready[s]=sub[s]==null?0:Math.round(sub[s]*(.4+.6*cov))}
-  return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,ready};
+  return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,stuck,solved,ready};
 }
 const cls=p=>p==null?'':p>=75?'':p>=55?'mid':'low';
 const ago=t=>{if(!t)return'nog niet';const m=Math.round((Date.now()-t)/60000);if(m<60)return m+' min geleden';const h=Math.round(m/60);if(h<24)return h+' uur geleden';const d=Math.round(h/24);return d===1?'gisteren':d+' dagen geleden'};
@@ -1331,6 +1338,11 @@ function alertsFor(p,s){
 const refLevel=v=>v>=75?'2F/1S in zicht':v>=50?'Op weg naar 2F/1S':'Eerst 1F stevig maken';
 
 /* ---------- dashboard ---------- */
+function helpPanel(p,s){
+  if(!s.count)return '';const nm=esc(p.name);
+  const grit=!s.stuck?'':s.solved?`<p class="grit"><b>${s.solved} van de ${s.stuck}</b> keer dat ${nm} vastliep, lukte het daarna zelf. Dat is oefenen in doorzetten.</p>`:`<p class="grit">${nm} liep ${s.stuck} keer vast deze week. Dat hoort bij leren.</p>`;
+  return `<div class="panel helppanel" style="margin-top:14px"><h3>Als ${nm} vastzit</h3>${grit}<ol class="helpsteps"><li><b>Eerst even niks.</b> Niet redden en niet praten. Geef een paar seconden.</li><li><b>Dan één vraag.</b> Bijvoorbeeld: "Wat weet je al wel?"</li><li><b>Help bij één stapje.</b> Niet bij het hele antwoord.</li></ol><p class="small" style="margin:10px 0 0">In de app werkt het ook zo: de hint komt pas na een paar seconden en helpt maar met één stap.</p></div>`;
+}
 function kidDetail(p,who){
   const s=statsFor(p);const weak=s.skills.filter(x=>x.n>=3)[0];const nm=esc(p.name);const mm=n=>n===1?'minuut':'minuten';
   const lead=!s.count?`${nm} heeft deze week nog niet geoefend.`:weak&&weak.p<70?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`:(s.count<10?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. Na een paar sprongen zie je hier hoe het gaat.`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week en doet het goed.`);
@@ -1348,6 +1360,7 @@ function kidDetail(p,who){
     ${weak?`<div class="tip"><b>${who==='leraar'?'Instructie-idee':'Tip voor thuis'}:</b> ${esc(TIPS[weak.k]||'')}</div>`:''}
     ${s.guess>=3?`<div class="tip warn"><b>Let op:</b> ${nm} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.${who==='leraar'?'':' Zit er even bij of zet het voorlezen aan.'}</div>`:''}</div>
   </div>
+  ${who==='ouder'?helpPanel(p,s):''}
   ${planPanel(p,s,who)}
   <div class="panel" style="margin-top:14px"><h3>Toetsklaar-meter</h3><p class="small" style="margin:-6px 0 10px">Schatting op basis van hoeveel goed is en hoeveel onderdelen al geoefend zijn. Geen echte toetsuitslag.</p>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div><div class="small" style="margin:-4px 0 6px">${refLevel(s.ready[k])}</div>`).join('')}<p class="small">1F is het basisniveau, 2F/1S het streefniveau aan het eind van groep 8.</p>${proefList(p)}</div>
   <div class="grid2">

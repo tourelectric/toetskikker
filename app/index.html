@@ -280,6 +280,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}tr.click:focus-
 .typeq .big{margin-top:4px}.okin{border-color:var(--lily)!important;background:color-mix(in srgb,var(--lily) 14%,var(--card))!important}.noin{border-color:var(--coral)!important}
 .shake{animation:shake .35s}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fb.hint{background:color-mix(in srgb,var(--sun) 20%,var(--bg))}
+.fb.hint.wait{position:relative;overflow:hidden}.fb.hint.wait::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:color-mix(in srgb,var(--sun) 65%,#000);transform-origin:left;animation:hintwait 8s linear forwards}@keyframes hintwait{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.helppanel .grit{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--lily) 14%,var(--card));font-size:16px}
+.helpsteps{margin:0;padding:0;list-style:none;counter-reset:hs;display:grid;gap:8px}.helpsteps li{counter-increment:hs;position:relative;padding-left:34px;font-size:16px;line-height:1.45}.helpsteps li::before{content:counter(hs);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:800 13px "Baloo 2"}.helpsteps li b{display:block}
 .opt:disabled{opacity:.55}
 .resbox{text-align:left;max-width:520px;margin:18px auto 0}.resbox p{margin:6px 0 0}
 .modal.ux{align-items:flex-start;overflow:auto}.uxbox{width:min(640px,100%);position:relative;margin:24px auto}.uxx{position:absolute;right:14px;top:14px;background:var(--tint)}
@@ -614,7 +617,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
     <div class="qtop"><button class="icon-btn" style="background:var(--tint)" id="qClose" aria-label="Stoppen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dots" id="dots"></div><span class="timer num" id="timer" style="display:none">45:00</span></div>
     <div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="qtag" id="qTag"></span><button class="ghost" id="speakBtn" style="padding:6px 12px;background:var(--tint)" aria-label="Lees de vraag voor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Voorlezen</button></div><div id="qPassage"></div><div class="qtext" id="qText"></div></div>
     <div class="opts" id="opts"></div>
-    <div class="fb" id="fb"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p></div></div>
+    <div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p></div></div>
     <button class="ghost" id="uitlegBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Uitleg over dit onderdeel</button>
     <button class="big" id="nextBtn" style="display:none;margin:8px 0 30px">Verder</button>
   </div>
