@@ -12,6 +12,7 @@
 
   const PAGE = { '/': 'Homepage', '/app/': 'App', '/groep-7/': 'Groep 7', '/groep-8/': 'Groep 8', '/doorstroomtoets/': 'Doorstroomtoets', '/leraren/': 'Leraren', '/oefenen/': 'Uitleg' };
   const EV = { kid_new: 'Kind aangemaakt', round_done: 'Sprong afgerond', instap_done: 'Instaptoets gedaan', proef_done: 'Proeftoets gedaan', signup: 'Account aangemaakt', spellen: 'Spellen geopend', verkeer: 'Verkeersexamen geopend', install: 'App geïnstalleerd', mini_start: 'Mini-sprong gestart (site)', mini_done: 'Mini-sprong afgemaakt (site)', 'pay_maand': 'Betalen: maandpas', 'pay_toetspas': 'Betalen: toetspas', 'pay_jaar': 'Betalen: jaarpas', 'pay_cadeau': 'Betalen: cadeaubon', sub_start: 'Abonnement gestart', sub_pause: 'Abonnement gepauzeerd', sub_cancel: 'Abonnement opgezegd', sub_resume: 'Abonnement hervat', gift_redeem: 'Cadeaubon ingewisseld' };
+  const nice = n => { if (PAGE[n]) return PAGE[n]; const seg = String(n || '').split('/').filter(Boolean).pop() || String(n || ''); const t = seg.replace(/-/g, ' ').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : n; };
   const SUB = { rekenen: 'Rekenen', taal: 'Taal', lezen: 'Lezen', proef: 'Proeftoets', instap: 'Instaptoets', tafels: 'Tafels', brugklas: 'Brugklas', zomer: 'Zomer', fout: 'Lastige vragen', thema: 'Maandthema' };
 
   function login(msg) {
@@ -35,15 +36,15 @@
 
   function chart(rows) {
     if (!rows || !rows.length) return '';
-    const W = 760, H = 210, P = { l: 34, r: 10, t: 10, b: 26 };
+    const W = window.innerWidth < 640 ? 340 : 760, H = 220, P = { l: 34, r: 10, t: 10, b: 26 };
     const mx = Math.max(4, ...rows.map(r => Math.max(r.bezoekers, r.app, r.sprongen)));
     const x = i => P.l + (rows.length === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (rows.length - 1));
     const y = v => H - P.b - v / mx * (H - P.t - P.b);
     const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${rows.map((r, i) => x(i) + ',' + y(r[k])).join(' ')}"/>`;
     const bw = Math.max(2, (W - P.l - P.r) / rows.length * .55);
-    const grid = [0, .5, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="#ECE7DC"/><text x="${P.l - 6}" y="${y(mx * f) + 4}" text-anchor="end" font-size="11" fill="#8A9BA0">${Math.round(mx * f)}</text>`).join('');
+    const grid = [0, .5, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="#ECE7DC"/><text x="${P.l - 6}" y="${y(mx * f) + 4}" text-anchor="end" font-size="13" fill="#8A9BA0">${Math.round(mx * f)}</text>`).join('');
     const step = Math.ceil(rows.length / 8);
-    const xl = rows.map((r, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8A9BA0">${new Date(r.dag).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</text>`).join('');
+    const xl = rows.map((r, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === rows.length - 1 && rows.length > 2 ? 'end' : i === 0 && rows.length > 2 ? 'start' : 'middle'}" font-size="13" fill="#8A9BA0">${new Date(r.dag).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</text>`).join('');
     const sp = rows.map((r, i) => `<rect x="${x(i) - bw / 2}" y="${y(r.sprongen)}" width="${bw}" height="${H - P.b - y(r.sprongen)}" rx="2" fill="#FFC531" opacity=".55"><title>${r.dag}: ${r.sprongen} sprongen</title></rect>`).join('');
     const dots = rows.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.bezoekers)}" r="3" fill="#0B4A57"><title>${r.dag}: ${r.bezoekers} bezoekers, ${r.app} in de app</title></circle>`).join('');
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bezoekers, app en sprongen per dag">${grid}${sp}${line('app', '#17964A')}${line('bezoekers', '#0B4A57')}${dots}${xl}</svg>
@@ -68,20 +69,24 @@
     const { data: s, error } = await sb.rpc('sprong_admin_stats', { p_days: days });
     if (error || !s) { main.innerHTML = '<p class="msg">Cijfers ophalen lukte niet.</p>'; return; }
     if (s.error === 'forbidden') return claim();
+    let reeks = s.reeks; if (days === 1) { const { data: w } = await sb.rpc('sprong_admin_stats', { p_days: 7 }); if (w && w.reeks) reeks = w.reeks; }
+    const { data: rt } = await sb.rpc('sprong_admin_retention', { p_days: Math.max(days, 30) });
     const f = s.trechter, g = s.geld, o = s.oefenen || {}, k = s.kinderen, a = s.accounts;
     const lbl = days === 1 ? 'vandaag' : `${days} dagen`;
     const steps = [['Bezoek site', f.site], ['Opent app', f.app], ['Maakt kind', f.kind], ['Maakt sprong', f.sprong], ['Account', f.account], ['Betaalt', f.betaald]];
     const fm = Math.max(1, ...steps.map(x => x[1]));
+    const OPEN = window.innerWidth >= 760 ? 'open' : '';
     main.innerHTML = `
-      <div class="kpis">
-        <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
-        <div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small>${nf(s.today.views)} pagina's</small></div>
-        <div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app</small></div>
+      <div class="kpis hero">
         <div class="k"><span>Sprongen ${lbl}</span><b>${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden</small></div>
-        <div class="k"><span>Actieve kinderen (7 dagen)</span><b>${nf(k.actief7)}</b><small>van ${nf(k.totaal)} gekoppeld</small></div>
-        <div class="k"><span>Omzet ${lbl}</span><b>${eur(g.omzet_periode)}</b><small>totaal ${eur(g.omzet_totaal)}</small></div>
-        <div class="k"><span>Maandomzet leden (MRR)</span><b>${eur(g.mrr)}</b><small>${nf(g.actief)} actieve leden</small></div>
-        <div class="k"><span>Accounts</span><b>${nf(a.totaal)}</b><small>+${nf(a.nieuw)} in ${lbl}</small></div>
+        <div class="k"><span>Nieuwe accounts ${lbl}</span><b>+${nf(a.nieuw)}</b><small>${nf(a.totaal)} in totaal</small></div>
+        <div class="k"><span>Omzet ${lbl}</span><b>${eur(g.omzet_periode)}</b><small>${nf(g.actief)} leden · ${eur(g.mrr)} per maand</small></div>
+      </div>
+      <div class="kpis small">
+        <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
+        ${days === 1 ? `<div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small>${nf(s.today.views)} pagina's</small></div>` : `<div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app</small></div>`}
+        <div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}</small></div>
+        <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>
       </div>
       <div class="livebar">
         <span class="lv"><i></i><span id="upd">Live</span></span>
@@ -89,11 +94,10 @@
         <span class="sp"></span>
         <span class="chip" id="sinceChip" hidden></span>
         <button type="button" class="tg" id="selfBtn" aria-pressed="false"></button>
-        <button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button>
       </div>
       <p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p>
 
-      <h2>Per dag</h2><div class="card">${chart(s.reeks)}</div>
+      <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
 
       <h2>Van bezoek naar betalen</h2>
       <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}</small></div>`).join('')}</div>
@@ -101,15 +105,15 @@
 
       <div class="tips" style="margin-top:14px"><h3>Wat valt op</h3>${tips(s)}</div>
 
-      <h2>Bezoekers</h2>
+      <details class="sec" ${OPEN}><summary><h2>Bezoekers</h2></summary>
       <div class="grid2">
-        <div class="card"><h3>Meest bekeken pagina's</h3>${bars(s.paginas, r => PAGE[r.name] || r.name, 'n')}</div>
+        <div class="card"><h3>Meest bekeken pagina's</h3>${bars(s.paginas, r => nice(r.name), 'n')}</div>
         <div class="card"><h3>Waar komen ze vandaan</h3>${bars(s.bronnen, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
         <div class="card"><h3>Apparaat</h3>${bars(s.apparaten, r => r.dev, 'n')}</div>
         <div class="card"><h3>Waar wordt op geklikt</h3>${bars(s.klikken, r => r.name, 'n')}</div>
       </div>
 
-      <h2>In de app</h2>
+      </details><details class="sec" ${OPEN}><summary><h2>In de app</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Wat doen ze</h3>${bars(s.gebeurtenissen, r => EV[r.name] || r.name, 'n')}</div>
         <div class="card"><h3>Oefenen</h3><div class="bars">
@@ -117,13 +121,18 @@
           <div class="bar"><span class="t">Snel gegokt</span><b>${nf(o.gokken)}</b></div><div class="bar"><span class="t">Minuten geoefend</span><b>${nf(o.min)}</b></div></div>
           <h3 style="margin-top:14px">Populairste onderdelen</h3>${bars(s.onderdelen, r => SUB[r.sub] || r.sub, 'n')}</div>
         <div class="card"><h3>Lastigste vaardigheden</h3>${bars(s.lastig, r => r.skill + ' (' + r.n + ' antwoorden)', 'goed', v => v + '% goed', 100)}</div>
+        <div class="card"><h3>Terugkomen</h3><div class="bars">
+          <div class="bar"><span class="t">Terug de dag erna</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) + ' (' + nf(rt.dag1_n) + ')' : '–'}</b></div>
+          <div class="bar"><span class="t">Terug na een week</span><b>${rt && rt.dag7_n ? pct(rt.dag7_terug, rt.dag7_n) + ' (' + nf(rt.dag7_n) + ')' : '–'}</b></div></div>
+          <p class="empty" style="margin:10px 0 0">Van kinderen met een account. Tussen haakjes: hoeveel kinderen meetellen.</p>
+          <h3 style="margin-top:14px">Accounts per bron</h3>${bars(rt && rt.bron, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
         <div class="card"><h3>Kinderen en leraren</h3><div class="bars">
           <div class="bar"><span class="t">Kinderen gekoppeld aan een account</span><b>${nf(k.totaal)}</b></div><div class="bar"><span class="t">Groep 7 / groep 8</span><b>${nf(k.groep7)} / ${nf(k.groep8)}</b></div>
           <div class="bar"><span class="t">In een klas</span><b>${nf(k.in_klas)}</b></div><div class="bar"><span class="t">Leraren / klassen</span><b>${nf(a.leraren)} / ${nf(s.overig.klassen)}</b></div>
           <div class="bar"><span class="t">Meldingen aan</span><b>${nf(s.overig.push)}</b></div><div class="bar"><span class="t">Weekoverzicht per mail</span><b>${nf(s.overig.weekmail)}</b></div></div></div>
       </div>
 
-      <h2>Geld</h2>
+      </details><details class="sec" ${OPEN}><summary><h2>Geld</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Leden</h3><div class="bars">
           <div class="bar"><span class="t">Actief</span><b>${nf(g.actief)}</b></div><div class="bar"><span class="t">Gepauzeerd</span><b>${nf(g.gepauzeerd)}</b></div>
@@ -132,11 +141,13 @@
         <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
       </div>
 
-      <h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2><div class="card" id="revs"><p class="empty">Laden...</p></div>
-      <h2>Meespringpas</h2><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button id="meeCopy" hidden>Kopieer</button></div>
-      <h2>Klaspas</h2><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas, tot en met 14 februari 2027. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" style="width:min(380px,100%);padding:8px;border-radius:8px;border:1px solid #ccc"> <button id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
-      <h2>Herroepingen</h2><div class="card" id="herr"><p class="empty">Laden...</p></div>
-      <h2>Wat de app leert van de antwoorden</h2><div class="card" id="items"><p class="empty">Laden...</p></div>`;
+      </details><details class="sec" ${OPEN}><summary><h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2></summary><div class="card" id="revs"><p class="empty">Laden...</p></div></details>
+      <details class="sec"><summary><h2>Codes voor gezinnen en klassen</h2></summary>
+      <h3 class="sub">Meespringpas</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
+      <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas, tot en met 14 februari 2027. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
+      </details><details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><p class="empty">Laden...</p></div></details>
+      <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
+      <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
     loadReviews(); loadHerr(); loadItems(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
@@ -197,7 +208,7 @@
     const k = $('#kLive'), d = $('#kToday');
     if (k) { setNum(k.querySelector('b'), data.online); k.querySelector('small').textContent = nf(data.online_app) + ' in de app'; }
     if (d) { setNum(d.querySelector('b'), data.today.bezoekers); d.querySelector('small').textContent = nf(data.today.views) + " pagina's"; }
-    const wh = $('#where'); if (wh) wh.innerHTML = (data.waar || []).map(r => `<span class="chip on">${E(PAGE[r.name] || r.name)}${r.n > 1 ? ' · ' + nf(r.n) : ''}</span>`).join('');
+    const wh = $('#where'); if (wh) wh.innerHTML = (data.waar || []).map(r => `<span class="chip on">${E(nice(r.name))}${r.n > 1 ? ' · ' + nf(r.n) : ''}</span>`).join('');
     const sc = $('#sinceChip'); if (sc) { sc.hidden = !data.since; sc.textContent = data.since ? 'Telt vanaf ' + since(data.since) : ''; }
     tick();
   }
