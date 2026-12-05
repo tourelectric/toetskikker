@@ -1450,7 +1450,7 @@ function openDiploma(p){
 let pinBuf='',pinStage='enter',pinFirst='';
 function openGate(){pinBuf='';pinStage=S.settings.pin?'enter':'new';drawGate();$('#gate').classList.add('on')}
 function drawGate(){
-  {const gi=$('#gIcon');if(gi&&!gi.dataset.d){gi.dataset.d=1;gi.innerHTML=frog('#2FC468',64,'blij','')+'<span class="gl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}}
+  {const gi=$('#gIcon');if(gi&&!gi.dataset.d){gi.dataset.d=1;gi.innerHTML=frog('#2FC468',52,'blij','')+'<span class="gl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}}
   $('#gForgot').hidden=pinStage!=='enter';$('#gForm').hidden=true;$('#pad').hidden=false;$('#pinDots').hidden=false;
   $('#gT').textContent=pinStage==='enter'?'Alleen voor ouders':'Kies een pincode';
   $('#gP').textContent=pinStage==='enter'?'Vul je pincode in.':pinStage==='new'?'Kies 4 cijfers die je kind niet weet. Hiermee open je dit deel.':'Vul dezelfde 4 cijfers nog een keer in.';
