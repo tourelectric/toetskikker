@@ -1270,7 +1270,8 @@ function startMini(mode){const p=P();const box=$('#miniField');const md=miniDay(
       if(good){MG.right++;if(!lbl||true){md.c++;if(md.c===MINI_GOAL&&!md.g){md.g=1;p.bonus=(p.bonus||0)+3;floatTxt(W/2-110,H*.28,'Dagdoel gehaald! +3 sterren','#FFE08A',1);save()}}}
       floatTxt(fx-14,fy-20,(pts>0?'+':'')+pts,pts>0?'#FFE08A':'#FF8A7A');burst(fx,fy,pts>0?'#FFE08A':'#FF8A7A');
       pts<0?(SFX.struikel&&SFX.struikel()):(MG.combo>=2?0:(f._pts>1?(SFX.klok(),SFX.slurp(),SFX.vonk()):(Math.random()<.2?SFX.kwaak():SFX.slurp())));
-      if(lbl){if(good){MG.flies.slice().forEach(x=>{if(x._k==='lbl'){x._got=true;drop(x);G?G.to(x,{opacity:0,scale:.4,duration:.2,onComplete:()=>x.remove()}):x.remove()}});setTimeout(nextQ,450)}}else setTimeout(refill,250)};
+      if(lbl){box.classList.remove('okf','badf');void box.offsetWidth;box.classList.add(good?'okf':'badf');setTimeout(()=>box.classList.remove('okf','badf'),420);try{good?SFX.goed():SFX.fout()}catch(e){}f.style.background=good?'#BDF2CB':'#FFC9C2';
+        if(good){MG.flies.slice().forEach(x=>{if(x._k==='lbl'){x._got=true;drop(x);G?G.to(x,{opacity:0,scale:.4,duration:.2,onComplete:()=>x.remove()}):x.remove()}});setTimeout(nextQ,450)}}else setTimeout(refill,250)};
     if(!lbl)setTimeout(()=>{if(f.isConnected&&!f._got){SFX.pop();drop(f);if(G)G.to(f,{opacity:0,duration:.3,onComplete:()=>f.remove()});else f.remove();refill()}},(k==='zwerm'?1900:2600)+Math.random()*1200)}
   if(slim)nextQ();else for(let i=0;i<3;i++)setTimeout(spawn,i*400);
   MG.timer=setInterval(()=>{if(!MG)return;MG.left--;$('#miniTime').textContent=MG.left;
