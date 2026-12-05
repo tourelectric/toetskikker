@@ -461,7 +461,7 @@
       if (st.hurt > 0) st.hurt -= dt; if (st.shake > 0) st.shake -= dt; if (st.flash > 0) st.flash -= dt; if (st.phaseK < 1) st.phaseK += dt / 1.6;
     }
     function step(dt) {
-      stepFrog(dt); st.speed += (speedNow() - st.speed) * Math.min(1, dt * 2); const sp = st.speed; st.dist += sp * dt;
+      stepFrog(dt); st.speed += (speedNow() - st.speed) * Math.min(1, dt * 2); const sp = st.speed; st.lunge = (st.lunge || 0) + ((st.yoff > 2 ? 1 : 0) - (st.lunge || 0)) * Math.min(1, dt * 10); st.dist += (sp + st.lunge * Math.max(95, sp * .85)) * dt; /* in de lucht spring je vooruit */
       // obstakels
       const fcy = gy - FR - st.yoff;
       obs.forEach(o => { if (o.hit) return; const x = scr(o.x); if (x > FX + FRH + o.w || x + o.w < FX - FRH) return; const dx = Math.max(x - FX, 0, FX - (x + o.w)), dy = Math.max((gy - o.h) - fcy, 0, fcy - gy); if (dx * dx + dy * dy < 12 * 12 && st.hurt <= 0) { o.hit = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au!', '#FFB09A'); addPart(FX, fcy, 10, ['#C9A66B', '#fff'], { v: 140, up: 90, life: .5, s: 3 }); } });
