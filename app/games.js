@@ -303,7 +303,7 @@
     let obs = [], flies = [], gates = [], parts = [], pops = [], lastGateX = 0, bag = [], quiet = 0;
     /* start rustig en word steeds sneller; bij een fout zakt het tempo even terug */ st.ramp = 0; const tempoK = () => { try { return { r: .8, n: 1, s: 1.25 }[localStorage.getItem('tk-kdtempo') || 'n'] || 1; } catch (e) { return 1; } };
     const baseSpeed = () => calmM ? 45 : 60, speedNow = () => Math.min(baseSpeed() + st.ramp * (calmM ? 1.6 : 2.6), calmM ? 150 : 260) * tempoK() * (st.slow > 0 ? .65 : 1);
-    const scr = x => FX + (x - st.dist);
+    const scr = x => 78 + (x - st.dist); /* wereld staat vast, ook als de kikker loopt */
     const addPart = (x, y, n, col, o = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 160) * (.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v - (o.up || 0), life: 0, max: (o.life || .6) * (.6 + Math.random() * .8), c: Array.isArray(col) ? col[rnd(col.length)] : col, s: (o.s || 4) * (.6 + Math.random() * .8), sq: o.sq, g: o.g == null ? 500 : o.g }); } };
     const pop = (x, y, text, col = '#FFE08A') => pops.push({ x, y, text, col, t: 0 });
     const zoneBag = n => { if (!bag.length) bag = shuf([0, 1, 2]); let z = bag.pop(); if (z >= n) z = rnd(n); const l = zoneHist.length; if (l >= 2 && zoneHist[l - 1] === z && zoneHist[l - 2] === z) z = (z + 1 + rnd(n - 1)) % n; zoneHist.push(z); return z; };
@@ -314,14 +314,14 @@
       if (q.okSet) { const g = q.o.filter(x => q.okSet.includes(x)), bad = q.o.filter(x => !q.okSet.includes(x)); opts = new Array(n).fill(null); opts[zOk] = g[0]; let bi = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = bad[bi++] || '?'; }
       else { const wr = shuf(q.o.filter(x => x !== q.ok)); opts = new Array(n); opts[zOk] = q.ok; let k = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = wr[k++]; }
       ctx.font = '800 22px "Baloo 2",Nunito,sans-serif'; const wd = opts.map(t => Math.max(64, ctx.measureText(t).width + 30));
-      const sp = speedNow(), prev = lastGateX, gx = Math.max(prev ? Math.max(prev + sp * 7, st.dist + sp * 6.5) : st.dist + sp * 4.5, st.dist + sw - FX + Math.max(...wd) * 1.3 + 60); /* poort staat al klaar buiten beeld */ /* ruim: ongeveer 7 seconden om de vraag te lezen en na te denken */
+      const sp = speedNow(), prev = lastGateX, gx = Math.max(prev ? Math.max(prev + sp * 7, st.dist + sp * 6.5) : st.dist + sp * 4.5, st.dist + sw - 78 + Math.max(...wd) * 1.3 + 60); /* poort staat al klaar buiten beeld */ /* ruim: ongeveer 7 seconden om de vraag te lezen en na te denken */
       const g = { x: gx, q, opts, zOk, wd, done: false, res: null };
       gates.push(g);
       // obstakels tussen de vorige poort en deze, met vliegjes in een boog erboven
-      let x = Math.max(prev + sp * 1.3, st.dist + sp * 1.5, st.dist + sw - FX + 50); const end = gx - sp * 3.2 /* leesstrook: vlak voor de vraag geen hindernissen */, kinds = SEAS && ['kerst', 'winter', 'sinterklaas', 'driekoningen', 'nieuwjaar'].includes(SEAS.id) ? 'den' : SEAS && ['halloween', 'herfst', 'sintmaarten'].includes(SEAS.id) ? 'pompoen' : SEAS && SEAS.id === 'pasen' ? 'ei' : 'riet';
+      let x = Math.max(prev + sp * 1.3, st.dist + sp * 1.5, st.dist + sw - 78 + 50); const end = gx - sp * 3.2 /* leesstrook: vlak voor de vraag geen hindernissen */, kinds = SEAS && ['kerst', 'winter', 'sinterklaas', 'driekoningen', 'nieuwjaar'].includes(SEAS.id) ? 'den' : SEAS && ['halloween', 'herfst', 'sintmaarten'].includes(SEAS.id) ? 'pompoen' : SEAS && SEAS.id === 'pasen' ? 'ei' : 'riet';
       const neutral = snow ? ['stronk', 'steen', 'plas', 'sneeuwpop'] : ['stronk', 'steen', 'plas'], maxN = st.ramp < 3 ? 1 : [0, 1, 1, 2][rnd(4)];
       let cnt = 0; while (x < end && cnt < maxN) { if (st.ramp >= 3 && Math.random() < .18) { flies.push({ x: x + 10, y: 40, kind: 'wesp', got: false, ph: Math.random() * 6 }); x += sp * (1.6 + Math.random() * .8); cnt++; continue; } const seas = Math.random() < .35, kind = seas ? kinds : neutral[rnd(neutral.length)], dbl = seas && st.lvl >= 1 && rnd(3) === 0, dim = { stronk: [34, 28], steen: [32, 24], plas: [48, 10], sneeuwpop: [30, 46] }[kind] || [dbl ? 54 : 28, dbl ? 50 : 44 + rnd(14)]; const o = { x, w: dim[0], h: dim[1], kind, hit: false }; obs.push(o); if (Math.random() < .8) for (let i = 0; i < 3; i++) { const u = (i + 1) / 4, fx = o.x + o.w / 2 + (u - .5) * (sp * .55); flies.push({ x: fx, y: 70 + Math.sin(u * Math.PI) * 78, got: false, ph: Math.random() * 6 }); } x += sp * (1.6 + Math.random() * .8); cnt++; }
-      if (Math.random() < (st.lives < 3 ? .42 : .3)) flies.push({ x: Math.max(end + sp * (.5 + Math.random() * 1.2), st.dist + sw - FX + 60), y: 70 + Math.random() * 110, kind: (st.lives < 3 ? ['vuur', 'vuur', 'magneet', 'klok'] : ['vuur', 'magneet', 'klok'])[rnd(st.lives < 3 ? 4 : 3)], got: false, ph: Math.random() * 6 });
+      if (Math.random() < (st.lives < 3 ? .42 : .3)) flies.push({ x: Math.max(end + sp * (.5 + Math.random() * 1.2), st.dist + sw - 78 + 60), y: 70 + Math.random() * 110, kind: (st.lives < 3 ? ['vuur', 'vuur', 'magneet', 'klok'] : ['vuur', 'magneet', 'klok'])[rnd(st.lives < 3 ? 4 : 3)], got: false, ph: Math.random() * 6 });
       lastGateX = gx;
       return g;
     };
@@ -334,7 +334,7 @@
     const jump = () => {
       if (R.dead || st.dead) return;
       if (!st.started) { st.started = true; goEl.style.display = 'none'; joy.style.display = 'block'; jbtn.style.display = 'block'; const g = newGate(); showQ(g); T().cheer && T().cheer('spel', .5); }
-      if (st.yoff <= .5) { st.vy = V1; st.jumps = 1; st.squash = -.25; T().SFX.boing(); addPart(FX, gy, 6, '#fff', { v: 70, up: 30, life: .35, s: 3 }); }
+      if (st.yoff <= .5) { st.vx = (st.vx || 0) + (st.jx || (kx.r - kx.l)) * 60; st.vy = V1; st.jumps = 1; st.squash = -.25; T().SFX.boing(); addPart(FX, gy, 6, '#fff', { v: 70, up: 30, life: .35, s: 3 }); }
       else if (st.jumps < 2) { st.vy = V2; st.jumps = 2; st.spin = 1; T().SFX.boing(); addPart(FX, gy - FR - st.yoff, 8, ['#FFE08A', '#fff'], { v: 90, life: .4, s: 3 }); }
       else st.buf = .12;
     };
@@ -463,7 +463,7 @@
       step(dt); draw();
     };
     function stepFrog(dt) {
-      st.t += dt; if (st.started) { const ax = st.jx || (kx.r - kx.l); FX = Math.max(34, Math.min(sw * .6, FX + ax * 250 * dt)); }
+      st.t += dt; if (st.started) { const ax = st.jx || (kx.r - kx.l), tgt = ax * 280, acc = st.yoff > .5 ? 800 : 2400; st.vx = (st.vx || 0) + Math.max(-acc * dt, Math.min(acc * dt, tgt - (st.vx || 0))); const nf = FX + st.vx * dt; FX = Math.max(34, Math.min(sw * .6, nf)); if (FX !== nf) st.vx = 0; }
  if (st.yoff > 0 || st.vy > 0) { st.vy -= GR * dt; st.yoff += st.vy * dt; if (st.yoff <= 0) { const hard = st.vy < -500; st.yoff = 0; st.vy = 0; st.jumps = 0; st.spin = 0; if (hard) { st.squash = .3; T().SFX.landing(); addPart(FX, gy, 7, ['#fff', '#CFEFD8'], { v: 80, up: 20, life: .4, s: 3 }); } if (st.buf > 0) { st.buf = 0; jump(); } } }
       if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 2.4); if (st.squash) st.squash *= Math.pow(.0005, dt); if (Math.abs(st.squash) < .01) st.squash = 0;
       if (st.buf > 0) st.buf -= dt; if (st.moodT > 0) { st.moodT -= dt; if (st.moodT <= 0) st.mood = 'blij'; }
