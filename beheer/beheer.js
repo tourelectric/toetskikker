@@ -6,7 +6,7 @@
   const nf = n => (+n || 0).toLocaleString('nl-NL');
   const eur = n => '€' + (+n || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
-  let days = 30, timer = null, lastLive = 0;
+  let days = 1, timer = null, lastLive = 0;
   const selfOff = () => { try { return !!localStorage.getItem('tk_nostat'); } catch (e) { return false; } };
   const since = v => v ? new Date(v).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 
