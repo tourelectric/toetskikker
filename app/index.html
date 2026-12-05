@@ -429,6 +429,44 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .kmin{position:absolute;right:16px;top:8px;font:800 22px "Baloo 2",Nunito,sans-serif;color:#E0A300;animation:kmin 1s ease-out forwards;pointer-events:none}@keyframes kmin{to{transform:translateY(-26px);opacity:0}}
 .kspark{position:absolute;left:52px;top:50%;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:ksp .8s ease-out forwards}@keyframes ksp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.kitem.rare::after,.kbub,.kprev .fk.pop{animation:none}}
+/* winkel 3: niveaus, rijen, voorbeeld, wens, kamer, verzameling */
+.kitem{box-shadow:inset 0 4px 0 var(--tr,transparent)}.kitem.tr0{box-shadow:none}
+.kitem.tr1{border-color:#C7DBF8}.kitem.tr2{background:#F8F3FF;border-color:#D5C5F7}
+.kitem .ktier{position:absolute;top:-8px;right:-4px;font:800 11px Nunito,sans-serif;font-style:normal;background:var(--tr);color:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.kitem .knew{position:absolute;top:-8px;left:-4px;z-index:1;font:800 11px Nunito,sans-serif;font-style:normal;background:#2FC468;color:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 #17964A}
+.kitem.rare{border-color:#FFC531}.kitem.rare .ktier{background:#B8860B}
+.kitem.st-buy .kbuy{background:#FFC531}
+.kitem.mine,.kitem.st-mine{box-shadow:none}
+.krow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 4px 10px;margin:-4px -4px 0;scrollbar-width:none}.krow::-webkit-scrollbar{display:none}
+.krow>.kitem{flex:0 0 136px;scroll-snap-align:start}.krow.th>.thcard{flex:0 0 172px;scroll-snap-align:start}
+.kdl{background:#EAF7EE;color:#17964A;box-shadow:none}
+.kroomth{display:block;width:100%;margin-bottom:2px}.kroomth svg,.rm{display:block;width:100%;height:auto;border-radius:12px}
+.kitem .kroomth{width:100%}
+.sil svg,.kroomth svg{}.kitem.mini .sil svg,.kitem.st-season .sil svg{filter:grayscale(1) brightness(1.08);opacity:.55}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.kitem.mini{padding:6px 2px 6px;border-radius:12px;gap:0}.kitem.mini b{font:800 11.5px/1.1 "Baloo 2",Nunito,sans-serif;text-align:center;min-height:25px;display:flex;align-items:center}.kitem.mini .fk{width:52px;height:52px}
+.kitem.mini.st-mine{background:#fff}.kitem.mini .kroomth{width:64px;margin:6px 0 4px}
+.kreward{position:relative;display:flex;flex-direction:column}.kreward small{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;font:800 10px Nunito,sans-serif;background:#FFD84D;color:#5A4200;border-radius:999px;padding:1px 7px}
+.kcn{margin-left:8px;font:800 13px Nunito,sans-serif;color:var(--soft);font-style:normal}.kdone{margin-left:8px;font:800 11px Nunito,sans-serif;background:#2FC468;color:#fff;border-radius:999px;padding:2px 8px}
+.kcoll{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:6px}.kct{display:flex;align-items:baseline;gap:8px;font-weight:800}.kct b{font:800 30px "Baloo 2",Nunito,sans-serif;color:#0B4A57}
+.kbar.bigbar{height:9px;margin:6px 0 10px}.kchips{display:flex;flex-wrap:wrap;gap:6px}.kchip{display:inline-flex;align-items:center;gap:5px;font:800 12.5px Nunito,sans-serif;border:2px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}.kchip i{width:9px;height:9px;border-radius:50%;background:var(--tr)}
+.kwishc,.wishbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #FFD58A;background:#FFF8E6;border-radius:18px;padding:10px 14px;margin:0 0 6px;cursor:pointer;font:inherit;color:inherit}
+.wishbar{margin:10px 0 0}.kwishc.kan,.wishbar.kan{border-color:#FF8A4C;background:#FFF1E3;box-shadow:0 0 0 3px rgba(255,138,76,.18)}
+.kwf,.wbf{flex:none;width:54px;display:block}.wbf{width:46px}.kwf .fk,.wbf .fk{display:block}.kwt,.wbt{flex:1;min-width:0}.kwt>b,.wbt>b{display:block;font:800 16px "Baloo 2",Nunito,sans-serif}.kwt small,.wbt small{display:block;color:var(--soft);font-weight:700;font-size:13.5px}
+.kwishc .rsb,.wishbar .rsb{display:block;height:7px;border-radius:6px;background:#F1E4C2;margin-top:5px;overflow:hidden}.kwishc .rsb i,.wishbar .rsb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC531,#FF8A4C)}
+.kroomwrap{border-radius:16px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.08);margin-bottom:10px}.kroomwrap.pop{animation:kpopf .6s cubic-bezier(.3,1.6,.5,1)}
+.linkb{border:0;background:none;color:#0B6F8A;font:800 inherit;text-decoration:underline;cursor:pointer;padding:0}
+.kdet{position:sticky;bottom:-24px;z-index:3;display:flex;align-items:center;gap:12px;margin:14px -24px -24px;padding:12px 44px 16px 20px;background:#fff;border-top:3px solid var(--tr,#2FC468);border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.12);animation:kdup .28s ease-out}
+@keyframes kdup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.kdp{flex:none;width:84px}.kdp.room{width:128px}.kdp .fk{display:block;width:84px;height:84px}
+.kdi{flex:1;min-width:0}.kdi>b{font:800 18px "Baloo 2",Nunito,sans-serif;line-height:1.1}.kdi .ktier{position:static;display:inline-block;margin-left:7px;vertical-align:2px;box-shadow:none;font:800 11px Nunito,sans-serif;background:var(--tr);color:#fff;border-radius:999px;padding:2px 8px}
+.kdi small{display:block;color:var(--soft);font-weight:700;font-size:13px;line-height:1.3;margin-top:2px}.kdi .kbar{margin:6px 0 0}
+.kda{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.kdbuy{margin:0!important;padding:10px 16px!important;white-space:nowrap}.kdneed{font-weight:800;font-size:14px;text-align:center;color:#0B4A57}
+.kheart{display:flex;align-items:center;justify-content:center;gap:5px;border:2px solid #FFC2D4;background:#fff;color:#C23A66;border-radius:999px;padding:6px 12px;font:800 13px Nunito,sans-serif;cursor:pointer}.kheart.on{background:#FFE9F0}
+.kdx{position:absolute;top:6px;right:10px;border:0;background:none;font-size:24px;line-height:1;color:var(--soft);cursor:pointer;padding:4px 8px}
+@media(max-width:480px){.kdet{bottom:-16px;margin:14px -16px -16px;padding:10px 36px 14px 14px;gap:10px}.kdp{width:68px}.kdp .fk{width:68px;height:68px}.kdp.room{width:104px}.kdi>b{font-size:16px}.kdbuy{padding:9px 12px!important;font-size:15px!important}}
+@media(prefers-reduced-motion:reduce){.kdet,.kroomwrap.pop{animation:none}}
+
 .kidsel .kidmng{border:2px dashed var(--line)!important;background:transparent;color:var(--soft);padding:6px 14px!important;font:800 14px Nunito,sans-serif}.kidsel .kidmng:hover{color:var(--ink);border-color:#C9C2B2!important}
 /* startscherm opgeruimd */
 #guestCard{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px 10px!important;padding:12px 14px!important;margin-top:10px!important}
@@ -682,6 +720,7 @@ a.btn2{text-decoration:none;display:inline-flex;align-items:center;justify-conte
     <div class="homepeek"><span class="fk-peek" id="homePeek" data-kwaak="Kwaak!"></span></div>
     <h3 class="hsec">Kies zelf <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3>
     <div class="subjects" id="subjects"></div>
+    <div id="wishBar"></div>
     <div class="tiles" id="tiles"></div>
     <details class="meer" id="progMore"><summary><span id="progSum">Jouw voortgang</span><i aria-hidden="true"></i></summary><div id="progSlot" style="margin-top:12px"></div></details>
   </div>
