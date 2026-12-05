@@ -1450,6 +1450,8 @@ function openDiploma(p){
 let pinBuf='',pinStage='enter',pinFirst='';
 function openGate(){pinBuf='';pinStage=S.settings.pin?'enter':'new';drawGate();$('#gate').classList.add('on')}
 function drawGate(){
+  {const gi=$('#gIcon');if(gi&&!gi.dataset.d){gi.dataset.d=1;gi.innerHTML=frog('#2FC468',64,'blij','')+'<span class="gl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}}
+  $('#gForgot').hidden=pinStage!=='enter';$('#gForm').hidden=true;$('#pad').hidden=false;$('#pinDots').hidden=false;
   $('#gT').textContent=pinStage==='enter'?'Alleen voor ouders':'Kies een pincode';
   $('#gP').textContent=pinStage==='enter'?'Vul je pincode in.':pinStage==='new'?'Kies 4 cijfers die je kind niet weet. Hiermee open je dit deel.':'Vul dezelfde 4 cijfers nog een keer in.';
   document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
@@ -1459,11 +1461,16 @@ $('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);return drawGate()}
   if(pinBuf.length<4)pinBuf+=k;drawGate();
   if(pinBuf.length===4)setTimeout(()=>{
-    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);pinBuf='';drawGate()}}
+    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);pinBuf='';drawGate();{const d=$('#pinDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}}}
     else if(pinStage==='new'){pinFirst=pinBuf;pinBuf='';pinStage='confirm';drawGate()}
     else{if(pinBuf===pinFirst){S.settings.pin=pinBuf;save();$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Niet hetzelfde. Begin opnieuw.';pinBuf='';pinStage='new';drawGate()}}
   },160)});
 $('#gCancel').onclick=()=>$('#gate').classList.remove('on');
+$('#gForgot').onclick=async()=>{const err=$('#gErr');err.textContent='';let mail='';try{if(sb){const {data:{session}}=await sb.auth.getSession();mail=session&&session.user&&session.user.email||''}}catch(e){}
+  if(!mail){err.textContent='Je bent hier niet ingelogd met een ouderaccount. Log eerst in met je account, of wis de gegevens van deze app in je browser. Dan is de voortgang op dit apparaat weg.';return}
+  $('#pad').hidden=true;$('#pinDots').hidden=true;$('#gForgot').hidden=true;const f=$('#gForm');f.hidden=false;
+  f.innerHTML=`<p>Vul het wachtwoord van je ouderaccount in. Dan kun je een nieuwe pincode kiezen.</p><input type="password" id="gPw" autocomplete="current-password" placeholder="Wachtwoord"><button class="big sun" id="gPwGo" style="margin:0;width:100%">Nieuwe pincode kiezen</button>`;
+  $('#gPwGo').onclick=async()=>{const pw=$('#gPw').value;if(!pw)return;const b=$('#gPwGo');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:mail,password:pw});b.disabled=false;if(error){err.textContent='Dat wachtwoord klopt niet.';return}S.settings.pin=null;save();pinBuf='';pinStage='new';drawGate();toast('Kies nu een nieuwe pincode.')}};
 
 function statsFor(p,days=7){
   const now=Date.now(),from=now-days*864e5;const L=(p.log||[]).filter(x=>x.t>=from);
