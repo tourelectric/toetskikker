@@ -391,7 +391,9 @@
     const drawGate = g => {
       const x = scr(g.x), n = g.opts.length; if (x > sw + 200 || x < -200) return;
       // beslislijn
-      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy - FR - ZY[2] - 40); ctx.stroke(); ctx.setLineDash([]);
+      const near = g.done ? 0 : Math.max(0, Math.min(1, 1 - (x - FX) / (sw * .5))), ltop = gy - FR - ZY[2] - 40;
+      ctx.save(); ctx.strokeStyle = near > 0 ? 'rgba(255,224,138,' + (.3 + .6 * near) + ')' : 'rgba(255,255,255,.28)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2 + 3 * near; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, ltop); ctx.stroke(); ctx.setLineDash([]);
+      if (!g.done && st.score < 3 && x < sw - 30 && x > 20) { ctx.font = '800 14px Nunito,sans-serif'; const lw = ctx.measureText('Hier kies je').width + 20, lx = Math.max(lw / 2 + 4, Math.min(sw - lw / 2 - 4, x)); ctx.fillStyle = '#FFC531'; ctx.beginPath(); ctx.moveTo(x - 6, ltop - 4); ctx.lineTo(x + 6, ltop - 4); ctx.lineTo(x, ltop + 5); ctx.closePath(); ctx.fill(); rrect(lx - lw / 2, ltop - 28, lw, 24, 12); ctx.fill(); ctx.fillStyle = '#3B2A00'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Hier kies je', lx, ltop - 16); }
       const act = g.done ? -1 : (() => { let b = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; b = i; } } return b; })();
       g.opts.forEach((t, i) => {
         const w = g.wd[i], h = 46, cy = gy - FR - ZY[i], isAct = i === act && x < sw - 40, res = g.done, good = i === g.zOk;
