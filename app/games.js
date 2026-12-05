@@ -314,11 +314,11 @@
       if (q.okSet) { const g = q.o.filter(x => q.okSet.includes(x)), bad = q.o.filter(x => !q.okSet.includes(x)); opts = new Array(n).fill(null); opts[zOk] = g[0]; let bi = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = bad[bi++] || '?'; }
       else { const wr = shuf(q.o.filter(x => x !== q.ok)); opts = new Array(n); opts[zOk] = q.ok; let k = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = wr[k++]; }
       ctx.font = '800 22px "Baloo 2",Nunito,sans-serif'; const wd = opts.map(t => Math.max(64, ctx.measureText(t).width + 30));
-      const sp = speedNow(), prev = lastGateX, gx = prev ? Math.max(prev + sp * 7, st.dist + sp * 6.5) : st.dist + sp * 4.5; /* ruim: ongeveer 7 seconden om de vraag te lezen en na te denken */
+      const sp = speedNow(), prev = lastGateX, gx = Math.max(prev ? Math.max(prev + sp * 7, st.dist + sp * 6.5) : st.dist + sp * 4.5, st.dist + sw - FX + Math.max(...wd) * 1.3 + 60); /* poort staat al klaar buiten beeld */ /* ruim: ongeveer 7 seconden om de vraag te lezen en na te denken */
       const g = { x: gx, q, opts, zOk, wd, done: false, res: null };
       gates.push(g);
       // obstakels tussen de vorige poort en deze, met vliegjes in een boog erboven
-      let x = Math.max(prev + sp * 1.3, st.dist + sp * 1.5); const end = gx - sp * 3.2 /* leesstrook: vlak voor de vraag geen hindernissen */, kinds = SEAS && ['kerst', 'winter', 'sinterklaas', 'driekoningen', 'nieuwjaar'].includes(SEAS.id) ? 'den' : SEAS && ['halloween', 'herfst', 'sintmaarten'].includes(SEAS.id) ? 'pompoen' : SEAS && SEAS.id === 'pasen' ? 'ei' : 'riet';
+      let x = Math.max(prev + sp * 1.3, st.dist + sp * 1.5, st.dist + sw - FX + 50); const end = gx - sp * 3.2 /* leesstrook: vlak voor de vraag geen hindernissen */, kinds = SEAS && ['kerst', 'winter', 'sinterklaas', 'driekoningen', 'nieuwjaar'].includes(SEAS.id) ? 'den' : SEAS && ['halloween', 'herfst', 'sintmaarten'].includes(SEAS.id) ? 'pompoen' : SEAS && SEAS.id === 'pasen' ? 'ei' : 'riet';
       const neutral = snow ? ['stronk', 'steen', 'plas', 'sneeuwpop'] : ['stronk', 'steen', 'plas'], maxN = st.ramp < 3 ? 1 : [0, 1, 1, 2][rnd(4)];
       let cnt = 0; while (x < end && cnt < maxN) { if (st.ramp >= 3 && Math.random() < .18) { flies.push({ x: x + 10, y: 40, kind: 'wesp', got: false, ph: Math.random() * 6 }); x += sp * (1.6 + Math.random() * .8); cnt++; continue; } const seas = Math.random() < .35, kind = seas ? kinds : neutral[rnd(neutral.length)], dbl = seas && st.lvl >= 1 && rnd(3) === 0, dim = { stronk: [34, 28], steen: [32, 24], plas: [48, 10], sneeuwpop: [30, 46] }[kind] || [dbl ? 54 : 28, dbl ? 50 : 44 + rnd(14)]; const o = { x, w: dim[0], h: dim[1], kind, hit: false }; obs.push(o); if (Math.random() < .8) for (let i = 0; i < 3; i++) { const u = (i + 1) / 4, fx = o.x + o.w / 2 + (u - .5) * (sp * .55); flies.push({ x: fx, y: 70 + Math.sin(u * Math.PI) * 78, got: false, ph: Math.random() * 6 }); } x += sp * (1.6 + Math.random() * .8); cnt++; }
       if (Math.random() < (st.lives < 3 ? .42 : .3)) flies.push({ x: end + sp * (.5 + Math.random() * 1.2), y: 70 + Math.random() * 110, kind: (st.lives < 3 ? ['vuur', 'vuur', 'magneet', 'klok'] : ['vuur', 'magneet', 'klok'])[rnd(st.lives < 3 ? 4 : 3)], got: false, ph: Math.random() * 6 });
@@ -408,7 +408,7 @@
       ctx.restore(); };
     const drawFly = f => { if (f.kind) return drawSpec(f); const x = scr(f.x), y = gy - f.y - 4 * Math.sin(st.t * 5 + f.ph); if (x < -20 || x > sw + 20) return; ctx.save(); ctx.translate(x, y); const fl = Math.sin(st.t * 40 + f.ph) * .5 + .5; ctx.fillStyle = 'rgba(221,243,255,.92)'; ctx.beginPath(); ctx.ellipse(-5, -5 - fl * 2, 6, 3.5, -.5, 0, 7); ctx.ellipse(5, -5 - fl * 2, 6, 3.5, .5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0E2A33'; ctx.beginPath(); ctx.arc(-2, -1, 1.2, 0, 7); ctx.arc(2, -1, 1.2, 0, 7); ctx.fill(); ctx.restore(); };
     const drawFrog = () => {
-      const cy = gy - FR - st.yoff, sz = 74; ctx.save(); ctx.translate(FX, cy);
+      const cy = gy - FR - st.yoff, sz = 74; ctx.save(); ctx.translate(FX + (st.lunge || 0) * 46, cy);
       // schaduw
       ctx.save(); ctx.translate(0, st.yoff + FR - 2); const ss = Math.max(.35, 1 - st.yoff / 300); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 26 * ss, 5 * ss, 0, 0, 7); ctx.fill(); ctx.restore();
       if (st.hurt > 0 && Math.floor(st.hurt * 14) % 2) ctx.globalAlpha = .45;
