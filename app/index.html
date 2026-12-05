@@ -735,6 +735,12 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 #gate .gatehd h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gate .err{height:0;min-height:0;margin:0;overflow:visible;line-height:26px;transform:translateY(6px);position:relative;z-index:1}#gate .pad{margin-top:38px}
 #gate .err.long{height:auto;transform:none;margin:8px 0;line-height:1.35;font-size:15px}
+#pairModal .gatehd{gap:12px;margin-bottom:6px}#pairModal .gatehd h3{flex:1;margin:0;font-size:22px;line-height:1.1;white-space:nowrap;min-width:0}
+#pairModal .gicon{width:52px;height:52px;flex:none;position:relative}#pairModal .gicon svg.fk{width:52px;height:52px}#pairModal .gicon .gl{position:absolute;right:-6px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#0E4A5A;display:grid;place-items:center;border:2px solid #fff}
+#pairModal .pairp{margin:4px 0 14px;font-size:16px;line-height:1.4}
+#pairIn{display:block;width:100%;box-sizing:border-box;text-align:center;letter-spacing:4px;text-transform:uppercase;font:800 24px "Baloo 2",Nunito,sans-serif;padding:14px;border-radius:16px;border:2px solid var(--line);background:#fff;outline:none;transition:border-color .15s}
+#pairIn::placeholder{color:#C4BDAA;opacity:1}#pairIn:focus{border-color:#F2B90F;box-shadow:none}
+#pairModal .err{min-height:22px;margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -849,12 +855,11 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 
 <div class="modal" id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="box">
-    <h3 id="pT">Je kikker op dit apparaat zetten</h3>
-    <p>Oefen je al op een andere telefoon of tablet? Vraag je ouder om een code van 8 tekens. Je ouder maakt die bij <b>Voor ouders</b>, dan <b>Ander apparaat koppelen</b>. Je sterren en voortgang komen dan mee.</p>
-    <input class="t num" id="pairIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234" style="text-align:center;letter-spacing:4px;margin-top:16px;text-transform:uppercase" aria-label="Code van je ouder">
+    <div class="gatehd"><button class="icon-btn dark" id="pairCancel" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="pT">Kikker koppelen</h3><span class="gicon" id="pIcon" aria-hidden="true"></span></div>
+    <p class="pairp">Vraag je ouder om een code van 8 tekens. Die staat bij <b>Voor ouders</b>, dan <b>Ander apparaat koppelen</b>.</p>
+    <input class="t num" id="pairIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234" aria-label="Code van je ouder">
     <div class="err" id="pairErr"></div>
-    <button class="big" id="pairGo" style="margin-top:8px">Koppelen</button>
-    <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="pairCancel">Annuleren</button>
+    <button class="big" id="pairGo" style="margin-top:4px;width:100%">Koppelen</button>
   </div>
 </div>
 <div class="modal" id="klas" role="dialog" aria-modal="true" aria-labelledby="klasT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="icon-btn dark" id="klasX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="klasT" style="margin:0;flex:1">Klas en vrienden</h3></div><div id="klasBody"></div></div></div>
