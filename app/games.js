@@ -11,8 +11,8 @@
 .gm{position:fixed;inset:0;z-index:900;background:#0B4A57;color:#fff;display:none;flex-direction:column;font-family:Nunito,system-ui;overflow:hidden}
 .gm.on{display:flex}
 .gm .gtop{display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
-.gm .gtop h2{font:800 22px/1.1 "Baloo 2";margin:0;flex:1;min-width:0;hyphens:manual;overflow-wrap:anywhere}
-@media (max-width:400px){.gm .gtop h2{font-size:20px}}
+.gm .gtop h2{font:800 22px/1.1 "Baloo 2";margin:0;flex:1;min-width:0;white-space:nowrap}
+@media (max-width:430px){.gm .gtop{gap:6px;padding-left:12px;padding-right:12px}.gm .gtop h2{font-size:17px}.gm .gst{gap:5px}}
 .gm .gx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 22px system-ui;cursor:pointer}
 .gm .gst{display:flex;gap:8px}.gm .gst span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font:800 16px "Baloo 2";font-variant-numeric:tabular-nums}
 .gm .gbody{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:16px;min-height:0}
@@ -293,7 +293,7 @@
     body.innerHTML = '<div class="kd2" id="kd"><canvas id="kdc" aria-label="Kikkerdash spel"></canvas><div class="kdq2" id="kdq"></div><div class="kdgo" id="kdgo"><b>Tik om te starten</b><div class="kdleg"><i></i><i></i><i></i></div><span>Op de grond: onderste antwoord</span><span>1 sprong: middelste antwoord</span><span>2 sprongen: bovenste antwoord</span><small>Spring over riet en stenen. Vang vliegjes voor een extra hartje.</small></div></div>';
     const kd = body.querySelector('#kd'), cv = body.querySelector('#kdc'), qEl = body.querySelector('#kdq'), goEl = body.querySelector('#kdgo'), ctx = cv.getContext('2d');
     const p = prof(), seen = kdSeenDay(), hist = [], zoneHist = [], calmM = calm(), SEAS = (window.TKSeason && TKSeason.now) ? TKSeason.now() : null;
-    const ZY = [0, 126, 240], FR = 24, FRH = 17, GR = 2400, V1 = 780, V2 = 740, FX = 78;
+    const ZY = [0, 126, 240], FR = 24, FRH = 17, GR = 1500, V1 = 700, V2 = 720, FX = 78; /* zweviger: lager zwaartekracht, grotere dubbele sprong, ruimere botsing */
     let W = 0, H = 0, S = 1, gy = 0, dpr = 1, sw = 430;
     const size = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = kd.clientWidth; H = kd.clientHeight; cv.width = W * dpr; cv.height = H * dpr; S = Math.min(H / 460, W / 430); sw = W / S; gy = H * .8 / S; };
     size(); const ro = window.ResizeObserver ? new ResizeObserver(size) : null; ro && ro.observe(kd);
@@ -448,7 +448,7 @@
       stepFrog(dt); st.speed += (speedNow() - st.speed) * Math.min(1, dt * 2); const sp = st.speed; st.dist += sp * dt;
       // obstakels
       const fcy = gy - FR - st.yoff;
-      obs.forEach(o => { if (o.hit) return; const x = scr(o.x); if (x > FX + FRH + o.w || x + o.w < FX - FRH) return; const dx = Math.max(x - FX, 0, FX - (x + o.w)), dy = Math.max((gy - o.h) - fcy, 0, fcy - gy); if (dx * dx + dy * dy < FRH * FRH * .8 && st.hurt <= 0) { o.hit = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au!', '#FFB09A'); addPart(FX, fcy, 10, ['#C9A66B', '#fff'], { v: 140, up: 90, life: .5, s: 3 }); } });
+      obs.forEach(o => { if (o.hit) return; const x = scr(o.x); if (x > FX + FRH + o.w || x + o.w < FX - FRH) return; const dx = Math.max(x - FX, 0, FX - (x + o.w)), dy = Math.max((gy - o.h) - fcy, 0, fcy - gy); if (dx * dx + dy * dy < 12 * 12 && st.hurt <= 0) { o.hit = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au!', '#FFB09A'); addPart(FX, fcy, 10, ['#C9A66B', '#fff'], { v: 140, up: 90, life: .5, s: 3 }); } });
       // vliegjes
       flies.forEach(f => { if (f.got) return; const x = scr(f.x), y = gy - f.y; if (Math.abs(x - FX) < 24 && Math.abs(y - fcy) < 30) { f.got = true; st.fl++; const e = D.getElementById('gFlN'); if (e) e.textContent = st.fl; T().SFX.munt(); addPart(x, y, 6, ['#fff', '#DDF3FF'], { v: 110, life: .4, s: 3, g: 0 }); if (st.fl % 10 === 0 && st.lives < 3) { st.lives++; hearts(); T().SFX.level(); pop(FX + 20, fcy - 50, 'Extra hartje!', '#FF8AB8'); } } });
       // poort oplossen
