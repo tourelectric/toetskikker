@@ -301,7 +301,7 @@
     frogImg('blij'); frogImg('oei');
     const st = { score: 0, lives: 3, fl: 0, lvl: 0, dist: 0, speed: 0, started: false, dead: false, t: 0, phase: 0, phaseK: 1, prevPhase: 0, yoff: 0, vy: 0, jumps: 0, spin: 0, squash: 0, hurt: 0, buf: 0, mood: 'blij', moodT: 0, shake: 0, flash: 0 };
     let obs = [], flies = [], gates = [], parts = [], pops = [], lastGateX = 0, bag = [], quiet = 0;
-    /* start rustig en word steeds sneller; bij een fout zakt het tempo even terug */ st.ramp = 0; const baseSpeed = () => calmM ? 95 : 115, speedNow = () => Math.min(baseSpeed() + st.ramp * (calmM ? 4 : 6.5), calmM ? 200 : 330);
+    /* start rustig en word steeds sneller; bij een fout zakt het tempo even terug */ st.ramp = 0; const baseSpeed = () => calmM ? 45 : 60, speedNow = () => Math.min(baseSpeed() + st.ramp * (calmM ? 1.6 : 2.6), calmM ? 150 : 260);
     const scr = x => FX + (x - st.dist);
     const addPart = (x, y, n, col, o = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 160) * (.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v - (o.up || 0), life: 0, max: (o.life || .6) * (.6 + Math.random() * .8), c: Array.isArray(col) ? col[rnd(col.length)] : col, s: (o.s || 4) * (.6 + Math.random() * .8), sq: o.sq, g: o.g == null ? 500 : o.g }); } };
     const pop = (x, y, text, col = '#FFE08A') => pops.push({ x, y, text, col, t: 0 });
