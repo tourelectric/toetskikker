@@ -78,6 +78,13 @@ export function build(opts = {}) {
     const ld = new THREE.Mesh(new THREE.CircleGeometry(.036, 16), mInk); ld.position.z = .002; logo.add(ld);
     cap.rotation.set(-.35, 0, 0);
   }
+  // kerstmuts: rode kegel met witte rand en pompon
+  if (opts.acc === 'kerstmuts') {
+    const hat = new THREE.Group(); hat.position.set(0, .78, -.06); hat.rotation.set(-.22, 0, -.28); head.add(hat);
+    add(new THREE.ConeGeometry(.4, .78, 32), toon('#E53935'), hat, [0, .33, 0]);
+    const rim = add(new THREE.TorusGeometry(.4, .12, 14, 36), toon('#FFFFFF'), hat, [0, .0, 0]); rim.rotation.x = Math.PI / 2;
+    add(new THREE.SphereGeometry(.13, 16, 12), toon('#FFFFFF'), hat, [0, .74, 0]);
+  }
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(.8, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .18 }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; shadow.scale.set(1.2, 1, 1); root.add(shadow);
 

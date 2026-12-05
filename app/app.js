@@ -1,4 +1,8 @@
 {
+// geen inzoomen met twee vingers of dubbel tikken, nergens in de app (iPad en iPhone negeren de viewport-regel)
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 /* ---------- opslag ---------- */
 const KEY='sprong.v1';/* opslag-sleutel blijft gelijk zodat bestaande voortgang bewaard blijft */
 let S={profiles:[],settings:{sound:true,maxRounds:3,pin:null}};
@@ -36,17 +40,37 @@ function acx(){if(!S.settings.sound)return null;try{AC=AC||new (window.AudioCont
 // zachte toon met korte aanzet, klinkt minder als een piep
 function note(f,d,t=0,type='triangle',v=.07,f2){const c=acx();if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d+.03)}
 function noise(d,t=0,v=.12,fq=900,q=.8,fq2){const c=acx();if(!c)return;const len=Math.floor(c.sampleRate*d),b=c.createBuffer(1,len,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*(1-i/len);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime+t;s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(fq,n);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,n+d);f.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f).connect(g).connect(c.destination);s.start(n)}
+const pluck=(f,t=0,v=.06,d=.32)=>{note(f,d,t,'sine',v);note(f*4,d*.25,t,'sine',v*.35);note(f*2.01,d*.5,t,'triangle',v*.3)};
+const bell=(f,t=0,v=.05,d=.5)=>{note(f,d,t,'sine',v);note(f*2.76,d*.5,t,'sine',v*.4);note(f*5.4,d*.25,t,'sine',v*.2)};
+const rpick=a=>a[Math.floor(Math.random()*a.length)];
 const SFX={
-  goed:()=>{note(784,.12,0,'triangle',.07);note(1175,.22,.07,'triangle',.06);note(1568,.18,.13,'sine',.03)},
-  fout:()=>{note(330,.16,0,'triangle',.06,250);note(247,.22,.12,'triangle',.05,200)},
+  goed:()=>rpick([
+    ()=>{pluck(523,0);pluck(659,.07);pluck(784,.14)},
+    ()=>{bell(880,0);bell(1319,.09,.04)},
+    ()=>{note(500,.12,0,'sine',.06,1100);pluck(1568,.1,.04);pluck(2093,.16,.03)},
+    ()=>{pluck(659,0);pluck(988,.08);pluck(1319,.16,.05)}
+  ])(),
+  fout:()=>rpick([
+    ()=>{note(330,.18,0,'triangle',.06,240);note(220,.26,.14,'triangle',.05,160)},
+    ()=>{note(260,.3,0,'sine',.07,150);noise(.1,0,.03,300,1)},
+    ()=>{note(300,.12,0,'triangle',.05,220);note(280,.12,.13,'triangle',.05,190);note(210,.22,.26,'triangle',.05,150)}
+  ])(),
   tik:()=>{noise(.03,0,.05,2400,2)},
-  plons:()=>{noise(.35,0,.16,1400,1.2,300);note(520,.12,.02,'sine',.03,180)},
-  kwaak:()=>{note(180,.09,0,'sawtooth',.035,140);note(150,.12,.1,'sawtooth',.035,110);noise(.08,0,.03,700,3)},
+  plons:()=>{noise(.4,0,.16,1600,1.1,260);note(620,.16,.02,'sine',.05,150);for(let i=0;i<3;i++)note(700+Math.random()*500,.07,.12+i*.07,'sine',.025,1400)},
+  kwaak:()=>{const k=Math.random();if(k<.5){note(190,.09,0,'sawtooth',.035,140);note(150,.13,.1,'sawtooth',.035,105);noise(.08,0,.03,700,3)}else{note(140,.07,0,'square',.025,200);note(210,.08,.09,'sawtooth',.03,150);note(120,.16,.2,'sawtooth',.03,90);noise(.1,.18,.025,500,2)}},
   munt:()=>{note(1319,.07,0,'square',.025);note(1760,.16,.06,'square',.025)},
-  level:()=>{[523,659,784,1047].forEach((f,i)=>note(f,.18,i*.09,'triangle',.06));note(1568,.4,.38,'sine',.04)},
-  combo:n=>{const b=660*Math.pow(1.06,Math.min(n,8));note(b,.1,0,'triangle',.05);note(b*1.5,.14,.06,'sine',.04)},
+  level:()=>{[523,659,784,1047].forEach((f,i)=>pluck(f,i*.09,.06,.3));bell(1568,.4,.045,.7)},
+  combo:n=>{const sc=[0,2,4,7,9,12,14,16];const b=523*Math.pow(2,(sc[Math.min(n,7)])/12);pluck(b,0,.06);pluck(b*1.5,.06,.05);if(n>=5)bell(b*2,.12,.03)},
   whoosh:()=>noise(.25,0,.06,400,.7,2200),
-  pop:()=>{note(900,.06,0,'sine',.05,1400)}
+  pop:()=>{note(900,.06,0,'sine',.05,1400)},
+  boing:()=>{note(260,.22,0,'sine',.07,720);note(520,.2,.02,'triangle',.02,1100)},
+  landing:()=>{note(140,.12,0,'sine',.08,70);noise(.06,0,.04,500,1)},
+  struikel:()=>{note(220,.3,0,'sawtooth',.04,90);noise(.14,0,.05,260,1);note(160,.2,.18,'triangle',.04,80)},
+  zoem:()=>{const c=acx();if(!c)return;const o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain(),n=c.currentTime;o.type='sawtooth';o.frequency.value=170+Math.random()*60;l.frequency.value=26;lg.gain.value=.012;l.connect(lg).connect(g.gain);g.gain.setValueAtTime(.018,n);g.gain.exponentialRampToValueAtTime(.0001,n+.35);o.connect(g).connect(c.destination);o.start(n);l.start(n);o.stop(n+.36);l.stop(n+.36)},
+  slurp:()=>{noise(.12,0,.07,800,2,3200);note(300,.08,.1,'sine',.06,900);pluck(1200,.16,.04,.2)},
+  vonk:()=>{for(let i=0;i<4;i++)pluck(1400+Math.random()*1800,i*.045,.025,.18)},
+  klok:()=>{bell(660,0,.05,.6)},
+  ho:()=>{note(392,.14,0,'triangle',.05);note(330,.2,.12,'triangle',.05)}
 };
 let combo=0;
 const sGood=()=>{combo++;combo>=3?SFX.combo(combo):SFX.goed()};
@@ -474,7 +498,8 @@ const toetsOf=p=>TOETSEN[p&&p.toets]||TOETSEN.cito;
 const R={
  welkom(){
   $('#heroScene').innerHTML=scene();setTimeout(animScene,30);
-  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(pick(COLORS),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies een naam en een kleur. Daarna begin je met je eerste sprong.</small></span><span class="go">Start</span></button>`);
+  {const none=!S.profiles.length,hd=$('#v-welkom .hero h1'),pp=$('#v-welkom .hero p');if(hd){hd.textContent=none?'Hoi! Spring je mee?':'Wie gaat er oefenen?';pp.textContent=none?'Oefenen voor de doorstroomtoets, zonder reclame en zonder gedoe.':'Elke dag een kleine sprong. Klaar voor de doorstroomtoets.'}const ch=$('#wChips');if(ch)ch.hidden=!none}
+  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren</small></button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(pick(COLORS),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies een naam en een kleur. Daarna begin je met je eerste sprong.</small></span><span class="go">Maak mijn kikker</span></button><button class="trybtn" id="tryOpen">Eerst even proberen, zonder kikker</button>`);
   {let fs=$('#famStreak');if(!fs){fs=document.createElement('p');fs.id='famStreak';fs.className='famstreak';$('#profiles').after(fs)}const ps=S.profiles.filter(x=>(x.rounds||[]).length);if(S.profiles.length<2||ps.length<2){fs.hidden=true}else{const sets=S.profiles.map(x=>new Set((x.rounds||[]).map(r=>dayOf(r.t))));const today=dayOf(Date.now());const all=d=>sets.every(st=>st.has(d));let d=all(today)?today:dayOf(today-432e5),n=0;while(all(d)){n++;d=dayOf(d-432e5)}const todo=S.profiles.filter((x,i)=>!sets[i].has(today)).map(x=>x.name);fs.hidden=false;fs.innerHTML=`<b>Gezinsreeks: <span class="num">${n}</span> ${n===1?'dag':'dagen'}</b> ${todo.length?(n?'Vandaag nog: ':'Start de reeks. Vandaag nog: ')+esc(todo.join(' en '))+'.':'Iedereen heeft vandaag gesprongen.'}`}}
  },
  home(){
@@ -741,7 +766,10 @@ $('#soundBtn').onclick=()=>{S.settings.sound=!S.settings.sound;save();soundIcon(
 let draft={c:COLORS[0],groep:8};
 $('#profiles').addEventListener('click',e=>{const b=e.target.closest('.prof');if(!b)return;sTap();if(b.id==='addProf'){draft={c:pick(COLORS),groep:8};$('#nName').value='';$('#nSave').disabled=true;renderNew();show('nieuw');return}cur=b.dataset.id;show('home')});
 function renderNew(){$('#newFrog').innerHTML=frog(draft.c,130);$('#swatches').innerHTML=COLORS.map(c=>`<button class="sw" aria-label="Kleur" aria-pressed="${c===draft.c}" data-c="${c}"><span style="width:36px;height:36px;border-radius:12px;background:${c};display:block"></span></button>`).join('');document.querySelectorAll('#groepSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==draft.groep))}
-$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;sTap();draft.c=b.dataset.c;renderNew()});
+$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;sTap();draft.c=b.dataset.c;renderNew();const f=document.querySelector('#newFrog .fk');f&&window.Kikker&&Kikker.hop(f)});
+const NICKS=['Raketje','Bliksem','Springer','Sterretje','Pannenkoek','Dolfijn','Vuurvlieg','Tijger','Wolkje','Knetter','Zonnetje','Duikboot','Turbo','Kanjer','Draakje','Kabouter','Sprinkhaan','Pinda','Brul','Vlinder','Komeet','Spetter','Hobbel','Rakker','Vonkje','Donder','Stuiter','Kiekeboe'];
+$('#nDice').onclick=()=>{SFX.pop();const i=$('#nName');let n;do{n=pick(NICKS)}while(n===i.value&&NICKS.length>1);i.value=n;i.dispatchEvent(new Event('input'));draft.c=pick(COLORS);renderNew();const f=document.querySelector('#newFrog .fk');f&&window.Kikker&&Kikker.kwaak(f,n+'!')};
+$('#profiles').addEventListener('click',e=>{if(e.target.closest('#tryOpen')){sTap();location.hash='#probeer';location.reload()}});
 $('#groepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();draft.groep=+b.dataset.g;renderNew()});
 const BADW=['kanker','kk','kut','lul','hoer','tering','tyfus','klootzak','mongool','neuk','pik','slet','fuck','shit','bitch','jemoeder','jouwmoeder','piemel','penis','sex','seks','porno','nazi','hitler','kech','sperma','teringlijer','kankerlijer','debiel','gvd','godver','nigger','neger','flikker'];
 function badName(n){const base=(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s');const toks=base.split(/[^a-z]+/).filter(Boolean),t=toks.join('');return BADW.some(w=>w.length<=5?toks.includes(w)||t===w:t.includes(w))}
@@ -855,13 +883,13 @@ let MG=null;
 function openMini(){const p=P();const box=$('#miniField');box.innerHTML=`<div class="mfrog">${frog(p.c,96,'blij',p.outfit||'')}</div><svg class="tongue" id="tongue"><line id="tline" x1="0" y1="0" x2="0" y2="0" stroke="#FF5A36" stroke-width="7" stroke-linecap="round"/></svg>`;
   $('#mini').classList.add('on');$('#miniScore').textContent='0';$('#miniTime').textContent='20';$('#miniEnd').hidden=true;
   MG={n:0,left:20,flies:[]};const G=window.gsap;const W=box.clientWidth,H=box.clientHeight;
-  const spawn=()=>{if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';f.setAttribute('aria-label','Vliegje');f.innerHTML='<svg viewBox="0 0 40 30"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#0E2A33"/><circle cx="16" cy="16" r="2" fill="#fff"/><circle cx="24" cy="16" r="2" fill="#fff"/></svg>';
+  const spawn=()=>{if(!MG||MG.left<=0)return;const f=document.createElement('button');f.className='fly';f.setAttribute('aria-label','Vliegje');const gold=Math.random()<.13;f._pts=gold?3:1;if(gold)f.classList.add('gold');Math.random()<.6&&SFX.zoem();f.innerHTML='<svg viewBox="0 0 40 30"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF" opacity=".9"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="'+(gold?'#E0A300':'#0E2A33')+'"/><circle cx="16" cy="16" r="2" fill="#fff"/><circle cx="24" cy="16" r="2" fill="#fff"/></svg>';
     const x0=Math.random()*(W-60),y0=Math.random()*(H*.55);f.style.left=x0+'px';f.style.top=y0+'px';box.appendChild(f);
     if(G){const tw=G.to(f,{x:()=>(Math.random()-.5)*200,y:()=>(Math.random()-.5)*120,duration:1.2+Math.random(),repeat:-1,repeatRefresh:true,yoyo:true,ease:'sine.inOut'});f._tw=tw}
     f.onpointerdown=e=>{e.preventDefault();if(f._got||!MG)return;f._got=true;const r=f.getBoundingClientRect(),br=box.getBoundingClientRect();const fx=r.left+r.width/2-br.left,fy=r.top+r.height/2-br.top;const ox=W/2,oy=H-70;const l=$('#tline');l.setAttribute('x1',ox);l.setAttribute('y1',oy);
       if(G){G.fromTo(l,{attr:{x2:ox,y2:oy}},{attr:{x2:fx,y2:fy},duration:.09,yoyo:true,repeat:1,ease:'power2.out'});G.to(f,{scale:0,duration:.15,delay:.09,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});const fr=box.querySelector('.mfrog .fk');fr&&Kikker.hop(fr)}else f.remove();
-      MG.n++;$('#miniScore').textContent=MG.n;SFX.munt();setTimeout(spawn,250)};
-    setTimeout(()=>{if(f.isConnected&&!f._got){if(G)G.to(f,{opacity:0,duration:.3,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});else f.remove();spawn()}},2600+Math.random()*1200)};
+      MG.n+=f._pts;$('#miniScore').textContent=MG.n;f._pts>1?(SFX.klok(),SFX.slurp(),SFX.vonk()):(Math.random()<.2?SFX.kwaak():SFX.slurp());setTimeout(spawn,250)};
+    setTimeout(()=>{if(f.isConnected&&!f._got){SFX.pop();if(G)G.to(f,{opacity:0,duration:.3,onComplete:()=>{f._tw&&f._tw.kill();f.remove()}});else f.remove();spawn()}},2600+Math.random()*1200)};
   for(let i=0;i<3;i++)setTimeout(spawn,i*400);
   MG.timer=setInterval(()=>{if(!MG)return;MG.left--;$('#miniTime').textContent=MG.left;if(MG.left<=0){clearInterval(MG.timer);box.querySelectorAll('.fly').forEach(f=>{f._tw&&f._tw.kill();f.remove()});const best=Math.max(p.miniBest||0,MG.n);const rec=MG.n>(p.miniBest||0)&&MG.n>0;p.miniBest=best;save();$('#miniEnd').hidden=false;$('#miniEndT').textContent=`Je ving ${MG.n} ${MG.n===1?'vliegje':'vliegjes'}!`;$('#miniEndP').textContent=rec?'Nieuw record!':`Je record is ${best}.`;if(rec)sGood()}},1000)}
 function closeMini(){if(MG){clearInterval(MG.timer);MG=null}$('#miniField').innerHTML='';$('#mini').classList.remove('on')}
@@ -872,6 +900,10 @@ $('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+// aanmoediging met een echte stem (bestanden uit de stemmenmaker). Staat geluid uit of bestaat het bestand nog niet, dan blijft het stil.
+const CHEERS={"goed": ["Lekker bezig!", "Top gedaan!", "Yes, dat is goed!", "Wat een kanjer!", "Zo mag ik het zien!", "Knap hoor!", "Goed zo, nog eentje!"], "reeks": ["Wat een mooie reeks!", "Je bent op dreef!", "Niet te stoppen!"], "hint": ["Goed gedaan, de hint hielp.", "Zie je wel, het lukt je."], "fout": ["Bijna, probeer het nog eens.", "Geen zorgen, daar leer je van.", "Rustig kijken, je kunt het."], "klaar": ["Klaar! Goed gedaan.", "Wat een mooie sprong vandaag!"], "spel": ["Klaar? Daar gaan we!", "Spring maar mee!", "Kwaak! Daar ga je."], "record": ["Een nieuw record! Wauw!", "Dat is je beste ooit!"]};
+let cheerAt=0;
+function cheer(kind,kans=1){if(!S.settings.sound||Math.random()>kans||Date.now()-cheerAt<5000)return;const l=CHEERS[kind];if(!l)return;const t=l[Math.floor(Math.random()*l.length)],h=fnv(t);if(!AUD.has(h))return;cheerAt=Date.now();try{const a=new Audio('../audio/'+h+'.mp3');a.volume=.9;a.play().catch(()=>{})}catch(e){}}
 let AUD=new Set(),audEl=null;fetch('../audio/index.json').then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a)}).catch(()=>{});
 function speakSegs(segs){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(audEl){audEl.pause();audEl=null}
   let i=0;const nextSeg=()=>{if(i>=segs.length)return;const s=segs[i++];const h=fnv(s);
@@ -880,7 +912,7 @@ function speakSegs(segs){try{window.speechSynthesis&&speechSynthesis.cancel()}ca
 window.TKVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang));if(!vs.length)return null;const sc=v=>(/natural|neural|online|premium|enhanced|verbeterd/i.test(v.name)?8:0)+(/google|siri|microsoft/i.test(v.name)?3:0)+(/nl[-_]NL/i.test(v.lang)?2:0)+(v.localService?0:1);return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}};try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 function tts(txt,done){try{const ss=window.speechSynthesis;const u=new SpeechSynthesisUtterance(txt.replace(/\.\.\./g,' puntje puntje puntje '));u.lang='nl-NL';u.rate=.92;const v=TKVoice();if(v)u.voice=v;u.onend=done;ss.speak(u)}catch(e){done&&done()}}
 function speak(){const it=Q&&Q.items[Q.i];if(!it)return;const segs=[];if(it.passage)segs.push(it.passage.t+'. '+it.passage.p);segs.push(it.q);if(!it.type&&!it.oh&&!it.kind)it.o.forEach(o=>segs.push(o));speakSegs(segs)}
-const staticTexts=()=>{const out=[];Object.values(TKC.themas||{}).forEach(th=>th.teksten.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})}));LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}VERHALEN.forEach(v=>{out.push(v.titel);v.tekst.forEach(x=>out.push(x))});try{(window.TKGames&&TKGames.words?TKGames.words():[]).forEach(w=>out.push(w))}catch(e){}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
+const staticTexts=()=>{const out=[];Object.values(CHEERS).forEach(l=>l.forEach(t=>out.push(t)));Object.values(TKC.themas||{}).forEach(th=>th.teksten.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})}));LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}VERHALEN.forEach(v=>{out.push(v.titel);v.tekst.forEach(x=>out.push(x))});try{(window.TKGames&&TKGames.words?TKGames.words():[]).forEach(w=>out.push(w))}catch(e){}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
 let timerH=null;
 function start(sub){
   const items=makeRound(sub);if(!items.length)return;
@@ -948,7 +980,7 @@ function answer(ok,given,btn){
   else if($('#typeIn')){const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
   if(it.kind)$('#opts').querySelectorAll('button').forEach(b=>b.disabled=true);
   const firstOk=Q.res[Q.i];
-  if(ok){sGood();buzz(15)}else{sBad();buzz([30,40,30])}
+  if(ok){sGood();buzz(15);cheer(combo>=4?'reeks':(firstOk?'goed':'hint'),firstOk?.3:.6)}else{sBad();buzz([30,40,30]);cheer('fout',.25)}
   $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
   $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Zo zit het:');
   $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
@@ -958,7 +990,6 @@ function answer(ok,given,btn){
   $('#uitlegBtn').style.display=(!ok&&UITLEG[it.skill])?'flex':'none';
   $('#nextBtn').textContent=Q.i===Q.items.length-1?'Klaar!':'Verder';$('#nextBtn').style.display='flex';
   $('#nextBtn').focus({preventScroll:true});
-  const idx=Q.i;if(ok&&firstOk&&Q.fast<3)setTimeout(()=>{if(Q&&Q.locked&&Q.i===idx)next()},1100);
 }
 function next(){sTap();if(Q.i<Q.items.length-1){Q.i++;const it=Q.items[Q.i];renderQ();if(it.voordoen&&!it.vdShown){it.vdShown=true;openVoordoen(it.voordoen,()=>{})}}else finish()}
 $('#nextBtn').onclick=next;
@@ -1463,5 +1494,6 @@ $('#printGo').onclick=()=>window.print();$('#printClose').onclick=()=>document.b
 {const h0=location.hash;if(!h0&&S.profiles.length===1){cur=S.profiles[0].id;show('home')}else if(!h0&&!S.profiles.length){draft={c:pick(COLORS),groep:8};$('#nName').value='';$('#nSave').disabled=true;renderNew();show('nieuw')}else show('welkom')}syncAll();{const bt=document.getElementById('boot');if(bt){const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const wait=Math.max(0,(app?450:250)-performance.now());setTimeout(()=>{bt.classList.add('weg');setTimeout(()=>bt.remove(),400)},wait)}}if(location.hash==='#probeer'){history.replaceState(null,'',location.pathname);if(!S.profiles.length){const gp={id:'k'+Date.now().toString(36),name:'Kikker',c:pick(COLORS),groep:8,created:Date.now(),log:[],rounds:[],guest:1};S.profiles.push(gp);save();cur=gp.id;window.TKStat&&TKStat.event('gast_start');setTimeout(()=>start('mix'),700)}}if(location.hash==='#account'||location.hash==='#ouder'){if(location.hash==='#account')aTab='account';history.replaceState(null,'',location.pathname);setTimeout(openGate,50)}if(sb){loadMe().then(()=>{if(location.hash==='#betaald'){history.replaceState(null,'',location.pathname);toast('Bedankt! We checken je betaling.');let n=0;const iv=setInterval(async()=>{await loadMe();if((ME&&ME.paid)||++n>8){clearInterval(iv);if(ME&&ME.paid){toast(ME.sub&&ME.sub.status==='active'?'Welkom als lid.':'Je toetspas is actief.');syncAll()}}},3000)}}).catch(()=>{})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(!b)return;const t=b.parentElement.querySelector('table');if(!t)return;const rows=[...t.querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.textContent.trim().replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=b.dataset.csv+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();toast('Bestand gedownload.')});
-window.TKG={P,save,frog,SFX,toast,openMini,tafelWeak,say:s=>speakSegs([s])};
+window.TKG={P,save,frog,SFX,cheer,toast,openMini,tafelWeak,say:s=>speakSegs([s])};
+try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 }
