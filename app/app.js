@@ -1434,25 +1434,25 @@ function finish(){
 function openUitlegList(){
   const groups={rekenen:[],taal:[],lezen:[]};const p=P();
   for(const k in UITLEG){const u=UITLEG[k];if(groups[u.sub])groups[u.sub].push(k);else if((u.sub==='tafels'&&owns(p,'tafels'))||(u.sub==='brugklas'&&owns(p,'brugklas'))){(groups[u.sub]=groups[u.sub]||[]).push(k)}}
-  $('#uxBody').innerHTML=`<h3>Uitleg</h3><p class="small">Kies wat je wilt leren.</p>`+Object.entries(groups).map(([g,ks])=>ks.length?`<h4>${SUBNAME[g]}</h4><div class="uxlist">${ks.map(k=>`<button class="uxitem" data-k="${k}">${esc(UITLEG[k].titel)}</button>`).join('')}</div>`:'').join('');
-  $('#uxModal').classList.add('on');
+  $('#uxBody').innerHTML=`<h3>Uitleg</h3><p class="small">Kies wat je wilt leren.</p>`+Object.entries(groups).map(([g,ks])=>ks.length?`<h4 class="ug ${g}">${SUBNAME[g]}</h4><div class="uxlist">${ks.map(k=>`<button class="uxitem" data-k="${k}">${esc(UITLEG[k].titel)}</button>`).join('')}</div>`:'').join('');
+  uxMode='list';$('#uxModal').classList.add('on');$('#uxModal').scrollTop=0;
 }
-function openUitleg(k,fromQuiz){
+let uxMode='list',uxQuiz=false;
+function openUitleg(k,fromQuiz){uxQuiz=!!fromQuiz;
   const u=UITLEG[k];if(!u)return;const p=P();const v=u.voorbeeld;const extra=owns(p,'uitleg');
   let worked='';
   if(extra){const ex=[];for(let i=0;i<3;i++){const q=skillQ(k);if(q)ex.push(q)}worked=`<h4>Voorgedaan</h4>${ex.map(q=>`<div class="worked"><b>${esc(q.q)}</b><div>Antwoord: <b>${esc(q.a)}</b></div><div class="small">${esc(q.u)}</div></div>`).join('')}`}
-  $('#uxBody').innerHTML=`<button class="ghost" id="uxBack" style="padding:6px 0">← Alle uitleg</button><h3>${esc(u.titel)}</h3><p class="lead2">${esc(u.kort)}</p><ol class="steps">${u.stappen.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  $('#uxBody').innerHTML=`<span class="ug ${u.sub}">${esc(SUBNAME[u.sub]||'Uitleg')}</span><h3>${esc(u.titel)}</h3><p class="lead2">${esc(u.kort)}</p><ol class="steps">${u.stappen.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
    <h4>Probeer het zelf</h4><div class="worked"><b>${esc(v.q)}</b><div class="uxopts">${shuf(v.o).map(o=>`<button class="opt small-opt" data-ux="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="small" id="uxFb"></div></div>${worked}
    ${extra?'':'<p class="small">Leden zien bij elk onderdeel nog 3 voorgedane sommen.</p>'}
    ${fromQuiz?'<button class="big" id="uxClose2">Terug naar de vraag</button>':`<button class="big" id="uxPractice" data-k="${k}">Oefen dit (8 vragen)</button>`}`;
-  $('#uxModal').classList.add('on');$('#uxModal').scrollTop=0;
+  uxMode='detail';$('#uxModal').classList.add('on');$('#uxModal').scrollTop=0;
   $('#uxBody').querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>{const ok=b.dataset.ux===v.a;b.classList.add(ok?'ok':'no');$('#uxFb').textContent=(ok?'Goed! ':'Niet helemaal. ')+v.u;ok?sGood():sBad()});
-  $('#uxBack').onclick=openUitlegList;
   const c2=$('#uxClose2');if(c2)c2.onclick=()=>$('#uxModal').classList.remove('on');
   const pr=$('#uxPractice');if(pr)pr.onclick=()=>{const pp=P();if(roundsToday(pp)>=limitFor(pp)&&!(S.settings.freeAfter&&hasPass(pp))){toast('Je hebt vandaag genoeg geoefend. Morgen weer.');return}$('#uxModal').classList.remove('on');start('skill:'+k)};
 }
 $('#uxBody').addEventListener('click',e=>{const b=e.target.closest('.uxitem');if(b)openUitleg(b.dataset.k)});
-$('#uxX').onclick=()=>$('#uxModal').classList.remove('on');
+$('#uxX').onclick=()=>{if(uxMode==='detail'&&!uxQuiz)openUitlegList();else $('#uxModal').classList.remove('on')};
 /* diploma */
 function openDiploma(p){
   $('#diploma').innerHTML=`<div class="dip"><div class="dipb">${frog(p.c,110,'blij',p.outfit||'')}<div class="diph">Tafeldiploma</div><div>Dit diploma is voor</div><div class="dipn">${esc(p.name)}</div><div>omdat ${p.name.length>12?'je':'jij'} alle tafels van 2 tot en met 10 goed kent.</div><div class="dipd">${new Date(p.diploma||Date.now()).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}</div><div class="dips"><span class="bw dipw" aria-label="toetskikker">t<svg class="fk bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<span>kikker</span></span></div></div></div><div class="dipact"><button class="big sun" id="dipPrint">Printen</button><button class="ghost" id="dipClose">Sluiten</button></div>`;
