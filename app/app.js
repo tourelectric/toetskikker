@@ -82,7 +82,12 @@ const SFX={
   klok:()=>{bell(660,0,.05,.6)},
   ho:()=>{note(392,.14,0,'triangle',.05);note(330,.2,.12,'triangle',.05)}
 };
-let combo=0;
+let combo=0,kwBuf=null,kwLoad=false,kwN=0;
+// eigen kwaak (sfx/kwaak.m4a): bij elke 3e goede antwoord in één keer, zachter bij volume zacht
+function kwaakSample(){const c=acx();if(!c)return;
+  if(kwBuf){try{const s=c.createBufferSource(),g=c.createGain();s.buffer=kwBuf;g.gain.value=.7*volF();s.connect(g).connect(c.destination);s.start(c.currentTime+.18)}catch(e){}return}
+  if(!kwLoad){kwLoad=true;fetch('../sfx/kwaak.m4a').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(d=>{kwBuf=d}).catch(()=>{kwLoad=false})}
+  SFX.kwaak()}
 const sGood=()=>{combo++;combo>=3?SFX.combo(combo):SFX.goed()};
 const sBad=()=>{combo=0;SFX.fout()};
 const sTap=()=>SFX.tik();
@@ -1061,7 +1066,7 @@ function answer(ok,given,btn){
   else if($('#typeIn')){const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
   if(it.kind)$('#opts').querySelectorAll('button').forEach(b=>b.disabled=true);
   const firstOk=Q.res[Q.i];
-  if(ok){sGood();buzz(15);cheer(combo>=4?'reeks':(firstOk?'goed':'hint'),firstOk?.3:.6)}else{sBad();buzz([30,40,30]);cheer('fout',.25)}
+  if(ok){sGood();if(firstOk&&++kwN%3===0)kwaakSample();buzz(15);cheer(combo>=4?'reeks':(firstOk?'goed':'hint'),firstOk?.3:.6)}else{sBad();buzz([30,40,30]);cheer('fout',.25)}
   $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
   $('#fbT').textContent=ok?(firstOk?pick(['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Nog niet. Zo zit het:');
   $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Ho, niet te snel! Lees de vraag rustig. Snel klikken levert geen sterren op.':'');
