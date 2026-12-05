@@ -13,7 +13,7 @@
 .gm .gtop{display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
 .gm .gtop h2{font:800 22px/1.1 "Baloo 2";margin:0;flex:1;min-width:0;white-space:nowrap}
 @media (max-width:430px){.gm .gtop{gap:6px;padding-left:12px;padding-right:12px}.gm .gtop h2{font-size:17px}.gm .gst{gap:5px}}
-.gm .gx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 22px system-ui;cursor:pointer}
+.gm .gx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 22px system-ui;cursor:pointer;display:grid;place-items:center;flex:none}
 .gm .gst{display:flex;gap:8px}.gm .gst span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font:800 16px "Baloo 2";font-variant-numeric:tabular-nums}
 .gm .gbody{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:16px;min-height:0}
 .gwrap{width:100%;max-width:760px;margin:auto;padding-bottom:30px}.gintro{color:#d7eef0;font-weight:700;margin:0 0 4px}.gsec{color:#fff;font:800 20px "Baloo 2",Nunito,sans-serif;margin:18px 0 8px}
@@ -102,7 +102,7 @@
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
   const gm = D.createElement('div'); gm.className = 'gm'; gm.setAttribute('role', 'dialog'); gm.setAttribute('aria-modal', 'true'); gm.setAttribute('aria-label', 'Spellen');
-  gm.innerHTML = '<div class="gtop"><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div><button class="gx" id="gX" aria-label="Sluiten">×</button></div><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
+  gm.innerHTML = '<div class="gtop"><button class="gx" id="gX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div></div><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
   D.body.appendChild(gm);
   const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle');
   let run = null;

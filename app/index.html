@@ -308,7 +308,7 @@ details.wis{border:0;background:none;padding:0;margin:0 0 6px}details.wis summar
 .helpsteps{margin:0;padding:0;list-style:none;counter-reset:hs;display:grid;gap:8px}.helpsteps li{counter-increment:hs;position:relative;padding-left:34px;font-size:16px;line-height:1.45}.helpsteps li::before{content:counter(hs);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:800 13px "Baloo 2"}.helpsteps li b{display:block}
 .opt:disabled{opacity:.55}
 .resbox{text-align:left;max-width:520px;margin:18px auto 0}.resbox p{margin:6px 0 0}
-.modal.ux{align-items:flex-start;overflow:auto}.uxbox{width:min(640px,100%);position:relative;margin:24px auto}.uxx{position:absolute;right:14px;top:14px;background:var(--tint)}
+.modal.ux{align-items:flex-start;overflow:auto}.uxbox{width:min(640px,100%);position:relative;margin:24px auto}.uxx{position:absolute;left:14px;top:14px;background:var(--tint)}
 .uxbox h3{font-size:30px;padding-right:50px}.uxbox h4{font:800 19px "Baloo 2";margin:16px 0 8px}.lead2{font-size:18px;font-weight:700;margin:6px 0}
 .steps{padding-left:22px;margin:8px 0}.steps li{margin:6px 0}
 .uxlist{display:flex;flex-wrap:wrap;gap:8px}.uxitem{border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800;background:var(--card);min-height:44px}.uxitem:hover{border-color:var(--lily)}
@@ -465,7 +465,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .kdi small{display:block;color:var(--soft);font-weight:700;font-size:13px;line-height:1.3;margin-top:2px}.kdi .kbar{margin:6px 0 0}
 .kda{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.kdbuy{margin:0!important;padding:10px 16px!important;white-space:nowrap}.kdneed{font-weight:800;font-size:14px;text-align:center;color:#0B4A57}
 .kheart{display:flex;align-items:center;justify-content:center;gap:5px;border:2px solid #FFC2D4;background:#fff;color:#C23A66;border-radius:999px;padding:6px 12px;font:800 13px Nunito,sans-serif;cursor:pointer}.kheart.on{background:#FFE9F0}
-.kdx{position:absolute;top:6px;right:10px;border:0;background:none;font-size:24px;line-height:1;color:var(--soft);cursor:pointer;padding:4px 8px}
+.kdx{position:absolute;top:6px;left:8px;border:0;background:none;line-height:1;color:var(--soft);cursor:pointer;padding:8px 10px}
 @media(max-width:480px){.kdet{bottom:-16px;margin:14px -16px -16px;padding:10px 36px 14px 14px;gap:10px}.kdp{width:68px}.kdp .fk{width:68px;height:68px}.kdp.room{width:104px}.kdi>b{font-size:16px}.kdbuy{padding:9px 12px!important;font-size:15px!important}}
 @media(prefers-reduced-motion:reduce){.kdet,.kroomwrap.pop{animation:none}}
 
@@ -548,7 +548,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .cele{position:fixed;inset:0;background:rgba(8,40,48,.6);display:grid;place-items:center;z-index:900;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;padding:20px}.cele.on{opacity:1;visibility:visible}
 .celeb{background:#fff;border-radius:30px;padding:26px 24px 22px;max-width:380px;width:100%;text-align:center;transform:scale(.9);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.cele.on .celeb{transform:scale(1)}.celeb h2{font-size:30px;margin:8px 0 6px;color:#0B4A57}.celeb p{color:var(--soft);margin:0 0 16px}.celef{display:grid;place-items:center}.celeacts{display:grid;gap:8px}
 .story{position:fixed;inset:0;background:#F8F6F0;z-index:880;overflow:auto;opacity:0;visibility:hidden;transition:opacity .2s}.story.on{opacity:1;visibility:visible}
-.storyb{position:relative;max-width:640px;margin:0 auto;padding:30px 20px 40px}.storyb .sx{position:absolute;right:16px;top:20px;background:var(--tint);font-size:24px;color:var(--ink)}
+.storyb{position:relative;max-width:640px;margin:0 auto;padding:30px 20px 40px}.storyb .sx{position:absolute;left:16px;top:20px;background:var(--tint);color:var(--ink)}.storyb{padding-top:76px!important}
 .stag{display:inline-block;background:#F1ECFF;color:#5B3FC4;font:800 13px Nunito,sans-serif;padding:5px 12px;border-radius:999px}.storyb h2{font-size:32px;margin:10px 0 14px}.storyb h3{font-size:24px;margin:12px 0 14px}
 .stxt p{font-size:19px;line-height:1.65;margin:0 0 14px}
 .sopts{display:grid;gap:10px}.sopt{text-align:left;font:800 17px Nunito,sans-serif;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--ink)}.sopt.ok{background:#2FC468;border-color:#17964A;color:#fff}.sopt.no{background:#FFE4DC;border-color:#FF5A36;color:#B33A1E}
@@ -705,6 +705,8 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
 .krow>.kitem{flex-basis:142px}
 .kitem .fk{width:80px;height:80px}
 @media(prefers-reduced-motion:reduce){.sbanner.snow::before,.sbanner.snow::after,button.kegg.on .kegi svg{animation:none}}
+.uxbox{padding-top:70px}.gm .gx svg,.icon-btn svg{display:block}.modal .box>div:first-child>.icon-btn{flex:none}
+.kdet .kdp{margin-top:30px}.kdet .kdi{padding-top:6px}
 </style>
 </head>
 <body>
@@ -827,12 +829,12 @@ button.kegg.on .kegi svg{animation:keggw 1.4s ease-in-out infinite;transform-ori
     <button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="pairCancel">Annuleren</button>
   </div>
 </div>
-<div class="modal" id="klas" role="dialog" aria-modal="true" aria-labelledby="klasT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h3 id="klasT" style="margin:0;flex:1">Klas en vrienden</h3><button class="icon-btn dark" id="klasX" aria-label="Sluiten">&times;</button></div><div id="klasBody"></div></div></div>
-<div class="modal" id="kast" role="dialog" aria-modal="true" aria-labelledby="kastT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h3 id="kastT" style="margin:0;flex:1">Kikkerhuis</h3><button class="icon-btn dark" id="kastX" aria-label="Sluiten">&times;</button></div><div id="kastBody"></div></div></div>
-<div class="modal" id="mini" role="dialog" aria-modal="true" aria-labelledby="miniT"><div class="box minibox"><div class="minitop"><h3 id="miniT" style="margin:0">Vang de vliegjes</h3><span class="mstat">Gevangen <b class="num" id="miniScore">0</b></span><span class="mstat">Tijd <b class="num" id="miniTime">20</b></span><button class="icon-btn dark" id="miniX" aria-label="Stoppen">&times;</button></div><p class="small mhint" style="margin:0 0 6px;text-align:center">Wespen en lieveheersbeestjes laat je met rust.</p><div class="minifield" id="miniField"></div><div class="miniend" id="miniEnd" hidden><b id="miniEndT"></b><p id="miniEndP"></p><button class="big" id="miniDone">Klaar</button></div></div></div>
+<div class="modal" id="klas" role="dialog" aria-modal="true" aria-labelledby="klasT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="icon-btn dark" id="klasX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="klasT" style="margin:0;flex:1">Klas en vrienden</h3></div><div id="klasBody"></div></div></div>
+<div class="modal" id="kast" role="dialog" aria-modal="true" aria-labelledby="kastT"><div class="box"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="icon-btn dark" id="kastX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="kastT" style="margin:0;flex:1">Kikkerhuis</h3></div><div id="kastBody"></div></div></div>
+<div class="modal" id="mini" role="dialog" aria-modal="true" aria-labelledby="miniT"><div class="box minibox"><div class="minitop"><button class="icon-btn dark" id="miniX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="miniT" style="margin:0">Vang de vliegjes</h3><span class="mstat">Gevangen <b class="num" id="miniScore">0</b></span><span class="mstat">Tijd <b class="num" id="miniTime">20</b></span></div><p class="small mhint" style="margin:0 0 6px;text-align:center">Wespen en lieveheersbeestjes laat je met rust.</p><div class="minifield" id="miniField"></div><div class="miniend" id="miniEnd" hidden><b id="miniEndT"></b><p id="miniEndP"></p><button class="big" id="miniDone">Klaar</button></div></div></div>
 <div class="modal" id="voordoen" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box" id="vdBody"></div></div>
 <div class="modal" id="proefModal" role="dialog" aria-modal="true" aria-labelledby="prT"><div class="box"><h3 id="prT">Proeftoets</h3><p id="proefTxt">36 vragen in 45 minuten, net als de echte doorstroomtoets. Je ziet pas aan het eind hoe het ging. Zoek een rustige plek.</p><button class="big" id="proefGo">Ik ben er klaar voor</button><button class="ghost" style="width:100%;justify-content:center;margin-top:10px" id="proefCancel">Later</button></div></div>
-<div class="modal ux" id="uxModal" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box uxbox"><button class="icon-btn uxx" id="uxX" aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="uxBody"></div></div></div>
+<div class="modal ux" id="uxModal" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box uxbox"><button class="icon-btn uxx" id="uxX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="uxBody"></div></div></div>
 <div id="diploma" class="printable-dip"></div>
 <div id="printWrap"><div class="printbar"><button class="big sun" id="printGo" style="margin:0">Printen</button><button class="btn2" id="printClose">Sluiten</button></div><div id="printSheet"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
