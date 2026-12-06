@@ -2218,7 +2218,9 @@ async function renderLeraar(B,my){
   if(!(ME&&ME.role==='leraar')){
     const rows=demoClass();
     B.innerHTML=`<div class="panel acts"><div><b>${ADM?'Beheerder: zo ziet een leraar het.':ME?'Je bent ingelogd als ouder.':'Ben je leraar?'}</b><div class="small">${ADM?'Dit is de voorbeeldklas. Echte klassen staan in beheer onder Leraren en klassen.':ME?'Maak een leraar-account met een ander e-mailadres om klassen te beheren.':'Maak een gratis leraar-account. Je krijgt een klascode die ouders invullen bij hun kind.'}</div></div>${ME?'':'<button class="btn2 dark" data-tab="account">Leraar-account maken</button>'}</div>
-    <p class="lead">Voorbeeldklas: zo ziet jouw overzicht eruit.</p><p class="small" style="margin:-8px 0 14px">Verzonnen leerlingen, alleen als voorbeeld.</p>${classTable(rows,true)}`;return}
+    <p class="lead">Voorbeeldklas: zo ziet jouw overzicht eruit.</p><p class="small" style="margin:-8px 0 14px">Verzonnen leerlingen, alleen als voorbeeld.</p>
+    <div class="panel"><h3>Gratis klaspas voor ouders <span class="pill y" style="vertical-align:middle">Voorbeeld</span></h3><p class="small" style="margin:-6px 0 10px">Ouders die deze code invullen, krijgen Toetskikker gratis tot 14 februari 2027. Ze vullen hem in bij Account, onder Cadeaubon.</p><div class="code-big num">KLAS-AB3K-9XMQ</div><div class="small">3 van 40 gezinnen hebben hem gebruikt. Geldig tot 14 februari 2027.</div><button class="btn2" type="button" disabled style="margin-top:10px">Kopieer klaspas-tekst</button></div>
+    ${classTable(rows,true)}${feedbackPanel()}`;return}
   if(RC===null||(aClass&&!RCK[aClass])){B.innerHTML=loading;await loadTeacher();if(my!==busy)return}
   const cl=RC.find(c=>c.id===aClass);const rows=cl?(RCK[aClass]||[]):[];
   B.innerHTML=`<div class="kidsel">${RC.map(c=>`<button aria-pressed="${c.id===aClass}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
