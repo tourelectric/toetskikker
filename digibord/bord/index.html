@@ -22,7 +22,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%) translateY(20px);display:flex;gap:8px;padding:8px;border-radius:99px;background:rgba(10,20,30,.55);backdrop-filter:blur(8px);opacity:0;transition:.3s;z-index:6;pointer-events:none}
 .bar.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .bar a,.bar button{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer;text-decoration:none}
-.bar a:hover,.bar button:hover{background:rgba(255,255,255,.28)}.bar svg{width:20px;height:20px}
+.bar a.app{background:#FFC531;color:#3A2A00}.bar a.app:hover{background:#ffd45c}.bar a:hover,.bar button:hover{background:rgba(255,255,255,.28)}.bar svg{width:20px;height:20px}
 .tpop{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);display:none;gap:8px;padding:10px;border-radius:20px;background:rgba(10,20,30,.78);z-index:7}.tpop.on{display:flex}
 .tpop button{height:44px;min-width:64px;border-radius:14px;border:0;background:#fff;color:#0B4A57;font:800 17px Nunito;cursor:pointer}.tpop button[data-m="0"]{background:#FF5A36;color:#fff}
 .timer{position:fixed;right:20px;top:16px;display:none;font:800 clamp(34px,6vw,84px) "Baloo 2";background:rgba(10,20,30,.45);border-radius:20px;padding:2px 22px;z-index:6;text-shadow:0 3px 0 rgba(0,0,0,.3)}.timer.done{background:#E53935;animation:pu .6s infinite}
@@ -65,5 +65,5 @@ body.msgtop .bubble{top:5.5vh;font-size:clamp(28px,4.8vw,70px);padding:8px 30px 
 <button id="bEdit" type="button" style="display:none">Aanpassen</button>
 <button id="bTim" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 3h6"/></svg>Timer</button>
 <button id="bMus" type="button" style="display:none" aria-pressed="false">Muziek</button>
-<button id="bFs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v-5h-5"/></svg>Beeldvullend</button></div>
+<a href="../../app/?utm_source=digibord" target="_blank" rel="noopener" class="app">Oefen in de app</a><button id="bFs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v-5h-5"/></svg>Beeldvullend</button></div>
 <script src="../../kikker.js"></script><script src="bord.js"></script></body></html>
