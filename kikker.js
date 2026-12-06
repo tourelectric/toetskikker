@@ -204,6 +204,14 @@
     document.body.appendChild(bub);
     G.fromTo(bub, { opacity: 0, y: 8, scale: .6 }, { opacity: 1, y: 0, scale: 1, duration: .25, delay: .55, ease: 'back.out(2.5)' }).then(() => G.to(bub, { opacity: 0, y: -14, duration: .5, delay: .6, onComplete: () => bub.remove() }));
   }
+  function say(el, text) {
+    const G = g(); if (!el) return;
+    const r = el.getBoundingClientRect(); const bub = document.createElement('div');
+    bub.className = 'fk-bub'; bub.textContent = text; bub.style.left = (r.left + r.width / 2 + scrollX) + 'px'; bub.style.top = (r.top + scrollY - 30) + 'px';
+    document.body.appendChild(bub);
+    if (G && !reduce) G.fromTo(bub, { opacity: 0, y: 8, scale: .6 }, { opacity: 1, y: 0, scale: 1, duration: .25, ease: 'back.out(2.5)' }).then(() => G.to(bub, { opacity: 0, y: -14, duration: .5, delay: .7, onComplete: () => bub.remove() }));
+    else setTimeout(() => bub.remove(), 1300);
+  }
   function tongue(el) {
     const G = g(); const m = el.querySelector('.fk-mouth'); const b = el.querySelector('.fk-all');
     if (!G || !m || !b || reduce || el.querySelector('.fk-tong')) return hop(el);
@@ -220,7 +228,7 @@
   // tikken op de kikker in de kast of in een feestscherm: elke tik een andere reactie, maximaal een per ~1 seconde
   let lastTap = 0, tapN = 0;
   document.addEventListener('click', e => {
-    const f = e.target.closest('#kast .kprev .fk, .celef .fk'); if (!f || f.closest('button,a,[data-kwaak]')) return;
+    const f = e.target.closest('#kast .kprev .fk, .celef .fk, #kast .kroomwrap .fk'); if (!f || f.closest('button,a,[data-kwaak]')) return;
     const n = performance.now(); if (n - lastTap < 900) return; lastTap = n;
     [() => kwaak(f), () => hop(f), () => tongue(f), () => wobble(f)][tapN++ % 4]();
   });
@@ -340,5 +348,5 @@
   const auto = () => { if (W.TKSeason && W.TKSeason.now()) document.querySelectorAll('.hero, .pond, .phero').forEach(el => W.TKSeason.decorate(el)); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 
-  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck, shade, show, tongue, sparkle };
+  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck, shade, show, tongue, sparkle, say };
 })();

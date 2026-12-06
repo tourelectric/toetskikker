@@ -1249,6 +1249,12 @@ table.stack.klas td:nth-child(5)::before{content:"Lezen "}
 body.tkopen{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.tksh,.tkbd{transition:none}}
 @media(min-width:700px){.tkpick{align-items:center}.tksh{border-radius:26px;max-height:80vh;padding-bottom:16px}}
+
+.ri.rsway{animation:rsway .7s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes rsway{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}85%{transform:rotate(-2deg)}}
+.ri.rswing{animation:rswing 1s ease-in-out;transform-box:fill-box;transform-origin:50% 0%}@keyframes rswing{0%,100%{transform:rotate(0)}20%{transform:rotate(7deg)}45%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}}
+.kroomwrap svg{transition:filter .4s}.kroomwrap.lights-off svg{filter:brightness(.6) saturate(.9)}
+.kroomwrap.disco svg{animation:rdisco .65s linear 4}@keyframes rdisco{to{filter:hue-rotate(360deg) saturate(1.4)}}
+@media(prefers-reduced-motion:reduce){.ri.rsway,.ri.rswing,.kroomwrap.disco svg{animation:none}.kroomwrap svg{transition:none}}
 </style>
 </head>
 <body>

@@ -2498,6 +2498,32 @@ window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelW
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 addEventListener('load',()=>{try{if(document.querySelector('#v-home.on'))R.home()}catch(e){}});
 
+let roomLast=0;
+function roomReact(ri){
+  const now=Date.now();if(now-roomLast<700)return;roomLast=now;
+  const k=ri.dataset.k||'',slot=(ri.getAttribute('class').match(/ri-([a-z]+)/)||[])[1]||'',svg=ri.closest('svg'),wrap=ri.closest('.kroomwrap'),fk=svg&&svg.querySelector('.fk'),K=window.Kikker;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const anim=c=>{['rtap','rsway','rswing'].forEach(x=>ri.classList.remove(x));void ri.getBoundingClientRect();ri.classList.add(c)};
+  const say=t=>{if(fk&&K&&K.say)try{K.say(fk,t)}catch(e){}};
+  const frogDo=f=>{if(fk&&K&&K[f])try{K[f](fk)}catch(e){}};
+  const note=()=>{try{bell(660+Math.random()*660,0,.05)}catch(e){}};
+  try{
+   if(slot==='links'){anim('rtap');frogDo('hop');say(/^(z_bed|z_sardien|z_hangmat|z_zak|z_padstoel)$/.test(k)?'Zzz...':'Lekker zitten!');SFX.pop()}
+   else if(slot==='rechts'){
+     if(/^(r_piano|r_grammofoon)$/.test(k)){anim('rtap');note();setTimeout(note,140);setTimeout(note,300);frogDo('wobble');say('Muziek!')}
+     else if(k==='r_arcade'){anim('rtap');SFX.tik();setTimeout(SFX.tik,80);setTimeout(SFX.pop,200);frogDo('hop');say('Nog een keer!')}
+     else if(/^(r_aqua|r_fontein|r_waterval|r_eend|r_boot|r_draakboot|r_lelie)$/.test(k)){anim('rsway');SFX.plons();frogDo('blink');say('Plons!')}
+     else if(k==='r_vuur'){anim('rsway');SFX.tik();setTimeout(SFX.tik,90);say('Lekker warm!')}
+     else if(/^(r_plant|r_slak|r_riet|r_boom|r_zeester|r_koraal|r_cactus)$/.test(k)){anim('rsway');frogDo('tongue');say(k==='r_cactus'?'Au!':'Hap!');SFX.pop()}
+     else{anim('rsway');frogDo('hop');say(pick(['Mooi!','Kijk eens!','Wauw!']));SFX.tik()}}
+   else if(slot==='muur'){anim('rswing');frogDo('blink');say(k==='m_klok'?'Tik tak':k==='m_kikker'?'Dat ben ik!':'Mooi hè?');SFX.tik()}
+   else if(slot==='plafond'){anim('rswing');
+     if(k==='l_disco'){if(wrap){wrap.classList.add('disco');setTimeout(()=>wrap.classList.remove('disco'),2600)}frogDo('wobble');say('Feest!');note();setTimeout(note,160);setTimeout(note,320)}
+     else if(wrap){const off=wrap.classList.toggle('lights-off');say(off?'Licht uit!':'Licht aan!');frogDo('blink');SFX.tik()}}
+   else if(slot==='kleed'){anim('rtap');frogDo('wobble');say('Dansen!');SFX.pop()}
+   else{anim('rtap');SFX.tik()}
+  }catch(e){}
+}
 /* verborgen dingetjes in Jouw eiland: tik op het raam of de kikker */
 let eggTaps=0;
 document.addEventListener('click',e=>{
@@ -2508,13 +2534,7 @@ document.addEventListener('click',e=>{
   else if(fk&&window.Kikker)try{Kikker.hop(fk)}catch(x){}
   return}
  const ri=e.target.closest&&e.target.closest('.kroomwrap .ri');
- if(ri){const k=ri.dataset.k;ri.classList.remove('rtap');void ri.getBoundingClientRect();ri.classList.add('rtap');try{
-  if(/^(r_eend|r_boot|r_fontein|r_lelie|r_draakboot)$/.test(k))SFX.plons();
-  else if(k==='r_vuur'){SFX.tik();setTimeout(SFX.tik,90);setTimeout(SFX.tik,210)}
-  else if(/^l_/.test(k))bell(880+Math.random()*440,0,.05);
-  else if(/^(r_schatkist|r_anker)$/.test(k)){SFX.munt()}
-  else SFX.tik();
-  const fk=ri.closest('svg').querySelector('.fk');if(fk&&window.Kikker&&Math.random()<.5)Kikker.hop(fk)}catch(x){}return}
+ if(ri){roomReact(ri);return}
  const f=e.target.closest&&e.target.closest('.kroomwrap .fk');
  if(f){eggTaps++;if(eggTaps%5===0){try{Kikker.hop(f);setTimeout(()=>Kikker.hop(f),420);party(24);toast('Wat een sprong!')}catch(x){}}}
 },false);
