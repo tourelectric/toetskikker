@@ -15,7 +15,7 @@
   let sb = null, prefs = null, devOn = false, perm = supported ? Notification.permission : 'denied', panel = null, bell = null, busy = false, toastEl = null, toastT = 0;
 
   // ---------- geluid ----------
-  const au = new Audio('/sfx/kwaak.m4a'); au.preload = 'auto';
+  const au = new Audio('/sfx/kwaak.mp3'); au.preload = 'auto';
   let unlocked = false;
   // browsers laten pas geluid toe na een klik of toets op de pagina
   function unlock() {

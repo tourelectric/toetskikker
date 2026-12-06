@@ -69,7 +69,8 @@ const SFX={
   ])(),
   tik:()=>{noise(.03,0,.05,2400,2)},
   plons:()=>{noise(.4,0,.16,1600,1.1,260);note(620,.16,.02,'sine',.05,150);for(let i=0;i<3;i++)note(700+Math.random()*500,.07,.12+i*.07,'sine',.025,1400)},
-  kwaak:()=>{const k=Math.random();if(k<.5){note(190,.09,0,'sawtooth',.035,140);note(150,.13,.1,'sawtooth',.035,105);noise(.08,0,.03,700,3)}else{note(140,.07,0,'square',.025,200);note(210,.08,.09,'sawtooth',.03,150);note(120,.16,.2,'sawtooth',.03,90);noise(.1,.18,.025,500,2)}},
+  kwaak:()=>{try{if(kwBuf){const c=acx(),s=c.createBufferSource(),g=c.createGain();s.buffer=kwBuf;s.playbackRate.value=.92+Math.random()*.18;g.gain.value=.7*volF();s.connect(g).connect(c.destination);s.start();return}}catch(e){}SFX.kwaakSyn()},
+  kwaakSyn:()=>{const k=Math.random();if(k<.5){note(190,.09,0,'sawtooth',.035,140);note(150,.13,.1,'sawtooth',.035,105);noise(.08,0,.03,700,3)}else{note(140,.07,0,'square',.025,200);note(210,.08,.09,'sawtooth',.03,150);note(120,.16,.2,'sawtooth',.03,90);noise(.1,.18,.025,500,2)}},
   munt:()=>{note(1319,.07,0,'square',.025);note(1760,.16,.06,'square',.025)},
   level:()=>{[523,659,784,1047].forEach((f,i)=>pluck(f,i*.09,.06,.3));bell(1568,.4,.045,.7)},
   combo:n=>{const sc=[0,2,4,7,9,12,14,16];const b=523*Math.pow(2,(sc[Math.min(n,7)])/12);pluck(b,0,.06);pluck(b*1.5,.06,.05);if(n>=5)bell(b*2,.12,.03)},
@@ -90,19 +91,19 @@ const SFX={
   ho:()=>{note(392,.14,0,'triangle',.05);note(330,.2,.12,'triangle',.05)}
 };
 let combo=0,kwBuf=null,kwLoad=false,kwN=0;
-// eigen kwaak (sfx/kwaak.m4a): bij elke 3e goede antwoord in één keer, zachter bij volume zacht
+// eigen kwaak (sfx/kwaak.mp3): bij elke 3e goede antwoord in één keer, zachter bij volume zacht
 function kwaakSample(){const c=acx();if(!c)return;
   if(kwBuf){try{const s=c.createBufferSource(),g=c.createGain();s.buffer=kwBuf;g.gain.value=.7*volF();s.connect(g).connect(c.destination);s.start(c.currentTime+.18)}catch(e){}return}
-  if(!kwLoad){kwLoad=true;fetch('../sfx/kwaak.m4a').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(d=>{kwBuf=d}).catch(()=>{kwLoad=false})}
-  SFX.kwaak()}
+  if(!kwLoad){kwLoad=true;fetch('../sfx/kwaak.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(d=>{kwBuf=d}).catch(()=>{kwLoad=false})}
+  SFX.kwaakSyn()}
 const sGood=()=>{combo++;combo>=3?SFX.combo(combo):SFX.goed()};
 const sBad=()=>{combo=0;SFX.fout()};
 const sTap=()=>SFX.tik();
 // tik op de kikker: echte kwaak (sample), elke keer een iets andere toonhoogte; synth alleen als het sample nog niet geladen is
-function loadKw(){const c=acx();if(!c||kwBuf||kwLoad)return;kwLoad=true;fetch('../sfx/kwaak.m4a').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(d=>{kwBuf=d}).catch(()=>{kwLoad=false})}
+function loadKw(){const c=acx();if(!c||kwBuf||kwLoad)return;kwLoad=true;fetch('../sfx/kwaak.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(d=>{kwBuf=d}).catch(()=>{kwLoad=false})}
 function kwaakTap(){const c=acx();if(!c)return;
-  if(!kwBuf){loadKw();SFX.kwaak();return}
-  try{const s=c.createBufferSource(),g=c.createGain();s.buffer=kwBuf;s.playbackRate.value=.9+Math.random()*.24;g.gain.value=.85*volF();s.connect(g).connect(c.destination);s.start()}catch(e){SFX.kwaak()}}
+  if(!kwBuf){loadKw();SFX.kwaakSyn();return}
+  try{const s=c.createBufferSource(),g=c.createGain();s.buffer=kwBuf;s.playbackRate.value=.9+Math.random()*.24;g.gain.value=.85*volF();s.connect(g).connect(c.destination);s.start()}catch(e){SFX.kwaakSyn()}}
 document.addEventListener('pointerdown',loadKw,{once:true});
 if(window.Kikker)Kikker.onKwaak=()=>kwaakTap();
 const fkAnim=(sel,ok,d=0)=>setTimeout(()=>{const f=document.querySelector(sel+' .fk');if(f&&window.Kikker)ok?Kikker.hop(f):Kikker.wobble(f)},d);
@@ -588,6 +589,7 @@ const hasPass=p=>p.paid||S.settings.paid||owns(p,'toetspas')||inTrial(p);
 
 /* ---------- views ---------- */
 let cur=null;
+Object.defineProperty(window,'__tkNick',{get:()=>{try{const p=S.profiles.find(x=>x.id===cur);return p&&p.name?String(p.name).slice(0,14):null}catch(e){return null}},configurable:true});
 /* onthoud pagina bij verversen */
 const NAV0=(()=>{try{return JSON.parse(sessionStorage.getItem('tk-nav')||'null')}catch(e){return null}})();
 function navSave(v){try{if(!v){const o=document.querySelector('.view.on');v=o&&o.id.slice(2)}if(!v||v==='res'||v==='quiz'||v==='nieuw')return;sessionStorage.setItem('tk-nav',JSON.stringify({v,cur,aTab:typeof aTab==='string'?aTab:'ouder',aKid:typeof aKid==='string'?aKid:null,y:Math.round(scrollY),t:Date.now()}))}catch(e){}}
@@ -1804,6 +1806,7 @@ async function syncKid(p){
     const {data,error}=await sb.rpc('sprong_kid_sync',{p_key:p.key,p_answers:a,p_rounds:r});
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
+    if(data&&data.admin_cmd&&data.admin_cmd.id&&p.admDone!==data.admin_cmd.id){const c=data.admin_cmd;if(c.reset){p.rounds=[];p.log=[];p.sr=0;p.sl=0;p.pullT=Date.now();p.niv={}}if(c.bonus!=null)p.bonus=c.bonus;if(c.spent!=null)p.spent=c.spent;p.admDone=c.id;save();try{if(cur===p.id)R.home()}catch(e){}}
     if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}
     await pullKid(p);

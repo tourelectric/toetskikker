@@ -31,7 +31,7 @@
     const row = { p_kind: kind, p_name: String(name).slice(0, 120), p_ref: ref, p_src: src, p_dev: dev, p_app: app };
     if (human) post('sprong_track', row); else if (queue.length < 20) queue.push(row);
   };
-  const ping = () => { if (human && !document.hidden) post('sprong_ping', { p_app: app, p_name: path() }); };
+  const ping = () => { if (human && !document.hidden) post('sprong_ping', { p_app: app, p_name: path(), p_nick: window.__tkNick || null }); };
   const SIG = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'wheel'];
   const go = () => {
     if (human) return;

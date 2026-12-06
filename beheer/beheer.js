@@ -97,6 +97,9 @@
       </div>
       <p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p>
 
+      <h2>Wie is er online</h2><div class="card" id="whoList"><p class="empty">Laden...</p></div>
+      <h2>Kinderen met een account</h2><div class="card" id="kidList"><p class="empty">Laden...</p></div>
+
       <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
 
       <h2>Van bezoek naar betalen</h2>
@@ -148,7 +151,7 @@
       </details><details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
-    loadReviews(); loadHerr(); loadItems(); bar(); live();
+    loadReviews(); loadHerr(); loadItems(); loadKids(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -210,7 +213,28 @@
     if (d) { setNum(d.querySelector('b'), data.today.bezoekers); d.querySelector('small').textContent = nf(data.today.views) + " pagina's"; }
     const wh = $('#where'); if (wh) wh.innerHTML = (data.waar || []).map(r => `<span class="chip on">${E(nice(r.name))}${r.n > 1 ? ' · ' + nf(r.n) : ''}</span>`).join('');
     const sc = $('#sinceChip'); if (sc) { sc.hidden = !data.since; sc.textContent = data.since ? 'Telt vanaf ' + since(data.since) : ''; }
+    loadWho();
     tick();
+  }
+  async function loadWho() {
+    const { data } = await sb.rpc('sprong_admin_online_list'); const el = $('#whoList'); if (!el || !data || data.error) return;
+    const l = data.lijst || [];
+    if (!l.length) { el.innerHTML = '<p class="empty">Nu niemand online.</p>'; return; }
+    el.innerHTML = l.map(r => `<div class="rev"><div><b>${E(r.nick || 'Naamloos')}</b> <small class="empty">${r.nick ? 'koos een naam' : 'nog geen naam gekozen'}</small><p style="margin:3px 0 0" class="empty">${E(r.place || 'plaats onbekend')} · ${r.app ? 'in de app' : 'op de site'} · ${E(nice(r.pagina || '/'))} · ${r.sec}s geleden</p></div></div>`).join('');
+  }
+  async function loadKids() {
+    const { data } = await sb.rpc('sprong_admin_kids'); const el = $('#kidList'); if (!el) return;
+    const l = (data && data.kids) || [];
+    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen kinderen met een account.</p>'; return; }
+    el.innerHTML = '<p class="empty note">Alleen kinderen die aan een ouder- of leraaraccount hangen. Kinderen zonder account bewaren alles alleen op hun eigen apparaat. Een aanpassing komt aan bij de volgende keer dat het kind de app opent.</p>' + l.map(k => `<div class="rev" data-kid="${E(k.id)}"><div><b>${E(k.nickname)}</b> <small class="empty">groep ${k.groep}${k.wacht ? ' · aanpassing wacht op kind' : ''}</small><p style="margin:3px 0 0" class="empty">${nf(k.sprongen)} sprongen · ${nf(k.antwoorden)} antwoorden · ${nf(k.sterren)} sterren · <b>${nf(k.vliegjes)} vliegjes</b>${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ''}</p></div>
+      <button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers">Cijfers resetten</button></div>`).join('');
+    el.onclick = async e => {
+      const b = e.target.closest('button[data-a]'); if (!b) return; const id = b.closest('[data-kid]').dataset.kid, a = b.dataset.a; let n = 0;
+      if (a === 'vliegjes_zet') { const v = prompt('Hoeveel vliegjes moet dit kind hebben?'); if (v === null) return; n = parseInt(v, 10); if (!(n >= 0)) return; }
+      else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; return; }
+      b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_kid_set', { p_kid: id, p_action: a, p_n: n });
+      if (r && r.ok) loadKids(); else { b.disabled = false; b.textContent = 'Mislukt'; }
+    };
   }
   function tick() {
     const u = $('#upd'); if (!u || !lastLive) return;
