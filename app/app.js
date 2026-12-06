@@ -636,6 +636,7 @@ const R={
   {const fl=frogLine(p);const hp2=$('#homePeek');if(hp2)hp2.dataset.kwaak=fl;const sy=$('#frogSay');if(sy){sy.textContent=fl;sy.classList.remove('show');clearTimeout(sy._t);sy._t=setTimeout(()=>sy.classList.add('show'),700);clearTimeout(sy._h);sy._h=setTimeout(()=>sy.classList.remove('show'),7500)}}
   const rt=roundsToday(p),mx=limitFor(p),reached=rt>=mx,free=!!S.settings.freeAfter&&hasPass(p),done=reached&&!free;
   const first=!(p.log||[]).length&&!(p.rounds||[]).length;
+  trialEv(p);
   $('#v-home').classList.toggle('nieuw',first);{const gc=$('#guestCard');if(gc){gc.style.display=p.guest&&!first?'flex':'none';if(p.guest&&!first){document.querySelectorAll('#gGroep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==p.groep));}}}$('#nieuwNote').hidden=!first;{const gf=$('#gFrog');if(gf&&p.guest&&!first){const kk=p.c+'|'+(p.outfit||'');if(gf.dataset.k!==kk){gf.dataset.k=kk;gf.innerHTML=frog(p.c,76,'blij',p.outfit||'')}}}
   $('#dailyBtn').textContent=first?'Spring! Je eerste sprong':'Spring! Sprong van vandaag';
   $('#instapCard').style.display=(!first&&!p.guest&&!p.instapDone&&(p.rounds||[]).length<4)?'flex':'none';
@@ -1578,6 +1579,7 @@ $('#miniX').onclick=closeMini;$('#miniBtn').onclick=()=>{sTap();openMini()};$('#
 $('#path').addEventListener('click',e=>{const ch=e.target.closest('.chest');if(ch){sTap();const p=P(),left=10-(routeCount(p)%10),sy=$('#frogSay');ch.classList.remove('wig');void ch.getBoundingClientRect();ch.classList.add('wig');if(sy){sy.textContent=`In de kist zit een verrassing: een spulletje voor je kikker of 10 vliegjes. Nog ${left} ${left===1?'sprong':'sprongen'}!`;sy.classList.add('show');clearTimeout(sy._t);sy._t=setTimeout(()=>sy.classList.remove('show'),5200)}try{SFX.munt()}catch(x){}return}if(e.target.closest('.pfrogtap')){sTap();openKast()}});$('#path').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.pfrogtap')){e.preventDefault();sTap();openKast()}});$('#starChip').style.cursor='pointer';$('#starChip').onclick=()=>{sTap();openKast()};
 
 {const wbx=$('#wishBar');if(wbx)wbx.addEventListener('click',e=>{const b=e.target.closest('[data-wish]');if(!b)return;sTap();kastView='album';kastTheme=null;kastSel=b.dataset.wish;openKast()})}
+{const lk=$('#locks');if(lk)lk.addEventListener('click',e=>{const b=e.target.closest('[data-first]');if(!b)return;sTap();const a=b.dataset.first,pp=P();if(a==='spellen'){if(pp&&pp.gamesAfter&&!roundsToday(pp)){toast('Eerst je sprong van vandaag, dan gaan de spellen open.');return}window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verhaal'){const v=verhaalNext(pp);return openVerhaal(v.id)}})}
 $('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;sTap();const a=b.dataset.act;if(a==='kast')return openKast();if(a==='klas')return openKlas();if(a==='uitleg')return openUitlegList();if(a==='verhaal')return openVerhaal(b.dataset.id);if(a==='spellen'){if(P().gamesAfter&&!roundsToday(P())){toast('Eerst je sprong van vandaag, dan gaan de spellen open.');return}window.TKStat&&TKStat.event('spellen');return window.TKGames&&TKGames.open()}if(a==='verkeer'){window.TKStat&&TKStat.event('verkeer');return window.TKVerkeer&&TKVerkeer.open()}if(a==='themaLock')return toast('Het maandthema is voor leden. Vraag je ouder.');if(a==='proef'){const TV=toetsOf(P());$('#proefTxt').innerHTML=`<span class="pf"><i class="pfi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.4-1 .9-1 1.7M12 17.5v.1"/><circle cx="12" cy="12" r="9.5"/></svg></i><span><b>${TV.r+TV.t+(TV.lang*5)+TV.kort} vragen</b> in de vorm van ${P().toets?'de '+esc(TV.n):'de doorstroomtoets'}</span></span><span class="pf"><i class="pfi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg></i><span><b>${TV.min} minuten</b> ${TV.adapt?'De vragen worden moeilijker of makkelijker, net als bij Route 8':'zoals bij de echte toets'}</span></span><span class="pf"><i class="pfi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>Uitslag aan het eind</b> zie je hoe het ging</span></span><span class="pfn">Zoek een rustige plek.</span>`;$('#proefModal').classList.add('on');return}start(a)});
 $('#proefGo').onclick=()=>{$('#proefModal').classList.remove('on');start('proef')};
 $('#proefCancel').onclick=()=>$('#proefModal').classList.remove('on');
@@ -1921,11 +1923,12 @@ const MAAND={get price(){return LAUNCH.maand_now}};
 async function loadLaunch(force){if(!sb||(!force&&Date.now()-LAUNCH.t<30000))return;LAUNCH.t=Date.now();try{const {data}=await sb.rpc('sprong_launch');if(data&&typeof data.left==='number'){Object.assign(LAUNCH,data);const j=PRODUCTS.find(x=>x.id==='jaar');if(j)j.price=LAUNCH.jaar_now}}catch(e){}}
 const launchBox=()=>LAUNCH.open?`<div class="launchb"><b>Lanceringsactie</b><span>Nog <b>${LAUNCH.left}</b> van ${LAUNCH.total} plekken voor ${'€'+LAUNCH.maand_founder.toFixed(2).replace('.',',')} per maand. Daarna €${LAUNCH.maand_normal.toFixed(2).replace('.',',')}. Je houdt je prijs zolang je lid blijft.</span><div class="lbar" role="img" aria-label="${LAUNCH.taken} van ${LAUNCH.total} plekken bezet"><i style="width:${Math.max(3,Math.round(LAUNCH.taken/LAUNCH.total*100))}%"></i></div></div>`:'';
 const ownedAll=()=>new Set([...(ME&&ME.owned||[]),...(S.settings.owned||[])]);
+function trialEv(p){try{if(!window.TKStat||!p||p.guest)return;const d=(Date.now()-(p.created||Date.now()))/864e5;p.ev=p.ev||{};const mk=k=>{if(p.ev[k])return;p.ev[k]=1;save();TKStat.event(k)};if(d>=4&&d<7)mk('proef_dag5');if(d>=7&&d<10)mk('proef_voorbij')}catch(e){}}
 function shopPanel(){
   const own=ownedAll();const parent=ME&&ME.role==='ouder';const sub=ME&&ME.sub;const st=sub&&sub.status;
   const trialKids=S.profiles.filter(p=>inTrial(p)&&!own.has('toetspas'));
   const left=trialKids.length?Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5)):0;
-  const trialCard=left&&st!=='active'?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">${left>2?'Tot dan staat alles open voor je kind, zonder betaalgegevens. ':''}Daarna blijft 1 sprong per dag gratis. Er wordt niets afgeschreven zolang je zelf geen lid wordt.</div></div></div>`:'';
+  const trialCard=left&&st!=='active'?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">${left>2?'Tot dan staat alles open voor je kind, zonder betaalgegevens. ':''}Daarna blijft 1 sprong per dag gratis. Er wordt niets afgeschreven zolang je zelf geen lid wordt.</div>${left<=3&&!ME?'<div class="trialcta"><span>Maak een gratis ouderaccount. Dan mailen we je vlak voor het einde van de proefweek en zie je de voortgang op elk apparaat.</span><button class="btn2 dark" data-tab="account">Account maken</button></div>':''}</div></div>`:'';
   const dt=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';
   const eur=n=>'€'+Number(n).toFixed(2).replace('.',',');
   let lid='';
@@ -1934,6 +1937,7 @@ function shopPanel(){
   else if(st==='paused')lid=`<div class="panel lid"><b>Je lidmaatschap staat op pauze tot ${dt(sub.paused_until)}.</b><div class="small">Daarna gaat het vanzelf weer door voor ${eur(sub.price||MAAND.price)} per maand. ${sub.paid_until&&new Date(sub.paid_until)>new Date()?'Je kunt tot '+dt(sub.paid_until)+' gewoon blijven oefenen.':''}</div><div class="lidacts"><button class="btn2 dark" data-sub="resume">Nu weer starten</button><button class="btn2 ghostred" data-sub="stop">Opzeggen</button></div><div id="subBox"></div></div>`;
   else if(st==='canceled'&&sub.paid_until&&new Date(sub.paid_until)>new Date())lid=`<div class="panel lid"><b>Je hebt opgezegd.</b><div class="small">Je kunt nog oefenen tot ${dt(sub.paid_until)}. Er wordt niets meer afgeschreven.</div></div>`;
   const showJoin=st!=='active'&&st!=='paused';
+  if(showJoin&&!window.__lidSeen){window.__lidSeen=1;window.TKStat&&TKStat.event('lid_zien')}
   const agreeBox=`<label class="agree dark" id="agreeBox"><input type="checkbox" id="agree"><span><b>Akkoord nodig om te starten</b>Ik wil direct toegang en zie af van mijn herroepingsrecht van 14 dagen. De maandpas (${eur(MAAND.price)} per maand) loopt door tot ik pauzeer of opzeg. De geld‑terug‑garantie van 14 dagen blijft gelden.</span></label>`;
   const agreeHint='';
   const launchLine=()=>LAUNCH.open?`<div class="launchl"><b>Lanceringsprijs</b>${LAUNCH.taken>0?` · nog ${LAUNCH.left} van ${LAUNCH.total} plekken`:''}</div>`:'';
@@ -1955,7 +1959,7 @@ function shopPanel(){
   ${parent?'':`<div class="acts" style="margin-top:12px"><div class="small">Log in als ouder om lid te worden.</div><button class="btn2 dark" data-tab="account">Inloggen</button></div>`}
   <p class="small" style="margin-top:10px">Prijzen inclusief btw. Betalen met iDEAL of Bancontact, daarna maandelijks via automatische incasso.</p></div>`;
 }
-function needAgree(){const bx=$('#agreeBox');toast('Vink eerst het vakje aan.');if(bx){bx.scrollIntoView({behavior:'smooth',block:'center'});bx.classList.remove('pulse');void bx.offsetWidth;bx.classList.add('pulse')}}
+function needAgree(){const bx=$('#agreeBox');window.TKStat&&TKStat.event('akkoord_mist');toast('Vink eerst het vakje aan.');if(bx){bx.scrollIntoView({behavior:'smooth',block:'center'});bx.classList.remove('pulse');void bx.offsetWidth;bx.classList.add('pulse')}}
 function bindShop(){{const ag=$('#agree');if(ag){const sync=()=>{document.querySelectorAll('[data-join],[data-buy]').forEach(b=>b.classList.toggle('wait',!ag.checked));document.querySelectorAll('.agreehint').forEach(h=>h.hidden=ag.checked);const bx=$('#agreeBox');bx&&bx.classList.toggle('ok',ag.checked)};ag.addEventListener('change',sync);sync()}}
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pay(b,b.dataset.buy));
   const j=document.querySelector('[data-join]');if(j)j.onclick=()=>subAct(j,'start');
@@ -1966,7 +1970,7 @@ function bindShop(){{const ag=$('#agree');if(ag){const sync=()=>{document.queryS
     if(a==='stop'){box.innerHTML=`<div class="subq"><b>Weet je het zeker?</b><div class="small">Je kunt ook pauzeren, bijvoorbeeld in de zomervakantie. Dan blijven de voortgang en de ledenspullen van je kind bewaard en houd je je prijs.</div><div class="lidacts"><button class="btn2 dark" data-pz="1">1 maand pauzeren</button><button class="btn2 red" id="stopYes">Toch opzeggen</button></div></div>`;box.querySelector('[data-pz]').onclick=e=>subAct(e.target,'pause',1);$('#stopYes').onclick=e=>subAct(e.target,'cancel');}
   })}
 async function subAct(btn,action,months,owe){
-  if(action==='start'&&!owe){const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}}
+  if(action==='start'&&!owe){window.TKStat&&TKStat.event('join_klik');const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
   window.TKStat&&TKStat.event('sub_'+action);
   const {data,error}=await sb.functions.invoke('sprong-sub',{body:{action,months,back:location.href.split('#')[0]}});
@@ -1977,7 +1981,7 @@ async function subAct(btn,action,months,owe){
   await loadMe();renderAdmin();
 }
 async function pay(btn,product='toetspas'){
-  const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}
+  window.TKStat&&TKStat.event('koop_klik_'+product);const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
   window.TKStat&&TKStat.event('pay_'+product);
   const {data,error}=await sb.functions.invoke('sprong-pay',{body:{back:location.href.split('#')[0],product}});
