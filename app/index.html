@@ -933,17 +933,24 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 #v-quiz .fb{padding:9px 12px;margin-bottom:6px}#v-quiz .fb p{font-size:14.5px}#v-quiz #uitlegBtn{padding:3px 12px;margin-bottom:4px!important}#v-quiz #nextBtn{min-height:50px;padding:11px}}
 
 .dls .dlh{font:800 13px Nunito;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:16px 0 8px}
-.dltabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -2px;scrollbar-width:none}.dltabs::-webkit-scrollbar{display:none}
-.dlt{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--line,#DCE9E1);background:#fff;color:var(--ink);font:800 14.5px Nunito;cursor:pointer}
+.dltabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 12px}
+.dlt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:99px;border:2px solid var(--line,#DCE9E1);background:#fff;color:var(--ink);font:800 14px Nunito;cursor:pointer}
 .dlt i{font:800 12px Nunito;font-style:normal;background:var(--tint);border-radius:99px;padding:1px 7px;color:var(--soft)}
 .dlt[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}.dlt[aria-selected=true] i{background:rgba(255,255,255,.2);color:#fff}
-.dlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.dlc{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:16px;background:var(--tint);color:var(--ink);text-decoration:none;min-height:60px;transition:transform .12s}
-.dlc:active{transform:scale(.98)}.dlc:focus-visible{outline:3px solid #2FC468}
-.dli{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff}
-.dlc b{display:block;font-size:15.5px;line-height:1.2}.dlc small{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--soft);margin-top:2px}
-.dlg:has(.bd){grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.dlc.bd{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}.dlc.bd img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#17594A}.dlc.bd span{padding:8px 10px 10px}.dlc.bd small{font-size:11.5px}
+.dlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.dlc{position:relative;display:flex;flex-direction:column;border-radius:16px;background:var(--tint);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.dlc:active{transform:scale(.98)}.dlc:focus-visible{outline:3px solid #2FC468}@media(hover:hover){.dlc:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,60,45,.14)}}
+.dlc img{display:block;width:100%;height:auto;background:#fff;border-bottom:1px solid rgba(0,0,0,.06)}
+.dlc.pf img{aspect-ratio:150/150;object-fit:cover;object-position:top}
+.dlph{display:grid;place-items:center;aspect-ratio:150/150;color:#fff}.dlph svg{width:34px;height:34px}
+.dlc span:last-of-type{padding:9px 11px 11px}.dlc b{display:block;font-size:14.5px;line-height:1.2}.dlc small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.25}
+.dlb{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dlc.bd img{aspect-ratio:16/9;object-fit:cover;background:#17594A}
+.dlgrp{margin:0 0 8px;border-radius:16px;background:#fff;border:2px solid var(--line,#E5EFE8);padding:0 10px}.dlgrp[open]{padding-bottom:10px}
+.dlgrp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;font:800 15px Nunito;color:var(--ink)}.dlgrp summary::-webkit-details-marker{display:none}
+.dlgrp summary i{font:800 12px Nunito;font-style:normal;background:var(--tint);border-radius:99px;padding:1px 7px;color:var(--soft)}
+.dlgrp summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}.dlgrp[open] summary::after{transform:rotate(-135deg)}
+.dlall{display:block;text-align:center;margin-top:8px;padding:12px;border-radius:14px;background:var(--tint);color:var(--ink);font:800 14.5px Nunito;text-decoration:none}
 </style>
 </head>
 <body>
