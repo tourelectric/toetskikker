@@ -1816,6 +1816,12 @@ function statsFor(p,days=7){
   return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,stuck,solved,ready,afk,afkTop:afkTop?afkTop[0]:''};
 }
 const cls=p=>p==null?'':p>=75?'':p>=55?'mid':'low';
+const skRow=(x,who)=>`<details class="skd sk"><summary class="skr"><span class="skn">${esc(SKILLNAME[x.k]||x.k)}<small class="lvpill">niveau ${lvFromPct(x.p)}</small></span><em class="skp ${cls(x.p)}">${x.p}%</em><div class="meter"><i class="${cls(x.p)}" style="width:${Math.max(x.p,2)}%"></i></div></summary>${UITLEG[x.k]?`<div class="skx"><p><b>${who==='ouder'?'Zo leg je het uit':'Kern'}:</b> ${esc(UITLEG[x.k].ouder)}</p><ol>${UITLEG[x.k].stappen.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}</details>`;
+function skillsHtml(list,who){const need=list.filter(x=>cls(x.p)),good=list.filter(x=>!cls(x.p));
+  const hint=`<p class="small" style="margin:-6px 0 4px">Tik op een vaardigheid voor uitleg${who==='ouder'?' hoe je het thuis uitlegt':''}.</p>`;
+  const n=need.length?`<h4 class="skh">Aandacht nodig <i>${need.length}</i></h4>${need.map(x=>skRow(x,who)).join('')}`:`<div class="skok">Niets dat extra aandacht nodig heeft. Goed bezig!</div>`;
+  const g=good.length?`<details class="skgood"${need.length?'':' open'}><summary class="skh">Gaat goed <i>${good.length}</i><span class="skchev" aria-hidden="true"></span></summary>${good.map(x=>skRow(x,who)).join('')}</details>`:'';
+  return hint+n+g}
 const ago=t=>{if(!t)return'nog niet';const m=Math.round((Date.now()-t)/60000);if(m<60)return m+' min geleden';const h=Math.round(m/60);if(h<24)return h+' uur geleden';const d=Math.round(h/24);return d===1?'gisteren':d+' dagen geleden'};
 const WD=['zo','ma','di','wo','do','vr','za'];
 /* ---------- online: Supabase ---------- */
@@ -2073,7 +2079,7 @@ function kidDetail(p,who){
   ${planPanel(p,s,who)}
   <div class="panel" style="margin-top:14px"><h3>Toetsklaar-meter</h3><p class="small" style="margin:-6px 0 10px">Schatting op basis van hoeveel goed is en hoeveel onderdelen al geoefend zijn. Geen echte toetsuitslag.</p>${s.count<10?'<div class="empty">Nog te weinig gegevens. Na 10 vragen zie je hier hoe het gaat.</div>':['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div><div class="small" style="margin:-4px 0 6px">${refLevel(s.ready[k])}</div>`).join('')}<p class="small">1F is het basisniveau, 2F/1S het streefniveau aan het eind van groep 8.</p>${proefList(p)}</div>
   <div class="grid2">
-    <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?`<p class="small" style="margin:-6px 0 6px">Tik op een vaardigheid voor uitleg${who==='ouder'?' hoe je het thuis uitlegt':''}.</p>`+s.skills.map(x=>`<details class="skd"><summary class="row"><span>${esc(SKILLNAME[x.k]||x.k)} <small class="lvpill">niveau ${lvFromPct(x.p)}</small></span><div class="meter"><i class="${cls(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></summary>${UITLEG[x.k]?`<div class="skx"><p><b>${who==='ouder'?'Zo leg je het uit':'Kern'}:</b> ${esc(UITLEG[x.k].ouder)}</p><ol>${UITLEG[x.k].stappen.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}</details>`).join(''):'<div class="empty">Nog geen gegevens</div>'}</div>
+    <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?skillsHtml(s.skills,who):'<div class="empty">Nog geen gegevens</div>'}</div>
     <div class="panel"><h3>Wat ${nm} deed</h3>${(p.log||[]).length?`<ul class="log">${p.log.slice(-40).reverse().map(x=>`<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${ago(x.t)}</small></li>`).join('')}</ul>`:'<div class="empty">Nog niets gedaan</div>'}</div>
   </div>`;
 }
