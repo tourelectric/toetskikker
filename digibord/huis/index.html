@@ -8,20 +8,26 @@ html,body{margin:0;height:100%;background:#0B1A4A;overflow:hidden;font-family:'N
 #veil.gone{opacity:0;pointer-events:none}
 #ttl{position:fixed;left:50%;top:3.2vh;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:4;opacity:0;transition:opacity 1s;text-shadow:0 2px 14px rgba(5,10,40,.7)}
 #ttl.on{opacity:1}#ttl b{display:block;font-size:clamp(24px,4.2vw,56px);font-weight:900;letter-spacing:.01em}#ttl span{font-size:clamp(14px,1.9vw,24px);font-weight:700;opacity:.92}
-#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:6;opacity:.0;transition:opacity .3s}body:hover #bar,#bar:focus-within{opacity:1}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:6;opacity:.0;transition:opacity .3s}body:hover #bar,#bar:focus-within,#bar.show{opacity:1}body.bord #bar,body.bord #brand{display:none!important}#bar .pri{background:#FFC531;border-color:#FFC531;color:#3A2400}
 #bar svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 #bar a,#bar button{font:800 14px Nunito,system-ui,sans-serif;color:#fff;background:rgba(10,20,60,.65);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;cursor:pointer;text-decoration:none;backdrop-filter:blur(6px)}
+@media (pointer:coarse){#bar{gap:10px;opacity:.55}#bar a,#bar button{min-height:52px;padding:0 22px;font-size:17px;display:inline-flex;align-items:center}#bar svg{width:20px;height:20px}}
+#nogl{position:fixed;inset:0;z-index:30;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#22338a,#0B1A4A 70%);color:#fff;font:700 22px/1.4 Nunito,system-ui,sans-serif}#nogl b{display:block;font:800 40px 'Baloo 2',Nunito,sans-serif;margin-bottom:10px}#nogl a{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;margin-top:18px;border-radius:999px;background:#FFC531;color:#3A2400;font-weight:800;text-decoration:none}
 #bar a:hover,#bar button:hover{background:rgba(255,255,255,.2)}
 #brand{position:fixed;left:14px;bottom:12px;font-weight:900;font-size:15px;opacity:.75;z-index:4;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 </style>
 <script src="../vendor/gsap.min.js"></script>
+<div id="nogl"><div><b>Dit bord is te oud voor het 3D-huis</b>Open een van de platte borden, die werken wel.<br><a href="../">Naar alle borden</a></div></div>
+<script>(function(){var ok=true;try{ok=!!(HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap'));var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))ok=false}catch(e){ok=false}
+function bad(){document.getElementById('nogl').style.display='grid';var v=document.getElementById('veil');if(v)v.classList.add('gone');try{if(parent!==window)parent.postMessage({tk:'fail'},'*')}catch(e){}}
+if(!ok)bad();window.__bad=bad;setTimeout(function(){if(!window.__ready&&ok&&window.__loadErr)bad()},9000);addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT')bad()},true);addEventListener('unhandledrejection',function(){if(!window.__ready)window.__loadErr=1})})();</script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
 </head><body>
 <canvas id="gl"></canvas>
 <div id="veil">Het huis wordt gezellig gemaakt...</div>
 <div id="ttl"><b id="t1"></b><span id="t2"></span></div>
 <div id="brand">Toetskikker.nl</div>
-<div id="bar"><button id="bMus" type="button"></button><button id="bLicht" type="button" title="Zachter voor trage computers"></button><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a></div>
+<div id="bar"><button id="bMus" type="button"></button><button id="bLicht" type="button" title="Zachter voor trage computers"></button><button id="bFs" type="button">Volledig scherm</button><a class="pri" id="aMod" href="../modus/">Digibordmodus</a><a href="../">Alle borden</a></div>
 <script src="muziek.js"></script>
 <script type="module" src="huis.js"></script>
 <script type="module">
@@ -40,6 +46,7 @@ let i=0;const a=document.getElementById('ttl'),b1=document.getElementById('t1'),
 function show(){b1.textContent=M[i][0];b2.textContent=M[i][1];a.classList.add('on');setTimeout(()=>a.classList.remove('on'),7000);i=(i+1)%M.length}
 setTimeout(show,2200);setInterval(show,32000);
 (function(){var b=document.getElementById('bLicht'),on=false;try{on=localStorage.getItem('tk_licht')==='1'}catch(e){}b.textContent=on?'Mooi beeld':'Lichte stand';b.onclick=function(){try{localStorage.setItem('tk_licht',on?'0':'1')}catch(e){}location.reload()}})();
+if(/[?&]bord=1/.test(location.search))document.body.classList.add('bord');document.getElementById('aMod').href='../modus/#'+k;addEventListener('pointerdown',()=>{const b=document.getElementById('bar');b.classList.add('show');clearTimeout(window.__bt);window.__bt=setTimeout(()=>b.classList.remove('show'),6000)});
 document.getElementById('bFs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 </script>
 </body></html>
