@@ -884,6 +884,16 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 #kast .kda{grid-column:1/-1;flex-direction:column;align-items:stretch;gap:8px}
 #kast .kdbuy{width:100%;font-size:22px!important;padding:14px 16px!important;min-height:58px;box-shadow:0 5px 0 #C99300}
 #kast .kdbuy .kst{color:#7A5200}
+.kzones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.kzone{border:2px solid var(--line,#E6E0D2);background:#fff;border-radius:16px;padding:8px 6px;font-family:inherit;cursor:pointer;text-align:center;color:#0E2A33;display:grid;gap:1px}
+.kzone b{font:800 16px "Baloo 2",Nunito,sans-serif}.kzone small{font:700 12px Nunito,sans-serif;opacity:.7}
+.kzone.on{background:#17964A;border-color:#17964A;color:#fff}.kzone.on small{opacity:.9}
+.kzone.lock{opacity:.6;cursor:default;background:#F3EFE5}
+.zfish{animation:zfish 15s linear infinite}.zfish2{animation:zfish 22s linear infinite reverse}
+@keyframes zfish{0%{transform:translateX(-24px)}100%{transform:translateX(228px)}}
+.zbub{animation:zbub 5s ease-in infinite}
+@keyframes zbub{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-52px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.zfish,.zfish2,.zbub{animation:none}}
 .rwfall{animation:rwfall 3.6s linear infinite;transform-box:fill-box}
 @keyframes rwfall{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(27px);opacity:0}}
 .rwtw{animation:rwtw 2.6s ease-in-out infinite}
