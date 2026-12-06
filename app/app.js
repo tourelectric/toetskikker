@@ -956,11 +956,11 @@ function resGame(p){
   const kist=p.kistDay!==todayKey();
   let h='';
   if(kist)h+=`<button class="dkist" id="dkBtn" type="button"><span class="dki" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="20" width="36" height="22" rx="4" fill="#C9822B"/><path d="M6 24h36" stroke="#8A5412" stroke-width="3"/><path d="M6 20c0-8 8-12 18-12s18 4 18 12z" fill="#E59A3A"/><rect x="21" y="22" width="6" height="9" rx="2" fill="#FFC531" stroke="#8A5412" stroke-width="1.5"/></svg></span><span><b>Je dagkist staat klaar</b><small>Tik om hem open te maken</small></span></button>`;
-  h+=`<div class="pcard wmis"><div class="wmt"><b>Weekmissie</b><span>${done?'Gehaald! +5 vliegjes':'Oefen op 3 verschillende dagen'}</span></div><div class="wmd">${[0,1,2].map(i=>`<i class="${i<Math.min(3,wd)?'on':''}"></i>`).join('')}</div></div>`;
   const msg=nb.can?`Je kunt <b>${esc(nb.can[1])}</b> ruilen!`:nb.next?`Nog ${priceOf(p,nb.next)-nb.bal} ${vl(priceOf(p,nb.next)-nb.bal)} voor <b>${esc(nb.next[1])}</b>`:`Je hebt alles geruild wat nu kan.`;
   const pc=nb.next?Math.min(100,Math.round(nb.bal/priceOf(p,nb.next)*100)):100;
   h+=`<button class="rshop${nb.can?' kan':''}" id="rsBtn" type="button"><span class="rsf">${frog(p.c,56,'blij',p.outfit||'')}</span><span class="rst"><b>${nb.wish?'Jouw wens':'Naar De Vijver'}</b><small>${msg}</small><span class="rsb"><i style="width:${pc}%"></i></span></span><span class="rsn num">${nb.bal}<span class="rsfly">${fly()}</span></span></button>`;
   return h}
+function weekRow(p){const wd=weekDays(p),wk=weekStart();const done=p.misWk===wk||wd>=3;return `<div class="wmrow"><span><b>Weekmissie</b><small>${done?'Gehaald! +5 vliegjes':'Oefen op 3 verschillende dagen'}</small></span><span class="wmd">${[0,1,2].map(i=>`<i class="${i<Math.min(3,wd)?'on':''}"></i>`).join('')}</span></div>`}
 function resGameBind(p){
   const kb=$('#dkBtn');if(kb)kb.onclick=()=>{if(kb.dataset.open)return;kb.dataset.open=1;const r=Math.random(),n=r<.6?1:r<.9?2:3;p.kistDay=todayKey();p.bonus=(p.bonus||0)+n;save();kb.classList.add('open');kb.innerHTML=`<span class="dki big" aria-hidden="true">${fly()}</span><span><b>+${n} ${vl(n)}!</b><small>Morgen staat er weer een kist klaar</small></span>`;SFX.munt&&SFX.munt();try{party(30)}catch(e){}syncKid&&syncKid(p)};
   const rb=$('#rsBtn');if(rb)rb.onclick=()=>{sTap();openKast()}}
@@ -1733,14 +1733,18 @@ function finish(){
   }
   if(Q.sub==='tafels'&&!tafelWeak(p).length&&!p.diploma){p.diploma=Date.now();setTimeout(()=>openDiploma(p),900)}
   save();
-  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei',p.outfit||'');fkAnim('#resFrog',pct>=.4,350);{const el=$('#resFrog');if(window.Frog3D&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{window._rf&&_rf.destroy();el.style.cssText='display:block;width:230px;height:230px;margin:0 auto';const f=Frog3D.mount(el,{color:p.c,acc:p.outfit==='pet'?'pet':'',onTap:()=>SFX.kwaak()});window._rf=f;if(f)setTimeout(()=>pct>=.7?(f.cheer(),SFX.level()):pct>=.4?f.wave():f.oops(),900);else el.style.cssText='display:grid;place-items:center'}catch(e){}}}
-  $('#resT').textContent=Q.exam?'Proeftoets klaar!':st===3?'Super sprong!':st===2?'Mooi gedaan!':st===1?'Goed geoefend!':'Knap dat je het probeert.';
+  $('#resFrog').innerHTML=frog(p.c,120,pct>=.4?'blij':'oei',p.outfit||'');fkAnim('#resFrog',pct>=.4,350);{const el=$('#resFrog');if(window.Frog3D&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{window._rf&&_rf.destroy();el.style.cssText='display:block;width:170px;height:170px;margin:0 auto';const f=Frog3D.mount(el,{color:p.c,acc:p.outfit==='pet'?'pet':'',onTap:()=>SFX.kwaak()});window._rf=f;if(f)setTimeout(()=>pct>=.7?(f.cheer(),SFX.level()):pct>=.4?f.wave():f.oops(),900);else el.style.cssText='display:grid;place-items:center'}catch(e){}}}
+  $('#resT').textContent=Q.exam?'Proeftoets klaar!':st===3?'Super sprong!':st===2?'Mooi gedaan!':st===1?'Een goed begin!':'Knap dat je het probeert.';
   $('#resScore').textContent=n+' / '+tot;
   $('#resStars').innerHTML=[0,1,2].map(i=>`<span style="color:var(--line)">${star(i<st).replace('<svg ',`<svg style="animation-delay:${i*.18}s" `)}</span>`).join('');
   const rt=roundsToday(p);
   $('#resP').textContent=Q.exam?'Bekijk hieronder waar je staat.':rt>=limitFor(p)?'Dat was je laatste sprong voor vandaag. Morgen kun je weer verder.':'Je kikker springt een blaadje verder.';
   st>=3?SFX.level():[0,1,2].slice(0,st).forEach(i=>setTimeout(SFX.munt,i*180));
-  if(!Q.exam&&Q.sub!=='instap'){const perfect=n===tot&&tot>=5;const mins=Math.max(1,Math.round((Date.now()-Q.t0)/60000));$('#resExtra').insertAdjacentHTML('afterbegin',`${perfect?'<div class="perfect">Perfecte sprong! Alles in één keer goed.</div>':''}<div class="rstats"><div><b class="num">${Math.round(pct*100)}%</b><span>goed</span></div><div><b class="num">${mins}</b><span>${mins===1?'minuut':'minuten'}</span></div><div><b class="num">${streakOf(p)}</b><span>dagen op rij</span></div></div>`+resGame(p)+questCard(p).replace('pcard quests','pcard quests rq'));resGameBind(p);if(perfect||st>=3)setTimeout(()=>party(perfect?90:50),500);afterRound(p)}
+  if(!Q.exam&&Q.sub!=='instap'){const perfect=n===tot&&tot>=5;const mins=Math.max(1,Math.round((Date.now()-Q.t0)/60000));$('#resExtra').insertAdjacentHTML('afterbegin',`${perfect?'<div class="perfect">Perfecte sprong! Alles in één keer goed.</div>':''}<div class="rstats"><div><b class="num">${Math.round(pct*100)}%</b><span>goed</span></div><div><b class="num">${mins}</b><span>${mins===1?'minuut':'minuten'}</span></div><div><b class="num">${streakOf(p)}</b><span>${streakOf(p)===1?'dag':'dagen'} op rij</span></div></div>`+resGame(p)+questCard(p).replace('pcard quests','pcard quests rq').replace('<small>',weekRow(p)+'<small>'));resGameBind(p);if(perfect||st>=3)setTimeout(()=>party(perfect?90:50),500);afterRound(p)}
+  {const again=$('#againBtn'),mini=$('#miniBtn'),home=$('#resHome');const canAgain=!Q.exam&&Q.sub!=='instap'&&roundsToday(p)<limitFor(p);const lastSub=Q.sub;
+   const lastig=canAgain&&pct<.6&&Q.sub!=='fout'&&(srsDue(p).length||(p.log||[]).slice(-300).filter(x=>!x.ok).length>=3);
+   if(again){again.style.display=canAgain?'':'none';again.textContent=lastig?'Oefen je lastige vragen':'Nog een ronde';again.onclick=()=>{sTap();start(lastig?'fout':lastSub)}}
+   if(home)home.className=canAgain?'ghost resalt':'big';if(mini)mini.className='ghost resalt'}
   Q=null;show('res');syncKid(p);
 }
 /* uitleg */

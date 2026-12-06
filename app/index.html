@@ -1255,6 +1255,19 @@ body.tkopen{overflow:hidden}
 .kroomwrap svg{transition:filter .4s}.kroomwrap.lights-off svg{filter:brightness(.6) saturate(.9)}
 .kroomwrap.disco svg{animation:rdisco .65s linear 4}@keyframes rdisco{to{filter:hue-rotate(360deg) saturate(1.4)}}
 @media(prefers-reduced-motion:reduce){.ri.rsway,.ri.rswing,.kroomwrap.disco svg{animation:none}.kroomwrap svg{transition:none}}
+
+.res{padding:18px 18px 30px}
+#resP{margin-bottom:16px!important}
+.res .rstats{margin-bottom:14px}
+.res .pcard,.res .dkist,.res .rshop{margin-bottom:12px;text-align:left}
+.res .quests .qt{text-align:left;flex:1}
+.wmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 4px;margin-top:4px;border-top:1px dashed var(--line);text-align:left}
+.wmrow b{display:block;font-size:15px}.wmrow small{display:block;font-size:13px;font-weight:700;color:var(--soft);margin:2px 0 0}
+.wmrow .wmd{display:flex;gap:6px}.wmrow .wmd i{width:22px;height:22px;border-radius:50%;background:var(--line)}.wmrow .wmd i.on{background:var(--lily)}
+.resbtns{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:18px}
+.resbtns .resalt{justify-content:center;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;min-height:50px;border-radius:16px}
+.resbtns .resalt:hover{background:var(--tint)}
+.resbtns .big{margin:0}
 </style>
 </head>
 <body>
@@ -1354,8 +1367,9 @@ body.tkopen{overflow:hidden}
     <div class="stars" id="resStars"></div>
     <p id="resP" style="font-size:18px;font-weight:700;color:var(--soft);max-width:32ch;margin:0 auto"></p>
     <div id="resExtra"></div>
-    <button class="big sun" id="miniBtn">Bonus: vang vliegjes</button>
-    <button class="big" data-go="home">Naar mijn vijver</button>
+    <div class="resbtns"><button class="big" id="againBtn" type="button">Nog een ronde</button>
+    <button class="ghost resalt" id="resHome" data-go="home" type="button">Naar mijn vijver</button>
+    <button class="ghost resalt" id="miniBtn" type="button">Bonus: vang vliegjes</button></div>
   </div>
 </section>
 
