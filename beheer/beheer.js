@@ -236,12 +236,29 @@
       <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
       <div class="kn"><div><b>${nf(k.sprongen)}</b><small>sprongen</small></div><div><b>${nf(k.antwoorden)}</b><small>antwoorden</small></div><div><b>${nf(k.sterren)}</b><small>sterren</small></div><div class="vl"><b>${nf(k.vliegjes)}</b><small>vliegjes</small></div></div>
       <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button></div></div>`).join('') + '</div>';
+    const ask = (title, body, okText, danger) => new Promise(res => {
+      const o = document.createElement('div'); o.className = 'cfm'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+      o.innerHTML = `<div class="cfmb"><h3>${E(title)}</h3><p>${body}</p><div class="cfmr"><button type="button" data-x="0">Annuleren</button><button type="button" data-x="1" class="${danger ? 'bad' : 'ok'}" disabled>${E(okText)}</button></div></div>`;
+      const done = v => { o.remove(); document.removeEventListener('keydown', kd); res(v); };
+      const kd = e => { if (e.key === 'Escape') done(false); };
+      o.onclick = e => { const x = e.target.dataset && e.target.dataset.x; if (x === '1') done(true); else if (x === '0' || e.target === o) done(false); };
+      document.addEventListener('keydown', kd); document.body.appendChild(o);
+      const ok = o.querySelector('[data-x="1"]'); setTimeout(() => { ok.disabled = false; }, 700); o.querySelector('[data-x="0"]').focus();
+    });
     el.onclick = async e => {
-      const b = e.target.closest('button[data-a]'); if (!b) return; const id = b.closest('[data-kid]').dataset.kid, a = b.dataset.a; let n = 0;
-      if (a === 'vliegjes_zet') { const v = prompt('Hoeveel vliegjes moet dit kind hebben?'); if (v === null) return; n = parseInt(v, 10); if (!(n >= 0)) return; }
-      else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected && b.dataset.sure) { delete b.dataset.sure; b.classList.remove('sure'); b.textContent = a === 'vliegjes_nul' ? 'Vliegjes naar 0' : 'Cijfers resetten'; } }, 4000); return; }
+      const b = e.target.closest('button[data-a]'); if (!b) return; const card = b.closest('[data-kid]'), id = card.dataset.kid, a = b.dataset.a;
+      const k = l.find(x => x.id === id) || {}, naam = '<b>' + E(k.nickname || 'dit kind') + '</b>'; let n = 0, go = false;
+      if (a === 'vliegjes_zet') {
+        const v = prompt('Hoeveel vliegjes moet ' + (k.nickname || 'dit kind') + ' hebben? Nu: ' + nf(k.vliegjes)); if (v === null) return; n = parseInt(v, 10); if (!(n >= 0)) return;
+        go = await ask('Vliegjes aanpassen?', `${naam} gaat van <b>${nf(k.vliegjes)}</b> naar <b>${nf(n)}</b> vliegjes.`, 'Ja, aanpassen', false);
+      } else if (a === 'vliegjes_nul') {
+        go = await ask('Vliegjes op 0 zetten?', `${naam} heeft nu <b>${nf(k.vliegjes)}</b> vliegjes. Die zijn daarna weg.`, 'Ja, op 0 zetten', true);
+      } else {
+        go = await ask('Cijfers resetten?', `Alle <b>${nf(k.sprongen)}</b> sprongen en <b>${nf(k.antwoorden)}</b> antwoorden van ${naam} worden gewist. Dit kan niet ongedaan worden gemaakt.`, 'Ja, wis alles', true);
+      }
+      if (!go) return;
       b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_kid_set', { p_kid: id, p_action: a, p_n: n });
-      if (r && r.ok) loadKids(); else { b.disabled = false; b.textContent = 'Mislukt'; }
+      if (r && r.ok) loadKids(); else { b.disabled = false; b.textContent = 'Mislukt, probeer opnieuw'; }
     };
   }
   function tick() {
