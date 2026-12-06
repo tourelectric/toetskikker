@@ -1137,6 +1137,8 @@ const ITEMS=[
  ['bh_strand','Strandbehang','behang',40,'','kamer'],['bh_onder','Onderwaterbehang','behang',150,'','kamer'],['vl_zand','Zandvloer','vloer',30,'','kamer'],['m_krans','Kerstkrans aan de muur','muur',20,'','kamer'],['r_boom','Kerstboom','rechts',60,'','kamer'],['r_pop','Sneeuwpop','rechts',35,'','kamer'],['r_slak','Slakje','rechts',25,'','kamer'],
  ['k_rond','Rond kleed','kleed',10,'','kamer'],['k_ster','Sterrenkleed','kleed',35,'','kamer'],['k_regen','Regenboogkleed','kleed',90,'','kamer']];
 // [id, naam, kleur, van, tot (MM-DD) of null = altijd, korte uitleg]
+/* behang past niet bij een eiland in de vijver: weg uit de winkel en uit Jouw eiland */
+ITEMS.splice(0,ITEMS.length,...ITEMS.filter(i=>i[2]!=='behang'));
 const THEMAS=[
  ['winter','Winter','#7EC8FF','12-01','02-28','Alleen in de winter'],['kerst','Kerst','#2FA35B','12-15','12-31','Alleen rond Kerst'],['nieuwjaar','Oud en nieuw','#7B5CE0','12-28','01-05','Alleen rond de jaarwisseling'],['carnaval','Carnaval','#E53935','01-25','02-20','Alleen rond carnaval'],['lente','Lente','#FFB3CF','03-15','04-30','Alleen in de lente'],['koning','Koningsdag','#FF7A00','04-20','05-05','Alleen rond Koningsdag'],
  ['zomer','Zomer','#FFC531','06-15','08-31','Alleen in de zomer'],['herfst','Herfst','#E8792B','09-22','11-30','Alleen in de herfst'],['halloween','Halloween','#7B5CE0','10-15','11-05','Alleen rond Halloween'],
@@ -1233,7 +1235,7 @@ function zoneSVG(zn,live){const id='zg'+(++rwN),st=(d,t)=>live?` style="animatio
    wall:`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A97B0"/><stop offset="1" stop-color="#0B3F4F"/></linearGradient></defs><rect width="200" height="96" fill="url(#${id})"/><path d="M-6 96A106 100 0 0 1 206 96" fill="none" stroke="#fff" stroke-width="3" opacity=".3"/><path d="M100 -4V96M48 8Q20 40 14 96M152 8Q180 40 186 96" fill="none" stroke="#fff" stroke-width="1.6" opacity=".22"/><polygon points="30,0 52,0 84,96 40,96" fill="#fff" opacity=".07"/><polygon points="92,0 108,0 150,96 112,96" fill="#fff" opacity=".06"/><path d="M12 96q-7-14 0-26t0-22M20 96q5-10 0-20" fill="none" stroke="#2FA25E" stroke-width="3" stroke-linecap="round"/><path d="M118 96q-6-12 0-22" fill="none" stroke="#2FA25E" stroke-width="3" stroke-linecap="round"/>${fish(38,'#FF8A4C','zfish')}${fish(62,'#FFD84D','zfish2')}${[[60,80,0],[96,86,1.6],[140,82,3]].map(([x,y,d])=>`<circle cx="${x}" cy="${y}" r="2" fill="none" stroke="#fff" stroke-width="1"${live?` class="zbub"`:''}${st(d,5)}/>`).join('')}`,
    floor:'<rect y="96" width="200" height="44" fill="#D8C28A"/><path d="M0 110q25-5 50 0t50 0 50 0 50 0" stroke="#C4AC72" fill="none" stroke-width="1.6"/><circle cx="40" cy="124" r="2.4" fill="#C4AC72"/><circle cx="150" cy="118" r="2" fill="#C4AC72"/><circle cx="100" cy="130" r="2.8" fill="#C4AC72"/>'}}
  return null}
-function roomSVG(room,o={}){room=room||{};const g=s=>room[s]?RM[room[s]]||'':'';
+function roomSVG(room,o={}){room=room||{};if(room.behang){room={...room};delete room.behang}const g=s=>room[s]?RM[room[s]]||'':'';
  const ZS=o.p?zoneSVG(zoneOf(o.p),true):null;
  const fg=o.p?frog(o.p.c,60,'blij',o.p.outfit||'').replace('<svg class="fk"','<svg class="fk" x="70" y="74"'):'';
  if(ZS&&ZS.isle){
