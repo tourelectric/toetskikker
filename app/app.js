@@ -2039,29 +2039,41 @@ $('#aBody').addEventListener('click',async e=>{
     try{const {data,error}=await sb.rpc('sprong_class_klaspas',{p_class:aClass});
       if(error||!data||!data.code){g.disabled=false;out.insertAdjacentHTML('beforeend','<p class="small" id="kpErr">'+(data&&data.error==='limiet'?'Je hebt al genoeg klaspassen gemaakt. Mail ons voor meer.':'Maken lukte niet. Probeer het opnieuw.')+'</p>');return}
       const tot=new Date(data.tot).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
-      out.innerHTML=`<div class="code-big num">${esc(data.code)}</div><div class="small">${data.gebruikt} van ${data.max} gezinnen hebben hem gebruikt. Geldig tot ${tot}.</div><button class="btn2" id="kpCopy" type="button" data-code="${esc(data.code)}" data-tot="${esc(tot)}" style="margin-top:10px">Kopieer klaspas-tekst</button>`;
+      out.innerHTML=`<div class="code-big num">${esc(data.code)}</div><div class="small">${data.gebruikt} van ${data.max} gezinnen hebben hem gebruikt. ${data.verlopen?'De code is verlopen. Mail ons voor een nieuwe.':'De code werkt tot '+tot+'.'}</div><button class="btn2" id="kpCopy" type="button" data-code="${esc(data.code)}" data-tot="${esc(tot)}" style="margin-top:10px">Kopieer klaspas-tekst</button>`;
     }catch(_){g.disabled=false}
     return}
   const c=e.target.closest('#kpCopy');
-  if(c){const txt=`Beste ouders, onze klas oefent voor de doorstroomtoets met Toetskikker (reclamevrij, toetskikker.nl). Met deze klaspas is het gratis tot ${c.dataset.tot}. Open de app, ga naar Account en vul bij Cadeaubon deze code in: ${c.dataset.code}`;
+  if(c){const txt=`Beste ouders, onze klas oefent voor de doorstroomtoets met Toetskikker (reclamevrij, toetskikker.nl). Met deze klaspas is het 14 dagen gratis (de code werkt tot ${c.dataset.tot}). Open de app, ga naar Account en vul bij Cadeaubon deze code in: ${c.dataset.code}`;
     try{await navigator.clipboard.writeText(txt);toast('Tekst gekopieerd.')}catch(_){toast('Kopiëren lukte niet.')}}
+});
+$('#aBody').addEventListener('click',e=>{if(!window.__demoT)return;const t=e.target.closest('button,input,select,label');if(!t||t.closest('.kidsel [data-c],summary,#dlsPanel,#fbBox'))return;e.stopPropagation();e.preventDefault();toast('Dit is een voorbeeld. De knoppen doen hier niets.')},true);
+function shrinkImg(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{let sc=Math.min(1,1280/Math.max(im.width,im.height));for(let k=0;k<4;k++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);for(const q of [.72,.6,.5,.4]){const d=c.toDataURL('image/jpeg',q);if(d.length<=380000){URL.revokeObjectURL(u);return res(d)}}sc*=.7}}catch(_){}URL.revokeObjectURL(u);res(null)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
+$('#aBody').addEventListener('change',async e=>{
+  if(!e.target||e.target.id!=='fbFile')return;const f=e.target.files&&e.target.files[0],th=$('#fbThumb');if(!f)return;
+  if(!/^image\/(png|jpeg)$/.test(f.type)){th.textContent='Kies een PNG of JPG.';e.target.value='';return}
+  if(f.size>12*1024*1024){th.textContent='Dit plaatje is te groot.';e.target.value='';return}
+  th.textContent='Plaatje verkleinen...';const d=await shrinkImg(f);
+  if(!d){th.textContent='Dit plaatje lukt niet. Kies een ander.';window.__fbImg=null;return}
+  window.__fbImg=d;th.innerHTML=`<img src="${d}" alt="Gekozen screenshot" style="height:44px;border-radius:8px;vertical-align:middle;margin-right:8px"><button type="button" class="linkb" id="fbRm">Weghalen</button>`;
 });
 const FBT=['Werkblad','Thema of vak','Functie','Fout gevonden','Iets anders'];
 function feedbackPanel(){
-  const lr=ME&&ME.role==='leraar';
-  return `<div class="panel" id="fbBox"><h3>Mis je iets?</h3><p class="small" style="margin:-6px 0 10px">${lr?'Een werkblad, thema of functie voor je klas? Of klopt er iets niet?':'Een werkblad, thema, vak of functie? Of klopt er iets niet?'} Laat het ons weten. We lezen alles.</p><div class="fbtypes" role="group" aria-label="Waar gaat het over">${FBT.map(t=>`<button type="button" data-ft="${t}" aria-pressed="${t==='Iets anders'}">${t}</button>`).join('')}</div><textarea id="fbMsg" class="fld" maxlength="500" rows="4" placeholder="Bijvoorbeeld: een werkblad over klokkijken voor groep 6" aria-label="Wat mis je?"></textarea><input id="fbMail" class="fld" type="email" inputmode="email" autocomplete="email" placeholder="Mailadres, voor antwoord (niet verplicht)" aria-label="Mailadres, niet verplicht"><button class="btn2 dark" id="fbSend" type="button">Verstuur</button><div class="small" id="fbDone" role="status"></div></div>`;
+  const lr=ME&&ME.role==='leraar';window.__fbT0=Date.now();window.__fbImg=null;
+  return `<div class="panel" id="fbBox"><h3>Mis je iets?</h3><p class="small" style="margin:-6px 0 10px">${lr?'Een werkblad, thema of functie voor je klas? Of klopt er iets niet?':'Een werkblad, thema, vak of functie? Of klopt er iets niet?'} Laat het ons weten. We lezen alles.</p><div class="fbtypes" role="group" aria-label="Waar gaat het over">${FBT.map(t=>`<button type="button" data-ft="${t}" aria-pressed="${t==='Iets anders'}">${t}</button>`).join('')}</div><textarea id="fbMsg" class="fld" maxlength="500" rows="4" placeholder="Bijvoorbeeld: een werkblad over klokkijken voor groep 6" aria-label="Wat mis je?"></textarea><div class="fbfile"><input type="file" id="fbFile" accept="image/png,image/jpeg" hidden><button class="btn2" id="fbPick" type="button">Screenshot toevoegen</button><span id="fbThumb" class="small"></span></div><input id="fbWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;opacity:0"><input id="fbMail" class="fld" type="email" inputmode="email" autocomplete="email" placeholder="Mailadres, voor antwoord (niet verplicht)" aria-label="Mailadres, niet verplicht"><button class="btn2 dark" id="fbSend" type="button">Verstuur</button><div class="small" id="fbDone" role="status"></div></div>`;
 }
 $('#aBody').addEventListener('click',async e=>{
   const ft=e.target.closest('[data-ft]');if(ft){document.querySelectorAll('#fbBox [data-ft]').forEach(b=>b.setAttribute('aria-pressed',b===ft));return}
   const fb=e.target.closest('[data-fb]');if(fb){const bx=$('#fbBox');if(!bx)return;document.querySelectorAll('#fbBox [data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===fb.dataset.fb));try{bx.scrollIntoView({block:'center'})}catch(_){}const m=$('#fbMsg');if(m)setTimeout(()=>m.focus(),250);return}
+  const pk=e.target.closest('#fbPick');if(pk){$('#fbFile').click();return}
+  const rm=e.target.closest('#fbRm');if(rm){window.__fbImg=null;$('#fbThumb').textContent='';$('#fbFile').value='';return}
   const sd=e.target.closest('#fbSend');if(!sd)return;
   const msg=($('#fbMsg').value||'').trim(),mail=($('#fbMail').value||'').trim(),on=document.querySelector('#fbBox [data-ft][aria-pressed="true"]'),dn=$('#fbDone');
   if(msg.length<3){dn.textContent='Schrijf kort wat je mist.';return}
   if(!sb){dn.textContent='Versturen lukt nu niet. Probeer het later opnieuw.';return}
   let dev='';try{dev=localStorage.getItem('tk_dev')||'';if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('tk_dev',dev)}}catch(_){}
   sd.disabled=true;dn.textContent='';
-  try{const {data,error}=await sb.rpc('sprong_feedback_add',{p_type:on?on.dataset.ft:'Iets anders',p_msg:msg,p_email:mail||null,p_device:dev||null,p_role:ME?ME.role:null});
-    if(error||!data||!data.ok){sd.disabled=false;dn.textContent=data&&data.error==='limiet'?'Je hebt vandaag al een paar berichten gestuurd. Probeer het morgen weer.':data&&data.error==='email'?'Dat mailadres klopt niet. Laat het leeg als je geen antwoord wilt.':'Versturen lukte niet. Probeer het opnieuw.';return}
+  try{const {data,error}=await sb.rpc('sprong_feedback_add',{p_type:on?on.dataset.ft:'Iets anders',p_msg:msg,p_email:mail||null,p_device:dev||null,p_role:ME?ME.role:null,p_bijlage:window.__fbImg||null,p_hp:($('#fbWeb')||{}).value||'',p_ms:Date.now()-(window.__fbT0||Date.now())});
+    if(error||!data||!data.ok){sd.disabled=false;dn.textContent=data&&data.error==='limiet'?'Je hebt vandaag al een paar berichten gestuurd. Probeer het morgen weer.':data&&data.error==='wacht'?'Wacht heel even en probeer het dan opnieuw.':data&&data.error==='plaatjes'?'Je hebt vandaag al twee screenshots gestuurd. Stuur dit bericht zonder screenshot, of probeer het morgen.':data&&data.error==='plaatje'?'Dit plaatje is te groot of niet goed. Kies een ander plaatje.':data&&data.error==='email'?'Dat mailadres klopt niet. Laat het leeg als je geen antwoord wilt.':'Versturen lukte niet. Probeer het opnieuw.';return}
     window.TKStat&&TKStat.event('feedback');$('#fbBox').innerHTML='<h3>Bedankt</h3><p class="small" style="margin:0">We lezen alles. Dit helpt om Toetskikker beter te maken.</p>';
   }catch(_){sd.disabled=false;dn.textContent='Versturen lukte niet. Probeer het opnieuw.'}
 });
@@ -2152,6 +2164,7 @@ async function renderAdmin(){
   await loadLaunch();
   if(my!==busy)return;
   $('#who').textContent=ME?(ME.role==='leraar'?'Leraar · ':'Ouder · ')+ME.user.email:'Niet ingelogd';
+  window.__demoT=false;
   try{
     if(aTab==='ouder')await renderOuder(B,my);
     else if(aTab==='leraar')await renderLeraar(B,my);
@@ -2215,18 +2228,20 @@ async function renderOuder(B,my){
 }
 function banner(){return sb?`<div class="panel acts"><div><b>Kijk mee op je eigen telefoon</b><div class="small">Maak een gratis ouder-account en koppel je kind. Je ziet dan overal wat je kind oefent.</div></div><button class="btn2 dark" data-tab="account" data-reg="1">Account maken</button></div>`:''}
 async function renderLeraar(B,my){
-  if(!(ME&&ME.role==='leraar')){
+  const asDemo=ADM&&!(ME&&ME.role==='leraar');window.__demoT=!!asDemo;
+  if(asDemo){RC=[{id:'demo',name:'Groep 8B (voorbeeld)',code:'ABC123',race:true,klas_on:true,stickers_on:true}];aClass='demo';RCK.demo=demoClass()}
+  if(!(ME&&ME.role==='leraar')&&!asDemo){
     const rows=demoClass();
     B.innerHTML=`<div class="panel acts"><div><b>${ADM?'Beheerder: zo ziet een leraar het.':ME?'Je bent ingelogd als ouder.':'Ben je leraar?'}</b><div class="small">${ADM?'Dit is de voorbeeldklas. Echte klassen staan in beheer onder Leraren en klassen.':ME?'Maak een leraar-account met een ander e-mailadres om klassen te beheren.':'Maak een gratis leraar-account. Je krijgt een klascode die ouders invullen bij hun kind.'}</div></div>${ME?'':'<button class="btn2 dark" data-tab="account">Leraar-account maken</button>'}</div>
     <p class="lead">Voorbeeldklas: zo ziet jouw overzicht eruit.</p><p class="small" style="margin:-8px 0 14px">Verzonnen leerlingen, alleen als voorbeeld.</p>
-    <div class="panel"><h3>Gratis klaspas voor ouders <span class="pill y" style="vertical-align:middle">Voorbeeld</span></h3><p class="small" style="margin:-6px 0 10px">Ouders die deze code invullen, krijgen Toetskikker gratis tot 14 februari 2027. Ze vullen hem in bij Account, onder Cadeaubon.</p><div class="code-big num">KLAS-AB3K-9XMQ</div><div class="small">3 van 40 gezinnen hebben hem gebruikt. Geldig tot 14 februari 2027.</div><button class="btn2" type="button" disabled style="margin-top:10px">Kopieer klaspas-tekst</button></div>
+    <div class="panel"><h3>Gratis klaspas voor ouders <span class="pill y" style="vertical-align:middle">Voorbeeld</span></h3><p class="small" style="margin:-6px 0 10px">Ouders die deze code invullen, krijgen Toetskikker 14 dagen gratis. De code werkt 14 dagen. Ze vullen hem in bij Account, onder Cadeaubon.</p><div class="code-big num">KLAS-AB3K-9XMQ</div><div class="small">3 van 40 gezinnen hebben hem gebruikt. De code werkt nog 14 dagen.</div><button class="btn2" type="button" disabled style="margin-top:10px">Kopieer klaspas-tekst</button></div>
     ${classTable(rows,true)}${feedbackPanel()}`;return}
   if(RC===null||(aClass&&!RCK[aClass])){B.innerHTML=loading;await loadTeacher();if(my!==busy)return}
   const cl=RC.find(c=>c.id===aClass);const rows=cl?(RCK[aClass]||[]):[];
-  B.innerHTML=`<div class="kidsel">${RC.map(c=>`<button aria-pressed="${c.id===aClass}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
+  B.innerHTML=`${asDemo?'<div class="panel acts"><div><b>Beheerder: dit is de voorbeeldklas.</b><div class="small">Je ziet de hele leraren-pagina met verzonnen leerlingen. De knoppen doen hier niets. Echte klassen en leraren staan in beheer.</div></div></div>':''}<div class="kidsel">${RC.map(c=>`<button aria-pressed="${c.id===aClass}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
     <span class="inrow"><input class="fld" id="newClass" maxlength="40" placeholder="Nieuwe klas, bijv. Groep 8B" aria-label="Naam nieuwe klas"><button class="btn2" id="newClassBtn">Maak klas</button></span></div>
     ${cl?`<div class="panel acts"><div><div class="small">Klascode voor ${esc(cl.name)}</div><div class="code-big num">${esc(cl.code)}</div><div class="small">Geef deze code aan ouders. Zij vullen hem in bij hun kind. Zo geven ouders zelf toestemming.</div></div><button class="btn2" id="copyCode">Kopieer tekst voor ouders</button></div>
-    <div class="panel" id="kpPanel"><h3>Gratis klaspas voor ouders</h3><p class="small" style="margin:-6px 0 10px">Ouders die deze code invullen, krijgen Toetskikker gratis tot 14 februari 2027. Ze vullen hem in bij Account, onder Cadeaubon.</p><div id="kpOut"><button class="btn2 dark" id="kpGet" type="button">Maak klaspas</button></div></div>
+    <div class="panel" id="kpPanel"><h3>Gratis klaspas voor ouders</h3><p class="small" style="margin:-6px 0 10px">Ouders die deze code invullen, krijgen Toetskikker 14 dagen gratis. De code werkt 14 dagen. Ze vullen hem in bij Account, onder Cadeaubon.</p><div id="kpOut"><button class="btn2 dark" id="kpGet" type="button">Maak klaspas</button></div></div>
     ${rows.length?(()=>{const z=rows.filter(r=>!(r.s||statsFor(r)).count),m=rows.length;return `<div class="nextstep"><b>Deze week</b>${z.length?`${z.length} van de ${m} leerlingen ${z.length===1?'heeft':'hebben'} nog niet geoefend. Stuur de klascode nog eens naar de ouders, of zet een weektaak klaar.`:`Alle ${m} leerlingen hebben geoefend. Mooi bezig.`}</div>`})():`<div class="nextstep"><b>Eerste stap</b>Geef de klascode aan de ouders. Zodra zij hem invullen, verschijnen de leerlingen hier.</div>`}
     ${rows.length?classTable(rows,false):'<div class="empty">Nog geen leerlingen in deze klas. Zodra ouders de klascode invullen, verschijnen ze hier.</div>'}
     <div id="student"></div>
