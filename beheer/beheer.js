@@ -216,22 +216,30 @@
     loadWho();
     tick();
   }
+  const LAND = (() => { try { return new Intl.DisplayNames(['nl'], { type: 'region' }); } catch (e) { return null; } })();
+  const plaats = p => { if (!p) return 'Plaats onbekend'; if (/^[A-Za-z]{2}$/.test(p)) { try { return (LAND && LAND.of(p.toUpperCase())) || p; } catch (e) { return p; } } return p; };
+  const ago = n => n < 5 ? 'nu' : n < 60 ? n + 's geleden' : Math.round(n / 60) + ' min geleden';
   async function loadWho() {
     const { data } = await sb.rpc('sprong_admin_online_list'); const el = $('#whoList'); if (!el || !data || data.error) return;
     const l = data.lijst || [];
     if (!l.length) { el.innerHTML = '<p class="empty">Nu niemand online.</p>'; return; }
-    el.innerHTML = l.map(r => `<div class="rev"><div><b>${E(r.nick || 'Naamloos')}</b> <small class="empty">${r.nick ? 'koos een naam' : 'nog geen naam gekozen'}</small><p style="margin:3px 0 0" class="empty">${E(r.place || 'plaats onbekend')} · ${r.app ? 'in de app' : 'op de site'} · ${E(nice(r.pagina || '/'))} · ${r.sec}s geleden</p></div></div>`).join('');
+    el.innerHTML = '<div class="plist">' + l.map(r => {
+      const pg = nice(r.pagina || '/'), where = r.app ? 'In de app' : 'Op de site';
+      return `<div class="prow"><span class="av ${r.nick ? 'named' : ''}" aria-hidden="true">${r.nick ? E(r.nick.charAt(0).toUpperCase()) : '?'}</span><div class="pt"><b>${r.nick ? E(r.nick) : 'Nog geen naam'}</b><small>${E(plaats(r.place))} · ${where}${pg && pg !== 'App' && pg !== 'Homepage' ? ' · ' + E(pg) : ''}</small></div><span class="ago"><i></i>${ago(r.sec)}</span></div>`;
+    }).join('') + '</div>';
   }
   async function loadKids() {
     const { data } = await sb.rpc('sprong_admin_kids'); const el = $('#kidList'); if (!el) return;
     const l = (data && data.kids) || [];
     if (!l.length) { el.innerHTML = '<p class="empty">Nog geen kinderen met een account.</p>'; return; }
-    el.innerHTML = '<p class="empty note">Alleen kinderen die aan een ouder- of leraaraccount hangen. Kinderen zonder account bewaren alles alleen op hun eigen apparaat. Een aanpassing komt aan bij de volgende keer dat het kind de app opent.</p>' + l.map(k => `<div class="rev" data-kid="${E(k.id)}"><div><b>${E(k.nickname)}</b> <small class="empty">groep ${k.groep}${k.wacht ? ' · aanpassing wacht op kind' : ''}</small><p style="margin:3px 0 0" class="empty">${nf(k.sprongen)} sprongen · ${nf(k.antwoorden)} antwoorden · ${nf(k.sterren)} sterren · <b>${nf(k.vliegjes)} vliegjes</b>${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ''}</p></div>
-      <button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers">Cijfers resetten</button></div>`).join('');
+    el.innerHTML = '<p class="empty note">Alleen kinderen met een ouder- of leraaraccount. Kinderen zonder account bewaren alles op hun eigen apparaat. Een aanpassing komt aan zodra het kind de app opent.</p><div class="klist">' + l.map(k => `<div class="kcard" data-kid="${E(k.id)}">
+      <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
+      <div class="kn"><div><b>${nf(k.sprongen)}</b><small>sprongen</small></div><div><b>${nf(k.antwoorden)}</b><small>antwoorden</small></div><div><b>${nf(k.sterren)}</b><small>sterren</small></div><div class="vl"><b>${nf(k.vliegjes)}</b><small>vliegjes</small></div></div>
+      <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button></div></div>`).join('') + '</div>';
     el.onclick = async e => {
       const b = e.target.closest('button[data-a]'); if (!b) return; const id = b.closest('[data-kid]').dataset.kid, a = b.dataset.a; let n = 0;
       if (a === 'vliegjes_zet') { const v = prompt('Hoeveel vliegjes moet dit kind hebben?'); if (v === null) return; n = parseInt(v, 10); if (!(n >= 0)) return; }
-      else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; return; }
+      else if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected && b.dataset.sure) { delete b.dataset.sure; b.classList.remove('sure'); b.textContent = a === 'vliegjes_nul' ? 'Vliegjes naar 0' : 'Cijfers resetten'; } }, 4000); return; }
       b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_kid_set', { p_kid: id, p_action: a, p_n: n });
       if (r && r.ok) loadKids(); else { b.disabled = false; b.textContent = 'Mislukt'; }
     };
