@@ -600,7 +600,7 @@ function navRestore(){try{if(location.hash)return;const n=NAV0;if(!n||Date.now()
   if(n.v==='home'&&prof){cur=prof.id;show('home');back()}
   else if(n.v==='admin'&&S.settings.pin){if(typeof aKid!=='undefined'&&n.aKid)aKid=n.aKid;window.__gateTab=n.aTab||'ouder';window.__navY=n;setTimeout(openGate,50)}
 }catch(e){}}
-function show(v){try{hideTip()}catch(e){}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0);navSave(v);try{if(v==='admin'&&window.__navY){const n=window.__navY;window.__navY=null;[300,900,1800].forEach(ms=>setTimeout(()=>{if(n.y&&document.querySelector('#v-admin.on'))scrollTo(0,n.y)},ms))}}catch(e){}try{SCN&&SCN.forEach(t=>t&&t.paused&&t.paused(v!=='welkom'))}catch(e){}if(R[v])R[v]()}
+function show(v){try{hideTip()}catch(e){}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0);navSave(v);try{if(v==='admin'&&window.__navY){const n=window.__navY;window.__navY=null;[300,900,1800].forEach(ms=>setTimeout(()=>{if(n.y&&document.querySelector('#v-admin.on'))scrollTo(0,n.y)},ms))}}catch(e){}try{SCN&&SCN.forEach(t=>t&&t.paused&&t.paused(v!=='welkom'))}catch(e){}try{window.__tkSync&&__tkSync()}catch(e){}if(R[v])R[v]()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;sTap();const v=g.dataset.go;if(v==='gate')return openGate();show(v)});
 const P=()=>S.profiles.find(p=>p.id===cur);
 const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).length;
@@ -2544,6 +2544,40 @@ function roomReact(ri){
    else{anim('rtap');SFX.tik()}
   }catch(e){}
 }
+/* telefoon-terugknop: elke tik op terug sluit een popup of gaat een scherm terug, net als de pijl */
+(()=>{
+ const anyOv=()=>{if(document.querySelector('.htip,#stopAsk,#tkPick,.cele.on,.kpauze,.modal.on')||document.body.classList.contains('show-print'))return true;const bs=document.querySelector('.bsheet');return !!(bs&&getComputedStyle(bs).display!=='none')};
+ const topModal=()=>{const l=[...document.querySelectorAll('.modal.on')];if(!l.length)return null;return l.map((m,i)=>[+getComputedStyle(m).zIndex||0,i,m]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0][2]};
+ const closeOverlay=()=>{
+  if(document.querySelector('.htip')){try{hideTip()}catch(e){}return true}
+  if($('#stopAsk')&&$('#saGo')){$('#saGo').click();return true}
+  let e=document.querySelector('#tkPick .tkbd');if(e){e.click();return true}
+  e=document.querySelector('.cele.on [data-c=x]');if(e){e.click();return true}
+  const bs=document.querySelector('.bsheet');if(bs&&getComputedStyle(bs).display!=='none'){bs.click();return true}
+  if(document.querySelector('.kpauze'))return true;
+  if(document.body.classList.contains('show-print')){const c=$('#printClose');if(c){c.click();return true}}
+  const m=topModal();if(m){const tb=m.querySelector('.thback');if(tb){tb.click();return true}const b=m.querySelector('button[aria-label="Terug"],button[aria-label="Sluiten"]');if(b){b.click();return true}m.classList.remove('on');return true}
+  return false};
+ const viewId=()=>{const v=document.querySelector('.view.on');return v?v.id:''};
+ const isRoot=()=>{const v=viewId();return !v||v==='v-welkom'||(v==='v-nieuw'&&!S.profiles.length)};
+ const goBack=()=>{
+  if(closeOverlay())return true;
+  const v=viewId();
+  if(v==='v-quiz'){const c=$('#qClose');if(c){c.click();return true}}
+  if(v==='v-res'){const c=$('#resHome');if(c){c.click();return true}}
+  if(!isRoot()){const c=document.querySelector('#'+v+' .icon-btn[data-go]');if(c){c.click();return true}}
+  return false};
+ let onBuf=!!(history.state&&history.state.tkb),bufHref=location.href;
+ const sync=()=>{try{if(onBuf)return;if(anyOv()||!isRoot()){history.pushState({tkb:1},'');onBuf=true;bufHref=location.href}}catch(e){}};
+ window.__tkSync=sync;
+ addEventListener('popstate',()=>{
+  const nowBuf=!!(history.state&&history.state.tkb);
+  if(onBuf&&!nowBuf&&location.href===bufHref){onBuf=false;if(goBack())setTimeout(sync,60);else if(typeof toast==='function')toast('Terug nog een keer om af te sluiten.')}
+  else onBuf=nowBuf;
+ });
+ try{new MutationObserver(()=>{if(!onBuf)sync()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
+ setTimeout(sync,300);
+})();
 /* verborgen dingetjes in Jouw eiland: tik op het raam of de kikker */
 let eggTaps=0;
 document.addEventListener('click',e=>{
