@@ -604,7 +604,7 @@ const R={
  welkom(){
   $('#heroScene').innerHTML=scene();setTimeout(animScene,30);
   {const none=!S.profiles.length,hd=$('#v-welkom .hero h1'),pp=$('#v-welkom .hero p');if(hd){hd.textContent=none?'Hoi! Spring je mee?':'Wie oefent er?';if(none)pp.textContent='Oefenen voor de doorstroomtoets, zonder reclame en zonder gedoe.';else pp.innerHTML='Elke dag een kleine sprong.<br>Geen reclame, geen account nodig.'}const ch=$('#wChips');if(ch)ch.hidden=!none}
-  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>${starsOf(p)||(p.rounds&&p.rounds.length)?`Groep ${esc(p.groep)} · <span class="num">${starsOf(p)}</span> sterren`:`Tik om te beginnen`}</small></button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(pick(COLORS),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies een naam en een kleur. Daarna begin je met je eerste sprong.</small></span><span class="go">Maak mijn kikker</span></button><button class="trybtn" id="tryOpen">Eerst even proberen, zonder kikker</button>`);
+  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>${starsOf(p)||(p.rounds&&p.rounds.length)?`Groep ${esc(p.groep)} · <span class="num">${balanceOf(p)}</span> sterren`:`Tik om te beginnen`}</small></button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(pick(COLORS),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies een naam en een kleur. Daarna begin je met je eerste sprong.</small></span><span class="go">Maak mijn kikker</span></button><button class="trybtn" id="tryOpen">Eerst even proberen, zonder kikker</button>`);
   {let fs=$('#famStreak');if(!fs){fs=document.createElement('p');fs.id='famStreak';fs.className='famstreak';$('#profiles').after(fs)}const ps=S.profiles.filter(x=>(x.rounds||[]).length);if(S.profiles.length<2||ps.length<2){fs.hidden=true}else{const sets=S.profiles.map(x=>new Set((x.rounds||[]).map(r=>dayOf(r.t))));const today=dayOf(Date.now());const all=d=>sets.every(st=>st.has(d));let d=all(today)?today:dayOf(today-432e5),n=0;while(all(d)){n++;d=dayOf(d-432e5)}const todo=S.profiles.filter((x,i)=>!sets[i].has(today)).map(x=>x.name);fs.hidden=false;fs.innerHTML=`<b>Gezinsreeks: <span class="num">${n}</span> ${n===1?'dag':'dagen'}</b> ${todo.length?(n?'Vandaag nog: ':'Start de reeks. Vandaag nog: ')+esc(todo.join(' en '))+'.':'Iedereen heeft vandaag gesprongen.'}`}}
  },
  home(){
@@ -613,7 +613,7 @@ const R={
   if(!p.tourDone&&(p.rounds||[]).length>=1&&(p.log||[]).length<60&&!$('#dailyBtn').disabled)setTimeout(()=>{if(document.querySelector('#v-home').offsetParent&&!p.tourDone&&!$('#dailyBtn').disabled)startTour(p)},1400);
   $('#hiName').textContent=(p.guest||p.name==='Kikker')?'':p.name;$('#v-home').classList.toggle('guest',!!p.guest);
   const d=daysLeft(p);$('#hiSub').textContent=p.groep==8?(d>0?`Nog ${d} dagen tot de doorstroomtoets`:'Toetsperiode! Je kunt het.'):p.groep==7?'Groep 7: bouw je basis voor de doorstroomtoets':`Groep ${p.groep}: alvast oefenen voor later`;
-  $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${starsOf(p)}`;
+  $('#starChip').innerHTML=`<span style="width:22px;height:22px;display:inline-block">${star()}</span>${balanceOf(p)}`;
   {const nul=!(p.log||[]).length&&!(p.rounds||[]).length;const geen=starsOf(p)===0&&streakOf(p)===0;$('#starChip').hidden=false;$('#streakChip').hidden=false;const pm=$('#progMore');if(pm)pm.hidden=nul||!(p.rounds||[]).length}
   soundIcon();
   $('#path').innerHTML=pathSVG(p);
@@ -1580,6 +1580,24 @@ function mergeState(a,b){const m={};ST_SET.forEach(k=>{const u=[...new Set([...(
 function applyState(p,m){[...ST_SET,...ST_MAX,...ST_LAST].forEach(k=>{if(m[k]!=null)p[k]=m[k]});if(m.games)p.games=m.games;p.stT=m.stT||0;p.lwHash=JSON.stringify(ST_LAST.map(k=>p[k]??null));if(p.skin)p.c=p.skin}
 const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,Array.isArray(o[k])?[...o[k]].sort():o[k]]));
 async function syncState(p,srv){try{const loc=stateOf(p);const m=mergeState(srv||{},loc);applyState(p,m);save();if(canon(m)!==canon(srv||{})){await sb.rpc('sprong_kid_state_put',{p_key:p.key,p_state:m})}}catch(e){}}
+/* sprongen en antwoorden van een ander apparaat ophalen, zodat sterren, route en daglimiet overal gelijk zijn */
+async function pullKid(p){
+  p.log=p.log||[];p.rounds=p.rounds||[];
+  if((p.sl||0)<p.log.length||(p.sr||0)<p.rounds.length)return;
+  const n0=p.rounds.length,l0=p.log.length;
+  const {data,error}=await sb.rpc('sprong_kid_pull',{p_key:p.key,p_since:p.pullT?Math.max(0,p.pullT-2*864e5):0});
+  if(error||!data)return;
+  if(p.rounds.length!==n0||p.log.length!==l0)return;
+  const rk=new Set(p.rounds.map(r=>Math.round(r.t)));
+  const nr=(data.rounds||[]).filter(r=>!rk.has(Math.round(+r.t))).map(r=>({t:+r.t,sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}));
+  const lk=new Set(p.log.map(a=>Math.round(a.t)+'|'+a.sub));
+  const nl=(data.answers||[]).filter(a=>!lk.has(Math.round(+a.t)+'|'+a.sub)).map(a=>({t:+a.t,sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.g||'',a:a.a||''}));
+  const ts=[...(data.rounds||[]),...(data.answers||[])].map(x=>+x.t);if(ts.length)p.pullT=Math.max(p.pullT||0,...ts);
+  if(!nr.length&&!nl.length){save();return}
+  p.rounds=p.rounds.concat(nr).sort((a,b)=>a.t-b.t);p.log=p.log.concat(nl).sort((a,b)=>a.t-b.t);
+  p.sr=p.rounds.length;p.sl=p.log.length;save();
+  if(nr.length&&cur===p.id&&document.querySelector('#v-home.on')){try{R.home()}catch(e){}}
+}
 async function syncKid(p){
   if(!sb||!p.key||!navigator.onLine||syncing.has(p.id))return;syncing.add(p.id);
   try{for(let i=0;i<20;i++){
@@ -1589,6 +1607,7 @@ async function syncKid(p){
     p.sl+=a.length;p.sr+=r.length;
     if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}
+    await pullKid(p);
     {const af=(p.afk||[]).slice(p.sk||0,(p.sk||0)+50);if(af.length){const {error:e3}=await sb.rpc('sprong_kid_afk',{p_key:p.key,p_afk:af});if(!e3){p.sk=(p.sk||0)+af.length;save()}}}}
   finally{syncing.delete(p.id)}
 }
