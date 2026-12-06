@@ -1991,7 +1991,7 @@ function printPanel(){
 let dlTab='rekenen';
 const PG={'breuken-werkblad-groep-7-8':2,'procenten-werkblad-groep-7-8':2,'verhoudingen-werkblad-groep-7-8':2,'kommagetallen-werkblad-groep-7-8':2,'meten-omrekenen-werkblad-groep-7-8':2,'tijd-rekenen-werkblad-groep-7-8':2,'tabellen-grafieken-werkblad-groep-7-8':2,'oppervlakte-inhoud-werkblad-groep-7-8':2,'kans-gemiddelde-werkblad-groep-7-8':2,'rekenblad-gemengd-groep-7-8':4,'tafels-oefenpakket-groep-7-8':5,'werkwoordspelling-werkblad-groep-7-8':2,'leestekens-werkblad-groep-7-8':2,'woordenschat-werkblad-groep-7-8':2,'lastige-spelling-werkblad-groep-7-8':2,'zinsdelen-woordsoorten-werkblad-groep-7-8':2,'begrijpend-lezen-werkblad-groep-7-8':2,'doorstroomtoets-proefopgaven-groep-8':4,'ouderblad-doorstroomtoets-2027':2,'weekplanner-groep-8':3,'dictee-pakket-groep-7-8':9,'beloningskaart-en-diploma':2,'afscheidsboekje-groep-8':9,'kleurplaat-winter-kikker':1,'kleurplaat-paaskikker':1,'kleurplaat-koningsdag-kikker':1,'kleurplaat-zomerkikker':1,'kleurplaat-halloween-kikker':1};
 const WGATE=['doorstroomtoets-proefopgaven-groep-8','dictee-pakket-groep-7-8','tafels-oefenpakket-groep-7-8','weekplanner-groep-8'];
-const W_=(f,t,k)=>({h:(WGATE.includes(f)?'../w/k7q2m9x4tn8r/':'../werkbladen/')+f+'.pdf',th:'../werkbladen/thumbs/'+f+'.jpg',t:t,m:PG[f]+' pagina\'s'+(k==='pakket'?' · pakket':k==='ouder'?' · uitleg':' · met antwoorden')});
+const W_=(f,t,k)=>({h:(WGATE.includes(f)?'../w/k7q2m9x4tn8r/':'../werkbladen/')+f+'.pdf',th:'../werkbladen/thumbs/'+f+'.jpg',t:t,m:'<data class="dlpg">'+PG[f]+' pagina\'s</data><em class="dlchip'+(k==='pakket'?' pk">Pakket':k==='ouder'?' ou">Uitleg':'">Met antwoorden')+'</em>'});
 const K_=(f,t,m)=>({h:'../kerstpakket/'+f+'.pdf',th:'../kerstpakket/thumbs/'+f+'.jpg',t:t,m:m});
 const DLS=[
 ['rekenen','Rekenen','#7B5CE0',[['breuken','Breuken'],['procenten','Procenten'],['verhoudingen','Verhoudingen'],['kommagetallen','Kommagetallen'],['meten-omrekenen','Meten en omrekenen'],['tijd-rekenen','Tijd en rekenen'],['tabellen-grafieken','Tabellen en grafieken'],['oppervlakte-inhoud','Oppervlakte en inhoud'],['kans-gemiddelde','Kans en gemiddelde']].map(x=>W_(x[0]+'-werkblad-groep-7-8',x[1])).concat([W_('rekenblad-gemengd-groep-7-8','Gemengd rekenblad','pakket'),W_('tafels-oefenpakket-groep-7-8','Tafels oefenpakket','pakket')])],
@@ -2019,7 +2019,7 @@ function downloadsPanel(){
   }
   return `<div class="panel dls" id="dlsPanel"><h3>Downloads</h3><p class="small" style="margin:-6px 0 10px">Gratis om te printen of te laten zien in de klas. Zonder reclame.</p><div class="dltabs" role="tablist">${tabs}</div>${body}</div>`;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-dltab]');if(!t)return;dlTab=t.dataset.dltab;const P=document.getElementById('dlsPanel');if(P)P.outerHTML=downloadsPanel()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dltab]');if(!t)return;dlTab=t.dataset.dltab;const P=document.getElementById('dlsPanel');if(P){P.outerHTML=downloadsPanel();const a=document.querySelector('.dlt[aria-selected=true]');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'center',block:'nearest'})}});
 if(location.hash==='#selftest')window.__dl=downloadsPanel;
 function openPrint(sub,name){
   const items=[];const add=s=>{if(s==='rekenen'){const k=pick(REKEN);items.push({sub:s,skill:k,...GEN[k]()})}if(s==='taal')items.push({sub:s,...bankQ(pick(TAAL))});if(s==='lezen'){const t=pick(LEZEN.filter(x=>!x.lang));items.push({sub:s,passage:t,...bankQ(pick(t.q))})}};
