@@ -446,7 +446,7 @@
     D.addEventListener('keydown', key); D.addEventListener('keyup', keyUp);
 
     const resolve = g => {
-      g.done = true; const n = g.opts.length; let pick = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; pick = i; } }
+      g.done = true; g.doneAt = st.t; const n = g.opts.length; let pick = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; pick = i; } }
       g.res = pick; const good = pick === g.zOk, by = gy - FR - ZY[pick];
       { const m = KDM[g.q.t] || ['rekenen', 'hoofdrekenen']; lg(m[0], m[1], good, { q: String(g.q.q).slice(0, 60), g: g.opts[pick], a: g.q.ok, ms: 7000 }); }
       if (good) {
@@ -486,7 +486,9 @@
       const x = scr(g.x), n = g.opts.length; if (x > sw + 200 || x < -200) return;
       // beslislijn
       const near = g.done ? 0 : Math.max(0, Math.min(1, 1 - (x - FX) / (sw * .5))), ltop = gy - FR - ZY[2] - 40;
-      ctx.save(); ctx.strokeStyle = near > 0 ? 'rgba(255,224,138,' + (.3 + .6 * near) + ')' : 'rgba(255,255,255,.28)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2 + 3 * near; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, ltop); ctx.stroke(); ctx.setLineDash([]);
+      /* afgehandelde vraag: antwoorden blijven kort zichtbaar (goed/fout) en vervagen dan, zodat ze niet bij de nieuwe vraag lijken te horen */
+      const fa = g.done ? Math.max(0, 1 - Math.max(0, st.t - g.doneAt - .9) / .5) : 1; if (fa <= 0) return;
+      ctx.save(); ctx.globalAlpha = fa; ctx.strokeStyle = near > 0 ? 'rgba(255,224,138,' + (.3 + .6 * near) + ')' : 'rgba(255,255,255,.28)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2 + 3 * near; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, ltop); ctx.stroke(); ctx.setLineDash([]);
       if (!g.done && st.score < 3 && x < sw - 30 && x > 20) { ctx.font = '800 14px Nunito,sans-serif'; const lw = ctx.measureText('Hier kies je').width + 20, lx = Math.max(lw / 2 + 4, Math.min(sw - lw / 2 - 4, x)); ctx.fillStyle = '#FFC531'; ctx.beginPath(); ctx.moveTo(x - 6, ltop - 4); ctx.lineTo(x + 6, ltop - 4); ctx.lineTo(x, ltop + 5); ctx.closePath(); ctx.fill(); rrect(lx - lw / 2, ltop - 28, lw, 24, 12); ctx.fill(); ctx.fillStyle = '#3B2A00'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Hier kies je', lx, ltop - 16); }
       const act = g.done ? -1 : (() => { let b = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; b = i; } } return b; })();
       g.opts.forEach((t, i) => {
