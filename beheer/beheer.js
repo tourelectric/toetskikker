@@ -97,8 +97,10 @@
       </div>
       <p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p>
 
+      <div id="failWrap"></div>
       <h2>Wie is er online</h2><div class="card" id="whoList"><p class="empty">Laden...</p></div>
       <h2>Kinderen met een account</h2><div class="card" id="kidList"><p class="empty">Laden...</p></div>
+      <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
 
       <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
 
@@ -149,9 +151,10 @@
       <h3 class="sub">Meespringpas</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
       <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas, tot en met 14 februari 2027. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
       </details><details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><p class="empty">Laden...</p></div></details>
+      <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
-    loadReviews(); loadHerr(); loadItems(); loadKids(); bar(); live();
+    loadReviews(); loadHerr(); loadItems(); loadKids(); loadFailed(); loadAcc(); loadLog(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -216,6 +219,58 @@
     loadWho();
     tick();
   }
+  const ask = (title, body, okText, danger) => new Promise(res => {
+    const o = document.createElement('div'); o.className = 'cfm'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = `<div class="cfmb"><h3>${E(title)}</h3><p>${body}</p><div class="cfmr"><button type="button" data-x="0">Annuleren</button><button type="button" data-x="1" class="${danger ? 'bad' : 'ok'}" disabled>${E(okText)}</button></div></div>`;
+    const done = v => { o.remove(); document.removeEventListener('keydown', kd); res(v); };
+    const kd = e => { if (e.key === 'Escape') done(false); };
+    o.onclick = e => { const x = e.target.dataset && e.target.dataset.x; if (x === '1') done(true); else if (x === '0' || e.target === o) done(false); };
+    document.addEventListener('keydown', kd); document.body.appendChild(o);
+    const ok = o.querySelector('[data-x="1"]'); setTimeout(() => { ok.disabled = false; }, 700); o.querySelector('[data-x="0"]').focus();
+  });
+  const dag = d => d ? new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : '';
+  async function loadFailed() {
+    const { data } = await sb.rpc('sprong_admin_failed'); const el = $('#failWrap'); if (!el || !data || data.error) return;
+    const l = data.lijst || [];
+    if (!l.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `<h2>Betaling mislukt (${l.length})</h2><div class="card failcard"><p class="empty note">De app blijft 7 dagen gewoon werken. Daarna wordt het account gepauzeerd. Mails gaan automatisch op dag 0, 3 en 6.</p><div class="klist">${l.map(r => `<div class="kcard" data-acc="${E(r.id)}"><div class="kh"><span class="av" style="background:#FFF1CC;color:#8A5A00" aria-hidden="true">!</span><div class="pt"><b>${E(r.name || r.email)}</b><small>${E(r.email)} · ${r.price ? eur(r.price) + ' p/m' : ''}</small></div><span class="wacht">${r.status === 'unpaid' ? 'gepauzeerd' : r.dagen_over > 0 ? 'nog ' + r.dagen_over + (r.dagen_over === 1 ? ' dag' : ' dagen') : 'sluit vandaag'}</span></div><div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button></div></div>`).join('')}</div></div>`;
+    el.onclick = accClick;
+  }
+  async function accClick(e) {
+    const b = e.target.closest('button[data-ac]'); if (!b) return; const card = b.closest('[data-acc]'), id = card.dataset.acc, a = b.dataset.ac, d = +b.dataset.d || 7;
+    const nm = '<b>' + E(card.dataset.name || card.querySelector('.pt b').textContent) + '</b>';
+    const go = a === 'toegang'
+      ? await ask('Extra toegang geven?', `${nm} krijgt <b>${d} dagen</b> extra toegang, ook zonder betaling.`, `Ja, ${d} dagen erbij`, false)
+      : await ask('Extra toegang stoppen?', `De extra toegang van ${nm} wordt weggehaald. Daarna geldt alleen wat er echt betaald is.`, 'Ja, stoppen', true);
+    if (!go) return;
+    b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_account_set', { p_account: id, p_action: a, p_days: d });
+    if (r && r.ok) { loadFailed(); loadAcc(); loadLog(); } else { b.disabled = false; b.textContent = 'Mislukt'; }
+  }
+  let accT = null;
+  async function loadAcc() {
+    const q = $('#accQ'); const el = $('#accList'); if (!el) return;
+    if (q && !q._b) { q._b = 1; q.addEventListener('input', () => { clearTimeout(accT); accT = setTimeout(loadAcc, 300); }); }
+    const { data } = await sb.rpc('sprong_admin_accounts', { p_q: q ? q.value : null });
+    const l = (data && data.lijst) || [];
+    if (!l.length) { el.innerHTML = '<p class="empty">Geen accounts gevonden.</p>'; return; }
+    const ST = { active: 'lid', paused: 'gepauzeerd', canceled: 'opgezegd', pending: 'bezig met starten', unpaid: 'betaling mislukt, gepauzeerd' };
+    el.innerHTML = '<div class="klist">' + l.map(a => {
+      const extra = a.access_until && new Date(a.access_until) > new Date();
+      const bet = (a.betalingen || []).map(p => `<li>${dag(p.created_at)} · ${eur(p.amount)} · ${E(p.product_id || '')} · ${p.refunded ? 'terugbetaald' : E(p.status)}</li>`).join('');
+      return `<div class="kcard" data-acc="${E(a.id)}" data-name="${E(a.name || a.email)}"><div class="kh"><span class="av named" aria-hidden="true">${E((a.name || a.email || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.role === 'leraar' ? 'leraar' : 'ouder'} · sinds ${dag(a.created_at)}</small></div></div>
+      <div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${E(ST[a.status] || 'geen abonnement')}</b><small>${a.maanden ? a.maanden + ' maanden betaald' : 'maandpas'}${a.price ? ' · ' + eur(a.price) : ''}</small></div><div><b style="font-size:15px">${a.sub_paid_until ? 'tot ' + dag(a.sub_paid_until) : '-'}</b><small>betaald tot${a.pay_failed_at ? ' · mislukt ' + dag(a.pay_failed_at) : ''}${extra ? ' · extra tot ' + dag(a.access_until) : ''}</small></div></div>
+      ${(a.kids || []).length ? `<p class="empty" style="margin:0">Kinderen: ${a.kids.map(E).join(', ')}</p>` : ''}${bet ? `<ul class="empty" style="margin:0;padding-left:18px">${bet}</ul>` : ''}
+      <div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div></div>`;
+    }).join('') + '</div>';
+    el.onclick = accClick;
+  }
+  const ACT = { vliegjes_zet: 'Vliegjes gezet', vliegjes_nul: 'Vliegjes op 0', reset_cijfers: 'Cijfers gereset', account_toegang: 'Extra toegang gegeven', account_toegang_stop: 'Extra toegang gestopt' };
+  async function loadLog() {
+    const { data } = await sb.rpc('sprong_admin_log_list'); const el = $('#logList'); if (!el || !data || data.error) return;
+    const l = data.lijst || [];
+    if (!l.length) { el.innerHTML = '<p class="empty">Nog niets gewijzigd.</p>'; return; }
+    el.innerHTML = '<div class="plist">' + l.map(r => `<div class="prow"><div class="pt"><b>${E(ACT[r.action] || r.action)}</b><small>${E(r.target || '')}${r.detail ? ' · ' + E(/^\d+$/.test(r.detail) ? r.detail + ' dagen' : r.detail) : ''}</small></div><span class="ago" style="color:var(--soft)">${new Date(r.t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>`).join('') + '</div>';
+  }
   const LAND = (() => { try { return new Intl.DisplayNames(['nl'], { type: 'region' }); } catch (e) { return null; } })();
   const plaats = p => { if (!p) return 'Plaats onbekend'; if (/^[A-Za-z]{2}$/.test(p)) { try { return (LAND && LAND.of(p.toUpperCase())) || p; } catch (e) { return p; } } return p; };
   const ago = n => n < 5 ? 'nu' : n < 60 ? n + 's geleden' : Math.round(n / 60) + ' min geleden';
@@ -236,15 +291,6 @@
       <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
       <div class="kn"><div><b>${nf(k.sprongen)}</b><small>sprongen</small></div><div><b>${nf(k.antwoorden)}</b><small>antwoorden</small></div><div><b>${nf(k.sterren)}</b><small>sterren</small></div><div class="vl"><b>${nf(k.vliegjes)}</b><small>vliegjes</small></div></div>
       <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button></div></div>`).join('') + '</div>';
-    const ask = (title, body, okText, danger) => new Promise(res => {
-      const o = document.createElement('div'); o.className = 'cfm'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.innerHTML = `<div class="cfmb"><h3>${E(title)}</h3><p>${body}</p><div class="cfmr"><button type="button" data-x="0">Annuleren</button><button type="button" data-x="1" class="${danger ? 'bad' : 'ok'}" disabled>${E(okText)}</button></div></div>`;
-      const done = v => { o.remove(); document.removeEventListener('keydown', kd); res(v); };
-      const kd = e => { if (e.key === 'Escape') done(false); };
-      o.onclick = e => { const x = e.target.dataset && e.target.dataset.x; if (x === '1') done(true); else if (x === '0' || e.target === o) done(false); };
-      document.addEventListener('keydown', kd); document.body.appendChild(o);
-      const ok = o.querySelector('[data-x="1"]'); setTimeout(() => { ok.disabled = false; }, 700); o.querySelector('[data-x="0"]').focus();
-    });
     el.onclick = async e => {
       const b = e.target.closest('button[data-a]'); if (!b) return; const card = b.closest('[data-kid]'), id = card.dataset.kid, a = b.dataset.a;
       const k = l.find(x => x.id === id) || {}, naam = '<b>' + E(k.nickname || 'dit kind') + '</b>'; let n = 0, go = false;
@@ -258,7 +304,7 @@
       }
       if (!go) return;
       b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_kid_set', { p_kid: id, p_action: a, p_n: n });
-      if (r && r.ok) loadKids(); else { b.disabled = false; b.textContent = 'Mislukt, probeer opnieuw'; }
+      if (r && r.ok) { loadKids(); loadLog(); } else { b.disabled = false; b.textContent = 'Mislukt, probeer opnieuw'; }
     };
   }
   function tick() {

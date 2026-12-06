@@ -1849,7 +1849,8 @@ function shopPanel(){
     ${parent?`<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>${agreeHint}`:''}</div>`:'';
   const mnd=new Date().getMonth()+1;const prods=PRODUCTS.filter(pr=>!pr.season||own.has(pr.id)||(mnd>=pr.season[0]&&mnd<=pr.season[1])).filter(pr=>pr.needs?own.has(pr.needs):!(st==='active')).filter(pr=>!(pr.id==='toetspas'&&own.has('toetspas')&&!(sub&&sub.paid_until&&new Date(sub.paid_until)>new Date()))).map(pr=>{const have=pr.id==='extra'?['tafels','brugklas','zomer'].every(x=>own.has(x)):pr.id==='jaar'?['toetspas','tafels','brugklas','zomer'].every(x=>own.has(x))&&st!=='active':own.has(pr.id)&&st!=='active';if(pr.id==='jaar')return `<div class="prod jaar"><div class="jhd"><b>${esc(pr.name)}</b>${have?'':'<span class="pill g">Handig voor groep 7</span>'}</div><div class="jpr"><span class="num">${eur(pr.price)}</span><small>één keer betalen</small></div><div class="jsub">1 maand gratis: je betaalt 11 maanden${LAUNCH.open?`. Daarna ${eur(LAUNCH.jaar_normal)}`:''}</div><ul class="mchk"><li>Alles voor al je kinderen: oefenen, proeftoetsen, uitleg, tafels, brugklas en zomer</li><li>Een jaar lang, stopt vanzelf</li><li>1 maand gratis (11 maanden betalen, 12 gebruiken)</li><li>Bonus: wintermuts, sjaal en ledenmedaille voor de kikker, meteen</li></ul>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Koop de Jaarpas</button><p class="agreehint" aria-live="polite">Vink eerst het vakje hierboven aan.</p>`:''}</div>`;
     return `<div class="prod"><div><b>${esc(pr.name)}${''}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
-  if(st==='active')return lid;
+  {const owing=sub&&(sub.pay_failed_at||st==='unpaid');if(owing){const dl=sub.pay_deadline?new Date(sub.pay_deadline).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';lid=`<div class="panel lid owe" style="border:2px solid #E8A33D;background:#FFF8E8"><b>${st==='unpaid'?'Je account is gepauzeerd, want de betaling is niet gelukt.':'Je betaling is niet gelukt.'}</b><div class="small">${st==='unpaid'?'Betaal om meteen weer verder te gaan. Je kikker en alle voortgang zijn bewaard.':'Je kunt nog tot '+dl+' gewoon oefenen. Betaal vóór die datum, anders wordt je account gepauzeerd.'}</div><div class="lidacts"><button class="btn2 dark" data-oweb="1">Nu betalen</button></div></div>`+(st==='unpaid'?'':lid)}}
+  if(st==='active'||st==='unpaid')return lid;
   return trialCard+lid+`<div class="panel shop"><h3>Lid worden</h3>
   <p class="small shopintro">Gratis krijg je 1 sprong per dag. Lid worden opent alles. De maandpas zeg je op wanneer je wilt, met één klik.</p>
   ${parent&&(showJoin||prods)?agreeBox:''}
@@ -1862,13 +1863,14 @@ function needAgree(){const bx=$('#agreeBox');toast('Vink eerst het vakje aan.');
 function bindShop(){{const ag=$('#agree');if(ag){const sync=()=>{document.querySelectorAll('[data-join],[data-buy]').forEach(b=>b.classList.toggle('wait',!ag.checked));document.querySelectorAll('.agreehint').forEach(h=>h.hidden=ag.checked);const bx=$('#agreeBox');bx&&bx.classList.toggle('ok',ag.checked)};ag.addEventListener('change',sync);sync()}}
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>pay(b,b.dataset.buy));
   const j=document.querySelector('[data-join]');if(j)j.onclick=()=>subAct(j,'start');
+  document.querySelectorAll('[data-oweb]').forEach(b=>b.onclick=()=>subAct(b,'start',1,true));
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const a=b.dataset.sub;const box=$('#subBox');
     if(a==='resume')return subAct(b,'resume');
     if(a==='pauze'){box.innerHTML=`<div class="subq"><b>Hoe lang wil je pauzeren?</b><div class="small">Tijdens de pauze wordt niets afgeschreven. Daarna gaat het vanzelf weer door.</div><div class="lidacts"><button class="btn2" data-pz="1">1 maand</button><button class="btn2" data-pz="2">2 maanden</button><button class="btn2" data-pz="3">3 maanden</button></div></div>`;box.querySelectorAll('[data-pz]').forEach(x=>x.onclick=()=>subAct(x,'pause',+x.dataset.pz));return}
     if(a==='stop'){box.innerHTML=`<div class="subq"><b>Weet je het zeker?</b><div class="small">Je kunt ook pauzeren, bijvoorbeeld in de zomervakantie. Dan blijven de voortgang en de ledenspullen van je kind bewaard en houd je je prijs.</div><div class="lidacts"><button class="btn2 dark" data-pz="1">1 maand pauzeren</button><button class="btn2 red" id="stopYes">Toch opzeggen</button></div></div>`;box.querySelector('[data-pz]').onclick=e=>subAct(e.target,'pause',1);$('#stopYes').onclick=e=>subAct(e.target,'cancel');}
   })}
-async function subAct(btn,action,months){
-  if(action==='start'){const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}}
+async function subAct(btn,action,months,owe){
+  if(action==='start'&&!owe){const ag=$('#agree');if(!ag||!ag.checked){needAgree();return}}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Even geduld...';
   window.TKStat&&TKStat.event('sub_'+action);
   const {data,error}=await sb.functions.invoke('sprong-sub',{body:{action,months,back:location.href.split('#')[0]}});
