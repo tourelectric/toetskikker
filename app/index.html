@@ -1037,6 +1037,15 @@ body.bplock{overflow:hidden}
 @keyframes pnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 @media(prefers-reduced-motion:reduce){.pn-ic,.pn-go,.pn-frog{animation:none!important}}
 @media(max-width:560px){.pn-hero .pn-ic{width:56px;height:56px}}
+
+/* Kikkerhuis: compacter en zonder verborgen zijwaarts scrollen op brede schermen */
+#kast .kprev{margin-bottom:6px;padding:6px 12px}
+.sbanner .thbar{height:12px}
+@media(min-width:760px){
+ #kast .krow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;padding-top:14px}
+ #kast .krow>.kitem{flex:none;width:auto}
+ #kast .krow.th{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#kast .krow.th>.thcard{flex:none;width:auto}
+}
 </style>
 </head>
 <body>
