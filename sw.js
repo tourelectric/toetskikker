@@ -1,5 +1,5 @@
 // Toetskikker: werkt ook offline. App-bestanden uit de cache, de pagina zelf eerst via het netwerk (voor updates).
-const C='toetskikker-v148';
+const C='toetskikker-v149';
 const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./voorwaarden/','./veiligheid/','./supabase.min.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js','./fonts/fonts.css','./install.js','./frog3d.js','./hero3d.js','./app/games.js','./app/verkeer.js','./favicon.ico','./apple-touch-icon.png','./icon-maskable-192.png','./404.html','./404.js','./sfx/kwaak.m4a'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
