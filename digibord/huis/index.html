@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:#0B1A4A;overflow:hidden;font-family:'N
 <div id="veil">Het huis wordt gezellig gemaakt...</div>
 <div id="ttl"><b id="t1"></b><span id="t2"></span></div>
 <div id="brand">Toetskikker.nl</div>
-<div id="bar"><button id="bMus" type="button"></button><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a></div>
+<div id="bar"><button id="bMus" type="button"></button><button id="bLicht" type="button" title="Zachter voor trage computers"></button><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a></div>
 <script src="muziek.js"></script>
 <script type="module" src="huis.js"></script>
 <script type="module">
@@ -29,11 +29,17 @@ const k=(location.hash||'#atelier').slice(1);
 const ALL={atelier:[['Het Kerstatelier','Alle elfjes zijn druk bezig'],['Wie timmert daar?','Kijk wat er in elke kamer gebeurt'],['Hoeveel pakjes zie jij?','Tel maar mee'],['Fijne feestdagen','van Toetskikker']],
 kikkerhuis:[['Het Kikkerhuis','Hier woont de familie Kikker'],['Wie slaapt er al?','Kijk goed in alle kamers'],['Zie jij de sterrenkijker?','Helemaal bovenin'],['Fijne feestdagen','van Toetskikker']],
 sinterklaas:[['Het Sinterklaashuis','Zet je schoen maar klaar'],['Wat ruik ik?','Pepernoten uit de oven'],['Hoeveel pakjes zie jij?','Tel maar mee'],['Fijn Sinterklaasfeest','van Toetskikker']],
+dorp:[['Het Kerstdorp','Schaatsen op de ijsbaan'],['Ruik je de warme chocola?','Kijk bij het kraampje'],['Wie schaatst het snelst?','Tel de schaatsers'],['Fijne feestdagen','van Toetskikker']],
+haard:[['Bij de open haard','Even lekker warm worden'],['Zie je de kousen?','Hoeveel hangen er?'],['Wie ligt er te slapen?','Kijk bij het kleed'],['Fijne feestdagen','van Toetskikker']],
+slee:[['De slee vliegt voorbij','Hoor je de belletjes?'],['Hoeveel rendieren zie je?','Tel maar mee'],['Kijk naar het noorderlicht','Wat voor kleuren zie je?'],['Fijne feestdagen','van Toetskikker']],
+sneeuwpoppen:[['De sneeuwpoppenfamilie','Wie is de grootste?'],['Wie draagt welke sjaal?','Kijk goed'],['Zie je het lantaarntje?','Het geeft warm licht'],['Fijne feestdagen','van Toetskikker']],
+noorderlicht:[['Het noorderlicht','Wat een kleuren'],['Het kampvuur knispert','Warm bij de kikkers'],['Kijk naar de sterren','Hoeveel zie je?'],['Fijne feestdagen','van Toetskikker']],
 nieuwjaar:[['Oud en nieuw','Nog heel even wachten'],['Hoor je het vuurwerk?','Kijk naar de lucht'],['Oliebollen voor iedereen','Wie pakt er een?'],['Gelukkig nieuwjaar','van Toetskikker']]};
-const M=ALL[k]||ALL.atelier;
+ALL.nacht=ALL.noorderlicht;const M=ALL[k]||ALL.atelier;
 let i=0;const a=document.getElementById('ttl'),b1=document.getElementById('t1'),b2=document.getElementById('t2');
 function show(){b1.textContent=M[i][0];b2.textContent=M[i][1];a.classList.add('on');setTimeout(()=>a.classList.remove('on'),7000);i=(i+1)%M.length}
 setTimeout(show,2200);setInterval(show,32000);
+(function(){var b=document.getElementById('bLicht'),on=false;try{on=localStorage.getItem('tk_licht')==='1'}catch(e){}b.textContent=on?'Mooi beeld':'Lichte stand';b.onclick=function(){try{localStorage.setItem('tk_licht',on?'0':'1')}catch(e){}location.reload()}})();
 document.getElementById('bFs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 </script>
 </body></html>
