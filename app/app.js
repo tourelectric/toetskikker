@@ -603,7 +603,7 @@ function navRestore(){try{if(location.hash)return;const n=NAV0;if(!n||Date.now()
 function show(v){try{hideTip()}catch(e){}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));scrollTo(0,0);navSave(v);try{if(v==='admin'&&window.__navY){const n=window.__navY;window.__navY=null;[300,900,1800].forEach(ms=>setTimeout(()=>{if(n.y&&document.querySelector('#v-admin.on'))scrollTo(0,n.y)},ms))}}catch(e){}try{SCN&&SCN.forEach(t=>t&&t.paused&&t.paused(v!=='welkom'))}catch(e){}try{window.__tkSync&&__tkSync()}catch(e){}if(R[v])R[v]()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;sTap();const v=g.dataset.go;if(v==='gate')return openGate();show(v)});
 const P=()=>S.profiles.find(p=>p.id===cur);
-const roundsToday=p=>(p.rounds||[]).filter(r=>dayKey(r.t)===dayKey(Date.now())).length;
+const roundsToday=p=>(p.rounds||[]).filter(r=>!r.kerst&&dayKey(r.t)===dayKey(Date.now())).length;
 const starsOf=p=>(p.rounds||[]).reduce((a,r)=>a+(r.stars||0),0)+(p.bonus||0);
 const toetsDate=p=>p&&p.toetsDatum?new Date(p.toetsDatum+'T09:00:00'):TOETS;
 const daysLeft=p=>Math.max(0,Math.ceil((toetsDate(p||(typeof P==='function'?P():null))-new Date())/864e5));
@@ -639,6 +639,7 @@ const R={
   trialEv(p);
   $('#v-home').classList.toggle('nieuw',first);{const gc=$('#guestCard');if(gc){gc.style.display=p.guest&&!first?'flex':'none';if(p.guest&&!first){document.querySelectorAll('#gGroep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==p.groep));}}}$('#nieuwNote').hidden=!first;{const gf=$('#gFrog');if(gf&&p.guest&&!first){const kk=p.c+'|'+(p.outfit||'');if(gf.dataset.k!==kk){gf.dataset.k=kk;gf.innerHTML=frog(p.c,76,'blij',p.outfit||'')}}}
   $('#dailyBtn').textContent=first?'Spring! Je eerste sprong':'Spring! Sprong van vandaag';
+  renderKerstCard(first?null:p);$('#v-quiz').classList.remove('kerst');
   $('#instapCard').style.display=(!first&&!p.guest&&!p.instapDone&&(p.rounds||[]).length<4)?'flex':'none';
   {const iv=$('#instapCard').style.display!=='none',db=$('#dailyBtn');db.classList.toggle('aslink',iv);if(iv)db.textContent='Liever meteen springen'}
   $('#dailyBtn').disabled=reached;{const ivx=$('#instapCard').style.display!=='none';$('#dailyBtn').classList.toggle('klaar',!!reached&&!ivx);if(reached&&!ivx)$('#dailyBtn').textContent='Sprong klaar! Speel nog een spel'}document.querySelectorAll('.subj').forEach(b=>b.disabled=done);
@@ -1089,6 +1090,40 @@ $('#nName').addEventListener('input',e=>{const v=e.target.value.trim(),bad=badNa
 $('#nSave').onclick=()=>{if(badName($('#nName').value))return;window.TKStat&&TKStat.event('kid_new');const p={id:'k'+Date.now().toString(36),name:$('#nName').value.trim(),c:draft.c,groep:draft.groep,created:Date.now(),log:[],rounds:[]};S.profiles.push(p);save();cur=p.id;sGood();show('home')};
 
 document.addEventListener('click',e=>{if(e.target.closest('#resPrint')){document.body.classList.add('print-res');const done=()=>{document.body.classList.remove('print-res');removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print();return}const gb=e.target.closest('#gGroep button');if(gb){const p=P();if(p){p.groep=+gb.dataset.g;save();document.querySelectorAll('#gGroep button').forEach(b=>b.setAttribute('aria-pressed',b===gb))}return}if(e.target.closest('#gSave')){const p=P(),v=($('#gName').value||'').trim();if(!p)return;if(v.length<2||badName(v)){toast('Kies een bijnaam van minstens 2 letters.');return}p.name=v;delete p.guest;save();sGood();window.TKStat&&TKStat.event('kid_new');show('home')}});
+/* Kerst-uitdaging: 24 deurtjes, elke dag een kluis met 5 vragen */
+const KT=[['De kinderen zingt een kerstlied','zingt','zingen','De kinderen zijn met meer dan één, dus: zingen.'],['Ik bakt koekjes voor de kerstborrel','bakt','bak','Bij ik komt geen -t: ik bak.'],['Opa lees een verhaal bij de open haard','lees','leest','Bij hij, zij en het (opa) komt er een -t: leest.'],['Wij versiert de boom met gouden ballen','versiert','versieren','Bij wij hoort de hele werkwoordsvorm: versieren.'],['De brief is naar Sinterklaas gestuurt','gestuurt','gestuurd','Maak de verleden tijd: stuurde. Die eindigt op -de, dus: gestuurd.'],['Mama heeft de soep gekookd','gekookd','gekookt','Maak de verleden tijd: kookte. Die eindigt op -te, dus: gekookt.'],['Hij word blij van de kerstlichtjes','word','wordt','Bij hij komt er een -t: wordt.'],['Jij vind de kerstboom mooi','vind','vindt','Bij jij komt er een -t: vindt.'],['Waarom zingt jij zo hard','zingt','zing','Staat jij achter het werkwoord? Dan geen -t: zing jij.'],['Wilt jij de kaarsjes aansteken','Wilt','Wil','Wil jij? Bij jij en je staat wil zonder -t als jij erachter staat.'],['Vorig jaar zingde de kinderen mee','zingde','zongen','Meervoud in de verleden tijd: zongen.'],['Gisteren loopten wij door de sneeuw','loopten','liepen','Lopen is onregelmatig: wij liepen.'],['Het meisje speel buiten in de sneeuw','speel','speelt','Bij het meisje (zij) komt er een -t: speelt.'],['De kerstman breng vannacht de cadeaus','breng','brengt','Bij hij komt er een -t: brengt.'],['Wij maakte een sneeuwpop','maakte','maakten','Bij wij in de verleden tijd: maakten.']];
+const KP=[[5,'kerstbal'],[10,'kerststok'],[15,'krans'],[20,'kerstmuts']];
+const kerstNow=()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11)return n;if(m===0&&n<=6)return 31+n;return 0};
+const kerstCode=d=>String(10000+(d*7919+d*d*31)%90000);
+const kLites=n=>{const c=['#D8433A','#FFC531','#2FC468','#3B82D6'];let o='';for(let i=0;i<n;i++){const x=(i+.5)*100/n;o+=`<circle class="ktw" style="animation-delay:${(i*.37%1.6).toFixed(2)}s" cx="${x.toFixed(1)}%" cy="${i%2?11:17}" r="5" fill="${c[i%4]}"/>`}return `<svg class="kwire" width="100%" height="26" aria-hidden="true"><path d="M0 4 Q25 22 50 8 T100 6" fill="none" stroke="#1d5a3a" stroke-width="2.4" style="display:none"/><line x1="0" y1="6" x2="100%" y2="6" stroke="#1d5a3a" stroke-width="2.4"/>${o}</svg>`};
+function kerstItems(day){const rk=makeRound('rekenen',3).slice(0,3),tl=makeRound('taal',1).slice(0,1),t=KT[(day*4+1)%KT.length];
+  const tik={sub:'taal',skill:'werkwoorden',kind:'tik',q:'Er zit een fout in dit kerstzinnetje. Tik op het foute woord.',a:t[1],o:[t[1]],words:t[0].split(' '),zin:t[0],u:`Het moet "${t[2]}" zijn. ${t[3]}`};
+  return [rk[0],rk[1],tik,tl[0],rk[2]].filter(Boolean)}
+function startKerst(day){const p=P();if(!p)return;const items=kerstItems(day);if(items.length<3)return;
+  window.TKStat&&TKStat.event('kerst_start');
+  Q={sub:'mix',items,i:0,res:[],t0:Date.now(),qt:Date.now(),fast:0,exam:false,tries:0,adapt:false,kerst:day};
+  clearInterval(timerH);$('#timer').style.display='none';$('#v-quiz').classList.add('kerst');show('quiz');renderQ()}
+function kerstDone(p,day,n){const code=kerstCode(day),ok=n>=3,first=ok&&!(p.kerstD||[]).includes(day);
+  const hit=i=>Q.res[i]&&!(Q.ff&&Q.ff[i]);const dg=[...code].map((c,i)=>`<b class="${hit(i)?'ok':''}">${hit(i)?c:'?'}</b>`).join('');
+  $('#resExtra').innerHTML=`<div class="panel resbox kxres"><b>${ok?'De kluis is open!':'De kluis zit nog dicht'}</b><div class="kxcode">${dg}</div><p class="small">${ok?(first?'Je kraakte deurtje '+day+' en ving 2 vliegjes.':'Deurtje '+day+' was al open. Mooi herhaald.'):'Elk goed antwoord laat een cijfer zien. Met 3 cijfers gaat de kluis open.'}</p><div class="kxacts">${ok?'':'<button class="big" id="kxAgain">Probeer de kluis nog eens</button>'}<button class="ghost" id="kxCal">Naar de kalender</button></div></div>`;
+  setTimeout(()=>{const a=$('#kxAgain');if(a)a.onclick=()=>startKerst(day);const c=$('#kxCal');if(c)c.onclick=()=>{R.home();setTimeout(openKerst,60)}},0);
+  if(first){(p.kerstD=p.kerstD||[]).push(day);p.bonus=(p.bonus||0)+2;p.unlocked=p.unlocked||[];const pz=KP.find(x=>x[0]===p.kerstD.length);let acc='';if(pz&&!p.unlocked.includes(pz[1])){p.unlocked.push(pz[1]);acc=pz[1]}save();
+    const it=acc&&ITEMS.find(i=>i[0]===acc);setTimeout(()=>it?cele('Kerstprijs verdiend!',`Je kraakte <b>${p.kerstD.length} deurtjes</b> en wint <b>${esc(it[1])}</b>. Plus 2 vliegjes!`,acc):cele('De kluis is open!',`Je kraakte deurtje ${day} en ving <b>2 vliegjes</b>.`,null,'Yes!'),1100)}}
+function renderKerstCard(p){const el=$('#kerstSlot');if(!el)return;const n=kerstNow();if(!n||!p||p.guest&&0){el.innerHTML='';return}
+  const done=new Set(p.kerstD||[]),today=Math.min(24,n),t=done.has(today),all=done.size>=24;
+  el.innerHTML=`<button class="kcard" id="kerstCard" type="button"><span class="kcl" aria-hidden="true">${kLites(12)}</span><span class="kcf">${frog(p.c,60,'blij',outfitWith(p,'kerstmuts'))}</span><span class="kcxt"><b>${all?'Alle deurtjes open!':t?'Dag '+today+' gekraakt':'Kerstkluis, dag '+today}</b><small>${all?'Wat een kerstkampioen.':t?'Morgen een nieuw deurtje. '+done.size+' van 24 open.':'Kraak de code met 5 vragen. '+done.size+' van 24 open.'}</small></span><span class="kgo">${t?'Bekijk':'Open'}</span></button>`;
+  $('#kerstCard').onclick=()=>{sTap();openKerst()}}
+function openKerst(){const p=P();if(!p)return;let m=$('#kerst');if(!m){m=document.createElement('div');m.id='kerst';m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Kerstkluis');document.body.appendChild(m)}
+  const n=kerstNow(),open=Math.min(24,n),done=new Set(p.kerstD||[]),cnt=done.size,today=Math.min(24,n);
+  const door=d=>{const st=done.has(d)?'done':d===today?'today':d<=open?'open':'lock';return `<button class="kxd ${st}" data-d="${d}" aria-label="Deurtje ${d}, ${st==='done'?'open':st==='lock'?'nog dicht':'te openen'}">${st==='done'?'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':d}</button>`};
+  const np=KP.find(x=>x[0]>cnt),npn=np&&ITEMS.find(i=>i[0]===np[1]);
+  m.innerHTML=`<div class="kxb"><div class="kxs"><button class="icon-btn dark kxx" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="kxl">${kLites(14)}</span><div class="kxsn" aria-hidden="true"></div><div class="kxfr">${frog(p.c,92,'blij',outfitWith(p,'kerstmuts'))}</div><svg class="kxh" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22Q60 2 130 18T270 14T400 20V40Z" style="fill:var(--bg)"/></svg></div>
+   <div class="kxc"><h3>Kerstkluis</h3><p class="small">Elke dag een deurtje. Kraak de code met 5 vragen.</p><div class="kxg">${Array.from({length:24},(_,i)=>door(i+1)).join('')}</div>
+   <p class="kxn"><b>${cnt} van 24 open.</b> ${np?`Nog ${np[0]-cnt} deurtje${np[0]-cnt===1?'':'s'} tot: ${esc(npn?npn[1]:'een prijs')}.`:'Alle kerstprijzen gewonnen!'}</p>
+   ${cnt>=24||done.has(today)?'':`<button class="big sun" id="kxGo">Open deurtje ${today}</button>`}</div></div>`;
+  const sn=m.querySelector('.kxsn');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<22;i++){const e=document.createElement('i'),z=2+Math.random()*3.5;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.5+Math.random()*.5};animation-duration:${4+Math.random()*5}s;animation-delay:-${Math.random()*8}s`;sn.appendChild(e)}
+  m.classList.add('on');
+  m.onclick=e=>{if(e.target===m||e.target.closest('.kxx')){m.classList.remove('on');return}const g=e.target.closest('#kxGo');if(g){m.classList.remove('on');startKerst(today);return}const b=e.target.closest('.kxd');if(!b)return;const d=+b.dataset.d;if(d>open){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`Deurtje ${d} gaat open op ${d} december.`);return}m.classList.remove('on');startKerst(d)}}
 /* quiz */
 let Q=null;
 $('#subjects').addEventListener('click',e=>{const b=e.target.closest('.subj');if(!b||b.disabled)return;sTap();start(b.dataset.sub)});
@@ -1615,7 +1650,7 @@ function speak(){const it=Q&&Q.items[Q.i];if(!it)return;const segs=[];if(it.pass
 const staticTexts=()=>{const out=[];Object.values(CHEERS).forEach(l=>l.forEach(t=>out.push(t)));Object.values(TKC.themas||{}).forEach(th=>th.teksten.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})}));LEZEN.forEach(l=>{out.push(l.t+'. '+l.p);l.q.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))})});TAAL.forEach(q=>{out.push(q[1]);q[2].forEach(o=>out.push(o))});for(const k in UITLEG){const u=UITLEG[k];out.push(u.kort);u.stappen.forEach(s=>out.push(s));out.push(u.voorbeeld.q);out.push(u.voorbeeld.u)}VERHALEN.forEach(v=>{out.push(v.titel);v.tekst.forEach(x=>out.push(x))});try{(window.TKGames&&TKGames.words?TKGames.words():[]).forEach(w=>out.push(w))}catch(e){}const m={};out.forEach(s=>{if(s&&s.length<4000)m[fnv(s)]=s});return m};
 let timerH=null;
 function start(sub){
-  const items=makeRound(sub);if(!items.length)return;
+  const items=makeRound(sub);if(!items.length)return;$('#v-quiz').classList.remove('kerst');
   window.TKStat&&TKStat.event('start_'+sub);
   Q={sub,items,i:0,res:[],t0:Date.now(),qt:Date.now(),fast:0,exam:sub==='proef',tries:0,adapt:sub==='proef'&&toetsOf(P()).adapt};
   clearInterval(timerH);$('#timer').style.display='none';
@@ -1730,9 +1765,10 @@ function finish(){
   const p=P();const tot=Q.items.length;
   const n=Q.res.filter((r,i)=>r&&!(Q.ff&&Q.ff[i])).length;
   const pct=n/Math.max(1,tot);const st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
-  p.rounds.push({t:Date.now(),sub:Q.sub,n,tot,stars:st,secs:Math.round((Date.now()-Q.t0)/1000)});
+  p.rounds.push({t:Date.now(),sub:Q.sub,n,tot,stars:st,secs:Math.round((Date.now()-Q.t0)/1000),...(Q.kerst?{kerst:1}:{})});
   try{const ds=new Set(p.rounds.map(r=>new Date(r.t).toDateString())),nr=p.rounds.length;if(window.TKStat){if([1,3,10].includes(nr))TKStat.event('ronde_nr_'+nr);if([2,3,7].includes(ds.size)&&ds.size!==(window.__lastDs||0)&&!p._dsSent?.includes(ds.size)){TKStat.event('dag_'+ds.size);(p._dsSent=p._dsSent||[]).push(ds.size)}}}catch(e){}
   $('#resExtra').innerHTML='';
+  if(Q.kerst)kerstDone(p,Q.kerst,n);
   if(Q.sub==='instap'){p.instapDone=true;const lv=levelOf(p);$('#resExtra').innerHTML=`<div class="panel resbox"><b>We weten nu waar je staat.</b><p>${lv===1?'We beginnen rustig en bouwen het stap voor stap op.':lv===2?'Je zit op een mooi niveau. We gaan je uitdagen.':'Sterk! Je krijgt meteen de pittige vragen.'}</p></div>`+(ME?'':`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouder-account krijgen zij elke zondag een overzicht van wat je oefent, met een tip om thuis te helpen.</p><button class="btn2 dark" id="toOuder">Voor je ouder: account maken</button></div>`);setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{window.__gateTab='account';openGate()}},0)}
   else if(!ME&&!Q.exam&&(p.rounds.length===1||p.rounds.length===3)){$('#resExtra').innerHTML=`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouderaccount zien zij elke zondag wat je hebt geoefend, met een tip om thuis te helpen. Stuur ze een berichtje, dan maken zij het account op hun eigen telefoon.</p><button class="big sun" id="toOuderSend" style="width:100%;margin:10px 0 0">Stuur naar papa of mama</button><button class="ghost" id="toOuder" style="margin-top:8px">Ik ben papa of mama: account maken</button></div>`;setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{authMode='register';window.__gateTab='account';openGate()};const s=$('#toOuderSend');if(s)s.onclick=async()=>{const url='https://toetskikker.nl/app/#account-maken',txt='Ik oefen voor de doorstroomtoets met Toetskikker, zonder reclame. Maak een gratis ouderaccount, dan zie je wat ik geoefend heb: '+url;try{if(navigator.share){await navigator.share({title:'Toetskikker',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}},0)}
   if(Q.exam){
@@ -1884,7 +1920,7 @@ async function loadTeacher(){
 const syncing=new Set();
 
 /* ---------- voortgang en verzameling bewaren bij het account ---------- */
-const ST_SET=['inv','unlocked','frozen','chests','celebrated','thDone','myWords','readStories','badges','chalDone'];
+const ST_SET=['kerstD','inv','unlocked','frozen','chests','celebrated','thDone','myWords','readStories','badges','chalDone'];
 const ST_MAX=['spent','bonus','bestStreak','bdayT','gameDay','questDay','tourDone','walletV','kistDay','misWk','startGift'];
 const ST_LAST=['outfit','skin','baseC','shirtC','freezes','frzWk','wish','room'];
 function stateOf(p){const o={};ST_SET.forEach(k=>{if(p[k]&&p[k].length)o[k]=p[k].slice(-80)});ST_MAX.forEach(k=>{if(p[k])o[k]=p[k]});ST_LAST.forEach(k=>{if(p[k]!=null)o[k]=p[k]});if(p.games)o.games=p.games;
