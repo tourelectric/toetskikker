@@ -25,9 +25,12 @@ html,body{margin:0;height:100%;background:#0B1A4A;overflow:hidden;font-family:'N
 <script src="muziek.js"></script>
 <script type="module" src="huis.js"></script>
 <script type="module">
-const k=(location.hash||'#atelier').slice(1)==='kikkerhuis'?'kikkerhuis':'atelier';
-const M={atelier:[['Het Kerstatelier','Alle elfjes zijn druk bezig'],['Wie timmert daar?','Kijk wat er in elke kamer gebeurt'],['Hoeveel pakjes zie jij?','Tel maar mee'],['Fijne feestdagen','van Toetskikker']],
-kikkerhuis:[['Het Kikkerhuis','Hier woont de familie Kikker'],['Wie slaapt er al?','Kijk goed in alle kamers'],['Zie jij de sterrenkijker?','Helemaal bovenin'],['Fijne feestdagen','van Toetskikker']]}[k];
+const k=(location.hash||'#atelier').slice(1);
+const ALL={atelier:[['Het Kerstatelier','Alle elfjes zijn druk bezig'],['Wie timmert daar?','Kijk wat er in elke kamer gebeurt'],['Hoeveel pakjes zie jij?','Tel maar mee'],['Fijne feestdagen','van Toetskikker']],
+kikkerhuis:[['Het Kikkerhuis','Hier woont de familie Kikker'],['Wie slaapt er al?','Kijk goed in alle kamers'],['Zie jij de sterrenkijker?','Helemaal bovenin'],['Fijne feestdagen','van Toetskikker']],
+sinterklaas:[['Het Sinterklaashuis','Zet je schoen maar klaar'],['Wat ruik ik?','Pepernoten uit de oven'],['Hoeveel pakjes zie jij?','Tel maar mee'],['Fijn Sinterklaasfeest','van Toetskikker']],
+nieuwjaar:[['Oud en nieuw','Nog heel even wachten'],['Hoor je het vuurwerk?','Kijk naar de lucht'],['Oliebollen voor iedereen','Wie pakt er een?'],['Gelukkig nieuwjaar','van Toetskikker']]};
+const M=ALL[k]||ALL.atelier;
 let i=0;const a=document.getElementById('ttl'),b1=document.getElementById('t1'),b2=document.getElementById('t2');
 function show(){b1.textContent=M[i][0];b2.textContent=M[i][1];a.classList.add('on');setTimeout(()=>a.classList.remove('on'),7000);i=(i+1)%M.length}
 setTimeout(show,2200);setInterval(show,32000);
