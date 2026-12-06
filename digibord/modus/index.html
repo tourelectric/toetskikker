@@ -1,0 +1,175 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Digibordmodus | Toetskikker</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0B1A4A"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:manipulation;background:#050B26;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body.idle{cursor:none}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.fr{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050B26;opacity:0;transition:opacity 1s ease;z-index:1}
+.fr.on{opacity:1;z-index:2}
+#tap{position:fixed;inset:0;z-index:3;display:none}body.pas #tap{display:block}
+/* kleine knop om de bediening te openen (voor borden waar je zelf op tikt) */
+#fab{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:6;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(8,18,60,.62);backdrop-filter:blur(8px);display:grid;place-items:center;opacity:.5;transition:opacity .25s,transform .2s}
+#fab:hover,#fab:focus-visible,body.ui #fab{opacity:1}#fab svg{width:30px;height:30px}
+body.ui #fab{opacity:0;pointer-events:none}
+#dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,30px);z-index:7;display:flex;align-items:stretch;gap:6px;padding:10px;border-radius:30px;background:rgba(8,18,60,.82);border:1.5px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;max-width:calc(100vw - 20px)}
+body.ui #dock{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.sep{width:1.5px;background:rgba(255,255,255,.2);margin:6px 4px}
+.b{min-width:82px;min-height:84px;padding:10px 8px 8px;border:0;border-radius:22px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px;letter-spacing:.01em;transition:background .15s,transform .12s}
+.b svg{width:34px;height:34px}.b:hover{background:rgba(255,255,255,.14)}.b:active{transform:scale(.94)}.b:focus-visible,.pill:focus-visible,.chip:focus-visible,.tile:focus-visible,.go:focus-visible{outline:3px solid #FFC531;outline-offset:2px}
+.b.pr{background:#FFC531;color:#3A2400}.b.pr:hover{background:#FFD25E}
+.b.act{background:rgba(47,196,104,.28)}
+/* panelen */
+.pn{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 118px);transform:translate(-50%,16px);z-index:7;width:min(760px,calc(100vw - 28px));max-height:calc(100vh - 190px);overflow:auto;padding:20px 22px 22px;border-radius:26px;background:rgba(8,18,60,.92);border:1.5px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.pn.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pn h3{margin:0 0 14px;font:800 24px "Baloo 2",Nunito,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:58px;padding:0 22px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);font-weight:800;font-size:19px}
+.chip.on{background:#FFC531;border-color:#FFC531;color:#3A2400}
+.vol{display:flex;align-items:center;gap:16px}.vol svg{width:34px;height:34px;flex:none}
+input[type=range]{flex:1;height:52px;accent-color:#FFC531;background:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{position:relative;border:2.5px solid transparent;border-radius:16px;overflow:hidden;padding:0;background:#10206a;text-align:left}
+.tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.tile span{display:block;padding:8px 12px 10px;font-weight:800;font-size:15px}
+.tile.on{border-color:#FFC531}.tile i{position:absolute;right:8px;top:8px;background:#FFC531;color:#3A2400;font:800 11px Nunito;font-style:normal;border-radius:99px;padding:3px 9px}
+/* titel en voortgang */
+#chip{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-14px);z-index:6;padding:12px 24px;border-radius:999px;background:rgba(8,18,60,.72);border:1.5px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);font:800 20px "Baloo 2",Nunito,sans-serif;opacity:0;transition:opacity .5s,transform .5s;white-space:nowrap}
+#chip.on{opacity:1;transform:translate(-50%,0)}#chip small{font:700 15px Nunito;opacity:.8;margin-left:10px}
+#bar{position:fixed;left:0;top:0;height:5px;width:0;background:#FFC531;z-index:6;opacity:.85;transition:width .3s linear}
+#cd{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:6;padding:8px 16px;border-radius:999px;background:rgba(8,18,60,.7);border:1.5px solid rgba(255,255,255,.25);font:800 18px Nunito;display:none;font-variant-numeric:tabular-nums}
+#snd{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:12px;min-height:64px;padding:0 28px;border-radius:999px;border:0;background:#FFC531;color:#3A2400;font:800 20px Nunito;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pulse 1.6s ease-in-out infinite}
+#snd svg{width:30px;height:30px}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.05)}}
+/* startscherm en eindscherm */
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#22338a 0%,#0B1A4A 60%,#050B26 100%);overflow:auto}
+.ov.hide{display:none}
+.card{width:min(860px,100%);text-align:center}
+.card img.lg{height:46px;margin:0 auto 18px;display:block}
+.card h1{font:800 clamp(34px,6vw,64px)/1 "Baloo 2",Nunito,sans-serif;margin:0 0 10px}
+.card p.lead{font-size:clamp(17px,2.2vw,22px);margin:0 auto 26px;max-width:640px;color:#CFE0FF;line-height:1.45}
+.grp{margin:0 0 20px}.grp h2{margin:0 0 10px;font:800 15px Nunito;letter-spacing:.09em;text-transform:uppercase;color:#9FB6F2}.grp .chips{justify-content:center}
+.go{min-height:84px;padding:0 54px;border-radius:999px;border:0;background:#FFC531;color:#3A2400;font:800 32px "Baloo 2",Nunito,sans-serif;box-shadow:0 8px 0 #B8861A,0 20px 40px rgba(0,0,0,.4);margin:8px 0 22px;transition:transform .12s,box-shadow .12s}
+.go:hover{background:#FFD25E}.go:active{transform:translateY(6px);box-shadow:0 2px 0 #B8861A}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 18px;text-align:left}
+.tips div{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15);border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.4;color:#DCE8FF}.tips b{display:block;color:#fff;font-size:16.5px;margin-bottom:3px}
+.back{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;color:#9FB6F2;font-weight:800;text-decoration:none}.back:hover{color:#fff}
+#note{color:#FFD25E;font-size:15px;margin:0 0 12px;display:none}
+.end h1{font-size:clamp(40px,8vw,88px)}.end .chips{justify-content:center;margin-top:20px}
+@media (max-height:620px){.b{min-height:68px;min-width:68px}.b svg{width:28px;height:28px}.card h1{font-size:34px}.go{min-height:64px;font-size:26px}}
+@media (max-width:900px){.b span{display:none}.b{min-width:62px;min-height:62px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<iframe class="fr" id="f0" title="Digibord" allow="autoplay; fullscreen"></iframe><iframe class="fr" id="f1" title="Digibord" allow="autoplay; fullscreen"></iframe>
+<div id="tap"></div><div id="bar"></div><div id="chip"></div><div id="cd"></div>
+<button id="snd" type="button"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Tik voor geluid</button>
+<button id="fab" type="button" aria-label="Bediening openen"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<nav id="dock" aria-label="Bediening digibord">
+<button class="b" id="bPrev" type="button" aria-label="Vorig bord"><svg viewBox="0 0 24 24"><path d="M19 5 9 12l10 7V5zM5 5v14"/></svg><span>Vorig</span></button>
+<button class="b pr" id="bPlay" type="button" aria-label="Pauze"><svg viewBox="0 0 24 24" id="iPlay"></svg><span id="lPlay">Pauze</span></button>
+<button class="b" id="bNext" type="button" aria-label="Volgend bord"><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7V5zM19 5v14"/></svg><span>Volgend</span></button>
+<i class="sep"></i>
+<button class="b" id="bSnd" type="button" aria-label="Geluid"><svg viewBox="0 0 24 24" id="iSnd"></svg><span>Geluid</span></button>
+<button class="b" id="bTim" type="button" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/></svg><span id="lTim">Timer</span></button>
+<button class="b" id="bLst" type="button" aria-label="Kies een bord"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Borden</span></button>
+<i class="sep"></i>
+<button class="b" id="bFs" type="button" aria-label="Volledig scherm"><svg viewBox="0 0 24 24" id="iFs"></svg><span id="lFs">Scherm</span></button>
+<button class="b" id="bX" type="button" aria-label="Stoppen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Stop</span></button>
+</nav>
+<section class="pn" id="pSnd" aria-label="Geluid"><h3>Geluid</h3><div class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></div><div class="chips" style="margin-top:14px"><button class="chip" id="cMus" type="button"></button></div></section>
+<section class="pn" id="pTim" aria-label="Timer"><h3>Hoe lang mag het bord aan blijven?</h3><div class="chips" id="tChips"></div></section>
+<section class="pn" id="pLst" aria-label="Borden"><h3 id="hLst">Kies een bord</h3><div class="chips" id="lChips" style="margin-bottom:14px"></div><div class="grid" id="grid"></div></section>
+<div class="ov" id="start"><div class="card"><img class="lg" src="../../img/logo-wit.png" alt="Toetskikker"><h1>Digibordmodus</h1><p class="lead">Eén tik en het bord vult het hele scherm. Het scherm blijft aan en de borden wisselen vanzelf.</p>
+<div class="grp"><h2>Wat wil je laten zien?</h2><div class="chips" id="sList"></div></div>
+<div class="grp" id="gEvery"><h2>Bord wisselt na</h2><div class="chips" id="sEvery"></div></div>
+<div class="grp"><h2>Geluid</h2><div class="chips" id="sSound"></div></div>
+<p id="note">Dit apparaat kan het scherm niet zelf aanhouden. Zet de schermbeveiliging van het bord uit.</p>
+<button class="go" id="goBtn" type="button">Start</button>
+<div class="tips"><div><b>Bediening</b>Tik op het knopje linksonder. Pijltjes of een presentatieklikker werken ook.</div><div><b>Zonder internet</b>Open het één keer met internet, dan werkt het daarna ook zonder.</div><div><b>Elk bord</b>Past zich aan 16:9, 16:10 en 4:3 aan en wordt zachter op trage borden.</div></div>
+<a class="back" href="../">Terug naar alle borden</a></div></div>
+<div class="ov hide end" id="end"><div class="card"><img class="lg" src="../../img/logo-wit.png" alt="Toetskikker"><h1>Tijd om te beginnen!</h1><p class="lead">De timer is afgelopen.</p><div class="chips"><button class="chip on" id="eMore" type="button">Nog 5 minuten</button><button class="chip" id="eBack" type="button">Terug naar de borden</button></div></div></div>
+<script>
+const SC={"sinterklaas":{"k":"huis","id":"sinterklaas","t":"Het Sinterklaashuis","th":"sinterklaas-huis.jpg","i":0},"pakjes":{"k":"bord","id":"pakjes","t":"Pakjesavond","th":"pakjes.jpg","i":0},"noten":{"k":"bord","id":"noten","t":"Pepernotenregen","th":"noten.jpg","i":0},"dak":{"k":"bord","id":"dak","t":"Schoen zetten","th":"dak.jpg","i":0},"boot":{"k":"bord","id":"boot","t":"Stoomboot","th":"boot.jpg","i":0},"sintrekenen":{"k":"bord","id":"sintrekenen","t":"Sinterklaas-rekenen","th":"sintrekenen.jpg","i":1},"atelier":{"k":"huis","id":"atelier","t":"Het Kerstatelier","th":"atelier.jpg","i":0},"kikkerhuis":{"k":"huis","id":"kikkerhuis","t":"Het Kikkerhuis","th":"kikkerhuis.jpg","i":0},"dorp":{"k":"huis","id":"dorp","t":"Kerstdorp","th":"dorp.jpg","i":0},"slee":{"k":"huis","id":"slee","t":"Slee in de lucht","th":"slee.jpg","i":0},"sneeuwpoppen":{"k":"huis","id":"sneeuwpoppen","t":"Sneeuwpoppen","th":"sneeuwpoppen.jpg","i":0},"kerstboom":{"k":"bord","id":"kerstboom","t":"Kerstboom","th":"kerstboom.jpg","i":0},"haard":{"k":"huis","id":"haard","t":"Haardvuur","th":"haard.jpg","i":0},"noorderlicht":{"k":"huis","id":"noorderlicht","t":"Kerstnacht","th":"nacht.jpg","i":0},"kerstrekenen":{"k":"bord","id":"kerstrekenen","t":"Kerst-rekenen","th":"kerstrekenen.jpg","i":1},"verjaardag":{"k":"bord","id":"verjaardag","t":"Verjaardagsbord","th":"verjaardag.jpg","i":1},"stoplicht":{"k":"bord","id":"stoplicht","t":"Stoplicht-timer","th":"stoplicht.jpg","i":1},"rad":{"k":"bord","id":"rad","t":"Beurtenrad","th":"rad.jpg","i":1},"adem":{"k":"bord","id":"adem","t":"Ademhalingskikker","th":"adem.jpg","i":1},"toets":{"k":"bord","id":"toets","t":"Stil, we toetsen","th":"toets.jpg","i":1},"tafelrace":{"k":"bord","id":"tafelrace","t":"Tafelrace","th":"tafelrace.jpg","i":1},"nieuwjaar":{"k":"huis","id":"nieuwjaar","t":"Oud en nieuw-huis","th":"nieuwjaar-huis.jpg","i":0},"toetsaftellen":{"k":"bord","id":"toetsaftellen","t":"Tot de doorstroomtoets","th":"toetsaftellen.jpg","i":1},"zomer":{"k":"bord","id":"zomer","t":"Zomervakantie","th":"zomer.jpg","i":1},"nieuwjaar-b":{"k":"bord","id":"nieuwjaar","t":"Oud en nieuw","th":"nieuwjaar.jpg","i":0},"aftellen":{"k":"bord","id":"aftellen","t":"Tot Kerst","th":"aftellen.jpg","i":1},"carnaval":{"k":"bord","id":"carnaval","t":"Carnaval","th":"carnaval.jpg","i":0},"pasen":{"k":"bord","id":"pasen","t":"Pasen","th":"pasen.jpg","i":0},"koningsdag":{"k":"bord","id":"koningsdag","t":"Koningsdag","th":"koningsdag.jpg","i":0},"sintmaarten":{"k":"bord","id":"sintmaarten","t":"Sint-Maarten","th":"sintmaarten.jpg","i":0},"halloween":{"k":"bord","id":"halloween","t":"Halloween","th":"halloween.jpg","i":0}};
+const LISTS={kerst:{t:'Kerst',ids:['atelier','kikkerhuis','dorp','haard','slee','sneeuwpoppen','noorderlicht','kerstboom']},sint:{t:'Sinterklaas',ids:['sinterklaas','pakjes','noten','dak','boot']},nieuw:{t:'Oud en nieuw',ids:['nieuwjaar','nieuwjaar-b','noorderlicht']},alle:{t:'Alle mooie borden',ids:Object.keys(SC).filter(k=>!SC[k].i)}};
+const $=id=>document.getElementById(id);
+const ST={list:'kerst',every:180,sound:true,vol:.8};
+try{Object.assign(ST,JSON.parse(localStorage.getItem('tk_modus')||'{}'))}catch(e){}
+const IC={play:'<path d="M7 4.5v15l12-7.5-12-7.5z"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.4"/>',snd:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',mute:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6M22 9l-5 6"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fsx:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
+let L=[],idx=0,cur=0,auto=true,started=false,nextAt=0,timerEnd=0,lastAct=Date.now(),panel=null,wl=null,single=false,curAudio=false;
+const fr=[$('f0'),$('f1')];
+const save=()=>{try{localStorage.setItem('tk_modus',JSON.stringify({list:ST.list,every:ST.every,sound:ST.sound,vol:ST.vol}))}catch(e){}};
+function url(id){const s=SC[id];return s.k==='huis'?'../huis/index.html?bord=1#'+s.id:'../bord/index.html?bord=1#'+s.id}
+function setList(n){ST.list=n;const ls=LISTS[n];L=ls?ls.ids.slice():[n];single=!ls}
+/* start */
+function chips(el,opts,get,set){el.innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip'+(get(o[0])?' on':'');b.textContent=o[1];b.onclick=()=>{set(o[0]);[...el.children].forEach(c=>c.classList.remove('on'));b.classList.add('on')};el.appendChild(b)})}
+const h=decodeURIComponent((location.hash||'').slice(1));
+if(SC[h]){ST.list=h}else if(LISTS[h]){ST.list=h}
+const lopts=Object.entries(LISTS).map(([k,v])=>[k,v.t]);if(SC[ST.list])lopts.push([ST.list,SC[ST.list].t]);
+chips($('sList'),lopts,v=>v===ST.list,v=>{ST.list=v;gE()});
+function gE(){$('gEvery').style.display=(SC[ST.list]&&SC[ST.list].i)||SC[ST.list]?'none':''}gE();
+chips($('sEvery'),[[60,'1 minuut'],[180,'3 minuten'],[300,'5 minuten'],[600,'10 minuten'],[0,'Blijft staan']],v=>v===ST.every,v=>{ST.every=v});
+chips($('sSound'),[[1,'Aan'],[0,'Uit']],v=>!!v===ST.sound,v=>{ST.sound=!!v});
+if(!('wakeLock' in navigator))$('note').style.display='block';
+/* fullscreen + wake lock */
+const FS=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsToggle(){const d=document.documentElement;if(FS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=r&&r.call(d,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}}}
+function fsUI(){const on=!!FS();$('iFs').innerHTML=on?IC.fsx:IC.fs;$('lFs').textContent=on?'Klein':'Scherm'}
+document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);fsUI();
+async function lock(){try{if('wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started&&!wl)lock()});
+/* borden laden en wisselen */
+function say(f,m){try{f.contentWindow.postMessage(m,'*')}catch(e){}}
+function title(i){const s=SC[L[i]];$('chip').innerHTML=s.t+(L.length>1?'<small>'+(i+1)+' van '+L.length+'</small>':'');$('chip').classList.add('on');clearTimeout(title.t);title.t=setTimeout(()=>$('chip').classList.remove('on'),5200)}
+let loadTok=0;
+function show(i,first){idx=(i%L.length+L.length)%L.length;const id=L[idx],s=SC[id],back=fr[1-cur],front=fr[cur],tok=++loadTok;let done=false;
+ document.body.classList.toggle('pas',s.k==='huis'||!s.i);
+ const fin=()=>{if(done||tok!==loadTok)return;done=true;back.classList.add('on');front.classList.remove('on');
+  if(!first&&curAudio)say(front,{tk:'fade',to:0,sec:1.1});
+  setTimeout(()=>{if(tok===loadTok&&front!==fr[cur]){front.src='about:blank'}},1300);
+  cur=1-cur;title(idx);nextAt=Date.now()+ST.every*1000;
+  if(ST.sound)setTimeout(()=>say(back,{tk:'go',v:ST.vol}),first?200:500);curAudio=ST.sound;
+  const same=fr[cur];};
+ back.onload=null;const ready=e=>{if(e.source===back.contentWindow&&e.data&&e.data.tk==='ready'){removeEventListener('message',ready);setTimeout(fin,400)}};addEventListener('message',ready);
+ back.onload=()=>{if(s.k!=='huis')setTimeout(fin,1400)};
+ setTimeout(()=>{removeEventListener('message',ready);fin()},14000);
+ back.src=url(id);}
+const nxt=d=>{show(idx+d)};
+addEventListener('message',e=>{const d=e.data;if(d&&d.tk==='fail'&&e.source===fr[1-cur].contentWindow){const nx=L.findIndex((k,i)=>i!==idx&&SC[k].k!=='huis');if(nx>=0)show(nx);else{location.href='../'}return}if(!d||d.tk!=='audio')return;if(e.source!==fr[cur].contentWindow)return;$('snd').style.display=(d.state==='suspended'&&ST.sound)?'flex':'none'});
+$('snd').onclick=()=>{try{fr[cur].contentWindow.TKM.go(ST.vol)}catch(e){say(fr[cur],{tk:'go',v:ST.vol})};setTimeout(()=>{$('snd').style.display='none'},300);act()};
+/* bediening */
+function act(){lastAct=Date.now();document.body.classList.add('ui');document.body.classList.remove('idle')}
+function hideUI(){if(panel)return;document.body.classList.remove('ui');document.body.classList.add('idle')}
+function openP(n){const was=panel;closeP();if(was===n)return;panel=n;$(n).classList.add('open');[['pSnd','bSnd'],['pTim','bTim'],['pLst','bLst']].forEach(([p,b])=>$(b).classList.toggle('act',p===n))}
+function closeP(){panel=null;['pSnd','pTim','pLst'].forEach(p=>$(p).classList.remove('open'));['bSnd','bTim','bLst'].forEach(b=>$(b).classList.remove('act'))}
+function playUI(){$('iPlay').innerHTML=auto?IC.pause:IC.play;$('lPlay').textContent=auto?'Pauze':'Verder';$('bPlay').setAttribute('aria-label',auto?'Pauze':'Verder');$('bPlay').style.display=(single||ST.every===0)?'none':''}
+function sndUI(){const on=ST.sound&&ST.vol>0;$('iSnd').innerHTML=on?IC.snd:IC.mute;$('cMus').textContent=ST.sound?'Muziek staat aan':'Muziek staat uit';$('cMus').classList.toggle('on',ST.sound);$('vol').value=Math.round(ST.vol*100)}
+$('bPrev').onclick=()=>{nxt(-1);act()};$('bNext').onclick=()=>{nxt(1);act()};
+$('bPlay').onclick=()=>{auto=!auto;if(auto)nextAt=Date.now()+ST.every*1000;playUI();act()};
+$('bSnd').onclick=()=>{openP('pSnd');act()};$('bTim').onclick=()=>{openP('pTim');act()};$('bLst').onclick=()=>{openP('pLst');act()};
+$('bFs').onclick=()=>{fsToggle();act()};$('bX').onclick=()=>{location.href='../'};
+$('fab').onclick=()=>act();$('tap').onclick=()=>{if(Date.now()-lastAct<450)return;document.body.classList.contains('ui')?(closeP(),hideUI()):act()};
+$('cMus').onclick=()=>{ST.sound=!ST.sound;save();sndUI();if(ST.sound){say(fr[cur],{tk:'go',v:ST.vol});curAudio=true}else{say(fr[cur],{tk:'stop'});curAudio=false}};
+$('vol').oninput=e=>{ST.vol=e.target.value/100;if(!ST.sound&&ST.vol>0){ST.sound=true;say(fr[cur],{tk:'go',v:ST.vol});curAudio=true}say(fr[cur],{tk:'vol',v:ST.vol});save();sndUI()};
+['pointerdown','pointermove','keydown'].forEach(ev=>addEventListener(ev,()=>{if(started)act()},{passive:true,capture:true}));
+$('tChips').innerHTML='';[[0,'Uit'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min']].forEach(([m,t])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(m===0?' on':'');b.textContent=t;b.onclick=()=>{timerEnd=m?Date.now()+m*60000:0;[...$('tChips').children].forEach(c=>c.classList.remove('on'));b.classList.add('on');closeP();act()};$('tChips').appendChild(b)});
+function gridUI(){const ls=LISTS[ST.list];const ids=ls?ls.ids:Object.keys(SC).filter(k=>!SC[k].i);$('lChips').innerHTML='';Object.entries(LISTS).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(k===ST.list?' on':'');b.textContent=v.t;b.onclick=()=>{setList(k);gridUI();show(0);playUI()};$('lChips').appendChild(b)});
+ $('grid').innerHTML='';const all=Object.keys(SC);all.filter(k=>LISTS[ST.list]?LISTS[ST.list].ids.includes(k):true).concat(all.filter(k=>SC[k].i)).forEach(k=>{const s=SC[k],b=document.createElement('button');b.type='button';b.className='tile'+(L[idx]===k?' on':'');b.innerHTML='<img src="../thumbs/'+s.th+'" alt=""><span>'+s.t+'</span>'+(s.i?'<i>Om te gebruiken</i>':'');b.onclick=()=>{closeP();const p=L.indexOf(k);if(p>=0){show(p)}else{L=[k];single=true;idx=0;show(0)}playUI();act()};$('grid').appendChild(b)})}
+$('bLst').addEventListener('click',gridUI);
+/* timer en voortgang */
+setInterval(()=>{if(!started)return;const now=Date.now();
+ if(document.body.classList.contains('ui')&&!panel&&now-lastAct>6000)hideUI();else if(!document.body.classList.contains('ui')&&now-lastAct>3500)document.body.classList.add('idle');
+ if(auto&&ST.every&&!single&&L.length>1){const p=Math.max(0,Math.min(1,1-(nextAt-now)/(ST.every*1000)));$('bar').style.width=(p*100)+'%';if(now>=nextAt)nxt(1)}else $('bar').style.width='0';
+ if(timerEnd){const r=timerEnd-now;if(r<=0){finish()}else{$('cd').style.display=r<5*60000?'block':'none';const m=Math.ceil(r/60000),s=Math.floor(r%60000/1000);$('cd').textContent=m+':'+String(s).padStart(2,'0');$('lTim').textContent=m+' min'}}else{$('cd').style.display='none';$('lTim').textContent='Timer'}
+},500);
+function finish(){timerEnd=0;auto=false;say(fr[cur],{tk:'fade',to:0,sec:2});$('end').classList.remove('hide');closeP();hideUI()}
+$('eMore').onclick=()=>{$('end').classList.add('hide');timerEnd=Date.now()+5*60000;auto=true;nextAt=Date.now()+ST.every*1000;if(ST.sound)say(fr[cur],{tk:'go',v:ST.vol});playUI()};
+$('eBack').onclick=()=>{location.href='../'};
+/* toetsenbord en presentatieklikker */
+addEventListener('keydown',e=>{if(!started||e.target.tagName==='INPUT'&&e.key!=='Escape')return;const k=e.key;
+ if(k==='ArrowRight'||k==='PageDown'||k==='n'){nxt(1);e.preventDefault()}else if(k==='ArrowLeft'||k==='PageUp'||k==='p'){nxt(-1);e.preventDefault()}
+ else if(k===' '||k==='Enter'){if(e.target.tagName==='BUTTON')return;auto=!auto;playUI();e.preventDefault()}
+ else if(k==='f'||k==='F'){fsToggle()}else if(k==='m'||k==='M'){$('cMus').click()}else if(k==='Escape'){closeP()}});
+/* start */
+function begin(){ST.list=ST.list||'kerst';setList(ST.list);save();started=true;$('start').classList.add('hide');sndUI();playUI();fsToggle();lock();document.body.classList.add('ui');show(0,true);setTimeout(()=>{if(!panel)hideUI()},4500)}
+$('goBtn').onclick=begin;$('goBtn').focus();
+if(SC[ST.list]){ST.every=0}
+</script></body></html>
