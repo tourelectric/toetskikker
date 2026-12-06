@@ -24,8 +24,7 @@
   }
 
   function claim() {
-    main.innerHTML = `<div class="login"><h2 style="margin-top:0">Nog geen beheerder</h2><p>Ben jij de eigenaar van Toetskikker? Klik dan hieronder. Dit kan maar één keer en alleen in de eerste week.</p><button class="btn" id="cl">Ik ben de eigenaar</button><div class="msg" id="cm"></div></div>`;
-    $('#cl').onclick = async () => { const { data, error } = await sb.rpc('sprong_claim_admin'); const m = error ? 'Er ging iets mis.' : data.error === 'taken' ? 'Er is al een beheerder.' : data.error === 'closed' ? 'Aanmelden als beheerder kan niet meer.' : data.error === 'confirm' ? 'Bevestig eerst je e-mailadres via de mail die je kreeg.' : data.error ? 'Log eerst in.' : ''; if (m) { $('#cm').textContent = m; return; } start(); };
+    main.innerHTML = `<div class="login"><h2 style="margin-top:0">Geen toegang</h2><p>Dit deel is alleen voor de beheerder van Toetskikker.</p><p><a href="/app/">Terug naar de app</a></p></div>`;
   }
 
   const bars = (rows, label, val, fmt = nf, max) => {
