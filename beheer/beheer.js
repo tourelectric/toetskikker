@@ -101,6 +101,7 @@
       <h2>Gebruik</h2><div class="card" id="useBox"><p class="empty">Laden...</p></div>
       <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><p class="empty">Laden...</p></div></details>
       <h2>Kinderen met een account</h2><div class="card" id="kidList"><p class="empty">Laden...</p></div>
+      <h2>Wat ouders missen</h2><div class="card" id="fbList"><p class="empty">Laden...</p></div>
       <h2>Leraren en klassen</h2><div class="card" id="teachList"><p class="empty">Laden...</p></div>
       <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
 
@@ -157,7 +158,7 @@
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
-    loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
+    loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFeedback(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -269,6 +270,17 @@
     if (!go) return;
     b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_account_set', { p_account: id, p_action: a, p_days: d });
     if (r && r.ok) { loadFailed(); loadAcc(); loadLog(); } else { b.disabled = false; b.textContent = 'Mislukt'; }
+  }
+  async function loadFeedback() {
+    const el = $('#fbList'); if (!el) return;
+    const { data } = await sb.rpc('sprong_admin_feedback');
+    if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
+    const l = data.lijst || []; const open = l.filter(x => !x.done);
+    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen berichten.</p>'; return; }
+    const tel = {}; open.forEach(x => { tel[x.type] = (tel[x.type] || 0) + 1; });
+    const top = Object.entries(tel).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${E(t)}: ${n}`).join(' · ');
+    el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${open.length} open</b>${top ? ' · ' + top : ''}</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0${x.done ? ';opacity:.55' : ''}"><small>${dag(x.created_at)} · <b>${E(x.type)}</b>${x.role ? ' · ' + E(x.role) : ''}${x.email ? ' · ' + E(x.email) : ''}</small><div style="margin:4px 0 6px">${E(x.msg)}</div><button data-fid="${x.id}" data-d="${x.done ? 0 : 1}">${x.done ? 'Weer openen' : 'Afvinken'}</button></div>`).join('');
+    el.onclick = async e => { const b = e.target.closest('[data-fid]'); if (!b) return; b.disabled = true; await sb.rpc('sprong_admin_feedback_set', { p_id: +b.dataset.fid, p_done: b.dataset.d === '1' }); loadFeedback(); };
   }
   async function loadTeachers() {
     const el = $('#teachList'); if (!el) return;
