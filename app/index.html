@@ -442,7 +442,12 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .krow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 4px 10px;margin:-4px -4px 0;scrollbar-width:none}.krow::-webkit-scrollbar{display:none}
 .krow>.kitem{flex:0 0 136px;scroll-snap-align:start}.krow.th>.thcard{flex:0 0 172px;scroll-snap-align:start}
 .kdl{background:#EAF7EE;color:#17964A;box-shadow:none}
-.kwas{opacity:.6;font-weight:700;margin-right:2px;text-decoration-thickness:2px}.kroomth{display:block;width:100%;margin-bottom:2px}.kroomth svg,.rm{display:block;width:100%;height:auto;border-radius:12px}
+.kwas{opacity:.6;font-weight:700;margin-right:2px;text-decoration-thickness:2px}.ri.rtap{animation:rtap .5s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:50% 100%;cursor:pointer}.ri{cursor:pointer}@keyframes rtap{0%{transform:scale(1)}35%{transform:scale(1.12,.9)}65%{transform:scale(.95,1.1)}100%{transform:scale(1)}}
+.ri.rdrop{animation:rdrop .7s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:50% 100%}@keyframes rdrop{0%{transform:translateY(-46px) scale(1.15);opacity:0}55%{transform:translateY(4px) scale(.96,1.05);opacity:1}100%{transform:none}}
+.rday ellipse[opacity]{display:none}
+.ksort{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 0}.ksort button{flex:none;border:2px solid #E3DCCB;background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;font-family:inherit;color:#33545E}.ksort button[aria-pressed=true]{background:#0B4A57;border-color:#0B4A57;color:#fff}
+@media(prefers-reduced-motion:reduce){.ri.rtap,.ri.rdrop{animation:none}}
+.kroomth{display:block;width:100%;margin-bottom:2px}.kroomth svg,.rm{display:block;width:100%;height:auto;border-radius:12px}
 .kitem .kroomth{width:100%}
 .sil svg,.kroomth svg{}.kitem.mini .sil svg,.kitem.st-season .sil svg{filter:grayscale(1) brightness(1.08);opacity:.55}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}

@@ -1274,7 +1274,7 @@ function zoneSVG(zn,live){const id='zg'+(++rwN),st=(d,t)=>live?` style="animatio
    clip:'<ellipse cx="100" cy="118" rx="94" ry="17"/>',
    win:`<g class="rwin" style="cursor:pointer"><circle cx="176" cy="24" r="20" fill="#fff" opacity="0"/><g class="rwfly" opacity="0" transform="translate(186 20) scale(.3)" pointer-events="none">${fly().replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`}}
  return null}
-function roomSVG(room,o={}){room=room||{};if(room.behang){room={...room};delete room.behang}const g=s=>room[s]?RM[room[s]]||'':'';
+function roomSVG(room,o={}){room=room||{};if(room.behang){room={...room};delete room.behang}const nightNow=(()=>{const h=new Date().getHours();return h>=18||h<7})();const LIGHTS=new Set(['l_lantaarn','l_kwal','l_kroon','l_slinger','r_vuur','l_sterrenhemel']);const g=s=>{const k=room[s];if(!k)return'';if(k==='l_vuurvlieg'&&!nightNow&&!o.still)return'';const a=RM[k]||'';return a?`<g class="ri ri-${s}${LIGHTS.has(k)&&!nightNow?' rday':''}" data-k="${k}">${a}</g>`:''};
  const ZS=o.p?zoneSVG(zoneOf(o.p),!o.still):null;
  const fg=o.p?frog(o.p.c,60,'blij',o.p.outfit||'').replace('<svg class="fk"','<svg class="fk" x="70" y="74"'):'';
  if(ZS&&ZS.isle){
@@ -1328,7 +1328,7 @@ const EARNRE=/^(goed|dagen|spellen|set):/;
 function ownsItem(p,it){const [k,,,,how]=it;if((p.inv||[]).includes(k)||(p.unlocked||[]).includes(k))return true;if(how&&how.startsWith('leden:'))return(p.memberMonths||0)>=+how.split(':')[1];if(how&&EARNRE.test(how)){const e=earnProg(p,how);return e.have>=e.need}return false}
 function earnNew(p){const out=[];ITEMS.forEach(it=>{const how=it[4];if(!how||!EARNRE.test(how)||(p.unlocked||[]).includes(it[0]))return;if(ownsItem(p,it)){p.unlocked=[...(p.unlocked||[]),it[0]];out.push(it)}});if(out.length)save();return out}
 function themeStats(p,th){const its=ITEMS.filter(i=>i[5]===th[0]);return{n:its.length,have:its.filter(i=>ownsItem(p,i)).length}}
-let shopTab='nu';let kastView='album',kastTheme=null,kastSlot='hoofd',kastSel=null,kastMsg='';
+let shopTab='nu',shopSort='std';let kastView='album',kastTheme=null,kastSlot='hoofd',kastSel=null,kastMsg='';
 const isOn=(p,it)=>it[5]==='kamer'?((p.room||{})[it[2]]===it[0]):(outfitArr(p).includes(it[0])||(it[0]==='oranjeshirt'&&outfitArr(p).some(x=>x.startsWith('shirt_'))));
 const outfitWith=(p,k)=>slotOf(k)==='shirt'?(p.outfit||''):[...outfitArr(p).filter(x=>slotOf(x)!==slotOf(k)),k].join('+');
 const thumbOf=(p,it,sz,sil)=>it[5]==='kamer'?`<span class="kroomth">${roomSVG({[it[2]]:it[0]},{p,still:1})}</span>`:frog(sil?'#9AA8AE':p.c,sz,'blij',it[0]==='oranjeshirt'?'shirt_FF7A00_FFFFFF':it[0]);
@@ -1397,14 +1397,14 @@ async function klasParent(p){const el=$('#klasAct');if(!el)return;
   const sw=$('#klasOn');if(sw)sw.onchange=async()=>{const {data,error}=await sb.rpc('sprong_kid_klas_set',{p_kid:p.remoteId,p_visible:sw.checked});if(error||!data){toast('Opslaan lukte niet.');sw.checked=!sw.checked;return}toast(sw.checked?'Aan. '+p.name+' doet mee.':'Uit. Alles is weg.');klasParent(p)};
   el.querySelectorAll('#klasFr button').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('sprong_friend_decide',{p_kid:p.remoteId,p_friend:+b.dataset.f,p_ok:!!b.dataset.ok});if(error){toast(errText(error));return}klasParent(p)});
 }
-function popRoom(){const w=document.querySelector('#kast .kroomwrap');if(w){w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}
+function popRoom(slot){const w=document.querySelector('#kast .kroomwrap');if(w){w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');try{SFX.plons()}catch(e){}if(slot){const g=w.querySelector('.ri-'+slot);if(g){g.classList.remove('rdrop');void g.getBoundingClientRect();g.classList.add('rdrop')}}}}
 function kopen(p,k){const it=ITEMS.find(i=>i[0]===k);if(!it)return;const pr=it[3];if(balanceOf(p)<pr){toast('Nog even sparen.');return}
   const fur=it[5]==='kamer';p.spent=(p.spent||0)+pr;p.inv=[...(p.inv||[]),k];if(p.wish===k)p.wish='';
   if(fur)p.room={...(p.room||{}),[it[2]]:k};else{const a=outfitArr(p).filter(x=>slotOf(x)!==slotOf(k));a.push(k);p.outfit=a.join('+')}
   save();SFX.munt();kastSel=null;
   const th=THEMAS.find(t=>t[0]===it[5]);const {n,have}=themeStats(p,th);p.thDone=p.thDone||[];const nw=earnNew(p);
   if(have===n&&!p.thDone.includes(th[0])){p.thDone.push(th[0]);p.bonus=(p.bonus||0)+10;save();$('#kast').classList.remove('on');const rw=nw.find(x=>x[4]==='set:'+th[0]);cele(`Thema ${th[1]} compleet!`,`Je hebt alles van dit thema verzameld. Je vangt <b>10 extra vliegjes</b>${rw?` en een uniek spulletje: <b>${esc(rw[1])}</b>!`:'.'}`,rw?rw[0]:(fur?'':k));R.home();return}
-  kastView=fur?'kamer':(kastTheme?'album':kastView);kastMsg=pick(['Dankjewel! Hij zit al aan.','Wat een mooie keuze! Hij zit al aan.','Die is helemaal van jou!']);openKast();R.home();shopFx(pr,it);if(fur)popRoom();try{party(70);const f=document.querySelector('#kast .fk');f&&window.Kikker&&Kikker.hop&&Kikker.hop(f)}catch(e){}}
+  kastView=fur?'kamer':(kastTheme?'album':kastView);kastMsg=pick(['Dankjewel! Hij zit al aan.','Wat een mooie keuze! Hij zit al aan.','Die is helemaal van jou!']);openKast();R.home();shopFx(pr,it);if(fur)popRoom(it[2]);try{party(70);const f=document.querySelector('#kast .fk');f&&window.Kikker&&Kikker.hop&&Kikker.hop(f)}catch(e){}}
 
 const dayMs=864e5,midnight=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const mdDate=(s,after)=>{const n=midnight();let d=new Date(n.getFullYear(),+s.slice(0,2)-1,+s.slice(3));if(after?d<n:d<n)d=new Date(n.getFullYear()+1,+s.slice(0,2)-1,+s.slice(3));return d};
@@ -1442,7 +1442,9 @@ function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=ou
     const tabs=`<div class="ktabs sub shoptabs" role="tablist">${[['nu','Nu'],['alles','Alles']].map(([k,n])=>`<button role="tab" data-stab="${k}" aria-selected="${k===shopTab}">${n}</button>`).join('')}</div>`;
     const nuBody=seasonBanner(p)+(wi&&buyNow(wi)?wishCard(p,wi):'')+eggCard(p)+rowOf('Dit kun je nu ruilen',`je hebt ${bal} ${vl(bal)}`,kun)+rowOf('Bijna genoeg vliegjes','nog even vangen',bijna)+rowOf('Vandaag in De Vijver','Morgen weer anders',dl)+rowOf('Past bij je '+({hoek:'eiland',terras:'steiger',kelder:'plekje onder water'}[p.zone||'hoek']||'eiland'),'',pasList(p))+rowOf('Klein en leuk',klein.length?`vanaf ${klein[0][3]} vliegjes`:'',klein)+(later.length?`<h4 class="thsec">Komt straks${H('later')}</h4><div class="krow th">${later.slice(0,3).map(card).join('')}</div>`:'');
     const legend=`<div class="tlegend"><b>Hoe zeldzamer, hoe meer vliegjes het kost.</b><span>${TIERS.map(([n,c],i)=>`<i style="--tc:${c}">${n}</i>`).join('')}</span></div>`;const allBody=legend+rowOf('Zeldzaam','',zz)+rowOf('Legendarisch','',lg)+sec('Nu te ruilen','seizoen',nu)+sec('Altijd te ruilen','album',altijd)+sec('Verdienen','verdienen',bijz)+(later.length>3?`<h4 class="thsec">Komt later dit jaar${H('later')}</h4><div class="krow th">${later.slice(3).map(card).join('')}</div>`:'');
-    body=tabs+(shopTab==='nu'?nuBody:allBody);
+    const sortBar=shopTab==='alles'?`<div class="ksort" role="group" aria-label="Sorteren">${[['std','Per niveau'],['prijs','Goedkoopst'],['nieuw','Nieuw'],['mijn','Van jou']].map(([k,n])=>`<button type="button" data-sort="${k}" aria-pressed="${k===shopSort}">${n}</button>`).join('')}</div>`:'';
+    const flat=()=>{let l=ITEMS.filter(i=>ownsItem(p,i)===(shopSort==='mijn'));if(shopSort==='prijs')l=l.filter(i=>!i[4]).sort((a,b)=>a[3]-b[3]);if(shopSort==='nieuw')l=l.filter(i=>isNew(i));return l.length?`<div class="kast">${l.map(i=>itemCard(p,i)).join('')}</div>`:'<p class="small" style="text-align:center;margin:16px 0">Hier is niets te zien.</p>'};
+    body=tabs+sortBar+(shopTab==='nu'?nuBody:(shopSort==='std'?allBody:flat()));
     const wb=wi&&buyNow(wi)?(bal>=wi[3]?'Je wens ligt klaar! Wil je hem ruilen?':`Nog ${wi[3]-bal} ${vl(wi[3]-bal)} voor je wens. Je kunt het!`):nextBuy(p).can?'Kijk, hier kun je al iets van ruilen!':pick(PRAAT_HI);say=wb;
   }else if(kastView==='album'){const th=THEMAS.find(t=>t[0]===kastTheme);const {n,have}=themeStats(p,th);
     body=`<div class="thhead" style="--tc:${th[2]}"><button class="ghost thback" data-back="1">← Album</button><div><b>${th[1]}</b><small>${th[3]?(thOpen(th)?'Nu te ruilen! ':'')+th[5]+(th[3]?` (${+th[3].slice(3)} ${MAANDEN[+th[3].slice(0,2)-1]} tot ${+th[4].slice(3)} ${MAANDEN[+th[4].slice(0,2)-1]})`:''):th[5]}</small></div><em class="num">${have}/${n}</em></div>
@@ -1467,7 +1469,7 @@ function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=ou
   $('#kastT').textContent='De Vijver';$('#kast').classList.add('on');$('#khStar').innerHTML=fly()+'<b class="num">'+bal+'</b>';{const kt=$('#kastBody .ktabs');if(kt){const f=()=>kt.classList.toggle('end',kt.scrollLeft+kt.clientWidth>=kt.scrollWidth-4);kt.onscroll=f;f()}}
   const B=$('#kastBody');
   B.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{kastView=b.dataset.view;kastTheme=null;kastSel=null;sTap();openKast()});
-  B.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.stab;sTap();openKast();$('#kast .box').scrollTop=0});
+  B.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{shopSort=b.dataset.sort;sTap();openKast()});B.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.stab;sTap();openKast();$('#kast .box').scrollTop=0});
   B.querySelectorAll('[data-egg]').forEach(b=>b.onclick=()=>{openEgg(p)});
   B.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{p.zone=b.dataset.zone;save();sGood();openKast();popRoom()});
   B.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{kastSlot=b.dataset.slot;sTap();openKast()});
@@ -1484,7 +1486,7 @@ function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=ou
     if(stt==='bday'){if(Date.now()-(p.bdayT||0)<300*864e5&&(p.unlocked||[]).includes('taart')){toast('Fijne dag! Je taart staat al in je huis.');return}p.unlocked=[...new Set([...(p.unlocked||[]),'taart'])];p.bdayT=Date.now();save();$('#kast').classList.remove('on');cele('Hoera, gefeliciteerd!','Je kikker heeft een taart voor je gebakken.','taart');return}
     if(k==='oranjeshirt'){kastView='shirt';kastSel=null;openKast();return}
     if(stt==='mine'){
-      if(it[5]==='kamer'){const r={...(p.room||{})};if(r[it[2]]===k)delete r[it[2]];else r[it[2]]=k;p.room=r;save();sGood();openKast();popRoom();return}
+      if(it[5]==='kamer'){const r={...(p.room||{})};if(r[it[2]]===k)delete r[it[2]];else r[it[2]]=k;p.room=r;save();sGood();openKast();popRoom(r[it[2]]?it[2]:0);return}
       const slot=slotOf(k);let arr=outfitArr(p);if(arr.includes(k))arr=arr.filter(x=>x!==k);else{arr=arr.filter(x=>slotOf(x)!==slot);arr.push(k)}p.outfit=arr.join('+');save();sGood();openKast();R.home();const f=$('#kastBody .kprev .fk');if(f&&window.Kikker)Kikker.hop(f);return}
     kastSel=k;kastMsg=pick(PRAAT_PAS);sTap();openKast()})}
 $('#kastX').onclick=()=>{kastSel=null;$('#kast').classList.remove('on');const p=P();if(p){syncKid(p);R.home()}};
@@ -2384,6 +2386,14 @@ document.addEventListener('click',e=>{
    G.to(o,{t:1,duration:1.6,ease:'none',onUpdate:()=>{const x=190-o.t*34,y=22+Math.sin(o.t*14)*4+o.t*10;fl.setAttribute('transform',`translate(${x-14*.3} ${y-14*.3}) scale(.3)`)},onComplete:()=>{fl.setAttribute('opacity','0');fl._on=0;if(fk&&window.Kikker)try{Kikker.hop(fk)}catch(x){}try{SFX.munt&&SFX.munt()}catch(x){}}})}
   else if(fk&&window.Kikker)try{Kikker.hop(fk)}catch(x){}
   return}
+ const ri=e.target.closest&&e.target.closest('.kroomwrap .ri');
+ if(ri){const k=ri.dataset.k;ri.classList.remove('rtap');void ri.getBoundingClientRect();ri.classList.add('rtap');try{
+  if(/^(r_eend|r_boot|r_fontein|r_lelie|r_draakboot)$/.test(k))SFX.plons();
+  else if(k==='r_vuur'){SFX.tik();setTimeout(SFX.tik,90);setTimeout(SFX.tik,210)}
+  else if(/^l_/.test(k))bell(880+Math.random()*440,0,.05);
+  else if(/^(r_schatkist|r_anker)$/.test(k)){SFX.munt()}
+  else SFX.tik();
+  const fk=ri.closest('svg').querySelector('.fk');if(fk&&window.Kikker&&Math.random()<.5)Kikker.hop(fk)}catch(x){}return}
  const f=e.target.closest&&e.target.closest('.kroomwrap .fk');
  if(f){eggTaps++;if(eggTaps%5===0){try{Kikker.hop(f);setTimeout(()=>Kikker.hop(f),420);party(24);toast('Wat een sprong!')}catch(x){}}}
 },false);
