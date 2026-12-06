@@ -1641,14 +1641,30 @@ function printPanel(){
   if(!ownedAll().has('print'))return '';
   return `<div class="panel"><h3>Oefenboekje printen</h3><p class="small" style="margin:-6px 0 10px">Elke keer nieuwe vragen, met antwoordenblad.</p><div class="inrow">${['rekenen','taal','lezen','mix'].map(s=>`<button class="btn2" data-print="${s}">${s==='mix'?'Alles door elkaar':SUBNAME[s]}</button>`).join('')}</div></div>`;
 }
+let dlTab='rekenen';
+const DLS=[
+['rekenen','Rekenen','#7B5CE0',[['breuken','Breuken'],['procenten','Procenten'],['verhoudingen','Verhoudingen'],['kommagetallen','Kommagetallen'],['meten-omrekenen','Meten en omrekenen'],['tijd-rekenen','Tijd en rekenen'],['tabellen-grafieken','Tabellen en grafieken'],['oppervlakte-inhoud','Oppervlakte en inhoud'],['kans-gemiddelde','Kans en gemiddelde'],['rekenblad-gemengd','Gemengd rekenblad','groep-7-8.pdf'],['tafels-oefenpakket','Tafels oefenpakket','groep-7-8.pdf']].map(x=>['%s'+x[0]+'-'+(x[2]||'werkblad-groep-7-8.pdf'),x[1],x[2]?'pakket':'werkblad']),'PDF'],
+['taal','Taal','#E8803A',[['werkwoordspelling','Werkwoordspelling'],['leestekens','Leestekens'],['woordenschat','Woordenschat'],['lastige-spelling','Lastige spelling'],['zinsdelen-woordsoorten','Zinsdelen en woordsoorten']].map(x=>['%s'+x[0]+'-werkblad-groep-7-8.pdf',x[1],'werkblad']),'PDF'],
+['lezen','Lezen en toets','#2B7DE9',[['%sbegrijpend-lezen-werkblad-groep-7-8.pdf','Begrijpend lezen','werkblad'],['%sdoorstroomtoets-proefopgaven-groep-8.pdf','Proefopgaven doorstroomtoets','groep 8, 4 pagina\'s']],'PDF'],
+['kleuren','Kleuren en knutselen','#E5547A',[['%s'+'KL1','Kleurplaat kerstboom','kleurplaat'],['%s'+'KL2','Kleurplaat kerstkikker','kleurplaat'],['%s'+'KL3','Kleurplaat sneeuwpop','kleurplaat'],['%s'+'KN1','Kerstkaart vouwen','knutsel'],['%s'+'KN2','Kerstkikker knippen en plakken','knutsel'],['%s'+'EX','Kerstkalender en 5 extra kleurplaten','met ouderaccount, tot 6 januari']],'PDF'],
+['bord','Digibord','#17964A',[],'bord']];
+function dlHref(k,h){const m={KL1:'kleurplaat-kerstboom.pdf',KL2:'kleurplaat-kerstkikker.pdf',KL3:'kleurplaat-sneeuwpop.pdf',KN1:'knutsel-kerstkaart-vouwen.pdf',KN2:'knutsel-kerstkikker-knippen-plakken.pdf',EX:'extra/'};if(k==='kleuren'){const c=h.replace('%s','');return '../kerstpakket/'+(m[c]||c)}return h.replace('%s','../werkbladen/')}
+const BORDEN=[['pakjes','Pakjesavond','Sinterklaas'],['noten','Pepernotenregen','Sinterklaas'],['dak','Schoen zetten','Sinterklaas'],['boot','Stoomboot','Sinterklaas'],['sintrekenen','Sinterklaas-rekenen','Sinterklaas'],['kerstboom','Kerstboom','Kerst'],['haard','Haardvuur','Kerst'],['nacht','Kerstnacht','Kerst'],['aftellen','Aftellen tot Kerst','Kerst'],['kerstrekenen','Kerst-rekenen','Kerst'],['sneeuw','Sneeuwbord','Kerst']];
 function downloadsPanel(){
   const ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg>';
-  const L=(h,t,s)=>`<a class="dl" href="${h}" target="_blank" rel="noopener">${ic}<span><b>${t}</b><small>${s}</small></span></a>`;
-  return `<div class="panel dls"><h3>Downloads</h3><p class="small" style="margin:-6px 0 10px">Gratis om te printen. Zonder reclame.</p>
-  <div class="dlh">Werkbladen groep 7 en 8</div>${L('../werkbladen/breuken-werkblad-groep-7-8.pdf','Breuken','rekenen')}${L('../werkbladen/procenten-werkblad-groep-7-8.pdf','Procenten','rekenen')}${L('../werkbladen/meten-omrekenen-werkblad-groep-7-8.pdf','Meten en omrekenen','rekenen')}${L('../werkbladen/werkwoordspelling-werkblad-groep-7-8.pdf','Werkwoordspelling','taal')}${L('../werkbladen/begrijpend-lezen-werkblad-groep-7-8.pdf','Begrijpend lezen','lezen')}
-  <div class="dlh">Kleurplaten en knutsels</div>${L('../kerstpakket/kleurplaat-kerstboom.pdf','Kleurplaat kerstboom','kleurplaat')}${L('../kerstpakket/kleurplaat-kerstkikker.pdf','Kleurplaat kerstkikker','kleurplaat')}${L('../kerstpakket/kleurplaat-sneeuwpop.pdf','Kleurplaat sneeuwpop','kleurplaat')}${L('../kerstpakket/knutsel-kerstkaart-vouwen.pdf','Kerstkaart vouwen','knutsel')}${L('../kerstpakket/knutsel-kerstkikker-knippen-plakken.pdf','Kerstkikker knippen en plakken','knutsel')}
-  <div class="dlh">Meer</div>${L('../kerstpakket/extra/','Kerstkalender en 5 extra kleurplaten','met ouderaccount, tot 6 januari')}${L('../kerstpakket/schoolbord/','Sneeuwend schoolbord voor het digibord','voor in de klas')}</div>`;
+  const pl='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const cur=DLS.find(d=>d[0]===dlTab)||DLS[0];
+  const tabs=DLS.map(d=>`<button type="button" class="dlt" role="tab" aria-selected="${d[0]===cur[0]}" data-dltab="${d[0]}">${d[1]}<i>${d[0]==='bord'?BORDEN.length:d[3].length}</i></button>`).join('');
+  let body;
+  if(cur[0]==='bord'){
+    const g=n=>BORDEN.filter(b=>b[2]===n).map(b=>{const h=b[0]==='sneeuw'?'../kerstpakket/schoolbord/':'../digibord/bord/#'+b[0];return `<a class="dlc bd" href="${h}" target="_blank" rel="noopener"><img src="../digibord/thumbs/${b[0]}.jpg" alt="" loading="lazy" width="240" height="135"><span><b>${b[1]}</b><small>${pl} Open op het digibord</small></span></a>`}).join('');
+    body=`<div class="dlh">Sinterklaas</div><div class="dlg">${g('Sinterklaas')}</div><div class="dlh">Kerst</div><div class="dlg">${g('Kerst')}</div>`;
+  }else{
+    body=`<div class="dlg">${cur[3].map(x=>`<a class="dlc" href="${dlHref(cur[0],x[0])}" target="_blank" rel="noopener"><span class="dli" style="background:${cur[2]}">${ic}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></a>`).join('')}</div>`;
+  }
+  return `<div class="panel dls" id="dlsPanel"><h3>Downloads</h3><p class="small" style="margin:-6px 0 10px">Gratis om te printen of te laten zien in de klas. Zonder reclame.</p><div class="dltabs" role="tablist">${tabs}</div>${body}</div>`;
 }
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dltab]');if(!t)return;dlTab=t.dataset.dltab;const P=document.getElementById('dlsPanel');if(P)P.outerHTML=downloadsPanel()});
 if(location.hash==='#selftest')window.__dl=downloadsPanel;
 function openPrint(sub,name){
   const items=[];const add=s=>{if(s==='rekenen'){const k=pick(REKEN);items.push({sub:s,skill:k,...GEN[k]()})}if(s==='taal')items.push({sub:s,...bankQ(pick(TAAL))});if(s==='lezen'){const t=pick(LEZEN.filter(x=>!x.lang));items.push({sub:s,passage:t,...bankQ(pick(t.q))})}};
