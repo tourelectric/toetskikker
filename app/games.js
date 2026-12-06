@@ -77,7 +77,28 @@
 #gScore::before{content:"\\2605";color:#FFC531;margin-right:6px}
 #gTime::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l3 2M9 3h6'/%3E%3C/svg%3E") center/contain no-repeat}
 .gm .gbody{z-index:1}
-.gintroc{text-align:center;max-width:420px;width:100%;animation:gpop .35s cubic-bezier(.2,1.4,.4,1)}
+.gm .ghelp{background:#FFC531;color:#0E2A33;box-shadow:0 3px 0 #D99A00;font:800 24px "Baloo 2",system-ui}
+.gm .ghelp[hidden]{display:none}
+.gov{position:absolute;inset:0;z-index:6;background:#062C36;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:calc(18px + env(safe-area-inset-top)) 16px 24px}
+.gov[hidden]{display:none}
+.govc{width:100%;max-width:460px;margin:auto 0;text-align:center}
+.gguide{text-align:left;margin:6px 0 16px}
+.ggh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ggf{flex:none;width:78px;height:78px;display:block}
+.ggb{position:relative;background:#fff;color:#0E2A33;border-radius:18px;padding:11px 14px;font:700 16px/1.35 Nunito,system-ui;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ggb:before{content:"";position:absolute;left:-8px;top:26px;width:16px;height:16px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.ggb b{display:block;font:800 19px/1.1 "Baloo 2",Nunito,sans-serif;color:#17964A;margin-bottom:2px}
+.ggs{list-style:none;counter-reset:gg;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ggs li{counter-increment:gg;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;font:700 16px/1.35 Nunito,system-ui}
+.ggs li:before{content:counter(gg);flex:none;width:26px;height:26px;border-radius:50%;background:#FFC531;color:#0E2A33;display:grid;place-items:center;font:800 15px "Baloo 2",system-ui}
+.ggv{background:#FFF3C9;color:#3A2A00;border-radius:14px;padding:10px 12px;font:800 16px/1.35 Nunito,system-ui;margin-bottom:10px}
+.ggv small{display:block;font:800 12px Nunito,system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.ggw{margin:0 0 10px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.ggw dt{font:800 15px Nunito,system-ui;color:#FFD66B}.ggw dd{margin:0 0 4px;font:600 15px/1.35 Nunito,system-ui;opacity:.95}
+.ggt{margin:0;font:700 15px/1.4 Nunito,system-ui;opacity:.9}
+.gintroc .gguide{text-align:left}.gintrob{position:sticky;bottom:0;z-index:2;padding:14px 0 6px;margin-top:6px;background:linear-gradient(to bottom,rgba(11,74,87,0),#0B4A57 38%)}.gintrob .grec{margin-bottom:6px}.gintroc.hasg .gi{width:64px;height:64px}.gintroc.hasg h3{font-size:28px;margin:4px 0 10px}.ggt.more{opacity:.7;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.govc{animation:gpop .3s cubic-bezier(.2,1.4,.4,1)}}
+.gintroc{text-align:center;max-width:460px;width:100%;animation:gpop .35s cubic-bezier(.2,1.4,.4,1)}
 .gintroc .gi{width:96px;height:96px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
 .gintroc h3{font:800 34px "Baloo 2";margin:8px 0 2px}.gintroc p{font:700 17px/1.4 Nunito;margin:0 0 16px;opacity:.92}
 .gintroc .grec{display:inline-block;background:rgba(7,40,50,.6);border-radius:999px;padding:4px 12px;font:800 14px Nunito;margin-bottom:12px}
@@ -115,11 +136,14 @@
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
   const gm = D.createElement('div'); gm.className = 'gm'; gm.setAttribute('role', 'dialog'); gm.setAttribute('aria-modal', 'true'); gm.setAttribute('aria-label', 'Spellen');
-  gm.innerHTML = '<div class="gtop"><button class="gx" id="gX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div></div><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
+  gm.innerHTML = '<div class="gtop"><button class="gx" id="gX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div><button class="gx ghelp" id="gHelp" type="button" aria-label="Uitleg van de kikker" hidden>?</button></div><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
   D.body.appendChild(gm);
   const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle');
   let run = null;
-  const stop = () => { if (run) { clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
+  const helpBtn = gm.querySelector('#gHelp'); let helpKey = null, helpOpen = false;
+  const ov = D.createElement('div'); ov.className = 'gov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Uitleg van de kikker'); gm.appendChild(ov);
+  function closeHelp() { if (!helpOpen) return; helpOpen = false; ov.hidden = true; ov.innerHTML = ''; if (run) run.paused = false; try { G() && G().globalTimeline.resume(); } catch (e) { } }
+  const stop = () => { closeHelp(); if (run) { clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
   gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); };
 
   const pad = (fill = '#2FC468') => `<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="64" rx="94" ry="40" fill="rgba(0,0,0,.2)"/><ellipse cx="100" cy="55" rx="94" ry="40" fill="${fill}"/><path d="M100 55 L150 17 A94 40 0 0 1 172 28 Z" fill="#0B4A57"/><ellipse cx="80" cy="44" rx="40" ry="10" fill="#fff" opacity=".18"/></svg>`;
@@ -132,7 +156,7 @@
   const setRec = (k, v) => { const p = prof(); if (!p) return false; p.games = p.games || {}; p.gameDay = Date.now(); const nw = v > (p.games[k] || 0); if (nw) p.games[k] = v; T().save(); return nw; };
   const timerStat = (sec, extra = '') => { streak = 0; lastN = 0; hideStreak(); stat.innerHTML = `<span id="gScore">0</span><span id="gTime">${sec}</span>${extra}`; };
   const calm = () => { try { return localStorage.getItem('tk-rustig') === '1'; } catch (e) { return false; } };
-  const startTimer = (sec, onEnd) => { if (calm()) sec *= 2; run.left = sec; run.timer = setInterval(() => { if (!run) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
+  const startTimer = (sec, onEnd) => { if (calm()) sec *= 2; run.left = sec; run.timer = setInterval(() => { if (!run || run.paused) return; run.left--; const t = D.getElementById('gTime'); if (t) t.textContent = run.left; if (run.left <= 0) { clearInterval(run.timer); onEnd(); } }, 1000); };
   const score = n => { if (n > lastN) { streak++; burst(); if (streak >= 3) { hideStreak(); const c = D.createElement('div'); c.className = 'gstreak'; c.textContent = 'Reeks van ' + streak; gm.appendChild(c); } } lastN = n; const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } };
 
   /* antwoorden gaan naar het logboek van de app, zodat ouders het zien en de app weet wat lastig is */
@@ -148,7 +172,7 @@
     if (right) {
       reeks++; flyN++; mood('blij');
       { let c = D.getElementById('gFly'); if (!c && stat) { c = D.createElement('span'); c.id = 'gFly'; stat.appendChild(c); } if (c) c.innerHTML = FLYSVG + flyN; if (!reduce) { const fy = D.createElement('div'); fy.className = 'gfly'; fy.innerHTML = FLYSVG; gm.appendChild(fy); setTimeout(() => fy.remove(), 900); } }
-      if (flyN % 5 === 0) { let t; if (run && run.timer && run.left > 0) { run.left += 4; const tt = D.getElementById('gTime'); if (tt) tt.textContent = run.left; t = 'Gouden vlieg! +4 sec'; } else { goldN++; t = 'Gouden vlieg! +1 \u2605'; } try { T().SFX.munt(); } catch (e) {} const g2 = D.createElement('div'); g2.className = 'gpop2 big'; g2.style.top = '150px'; g2.textContent = t; gm.appendChild(g2); setTimeout(() => g2.remove(), 1300); burst(); } fr && (fr.classList.remove('gb1', 'gb2'), void fr.offsetWidth, fr.classList.add('gb1'));
+      if (flyN % 5 === 0) { let t; if (run && run.timer && run.left > 0) { run.left += 4; const tt = D.getElementById('gTime'); if (tt) tt.textContent = run.left; t = 'Gouden vlieg! +4 sec'; } else { goldN++; t = 'Gouden vlieg! +1 vliegje'; } try { T().SFX.munt(); } catch (e) {} const g2 = D.createElement('div'); g2.className = 'gpop2 big'; g2.style.top = '150px'; g2.textContent = t; gm.appendChild(g2); setTimeout(() => g2.remove(), 1300); burst(); } fr && (fr.classList.remove('gb1', 'gb2'), void fr.offsetWidth, fr.classList.add('gb1'));
       const big = reeks === 5 || reeks === 10 || (reeks > 10 && reeks % 5 === 0), t = reeks === 3 ? '3 op rij!' : reeks === 5 ? 'Wat een reeks!' : reeks === 10 ? 'Onstuitbaar!' : big ? reeks + ' op rij!' : ['Goed!', 'Top!', 'Yes!', 'Lekker!'][reeks % 4];
       const pp = D.createElement('div'); pp.className = 'gpop2' + (big ? ' big' : ''); pp.textContent = t; gm.appendChild(pp); setTimeout(() => pp.remove(), 1200);
       if (reeks === 3 || reeks === 5) { try { T().SFX.vonk(); } catch (e) {} }
@@ -170,14 +194,14 @@
   /* dagdoel: 3 verschillende spellen per dag, daarna +2 sterren om uit te geven */
   const DOEL = 3, doelNu = () => doneToday().filter(k => k !== 'vlieg').length;
   function doelCheck() { const p = prof(); if (!p || doelNu() < DOEL || p.goalDay === dayK()) return 0; p.goalDay = dayK(); p.goalN = (p.goalN || 0) + 1; p.bonus = (p.bonus || 0) + 2; T().save(); return 2; }
-  const doelBlok = () => { const c = Math.min(DOEL, doelNu()), p = prof(), ok = c >= DOEL; return `<div class="gdoel${ok ? ' ok' : ''}"><b>${ok ? 'Dagdoel gehaald!' : 'Dagdoel: ' + DOEL + ' spellen'}</b><span class="gdd">${Array.from({ length: DOEL }, (_, i) => `<i class="${i < c ? 'on' : ''}">\u2713</i>`).join('')}</span><small>${ok ? 'Super! Elk spel is nu extra oefening voor je records.' : c ? `Nog ${DOEL - c} ${DOEL - c === 1 ? 'spel' : 'spellen'} voor +2 \u2605 om uit te geven.` : 'Speel er 3 verschillende en krijg +2 \u2605 om uit te geven.'}</small></div>`; };
+  const doelBlok = () => { const c = Math.min(DOEL, doelNu()), p = prof(), ok = c >= DOEL; return `<div class="gdoel${ok ? ' ok' : ''}"><b>${ok ? 'Dagdoel gehaald!' : 'Dagdoel: ' + DOEL + ' spellen'}</b><span class="gdd">${Array.from({ length: DOEL }, (_, i) => `<i class="${i < c ? 'on' : ''}">\u2713</i>`).join('')}</span><small>${ok ? 'Super! Elk spel is nu extra oefening voor je records.' : c ? `Nog ${DOEL - c} ${DOEL - c === 1 ? 'spel' : 'spellen'} voor +2 vliegjes.` : 'Speel er 3 verschillende en vang +2 vliegjes.'}</small></div>`; };
   const volgendTip = key => { const today = doneToday(), order = ['dash', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed']; const k = order.find(x => x !== key && GAMES[x] && !today.includes(x) && !rec(x)) || order.find(x => x !== key && GAMES[x] && !today.includes(x)); return k || null; };
   /* gouden vliegen in spellen zonder timer: +1 \u2605 per gouden vlieg, maximaal 3 per dag */
   function goldAward(g) { const p = prof(); if (!p || !g) return 0; if (p.flyDay !== dayK()) { p.flyDay = dayK(); p.flyGot = 0; } const add = Math.max(0, Math.min(g, 3 - (p.flyGot || 0))); if (add) { p.flyGot += add; p.bonus = (p.bonus || 0) + add; T().save(); } return add; }
   function end(key, name, n, unit) {
     const old = rec(key), nw = setRec(key, n); const fl = flyN, gold = goldN; const brBon = bonusRound(key, nw, n), bon = gameBonus(key, nw, n) + brBon, goalBon = doelCheck(), flyBon = goldAward(gold); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
     const p = prof();
-    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} \u2605 om uit te geven</span></p>${brBon ? `<p class="gnote"><b>Bonusronde gehaald!</b> Je verbrak je record. Dat is +3 \u2605 extra.</p>` : ''}<p class="gnote">De drie sterren laten zien hoe goed je het deed. De \u2605 om uit te geven kun je gebruiken in het Kikkerhuis.</p>` : n ? `<p class="gnote">Voor dit spel kreeg je vandaag al een \u2605 om uit te geven. Morgen weer!</p>` : ''}${fl ? `<p class="gnote" style="display:flex;gap:6px;align-items:center;justify-content:center">${FLYSVG} ${fl} ${fl === 1 ? 'vliegje' : 'vliegjes'} gevangen${flyBon ? ` en <b>+${flyBon} \u2605</b> van gouden vliegen` : ''}</p>` : ''}${goalBon ? `<p><span class="gbon">Dagdoel gehaald! +${goalBon} \u2605 extra</span></p>` : ''}${n && !nw && old > n ? `<p class="gnote">Nog ${old - n + 1} erbij voor een nieuw record!</p>` : ''}${doelBlok()}<button class="gbtn" id="gAgain">Nog een keer</button>${(() => { const t = volgendTip(key); return t ? `<button class="gbtn alt gtry" id="gTry" data-g="${t}">Probeer ook: ${GAMES[t].naam.replace('\u00AD', '')}</button>` : ''; })()}<button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} ${bon === 1 ? 'vliegje' : 'vliegjes'}</span></p>${brBon ? `<p class="gnote"><b>Bonusronde gehaald!</b> Je verbrak je record. Dat is +3 vliegjes extra.</p>` : ''}<p class="gnote">De drie sterren laten zien hoe goed je het deed. Je vliegjes ruil je in De Vijver.</p>` : n ? `<p class="gnote">Voor dit spel ving je vandaag al een vliegje. Morgen weer!</p>` : ''}${fl ? `<p class="gnote" style="display:flex;gap:6px;align-items:center;justify-content:center">${FLYSVG} ${fl} ${fl === 1 ? 'vliegje' : 'vliegjes'} gevangen${flyBon ? ` en <b>+${flyBon} ${flyBon === 1 ? 'vliegje' : 'vliegjes'}</b> van gouden vliegen` : ''}</p>` : ''}${goalBon ? `<p><span class="gbon">Dagdoel gehaald! +${goalBon} vliegjes extra</span></p>` : ''}${n && !nw && old > n ? `<p class="gnote">Nog ${old - n + 1} erbij voor een nieuw record!</p>` : ''}${doelBlok()}<button class="gbtn" id="gAgain">Nog een keer</button>${(() => { const t = volgendTip(key); return t ? `<button class="gbtn alt gtry" id="gTry" data-g="${t}">Probeer ook: ${GAMES[t].naam.replace('\u00AD', '')}</button>` : ''; })()}<button class="gbtn alt" id="gBack">Ander spel</button></div>`;
     if (goalBon) { try { T().SFX.level(); } catch (e) {} burst(); setTimeout(burst, 250); setTimeout(burst, 500); }
     if (nw && n) T().SFX.level(); else T().SFX.goed();
     if (G() && !reduce) G().from(body.querySelectorAll('.gstars svg.on'), { scale: 0, rotation: -40, duration: .5, stagger: .18, delay: .2, ease: 'back.out(3)', onStart() { try { T().SFX.munt(); } catch (e) {} } });
@@ -603,7 +627,7 @@
     D.addEventListener('visibilitychange', () => { paused = D.hidden; last = performance.now(); });
     const loop = now => {
       if (R.dead) { cleanup(); return; }
-      requestAnimationFrame(loop); if (paused) return; let dt = Math.min(.04, (now - last) / 1000); last = now; if (!st.started) { st.t += dt; st.phaseK = 1; stepFrog(dt); draw(); return; }
+      requestAnimationFrame(loop); if (paused || R.paused) return; let dt = Math.min(.04, (now - last) / 1000); last = now; if (!st.started) { st.t += dt; st.phaseK = 1; stepFrog(dt); draw(); return; }
       if (st.dead) { st.t += dt; stepFrog(dt); step(dt * .4); draw(); return; }
       step(dt); draw();
     };
@@ -919,6 +943,35 @@
     vlieg: { vak: 'pauze', naam: 'Vliegen vangen', sub: 'Geen sommen. Even pauze', kleur: '#8EE6A8', play: () => { gm.classList.remove('on'); T().openMini(); }, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><path d="M22 36l-9 7M38 36l9 7M21 41l-7 8M39 41l7 8" stroke="#0E2A33" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="20" cy="21" rx="10" ry="6.5" transform="rotate(-25 20 21)" fill="#fff" stroke="#0E2A33" stroke-width="2"/><ellipse cx="40" cy="21" rx="10" ry="6.5" transform="rotate(25 40 21)" fill="#fff" stroke="#0E2A33" stroke-width="2"/><ellipse cx="30" cy="36" rx="9" ry="11" fill="#0E2A33"/><circle cx="30" cy="22" r="6.5" fill="#0E2A33"/><circle cx="27.5" cy="21" r="2.4" fill="#FF5A36"/><circle cx="32.5" cy="21" r="2.4" fill="#FF5A36"/></svg>' }
   };
 
+
+  /* uitleg van de kikker: per spel kort en duidelijk, met een voorbeeld */
+  const GUIDE = {
+    dash: { w: 'Je kikker rent vanzelf. Jij kiest het goede antwoord.', s: ['Houd de joystick vast om te lopen.', 'Lees de vraag bovenin. De antwoorden hangen op drie hoogtes.', 'Op de grond pak je het onderste antwoord. Met één sprong het middelste, met twee sprongen het bovenste.'], vb: 'Bij 6 × 7 hangt 42 bovenaan. Dan spring je twee keer.', tip: 'Vang onderweg vliegjes. Elke vijfde is een gouden vlieg.' },
+    dictee: { w: 'Je hoort een woord en typt het.', s: ['Kies eerst wat je wilt oefenen.', 'Tik op Luister en luister goed.', 'Typ het woord en tik op Controleren.'], vb: 'Je hoort "avontuur". Je typt: avontuur.', tip: 'Je kunt ook je eigen woorden van school invullen.' },
+    ontleed: { w: 'Je zoekt woorden in een zin en tikt ze aan.', s: ['Lees de opdracht bovenin, bijvoorbeeld: tik de persoonsvorm.', 'Tik het woord of de woorden aan. Per ongeluk verkeerd? Tik nog een keer om het weg te halen.', 'Tik op Klaar. Onder de zin staat een tip.'], vb: 'Lian bouwt een puzzel. Persoonsvorm: bouwt. Onderwerp: Lian.', woorden: [['Persoonsvorm', 'Het werkwoord dat verandert als de persoon verandert. Ik bouw, hij bouwt.'], ['Onderwerp', 'Wie of wat doet het? Vraag: wie of wat + persoonsvorm?'], ['Zelfstandig naamwoord', 'Je kunt er de of het voor zetten: de puzzel.'], ['Werkwoord', 'Wat iemand doet of is: bouwen, zijn.'], ['Bijvoeglijk naamwoord', 'Zegt hoe iets is: een grote puzzel.']] },
+    verhaal: { w: 'Je leest een verhaaltje en rekent het uit.', s: ['Lees het verhaaltje rustig.', 'Bedenk welke som erin zit.', 'Typ je antwoord en tik op Controleren.'], vb: '"Mila koopt 3 pennen van 2 euro." De som is 3 × 2 = 6.', tip: 'Kom je er niet uit? Tik op Rekenhulp. Je hebt twee kansen per som.' },
+    snel: { w: 'Typ zo snel je kunt het antwoord op de som.', s: ['Kies welke sommen je wilt oefenen.', 'Typ het antwoord zo snel je kunt.', 'Je hebt 60 seconden. Hoe meer goed, hoe beter.'], tip: 'Je tijd telt pas mee als je bijna alles goed hebt. Kijk dus goed.' },
+    tafel: { w: 'Je kikker springt naar het goede antwoord.', s: ['Je ziet een tafelsom, bijvoorbeeld 7 × 6.', 'Tik het blad met het goede antwoord.', 'Fout? Dan verlies je 2 seconden.'], vb: '7 × 6 = 42. Tik het blad met 42.', tip: 'Je hebt 45 seconden. Hoe meer goed, hoe beter.' },
+    pizza: { w: 'Je pakt precies het goede deel van de pizza.', s: ['Je ziet een breuk, bijvoorbeeld 3/4 deel.', 'Reken uit hoeveel stukken dat zijn. Tik precies zoveel stukken aan.', 'Tik op Klaar.'], vb: '3/4 van een pizza met 8 stukken is 6 stukken. Tik er 6 aan.', woorden: [['Breuk', '3/4 betekent: 3 van de 4 gelijke delen.']], tip: 'Te veel of te weinig? Dan zie je hoeveel het moest zijn.' },
+    regen: { w: 'Maak het woord af voordat het in het water valt.', s: ['Er valt een woord waar iets aan ontbreekt, bijvoorbeeld "hij wor_".', 'Kies onderaan: d, t of dt.', 'Doe het snel. Drie keer mis en het spel is uit.'], vb: '"hij wor_" wordt "hij wordt". Kies dt.', tip: 'Bij ik schrijf je de stam. Bij hij, zij en het komt er een t bij.' },
+    omreken: { w: 'Je rekent maten en gewichten om.', s: ['Je ziet een som, bijvoorbeeld hoeveel gram 1,5 kg is.', 'Tik het goede antwoord.', 'Fout? Dan verlies je 2 seconden.'], vb: '1,5 kg is 1500 gram.', woorden: [['kilo', '1 kg is 1000 gram'], ['liter', '1 l is 1000 ml'], ['kilometer', '1 km is 1000 m']], tip: 'Je hebt 60 seconden.' },
+    korting: { w: 'Je rekent uit wat je moet betalen met korting.', s: ['Je ziet een prijs met een korting.', 'Reken uit wat je betaalt.', 'Tik het goede antwoord. Fout? Dan verlies je 2 seconden.'], vb: '€20 met 25% korting. 25% van 20 is 5. Je betaalt €15.', tip: '10% is delen door 10. 50% is delen door 2.' },
+    jager: { w: 'Je zoekt wat een lastig woord betekent.', s: ['Je ziet een woord.', 'Kies wat het betekent.', 'Fout? Dan krijg je nog een kans.'], vb: '"aarzelen" betekent twijfelen.', tip: 'Na elk woord zie je de uitleg. Zo leer je het.' },
+    feit: { w: 'Je beslist of een zin een feit of een mening is.', s: ['Je ziet een zin.', 'Kun je controleren of het waar is? Dan is het een feit.', 'Vindt iemand het gewoon leuk, mooi of lekker? Dan is het een mening.'], vb: '"Een kikker is een amfibie" kun je opzoeken: feit. "Kikkers zijn het leukste dier" vindt iemand: mening.' }
+  };
+  const guideHTML = (k, full = true) => {
+    const g = GUIDE[k]; if (!g) return ''; const p = prof(); const fr = T().frog(p ? p.c : '#17964A', 78, 'blij', p ? p.outfit || '' : '');
+    return `<div class="gguide"><div class="ggh"><span class="ggf">${fr}</span><div class="ggb"><b>Zo werkt het</b><span>${g.w}</span></div></div><ol class="ggs">${g.s.map(x => `<li>${x}</li>`).join('')}</ol>${g.vb ? `<div class="ggv"><small>Voorbeeld</small>${g.vb}</div>` : ''}${full && g.woorden ? `<dl class="ggw">${g.woorden.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${full && g.tip ? `<p class="ggt">${g.tip}</p>` : ''}${!full && (g.woorden || g.tip) ? '<p class="ggt more">Meer uitleg? Tik tijdens het spel op het gele vraagteken.</p>' : ''}</div>`;
+  };
+  function openHelp() {
+    if (!helpKey || !GUIDE[helpKey] || helpOpen) return; helpOpen = true; try { T().SFX.tik(); } catch (e) { }
+    if (run) run.paused = true; try { G() && G().globalTimeline.pause(); } catch (e) { }
+    ov.innerHTML = `<div class="govc">${guideHTML(helpKey)}<button class="gbtn" id="gOvOk" type="button">Snap ik, verder</button></div>`; ov.hidden = false;
+    ov.querySelector('#gOvOk').onclick = () => { try { T().SFX.tik(); } catch (e) { } closeHelp(); };
+    ov.onclick = e => { if (e.target === ov) closeHelp(); };
+  }
+  helpBtn.onclick = openHelp;
+
   /* korte uitleg voor elk spel, zoals bij Kikkerdash, met record en Start */
   const RULES = { ontleed: 'Tik de persoonsvorm en het onderwerp aan in de zin.', verhaal: 'Lees het verhaaltje en reken uit. Je krijgt twee kansen per som.', tafel: 'Tik de goede sprong. Een fout kost je 2 seconden.', pizza: 'Tik precies de stukken die de vraag vraagt.', regen: 'Kies de goede spelling voordat het woord het water raakt.', omreken: 'Reken om en tik het goede antwoord. Een fout kost je 2 seconden.', korting: 'Reken uit wat je betaalt. Een fout kost je 2 seconden.', jager: 'Kies bij elk woord wat het betekent. Je krijgt twee kansen.', feit: 'Is de zin een feit of een mening?' };
   Object.keys(RULES).forEach(k => {
@@ -926,11 +979,13 @@
     g.play = skip => {
       if (skip === true) return orig();
       stop(); title.textContent = g.naam; stat.innerHTML = ''; hideStreak();
-      body.innerHTML = `<div class="gintroc">${g.icon}<h3>${g.naam.replace('\u00AD', '')}</h3><p>${RULES[k]}</p>${rec(k) ? `<span class="grec">Record ${rec(k)}</span><br>` : ''}<button class="gbtn" id="gGo">Start</button><button class="gbtn alt" id="gBk">Terug</button></div>`;
+      body.innerHTML = `<div class="gintroc${GUIDE[k] ? ' hasg' : ''}">${g.icon}<h3>${g.naam.replace('\u00AD', '')}</h3>${GUIDE[k] ? guideHTML(k, false) : `<p>${RULES[k]}</p>`}<div class="gintrob">${rec(k) ? `<span class="grec">Record ${rec(k)}</span><br>` : ''}<button class="gbtn" id="gGo">Start</button><button class="gbtn alt" id="gBk">Terug</button></div></div>`;
       body.querySelector('#gGo').onclick = () => { T().SFX.whoosh(); orig(); };
       body.querySelector('#gBk').onclick = picker;
     };
   });
+
+  Object.keys(GAMES).forEach(k => { const g = GAMES[k], o = g.play; g.play = function (...a) { helpKey = k; helpBtn.hidden = !GUIDE[k]; return o.apply(this, a); }; });
 
   /* welk spel past nu het best bij dit kind? Eerst wat nog lastig gaat, daarna wat vandaag nog niet is gespeeld */
   const SK2G = { tafels: 'tafel', hoofdrekenen: 'snel', delen: 'snel', vermenigvuldigen: 'snel', afronden: 'snel', breuken: 'pizza', procenten: 'korting', meten: 'omreken', tijd: 'omreken', werkwoorden: 'regen', spelling: 'dictee', grammatica: 'ontleed', woordenschat: 'jager', feitmening: 'feit', geld: 'verhaal', schaal: 'verhaal', oppervlakte: 'verhaal', verhoudingen: 'verhaal', gemiddelde: 'verhaal', negatief: 'verhaal', inhoud: 'verhaal', kommagetallen: 'verhaal' };
@@ -942,6 +997,7 @@
     return { g, why: rec(g) ? 'Nog niet gespeeld vandaag.' : 'Een nieuw spel. Probeer het eens!' };
   }
   function picker() {
+    helpKey = null; helpBtn.hidden = true; closeHelp();
     try { if (window.TKSeason) TKSeason.decorate(gm, { n: 12 }); } catch (e) {}
     stop(); title.textContent = 'Spellen'; stat.innerHTML = '';
     const today = doneToday();
@@ -960,5 +1016,5 @@
     body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button, .gfor'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
 
-  window.TKGames = { home: () => { const p = prof(), fy = forYou(), td = doneToday(), nm = x => x.naam.replace('\u00AD', ''), doel = doelNu(); let key = fy.g, why = fy.why, bonus = false; if (p && doel >= DOEL) { if (p.brDay !== dayK() || !GAMES[p.brKey]) { const ks = Object.keys(GAMES).filter(k => k !== 'vlieg' && rec(k) > 0); p.brDay = dayK(); p.brKey = ks.length ? ks[rnd(ks.length)] : fy.g; p.brDone = 0; T().save(); } if (!p.brDone) { key = p.brKey; bonus = true; why = `Verbreek je record${rec(key) ? ' van ' + rec(key) : ''} en krijg +3 \u2605 extra.`; } } const g = GAMES[key]; return { doel, DOEL, hero: { k: key, naam: nm(g), icon: g.icon, kleur: g.kleur, why, rec: rec(key), bonus }, list: Object.entries(GAMES).filter(([k]) => k !== key && k !== 'vlieg').map(([k, x]) => ({ k, naam: nm(x), icon: x.icon, kleur: x.kleur, rec: rec(k), done: td.includes(k) })) }; }, play: k => { if (!GAMES[k]) return; gm.classList.add('on'); GAMES[k].play(); }, question: (l, seen, hist) => kdQuestion(l, seen, hist), words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
+  window.TKGames = { home: () => { const p = prof(), fy = forYou(), td = doneToday(), nm = x => x.naam.replace('\u00AD', ''), doel = doelNu(); let key = fy.g, why = fy.why, bonus = false; if (p && doel >= DOEL) { if (p.brDay !== dayK() || !GAMES[p.brKey]) { const ks = Object.keys(GAMES).filter(k => k !== 'vlieg' && rec(k) > 0); p.brDay = dayK(); p.brKey = ks.length ? ks[rnd(ks.length)] : fy.g; p.brDone = 0; T().save(); } if (!p.brDone) { key = p.brKey; bonus = true; why = `Verbreek je record${rec(key) ? ' van ' + rec(key) : ''} en vang +3 vliegjes extra.`; } } const g = GAMES[key]; return { doel, DOEL, hero: { k: key, naam: nm(g), icon: g.icon, kleur: g.kleur, why, rec: rec(key), bonus }, list: Object.entries(GAMES).filter(([k]) => k !== key && k !== 'vlieg').map(([k, x]) => ({ k, naam: nm(x), icon: x.icon, kleur: x.kleur, rec: rec(k), done: td.includes(k) })) }; }, play: k => { if (!GAMES[k]) return; gm.classList.add('on'); GAMES[k].play(); }, question: (l, seen, hist) => kdQuestion(l, seen, hist), words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
 })();

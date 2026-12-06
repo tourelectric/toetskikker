@@ -884,6 +884,16 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 #kast .kda{grid-column:1/-1;flex-direction:column;align-items:stretch;gap:8px}
 #kast .kdbuy{width:100%;font-size:22px!important;padding:14px 16px!important;min-height:58px;box-shadow:0 5px 0 #C99300}
 #kast .kdbuy .kst{color:#7A5200}
+.flyic{width:100%;height:100%;display:block;overflow:visible}
+.kst{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em}
+.kst .flyic{filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
+.rsfly{display:inline-block;width:24px;height:24px}
+.qrew .flyic{display:inline-block;width:15px;height:15px;vertical-align:-3px}
+.kwst .flyic,#khStar .flyic{width:22px;height:22px}
+#starChip .flyic,#khStar .flyic{animation:flyhov 3.4s ease-in-out infinite}
+@keyframes flyhov{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#starChip .flyic,#khStar .flyic{animation:none}}
+
 #kast .kheart{align-self:center;padding:8px 16px;border-width:2px}
 #kast .kdneed{background:var(--tint);border-radius:14px;padding:12px;font-size:16px}
 #kast .kdx{position:absolute;top:10px;right:12px;left:auto;width:36px;height:36px;border-radius:50%;background:var(--tint);padding:0;display:grid;place-items:center}
@@ -1142,7 +1152,7 @@ body.bplock{overflow:hidden}
       <div class="hi"><h2 id="hiName"></h2><div class="sub" id="hiSub"></div></div>
       <span class="sp"></span>
       <button class="chip num streak" id="streakChip" data-help="reeks"></button>
-      <button class="chip num" id="starChip" aria-label="Sterren en Kikkerhuis"></button>
+      <button class="chip num" id="starChip" aria-label="Vliegjes en Kikkerhuis"></button>
     </div></div>
     <div class="wrap wide hlay">
       <div class="hmain">
