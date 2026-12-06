@@ -958,5 +958,5 @@
     body.querySelector('.gwrap').onclick = e => { const b = e.target.closest('.gpick button, .gfor'); if (b) { T().SFX.tik(); GAMES[b.dataset.g].play(); } };
   }
 
-  window.TKGames = { question: (l, seen, hist) => kdQuestion(l, seen, hist), words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
+  window.TKGames = { home: () => { const fy = forYou(), g = GAMES[fy.g], td = doneToday(), nm = x => x.naam.replace('\u00AD', ''); return { doel: doelNu(), DOEL, hero: { k: fy.g, naam: nm(g), icon: g.icon, kleur: g.kleur, why: fy.why, rec: rec(fy.g) }, list: Object.entries(GAMES).filter(([k]) => k !== fy.g && k !== 'vlieg').map(([k, x]) => ({ k, naam: nm(x), icon: x.icon, kleur: x.kleur, rec: rec(k), done: td.includes(k) })) }; }, play: k => { if (!GAMES[k]) return; gm.classList.add('on'); GAMES[k].play(); }, question: (l, seen, hist) => kdQuestion(l, seen, hist), words: () => Object.values(DICTEE).flat(), open: () => { gm.classList.add('on'); picker(); }, close: () => { stop(); gm.classList.remove('on'); } };
 })();

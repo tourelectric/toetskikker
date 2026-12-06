@@ -1016,6 +1016,27 @@ body.bplock{overflow:hidden}
 .bpage .bdg.off{color:var(--soft)}.bpage .bdg.off svg{filter:grayscale(1) opacity(.4)}
 .bpage .bdg.r1:not(.off) svg{filter:drop-shadow(0 0 4px rgba(43,125,233,.7))}.bpage .bdg.r2:not(.off) svg{filter:drop-shadow(0 0 5px rgba(156,91,217,.8))}.bpage .bdg.r3:not(.off) svg{filter:drop-shadow(0 0 7px rgba(255,179,0,.95))}
 @media (min-width:700px){.bpbody,.bchips,.bphead{padding-left:max(16px,calc(50% - 380px));padding-right:max(16px,calc(50% - 380px))}}
+
+/* beginscherm: speel nu */
+.playnow{margin:16px 0 4px}.playnow:empty,#v-home.nieuw .playnow{display:none}
+.pn-hero{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:24px;padding:16px 18px;color:#0E2A33;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22),0 14px 30px rgba(0,0,0,.18);transition:transform .15s}
+.pn-hero:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.pn-hero .pn-ic{flex:none;width:72px;height:72px;animation:pnBob 2.6s ease-in-out infinite}.pn-hero .pn-ic svg{width:100%;height:100%}
+.pn-hero .pn-t{flex:1;min-width:0}.pn-hero em{font:800 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;opacity:.75}
+.pn-hero b{display:block;font:800 clamp(24px,4vw,32px)/1.05 "Baloo 2",Nunito,sans-serif}.pn-hero small{display:block;font:700 15px/1.3 Nunito,sans-serif;margin-top:2px;opacity:.85}
+.pn-go{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#0E2A33;animation:pnPulse 1.8s ease-in-out infinite}.pn-go svg{width:26px;height:26px;margin-left:3px}
+.pn-doel{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;color:#fff;font:800 15px Nunito,sans-serif}.pn-doel .fl{display:flex;gap:6px}
+.pn-doel .fl i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.pn-doel .fl i.on{background:#FFC531;border-color:#FFE08A}.pn-doel .fl i.on svg{display:block}.pn-doel .fl i svg{display:none;width:14px;height:14px}
+.pn-doel span.rw{opacity:.85;font-weight:700}
+.pn-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pn-rail button{border:0;border-radius:18px;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#0E2A33;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .12s}
+.pn-rail button:active{transform:translateY(2px)}.pn-rail .gi{width:44px;height:44px}.pn-rail b{hyphens:auto;overflow-wrap:anywhere;font:800 13px/1.1 "Baloo 2",Nunito,sans-serif;text-align:center}
+.pn-rail .pr{font:800 11px Nunito,sans-serif;background:rgba(255,255,255,.6);border-radius:99px;padding:1px 8px}.pn-rail .pr.d{background:#0E2A33;color:#fff}
+@keyframes pnBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes pnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@media(prefers-reduced-motion:reduce){.pn-ic,.pn-go,.pn-frog{animation:none!important}}
+@media(max-width:560px){.pn-hero .pn-ic{width:56px;height:56px}}
 </style>
 </head>
 <body>
@@ -1076,7 +1097,7 @@ body.bplock{overflow:hidden}
         <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
         <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
-        <p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Dit gaat open na je eerste sprong"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Spellen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verhalen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">Dit gaat open na je eerste sprong.</p>
+        <div class="playnow" id="playNow"></div><p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Dit gaat open na je eerste sprong"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Spellen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verhalen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">Dit gaat open na je eerste sprong.</p>
       </div>
       <aside class="hside" id="progSide"></aside>
     </div>
