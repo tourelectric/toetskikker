@@ -101,6 +101,7 @@
       <h2>Gebruik</h2><div class="card" id="useBox"><p class="empty">Laden...</p></div>
       <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><p class="empty">Laden...</p></div></details>
       <h2>Kinderen met een account</h2><div class="card" id="kidList"><p class="empty">Laden...</p></div>
+      <h2>Leraren en klassen</h2><div class="card" id="teachList"><p class="empty">Laden...</p></div>
       <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
 
       <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
@@ -156,7 +157,7 @@
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
-    loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
+    loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -268,6 +269,19 @@
     if (!go) return;
     b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_account_set', { p_account: id, p_action: a, p_days: d });
     if (r && r.ok) { loadFailed(); loadAcc(); loadLog(); } else { b.disabled = false; b.textContent = 'Mislukt'; }
+  }
+  async function loadTeachers() {
+    const el = $('#teachList'); if (!el) return;
+    const { data } = await sb.rpc('sprong_admin_teachers');
+    if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
+    const l = data.leraren || [];
+    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen leraren met een account.</p>'; return; }
+    el.innerHTML = l.map(t => {
+      const kl = (t.klassen || []).map(c => `<div style="margin:10px 0 0;padding:10px 12px;background:var(--tint,#f4efe3);border-radius:12px"><b>${E(c.name)}</b> <small>code ${E(c.code)}${c.race ? ' · klasrace aan' : ''}${c.klas_on ? ' · klasvijver aan' : ''}${c.stickers_on === false ? ' · stickers uit' : ''}</small>
+        ${(c.leerlingen || []).length ? `<ul class="empty" style="margin:6px 0 0;padding-left:18px">${c.leerlingen.map(k => `<li>${E(k.nickname)}${k.groep ? ' (groep ' + E(k.groep) + ')' : ''} · ${k.sprongen} sprongen${k.laatst ? ' · laatst ' + dag(k.laatst) : ''}</li>`).join('')}</ul>` : '<p class="empty" style="margin:6px 0 0">Nog geen leerlingen.</p>'}</div>`).join('');
+      return `<div style="padding:12px 0;border-top:1px solid #e6e0d0"><b>${E(t.name || t.email || 'Leraar')}</b><br><small>${E(t.email || '')} · sinds ${dag(t.created_at)} · ${(t.klassen || []).length} ${(t.klassen || []).length === 1 ? 'klas' : 'klassen'}</small>${kl || '<p class="empty" style="margin:6px 0 0">Nog geen klas gemaakt.</p>'}<div class="ka" style="margin-top:8px"><button data-find="${E(t.email || '')}">Zoek dit account</button></div></div>`;
+    }).join('');
+    el.onclick = e => { const b = e.target.closest('[data-find]'); if (!b) return; const q = $('#accQ'); if (!q) return; q.value = b.dataset.find; q.dispatchEvent(new Event('input')); q.scrollIntoView({ block: 'center' }); };
   }
   let accT = null;
   async function loadAcc() {
