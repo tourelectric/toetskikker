@@ -705,7 +705,9 @@ function freezeTick(p){
 // 3. hoofdstukken op de vijver
 const HOOFD=['De vijver','Het riet','De waterlelies','De beek','De waterval','Het eiland','De molen','De rivier','Het meer','De zee'];
 const CHEST=['hoed','bloem','vlinder','zwem','ster'];
-function chapterOf(p){const dn=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;const lvl=Math.floor(dn/10);return{lvl,pos:dn%10,name:HOOFD[lvl%HOOFD.length]}}
+/* stappen op de route: verhalen tellen niet mee, een proeftoets alleen als hij er serieus tijd voor nam (minstens 4 seconden per vraag) */
+function routeCount(p){return (p.rounds||[]).filter(r=>r.sub!=='verhaal'&&!(r.sub==='proef'&&(r.secs||0)<(r.tot||1)*4)).length}
+function chapterOf(p){const dn=routeCount(p);const lvl=Math.floor(dn/10);return{lvl,pos:dn%10,name:HOOFD[lvl%HOOFD.length]}}
 // 4. dagopdrachten
 const QUESTS=[
  {t:'Maak 1 sprong',f:p=>(p.rounds||[]).filter(r=>isToday(r.t)).length,n:1},
@@ -800,7 +802,7 @@ function afterRound(p){
   if(!p.startGift&&(p.rounds||[]).length<=1){p.startGift=1;p.bonus=(p.bonus||0)+10;save();setTimeout(()=>cele('Een cadeautje voor jou!','Je kreeg <b>10 sterren</b> voor je eerste sprong. Koop er iets leuks mee in de Winkel.'),1500)}
   const s=streakOf(p),firstToday=(p.rounds||[]).filter(r=>isToday(r.t)).length===1;p.unlocked=p.unlocked||[];p.celebrated=p.celebrated||[];
   if(firstToday&&[3,7,14,30,50,100].includes(s)&&!p.celebrated.includes(s)){p.celebrated.push(s);const acc=REEKS_PRIJS[s]&&!p.unlocked.includes(REEKS_PRIJS[s])?REEKS_PRIJS[s]:'';if(acc)p.unlocked.push(acc);save();setTimeout(()=>cele(`${s} dagen op rij!`,acc?`Wat een reeks! Je kikker krijgt iets nieuws. Je vindt het ook in je Kikkerhuis.`:`Wat een reeks! Je krijgt <b>5 extra sterren</b>.`,acc),1600);if(!acc){p.bonus=(p.bonus||0)+5;save()}return}
-  const dn=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;
+  const dn=routeCount(p);
   if(dn>0&&dn%10===0&&!(p.chests||[]).includes(dn)){p.chests=[...(p.chests||[]),dn];const acc=CHEST.find(a=>!p.unlocked.includes(a));if(acc)p.unlocked.push(acc);else p.bonus=(p.bonus||0)+10;save();const ch=HOOFD[(dn/10-1)%HOOFD.length];setTimeout(()=>cele('Schatkist gevonden!',`Je hebt hoofdstuk "${esc(ch)}" uitgespeeld. ${acc?'In de kist zit iets nieuws voor je kikker.':'In de kist zitten <b>10 extra sterren</b>.'}`,acc),1600)}
 }
 
@@ -887,7 +889,7 @@ function animScene(){
   G.from('#profiles .prof',{y:24,opacity:0,duration:.45,stagger:.08,ease:'back.out(1.6)',clearProps:'all'});
 }
 function pathSVG(p){
-  const done=(p.rounds||[]).filter(r=>r.sub!=='verhaal').length;const lvl=Math.floor(done/10);const pos=done%10;
+  const done=routeCount(p);const lvl=Math.floor(done/10);const pos=done%10;
   const pts=[];for(let i=0;i<10;i++){const row=i<5?0:1;const c=row?9-i:i;pts.push([90+c*145,row?205:95])}
   let s='';const d='M'+pts.map(q=>q.join(' ')).join(' L');
   s+=`<path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>`;
