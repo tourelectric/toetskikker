@@ -173,6 +173,57 @@
     else setTimeout(() => bub.remove(), 1000);
     if (W.Kikker.onKwaak) W.Kikker.onKwaak(el);
   }
+  /* Show-off na een nieuw item: omdraaien in de lucht, landen, knipperen en sterretjes. */
+  function sparkle(el) {
+    const G = g(); if (!G || reduce) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2 + scrollX, cy = r.top + r.height * .45 + scrollY;
+    for (let i = 0; i < 7; i++) {
+      const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true');
+      d.style.cssText = 'position:absolute;z-index:60;pointer-events:none;width:14px;height:14px;left:' + (cx - 7) + 'px;top:' + (cy - 7) + 'px';
+      d.innerHTML = '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 0l2 4.5 5 .6-3.7 3.4 1 4.9L7 10.8 2.7 13.4l1-4.9L0 5.1l5-.6z" fill="' + ['#FFC531', '#FFE08A', '#fff'][i % 3] + '"/></svg>';
+      document.body.appendChild(d);
+      const ang = (i / 7) * Math.PI * 2 + Math.random() * .5, dist = r.width * (.55 + Math.random() * .3);
+      G.fromTo(d, { scale: 0, opacity: 1 }, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist * .8, scale: .8 + Math.random() * .6, rotation: (Math.random() - .5) * 180, duration: .5, ease: 'power2.out' });
+      G.to(d, { opacity: 0, duration: .35, delay: .45, onComplete: () => d.remove() });
+    }
+  }
+  function show(el, text) {
+    const G = g(); const b = el && el.querySelector('.fk-all');
+    if (!G || !b || reduce) { if (el) kwaak(el, text || 'Mooi!'); return; }
+    G.timeline()
+      .to(b, { scaleX: 1.12, scaleY: .82, duration: .1, ease: 'power2.in' })
+      .to(b, { y: -30, scaleY: 1.08, duration: .22, ease: 'power2.out' })
+      .to(b, { scaleX: -1, duration: .26, ease: 'power1.inOut' }, '<.04')
+      .to(b, { y: 0, scaleY: .86, duration: .2, ease: 'power2.in' })
+      .to(b, { scaleX: -1, duration: 0 })
+      .to(b, { scaleX: 1, scaleY: 1, duration: .4, ease: 'elastic.out(1,.45)' })
+      .call(() => { blink(el, true); sparkle(el); });
+    const r = el.getBoundingClientRect(); const bub = document.createElement('div');
+    bub.className = 'fk-bub'; bub.textContent = text || ['Mooi!', 'Wauw!', 'Staat me goed!', 'Kwaak!'][Math.floor(Math.random() * 4)];
+    bub.style.left = (r.left + r.width / 2 + scrollX) + 'px'; bub.style.top = (r.top + scrollY - 30) + 'px'; bub.style.opacity = 0;
+    document.body.appendChild(bub);
+    G.fromTo(bub, { opacity: 0, y: 8, scale: .6 }, { opacity: 1, y: 0, scale: 1, duration: .25, delay: .55, ease: 'back.out(2.5)' }).then(() => G.to(bub, { opacity: 0, y: -14, duration: .5, delay: .6, onComplete: () => bub.remove() }));
+  }
+  function tongue(el) {
+    const G = g(); const m = el.querySelector('.fk-mouth'); const b = el.querySelector('.fk-all');
+    if (!G || !m || !b || reduce || el.querySelector('.fk-tong')) return hop(el);
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    t.setAttribute('class', 'fk-tong'); t.setAttribute('d', 'M45 66h10v13a5 5 0 0 1-10 0z'); t.setAttribute('fill', '#FF7A9A');
+    t.style.transformBox = 'fill-box'; t.style.transformOrigin = '50% 0%';
+    m.parentNode.insertBefore(t, m);
+    G.timeline({ onComplete: () => t.remove() })
+      .fromTo(t, { scaleY: 0 }, { scaleY: 1, duration: .16, ease: 'back.out(2)' })
+      .to(t, { scaleY: 1, duration: .5 })
+      .to(t, { scaleY: 0, duration: .12 })
+      .to(b, { scaleX: 1.08, scaleY: .94, duration: .08 }, '-=.08').to(b, { scaleX: 1, scaleY: 1, duration: .25, ease: 'elastic.out(1,.5)' });
+  }
+  // tikken op de kikker in de kast of in een feestscherm: elke tik een andere reactie, maximaal een per ~1 seconde
+  let lastTap = 0, tapN = 0;
+  document.addEventListener('click', e => {
+    const f = e.target.closest('#kast .kprev .fk, .celef .fk'); if (!f || f.closest('button,a,[data-kwaak]')) return;
+    const n = performance.now(); if (n - lastTap < 900) return; lastTap = n;
+    [() => kwaak(f), () => hop(f), () => tongue(f), () => wobble(f)][tapN++ % 4]();
+  });
   function peek(wrap) {
     const G = g(); const f = wrap.querySelector('.fk'); if (!f) return;
     if (!G || reduce) { f.style.transform = 'translateY(8%)'; return; }
@@ -205,6 +256,7 @@
   const tick = () => {
     const now = performance.now();
     document.querySelectorAll('.fk').forEach(el => {
+      el.classList.toggle('fk-live', !reduce && +el.getAttribute('width') >= 80);
       if (!next.has(el)) { next.set(el, now + 800 + Math.random() * 3000); return; }
       if (now > next.get(el) && inView(el)) { blink(el, Math.random() < .2); next.set(el, now + 2600 + Math.random() * 4200); }
     });
@@ -288,5 +340,5 @@
   const auto = () => { if (W.TKSeason && W.TKSeason.now()) document.querySelectorAll('.hero, .pond, .phero').forEach(el => W.TKSeason.decorate(el)); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 
-  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck, shade };
+  W.Kikker = { svg, blink, hop, wobble, kwaak, peek, duck, shade, show, tongue, sparkle };
 })();
