@@ -1206,6 +1206,24 @@ body.bplock{overflow:hidden}
 .linkb{background:none;border:0;padding:6px 0;min-height:40px;font:800 inherit Nunito,system-ui,sans-serif;font-size:inherit;color:#0E6B35;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.fbline{margin:12px 0 0!important}
 @media(max-width:600px){#aTabs{overflow:hidden;padding:3px;gap:2px}#aTabs button{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:13px;overflow:hidden}.atop{gap:8px}}
 .fbfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}#fbBox{position:relative}
+
+.klashead .lead{margin:0 0 6px}.klashead .small{margin:0}
+.agoi{display:none}
+.dls.bare{border:0;padding:0;background:none;box-shadow:none}
+.kpsub{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){
+table.stack.klas tr{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;padding-block:11px}
+table.stack.klas td:nth-child(1){grid-area:1/1/2/4;display:flex;flex-direction:column;gap:1px}
+table.stack.klas td:nth-child(7){grid-area:1/4/2/5}
+table.stack.klas td:nth-child(6){display:none}
+.agoi{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+table.stack.klas td:nth-child(n+2):nth-child(-n+5){font-size:13px;font-weight:800;white-space:nowrap}
+table.stack.klas td:nth-child(n+2):nth-child(-n+5)::before{display:inline;font-size:12px;font-weight:600;color:var(--soft)}
+table.stack.klas td:nth-child(2)::before{content:"Min "}
+table.stack.klas td:nth-child(3)::before{content:"Rek "}
+table.stack.klas td:nth-child(4)::before{content:"Taal "}
+table.stack.klas td:nth-child(5)::before{content:"Lezen "}
+}
 </style>
 </head>
 <body>
