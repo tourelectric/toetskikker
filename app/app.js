@@ -1410,8 +1410,14 @@ function afhaken(){try{
   save();syncKid(p);
 }catch(e){}}
 addEventListener('pagehide',()=>{if(Q)afhaken()});
-$('#qClose').onclick=()=>{sTap();if(Q&&Q.exam&&!Q.confirmStop){Q.confirmStop=true;toast('Tik nog een keer om de proeftoets te stoppen.');return}afhaken();clearInterval(timerH);Q=null;show('home')};
+function askStop(exam,go){const old=document.getElementById('stopAsk');if(old)old.remove();const d=document.createElement('div');d.id='stopAsk';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','saT');
+d.innerHTML=`<div class="sa-card"><div class="sa-ic" aria-hidden="true">${frog(P()?P().c:'#17964A',72,'blij','')}</div><h2 id="saT">Let op, je voortgang gaat weg</h2><p>${exam?'Je uitslag van deze proeftoets gaat verloren.':'Je sterren en je score van deze ronde gaan verloren.'} Je kunt de ronde niet hervatten. De vragen die je al deed, tellen wel mee voor je oefenniveau.</p><div class="sa-b"><button type="button" class="sa-go" id="saGo">Doorgaan met oefenen</button><button type="button" class="sa-stop" id="saStop">Toch stoppen</button></div></div>`;
+document.body.appendChild(d);const close=()=>{d.remove();document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
+$('#saGo').onclick=close;$('#saStop').onclick=()=>{close();go()};$('#saGo').focus()}
+$('#qClose').onclick=()=>{sTap();const out=()=>{clearInterval(timerH);Q=null;show('home')};if(Q&&!Q.fin&&(Q.i>0||(Q.res||[]).some(r=>r===true||r===false))){askStop(!!Q.exam,out);return}out()};
+addEventListener('beforeunload',e=>{if(Q&&!Q.fin&&(Q.i>0||(Q.res||[]).some(r=>r===true||r===false))){e.preventDefault();e.returnValue=''}});
 function finish(){
+  if(Q)Q.fin=1;
   if(Q)Q.finished=1;
   window.TKStat&&TKStat.event(Q&&Q.exam?'proef_done':Q&&Q.sub==='instap'?'instap_done':'round_done');
   {const mb=$('#miniBtn');if(mb)mb.style.display=(Q&&(Q.exam||Q.sub==='instap'))?'none':''}
