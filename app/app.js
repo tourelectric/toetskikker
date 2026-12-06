@@ -1397,8 +1397,22 @@ function rustPauze(done){const p=P();const o=document.createElement('div');o.cla
 $('#nextBtn').onclick=next;
 $('#uitlegBtn').onclick=()=>{const it=Q&&Q.items[Q.i];if(it)openUitleg(it.skill,true)};
 $('#speakBtn').onclick=()=>{sTap();speak()};
-$('#qClose').onclick=()=>{sTap();if(Q&&Q.exam&&!Q.confirmStop){Q.confirmStop=true;toast('Tik nog een keer om de proeftoets te stoppen.');return}clearInterval(timerH);Q=null;show('home')};
+/* Afhaken: een ronde, toets of opdracht die je start en weer wegdrukt. Dat is geen fout. Het wordt apart bewaard (p.afk),
+   telt niet mee in het percentage goed, en komt als eigen signaal terug bij ouders en leraren. */
+function afhaken(){try{
+  if(!Q||Q.afkDone||Q.finished||!Q.items||!Q.res)return;
+  const tot=Q.items.length,done=Q.res.filter(r=>r!==undefined).length;
+  if(done>=tot)return;
+  const p=P();if(!p)return;Q.afkDone=1;
+  const cur=Q.items[Q.i]||{};
+  (p.afk=p.afk||[]).push({t:Date.now(),kind:Q.exam?'proeftoets':Q.sub==='instap'?'instaptoets':'ronde',sub:(Q.sub&&Q.sub!=='instap'?Q.sub:cur.sub)||'',skill:cur.skill||'',done,tot,secs:Math.round((Date.now()-(Q.t0||Date.now()))/1000)});
+  if(p.afk.length>200){const cut=p.afk.length-200;p.afk=p.afk.slice(cut);p.sk=Math.max(0,(p.sk||0)-cut)}
+  save();syncKid(p);
+}catch(e){}}
+addEventListener('pagehide',()=>{if(Q)afhaken()});
+$('#qClose').onclick=()=>{sTap();if(Q&&Q.exam&&!Q.confirmStop){Q.confirmStop=true;toast('Tik nog een keer om de proeftoets te stoppen.');return}afhaken();clearInterval(timerH);Q=null;show('home')};
 function finish(){
+  if(Q)Q.finished=1;
   window.TKStat&&TKStat.event(Q&&Q.exam?'proef_done':Q&&Q.sub==='instap'?'instap_done':'round_done');
   {const mb=$('#miniBtn');if(mb)mb.style.display=(Q&&(Q.exam||Q.sub==='instap'))?'none':''}
   clearInterval(timerH);$('#timer').style.display='none';
@@ -1502,9 +1516,10 @@ function statsFor(p,days=7){
   const last=(p.log||[]).length?p.log[p.log.length-1].t:null;
   const guess=L.filter(x=>x.fast&&!x.ok).length;
   const stuck=L.filter(x=>!x.ok&&x.r!=null).length,solved=L.filter(x=>!x.ok&&x.r===1).length;
+  const A=(p.afk||[]).filter(x=>x.t>=from),afk=A.length;const ak={};A.forEach(x=>{const k=x.skill&&SKILLNAME[x.skill]?SKILLNAME[x.skill]:(SUBNAME[x.sub]||'');if(k)ak[k]=(ak[k]||0)+1});const afkTop=Object.entries(ak).sort((a,b)=>b[1]-a[1])[0];
   const ready={};const SK={rekenen:Object.keys(GEN),taal:['werkwoorden','spelling','leestekens','woordenschat','grammatica'],lezen:['hoofdgedachte','verwijswoord','woordbetekenis','feitmening','tekstdoel','conclusie','volgorde']};
   for(const s in SK){const cov=SK[s].filter(k=>(p.log||[]).filter(x=>x.skill===k).length>=3).length/SK[s].length;ready[s]=sub[s]==null?0:Math.round(sub[s]*(.4+.6*cov))}
-  return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,stuck,solved,ready};
+  return{L,mins,acc,days14,skills,sub,activeDays,last,count:L.length,guess,stuck,solved,ready,afk,afkTop:afkTop?afkTop[0]:''};
 }
 const cls=p=>p==null?'':p>=75?'':p>=55?'mid':'low';
 const ago=t=>{if(!t)return'nog niet';const m=Math.round((Date.now()-t)/60000);if(m<60)return m+' min geleden';const h=Math.round(m/60);if(h<24)return h+' uur geleden';const d=Math.round(h/24);return d===1?'gisteren':d+' dagen geleden'};
@@ -1526,7 +1541,7 @@ async function loadMe(role,name){
   if(ME.paid){S.settings.paid=true;save()}
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
-function toProfile(k,ans,rnd){return{id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,toets:k.toets||null,toetsDatum:k.toets_datum||null,remind:!!k.remind,planDays:k.plan_days,reward:k.reward,niv:k.niv||{},focus:k.focus||[],gamesAfter:!!k.games_after,pauseUntil:k.pause_until||null,
+function toProfile(k,ans,rnd,afk){return{afk:(afk||[]).filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),kind:a.kind,sub:a.sub,skill:a.skill,done:a.done,tot:a.tot,secs:a.secs})),id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,toets:k.toets||null,toetsDatum:k.toets_datum||null,remind:!!k.remind,planDays:k.plan_days,reward:k.reward,niv:k.niv||{},focus:k.focus||[],gamesAfter:!!k.games_after,pauseUntil:k.pause_until||null,
   log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.given||'',a:a.correct||''})),
   rounds:rnd.filter(r=>r.kid_id===k.id).map(r=>({t:Date.parse(r.t),sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}))}}
 async function loadKidsData(kids,days){
@@ -1534,7 +1549,8 @@ async function loadKidsData(kids,days){
   const since=new Date(Date.now()-days*864e5).toISOString();
   const ans=await fetchAll(()=>sb.from('sprong_answers').select('kid_id,t,sub,skill,ok,ms,fast,q,given,correct').in('kid_id',ids).gte('t',since).order('t',{ascending:true}));
   const rnd=await fetchAll(()=>sb.from('sprong_rounds').select('kid_id,t,sub,n,tot,stars,secs').in('kid_id',ids).gte('t',since).order('t',{ascending:true}),3000);
-  return kids.map(k=>toProfile(k,ans,rnd));
+  let afk=[];try{afk=await fetchAll(()=>sb.from('sprong_afhaken').select('kid_id,t,kind,sub,skill,done,tot,secs').in('kid_id',ids).gte('t',since).order('t',{ascending:true}),2000)}catch(e){}
+  return kids.map(k=>toProfile(k,ans,rnd,afk));
 }
 async function loadParent(){const {data,error}=await sb.rpc('sprong_my_kids');if(error)throw error;RK=await loadKidsData(data||[],90)}
 async function loadTeacher(){
@@ -1565,7 +1581,8 @@ async function syncKid(p){
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
     if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
-    if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}}
+    if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}
+    {const af=(p.afk||[]).slice(p.sk||0,(p.sk||0)+50);if(af.length){const {error:e3}=await sb.rpc('sprong_kid_afk',{p_key:p.key,p_afk:af});if(!e3){p.sk=(p.sk||0)+af.length;save()}}}}
   finally{syncing.delete(p.id)}
 }
 const syncAll=()=>S.profiles.forEach(p=>syncKid(p));
@@ -1729,6 +1746,7 @@ function kidDetail(p,who){
     <div class="panel"><h3>Oefentijd per dag</h3>${s.days14.every(d=>!d.m)?'<div class="empty">Nog niet geoefend in de laatste 14 dagen.</div>':''}<div class="bars"${s.days14.every(d=>!d.m)?' hidden':''}>${s.days14.map(d=>`<div title="${Math.round(d.m)} min"><i class="${d.today?'today':''}" style="height:${d.m/mx*100}%"></i></div>`).join('')}</div><div class="blab"${s.days14.every(d=>!d.m)?' hidden':''}>${s.days14.map((d,i)=>`<span>${i%2?'':WD[d.d.getDay()]}</span>`).join('')}</div><p class="small" style="margin:10px 0 0">Laatste 14 dagen, in minuten. Groen is vandaag.</p></div>
     <div class="panel"><h3>Per onderdeel</h3>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.sub[k])}" style="width:${s.sub[k]||0}%"></i></div><em class="num">${s.sub[k]==null?'–':s.sub[k]+'%'}</em></div>`).join('')}
     ${weak?`<div class="tip"><b>${who==='leraar'?'Instructie-idee':'Tip voor thuis'}:</b> ${esc(TIPS[weak.k]||'')}</div>`:''}
+    ${s.afk>=1?`<div class="tip"><b>Afgehaakt, niet fout:</b> ${nm} stopte deze week ${s.afk} keer halverwege een ronde${s.afkTop?`, vooral bij ${esc(s.afkTop)}`:''}. Dat telt niet mee in het percentage goed.${s.afk>=3?(who==='leraar'?' Kies een kortere opdracht of start het eerst samen.':' Probeer een kortere ronde, of start samen en laat het laatste stukje zelf doen.'):''}</div>`:''}
     ${s.guess>=3?`<div class="tip warn"><b>Let op:</b> ${nm} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.${who==='leraar'?'':' Zit er even bij of zet het voorlezen aan.'}</div>`:''}</div>
   </div>
   ${who==='ouder'?helpPanel(p,s):''}
@@ -1851,7 +1869,7 @@ async function renderLeraar(B,my){
 }
 function classTable(rows,demo){
   const R=rows.map(r=>({id:r.id,name:r.name,s:r.s||statsFor(r)}));
-  const sig=r=>{if(!r.s.count)return'<span class="pill y">Niet geoefend</span>';if(r.s.acc<60)return'<span class="pill r">Aandacht</span>';return'<span class="pill g">Op koers</span>'};
+  const sig=r=>{if(!r.s.count)return r.s.afk>=1?'<span class="pill y" title="Start rondes maar maakt ze niet af. Dit telt niet als fout.">Haakt af</span>':'<span class="pill y">Niet geoefend</span>';if(r.s.acc<60)return'<span class="pill r">Aandacht</span>';if(r.s.afk>=3)return'<span class="pill y" title="Stopte meerdere keren halverwege. Dit telt niet als fout.">Haakt af</span>';return'<span class="pill g">Op koers</span>'};
   const avg=k=>{const v=R.map(r=>r.s.sub[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+'%':'–'};
   const wa={};R.forEach(r=>r.s.skills.forEach(x=>{(wa[x.k]=wa[x.k]||[]).push(x.p)}));
   const ws=Object.entries(wa).map(([k,v])=>({k,p:Math.round(v.reduce((a,b)=>a+b,0)/v.length)})).sort((a,b)=>a.p-b.p).slice(0,4);
