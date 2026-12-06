@@ -453,7 +453,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 .kroomth{overflow:hidden;border-radius:12px}.kroomth svg{transform:scale(1.3)}.kz-rechts svg{transform-origin:82% 88%}.kz-links svg{transform-origin:18% 88%}.kz-plafond svg{transform-origin:64% 6%}.kz-muur svg{transform-origin:26% 30%}.kz-kleed svg,.kz-vloer svg{transform-origin:50% 95%;transform:scale(1.15)}.kdp .kroomth svg,.kdp svg.rm,.kwf .kroomth svg,.wbf .kroomth svg,.kitem.mini .kroomth svg{transform:none}
 .ksort.cat{margin-bottom:6px}.tlegend{padding:6px 10px!important;margin:4px 0!important}.tlegend b{display:inline!important;margin:0 8px 0 0!important;font-size:13px}.tlegend span{display:inline-flex!important}
 @media(min-width:900px){#kast .kitem{zoom:1.3}#kast .krow>.kitem{flex-basis:150px}}
-.kitem .kbuy{display:none}
+#kast .kitem .kbuy{display:none!important}
 .kitem.tr2:not(.st-mine){box-shadow:0 0 0 2px rgba(142,92,230,.25),0 6px 16px rgba(142,92,230,.18)}
 .kitem.tr3:not(.st-mine){background:linear-gradient(160deg,#FFF9E3,#FFF1C2 55%,#FFE69A);box-shadow:0 0 0 2px #FFC531,0 8px 22px rgba(224,163,0,.35);position:relative;overflow:visible}
 .kitem.tr3:not(.st-mine)::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);background-size:250% 100%;animation:kshine 3.2s ease-in-out infinite;pointer-events:none}
@@ -1008,7 +1008,7 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 .kitem b{max-width:100%;overflow-wrap:anywhere;hyphens:manual;-webkit-hyphens:manual;text-align:center;line-height:1.1}
 .kitem.mini{padding:6px 3px}
 .kitem.mini b{display:flex;flex-direction:column;justify-content:center;align-items:stretch;width:100%;min-width:0;font-size:11px;min-height:25px}
-.kast .kitem b,.krow>.kitem b{font-size:15px}
+.kast .kitem b,.krow>.kitem b{font-size:15px;overflow-wrap:normal;word-break:normal}.kitem b.long{font-size:13.5px}
 /* badges: zeldzaamheid en grotere vieringen */
 .bsheet .bsrare{display:inline-block;font:800 14px Nunito,system-ui;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--rc);border-radius:999px;padding:6px 16px;margin-bottom:6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .bsheet .bsrare.sm{font-size:12px;padding:3px 12px}
