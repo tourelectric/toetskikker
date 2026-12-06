@@ -2369,10 +2369,10 @@ function renderAccount(B){
     $('#npBtn').onclick=async()=>{const v=$('#np').value;if(v.length<8){toast('Minimaal 8 tekens.');return}const {error}=await sb.auth.updateUser({password:v});if(error){toast(errText(error));return}recovery=false;toast('Wachtwoord opgeslagen.');renderAdmin()};return}
   if(ME){B.innerHTML=`<div class="panel form"><h3>Je account</h3>
     <div class="set"><div><b>E-mail</b><div class="small">${esc(ME.user.email)}${ME.role==='leraar'?' · Leraar':''}</div></div><button class="btn2" id="outBtn">Uitloggen</button></div>
-    <div class="set stackrow" id="pwRow"><div><b>Wachtwoord</b><div class="small">Kies een nieuw wachtwoord van minimaal 8 tekens.</div></div><button class="btn2" id="pwOpen">Wijzigen</button></div>
+    <div class="set" id="pwRow"><div><b>Wachtwoord</b><div class="small">Minimaal 8 tekens</div></div><button class="btn2" id="pwOpen">Wijzigen</button></div>
     <div id="admRow"></div>
     ${ME.role==='ouder'?'<div class="sgrp">Mijn kinderen</div><div id="kidsMng"><div class="small"><span class="spin"></span>Laden...</div></div><button class="btn2 addkid" id="kmAdd">+ Kind toevoegen</button>':''}
-    <div class="sgrp">Lidmaatschap</div>
+    <div class="sgrp">Pas en bonus</div>
     ${ME.role==='ouder'?memRow():''}
     <div class="set" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Cadeaubon</b><div class="small">Heb je een code gekregen? Vul hem hier in.</div></div><span class="inrow"><input class="fld" id="giftIn" maxlength="14" placeholder="KADO-...." autocapitalize="characters" autocomplete="off" style="width:170px"><button class="btn2" id="giftBtn">Inwisselen</button></span></div>
     ${ME.role==='ouder'?`<div class="set" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Aanbrengbonus</b><div class="small">Deel je code. Koopt iemand een pakket, dan krijg jij er gratis een extra pakket bij.</div><div class="code-big num" style="font-size:28px">${esc(ME.ref||'')}</div><div class="small refstat" id="refStat"></div></div><button class="btn2 dark" id="refCopy">Kopieer en deel</button></div>
