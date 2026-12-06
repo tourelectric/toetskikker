@@ -92,7 +92,7 @@
 .gpl span{font-size:26px}
 .jopts{display:grid;gap:10px;margin:8px 0}.jopt{border:0;border-radius:18px;padding:14px 16px;background:#fff;color:#0E2A33;font:700 17px/1.3 Nunito,system-ui;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer;min-height:52px}.jopt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}.jopt.ok{background:#7EE2A3}.jopt.no{background:#FFB09A;opacity:.85}
 .fmtxt{background:#fff;color:#0E2A33;border-radius:20px;padding:20px 18px;font:800 22px/1.35 Nunito,system-ui;margin:8px 0 16px}.fmrow{display:flex;gap:12px;justify-content:center}.fmrow .gbtn{flex:1;max-width:200px}
-.gbon{display:inline-block;background:rgba(7,40,50,.6);border-radius:999px;padding:4px 14px;font:800 15px Nunito,system-ui;color:#FFE08A}
+.gnote{max-width:340px;margin:6px auto 12px;font:700 14px/1.4 Nunito,system-ui;color:rgba(255,255,255,.8)}.gbon{display:inline-block;background:rgba(7,40,50,.6);border-radius:999px;padding:4px 14px;font:800 15px Nunito,system-ui;color:#FFE08A}
 .gm .gpick small{font-size:14.5px;opacity:1;color:#0E2A33;font-weight:700}
 .gpick .rec.new{background:#FF5A36;color:#fff}.gpick .rec.done{background:#17964A;color:#fff}
 .gfor{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:24px;padding:14px 16px;color:#0E2A33;text-align:left;font-family:inherit;cursor:pointer;margin:6px 0 10px;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .12s}.gfor:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -138,7 +138,7 @@
   function end(key, name, n, unit) {
     const old = rec(key), nw = setRec(key, n); const bon = gameBonus(key, nw, n); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
     const p = prof();
-    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} ${bon === 1 ? 'ster' : 'sterren'} voor je kikker</span></p>` : ''}<button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} \u2605 om uit te geven</span></p><p class="gnote">De drie sterren laten zien hoe goed je het deed. De \u2605 om uit te geven kun je gebruiken in het Kikkerhuis.</p>` : n ? `<p class="gnote">Voor dit spel kreeg je vandaag al een \u2605 om uit te geven. Morgen weer!</p>` : ''}<button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
     if (nw && n) T().SFX.level(); else T().SFX.goed();
     if (G() && !reduce) G().from(body.querySelectorAll('.gstars svg.on'), { scale: 0, rotation: -40, duration: .5, stagger: .18, delay: .2, ease: 'back.out(3)', onStart() { try { T().SFX.munt(); } catch (e) {} } });
     const f = body.querySelector('.fk'); f && window.Kikker && (n ? Kikker.hop(f) : Kikker.wobble(f));
@@ -283,6 +283,46 @@
   const ZINNEN = ['De|lw|ow kikker|zn|ow springt|ww|pv op|vz het|lw blad|zn', 'Morgen|bw gaat|ww|pv Mila|zn|ow naar|vz school|zn', 'De|lw|ow grote|bn|ow hond|zn|ow blaft|ww|pv hard|bw', 'Wij|vnw|ow eten|ww|pv vandaag|bw pannenkoeken|zn', 'Het|lw|ow kleine|bn|ow meisje|zn|ow leest|ww|pv een|lw spannend|bn boek|zn', 'In|vz de|lw zomer|zn zwemmen|ww|pv de|lw|ow kinderen|zn|ow in|vz het|lw meer|zn', 'Opa|zn|ow heeft|ww|pv een|lw nieuwe|bn fiets|zn gekocht|ww', 'Lotte|zn|ow en|vw|ow Sem|zn|ow spelen|ww|pv samen|bw buiten|bw', 'De|lw|ow juf|zn|ow vertelt|ww|pv een|lw grappig|bn verhaal|zn', 'Gisteren|bw regende|ww|pv het|vnw|ow de|lw hele|bn dag|zn', 'Mijn|vnw|ow broertje|zn|ow bouwt|ww|pv een|lw hoge|bn toren|zn', 'De|lw|ow vogels|zn|ow fluiten|ww|pv vrolijk|bw in|vz de|lw boom|zn', 'Na|vz school|zn fietst|ww|pv mijn|vnw|ow zus|zn|ow naar|vz huis|zn', 'De|lw|ow bakker|zn|ow bakt|ww|pv elke|bn ochtend|zn vers|bn brood|zn'].map(z => z.split(' ').map(w => { const [t, s, r] = w.split('|'); return { t, s, r: r || '' }; }));
   const SOORT = { zn: 'zelfstandig naamwoord', ww: 'werkwoord', bn: 'bijvoeglijk naamwoord', lw: 'lidwoord', vz: 'voorzetsel' };
   const dash = (a, b) => a.replace('_', b);
+  /* zinnengenerator voor Ontleden en Kikkerdash: honderden verschillende zinnen, steeds met de goede woordsoort en rol */
+  const ZG = {
+    adjS: [['groot', 'grote'], ['klein', 'kleine'], ['lief', 'lieve'], ['vrolijk', 'vrolijke'], ['sterk', 'sterke'], ['slim', 'slimme'], ['oud', 'oude'], ['leuk', 'leuke'], ['dik', 'dikke'], ['lang', 'lange']],
+    adjO: [['groot', 'grote'], ['klein', 'kleine'], ['mooi', 'mooie'], ['nieuw', 'nieuwe'], ['oud', 'oude'], ['leuk', 'leuke'], ['rood', 'rode'], ['wit', 'witte'], ['zwart', 'zwarte']],
+    zn: [['hond', 'honden', 'de'], ['kat', 'katten', 'de'], ['vogel', 'vogels', 'de'], ['kikker', 'kikkers', 'de'], ['juf', 'juffen', 'de'], ['meester', 'meesters', 'de'], ['bakker', 'bakkers', 'de'], ['jongen', 'jongens', 'de'], ['vrouw', 'vrouwen', 'de'], ['man', 'mannen', 'de'], ['kind', 'kinderen', 'het'], ['meisje', 'meisjes', 'het'], ['konijn', 'konijnen', 'het'], ['paard', 'paarden', 'het'], ['schaap', 'schapen', 'het'], ['opa', "opa's", 'de'], ['buurman', 'buurmannen', 'de']],
+    namen: ['Mila', 'Sem', 'Noor', 'Daan', 'Lotte', 'Finn', 'Emma', 'Luca', 'Saar', 'Noah', 'Julia', 'Liam'],
+    pron: [['Hij', 0], ['Zij', 1], ['Wij', 1], ['Jullie', 1]],
+    intr: [['loopt', 'lopen'], ['rent', 'rennen'], ['zingt', 'zingen'], ['werkt', 'werken'], ['slaapt', 'slapen'], ['lacht', 'lachen'], ['fluit', 'fluiten'], ['springt', 'springen'], ['zwemt', 'zwemmen'], ['speelt', 'spelen'], ['danst', 'dansen'], ['wacht', 'wachten']],
+    obj: { boek: 'het', brief: 'de', verhaal: 'het', tijdschrift: 'het', taart: 'de', appel: 'de', brood: 'het', koekje: 'het', pizza: 'de', huis: 'het', fiets: 'de', bal: 'de', toren: 'de', hut: 'de', puzzel: 'de', cadeau: 'het', tas: 'de', schilderij: 'het' },
+    tr: [['leest', 'lezen', 'gelezen', ['boek', 'brief', 'verhaal', 'tijdschrift']], ['eet', 'eten', 'gegeten', ['taart', 'appel', 'brood', 'koekje', 'pizza']], ['bakt', 'bakken', 'gebakken', ['taart', 'brood', 'koekje', 'pizza']], ['tekent', 'tekenen', 'getekend', ['huis', 'fiets', 'bal', 'toren']], ['bouwt', 'bouwen', 'gebouwd', ['huis', 'toren', 'hut', 'puzzel']], ['maakt', 'maken', 'gemaakt', ['cadeau', 'puzzel', 'taart', 'hut']], ['koopt', 'kopen', 'gekocht', ['cadeau', 'fiets', 'tas', 'boek', 'bal', 'brood']], ['zoekt', 'zoeken', 'gezocht', ['tas', 'bal', 'boek', 'cadeau', 'fiets']], ['vindt', 'vinden', 'gevonden', ['tas', 'bal', 'boek', 'cadeau', 'fiets']], ['pakt', 'pakken', 'gepakt', ['tas', 'bal', 'boek', 'koekje', 'appel']], ['schildert', 'schilderen', 'geschilderd', ['huis', 'schilderij', 'hut']]],
+    tijd: ['vandaag', 'morgen', 'nu', 'soms', 'vaak', 'altijd', 'straks'],
+    wijze: ['vrolijk', 'hard', 'zacht', 'snel', 'langzaam', 'rustig', 'graag'],
+    pp: [['in', 'de', 'tuin'], ['in', 'het', 'park'], ['op', 'het', 'plein'], ['bij', 'de', 'rivier'], ['in', 'de', 'klas'], ['aan', 'het', 'water'], ['naast', 'het', 'huis'], ['onder', 'de', 'boom'], ['op', 'school'], ['achter', 'de', 'school']]
+  };
+  const zp = a => a[rnd(a.length)];
+  function zinGen() {
+    const adjOpt = (art, het, L) => { if (Math.random() < .45) return null; const [b, e] = zp(L); return art === 'een' && het ? b : e; };
+    const subj = () => {
+      const k = Math.random();
+      if (k < .5) { const [sg, pl, g] = zp(ZG.zn), isPl = Math.random() < .35, art = isPl ? 'de' : (Math.random() < .3 ? 'een' : g), a = adjOpt(art, g === 'het', ZG.adjS); return { pl: isPl, t: [`${art}|lw|ow`, ...(a ? [`${a}|bn|ow`] : []), `${isPl ? pl : sg}|zn|ow`] }; }
+      if (k < .7) return { pl: false, t: [`${zp(ZG.namen)}|zn|ow`] };
+      if (k < .82) { const a = zp(ZG.namen); let b; do b = zp(ZG.namen); while (b === a); return { pl: true, t: [`${a}|zn|ow`, 'en|vw|ow', `${b}|zn|ow`] }; }
+      const [w, pl] = zp(ZG.pron); return { pl: !!pl, t: [`${w}|vnw|ow`] };
+    };
+    const objNP = n => { const g = ZG.obj[n], art = Math.random() < .6 ? 'een' : g, a = adjOpt(art, g === 'het', ZG.adjO); return [`${art}|lw`, ...(a ? [`${a}|bn`] : []), `${n}|zn`]; };
+    const pp = () => zp(ZG.pp).map((w, i, arr) => `${w}|${i === 0 ? 'vz' : (arr.length === 3 && i === 1 ? 'lw' : 'zn')}`);
+    const S = subj(), k = Math.random(); let t;
+    if (k < .2) { const [a, b] = zp(ZG.intr); t = [...S.t, `${S.pl ? b : a}|ww|pv`, `${zp(ZG.wijze)}|bw`]; }
+    else if (k < .38) { const [a, b, , os] = zp(ZG.tr); t = [...S.t, `${S.pl ? b : a}|ww|pv`, ...objNP(zp(os))]; }
+    else if (k < .55) { const [a, b, , os] = zp(ZG.tr); t = [`${zp(ZG.tijd)}|bw`, `${S.pl ? b : a}|ww|pv`, ...S.t, ...objNP(zp(os))]; }
+    else if (k < .68) { const [a, b] = zp(ZG.intr); t = [...S.t, `${S.pl ? b : a}|ww|pv`, ...pp()]; }
+    else if (k < .8) { const [, b, d, os] = zp(ZG.tr); t = [...S.t, `${S.pl ? 'hebben' : 'heeft'}|ww|pv`, ...objNP(zp(os)), `${d}|ww`]; }
+    else if (k < .9) { const [a, b] = zp(ZG.intr); t = [...pp(), `${S.pl ? b : a}|ww|pv`, ...S.t, `${zp(ZG.wijze)}|bw`]; }
+    else { const [a, b] = zp(ZG.intr); t = [`${zp(ZG.tijd)}|bw`, `${S.pl ? b : a}|ww|pv`, ...S.t, ...pp()]; }
+    const z = t.map(w => { const [x, y, r] = w.split('|'); return { t: x, s: y, r: r || '' }; });
+    z[0].t = z[0].t[0].toUpperCase() + z[0].t.slice(1);
+    z.forEach((w, i) => { if (i && w.s !== 'zn') w.t = w.t.toLowerCase(); if (i && w.s === 'zn' && !ZG.namen.includes(w.t)) w.t = w.t.toLowerCase(); });
+    return z;
+  }
+  const zinKies = (used) => { for (let i = 0; i < 12; i++) { const z = Math.random() < .1 ? ZINNEN[rnd(ZINNEN.length)] : zinGen(), key = z.map(x => x.t).join(' '); if (!used || !used.has(key)) { used && used.add(key); return z; } } return zinGen(); };
 
   /* ---------- Kikkerdash: ren door de vijver, spring naar het goede antwoord ----------
      Op de grond kies je het onderste antwoord, met 1 sprong het middelste, met 2 sprongen het bovenste.
@@ -318,7 +358,7 @@
     vk() { const [s, ok, a, b] = KD.vk[rnd(KD.vk.length)]; return { q: `Verkleinwoord van "${s}"`, o: three(ok, [a, b]), ok, key: `vk${s}` }; },
     tg() { const [w, ok, a, b] = KD.tg[rnd(KD.tg.length)]; return { q: `Het tegenovergestelde van "${w}"`, o: three(ok, [a, b]), ok, key: `tg${w}` }; },
     sy() { const [w, ok, a, b] = KD.sy[rnd(KD.sy.length)]; return { q: `Bijna hetzelfde als "${w}"`, o: three(ok, [a, b]), ok, key: `sy${w}` }; },
-    soort() { const zin = ZINNEN[rnd(ZINNEN.length)], soort = ['zn', 'ww', 'bn'][rnd(3)], goed = zin.filter(x => x.s === soort); if (!goed.length) return KDGEN.soort(); const fout = shuf(zin.filter(x => x.s !== soort && x.s !== 'lw')).slice(0, 2).map(x => x.t); if (fout.length < 2) return KDGEN.soort(); const g = goed[rnd(goed.length)].t; return { q: zin.map(x => x.t).join(' '), sub: `Pak het ${SOORT[soort]}`, o: [g, ...fout], ok: null, okSet: goed.map(x => x.t), key: `s${soort}${zin.map(x => x.t).join('')}`, sent: zin.map(x => x.t).join(' ') }; }
+    soort() { const zin = zinKies(), soort = ['zn', 'ww', 'bn'][rnd(3)], goed = zin.filter(x => x.s === soort); if (!goed.length) return KDGEN.soort(); const fout = shuf(zin.filter(x => x.s !== soort && x.s !== 'lw')).slice(0, 2).map(x => x.t); if (fout.length < 2) return KDGEN.soort(); const g = goed[rnd(goed.length)].t; return { q: zin.map(x => x.t).join(' '), sub: `Pak het ${SOORT[soort]}`, o: [g, ...fout], ok: null, okSet: goed.map(x => x.t), key: `s${soort}${zin.map(x => x.t).join('')}`, sent: zin.map(x => x.t).join(' ') }; }
   };
   const KDM = { tafel: ['rekenen', 'tafels'], delen: ['rekenen', 'delen'], plus: ['rekenen', 'hoofdrekenen'], min: ['rekenen', 'hoofdrekenen'], dubbel: ['rekenen', 'hoofdrekenen'], afronden: ['rekenen', 'afronden'], procent: ['rekenen', 'procenten'], breuk: ['rekenen', 'breuken'], kwadraat: ['rekenen', 'vermenigvuldigen'], dt: ['taal', 'werkwoorden'], eij: ['taal', 'spelling'], lid: ['taal', 'grammatica'], mv: ['taal', 'spelling'], vk: ['taal', 'spelling'], tg: ['taal', 'woordenschat'], sy: ['taal', 'woordenschat'], soort: ['taal', 'grammatica'] };
   const KDREK = ['tafel', 'delen', 'plus', 'min', 'dubbel', 'afronden', 'procent', 'breuk', 'kwadraat'], KDTAAL = ['dt', 'eij', 'lid', 'mv', 'vk', 'tg', 'sy', 'soort'];
@@ -591,12 +631,12 @@
 
   /* ---------- Ontleden: tik de goede woorden aan, en je vijver loopt vol ---------- */
   function ontleden() {
-    stop(); title.textContent = 'Ontleden'; run = { tw: [] }; const R = run; let n = 0, good = 0; const tot = 10;
+    stop(); title.textContent = 'Ontleden'; run = { tw: [] }; const R = run; let n = 0, good = 0; const tot = 10; const usedZ = new Set();
     const DIER = ['🐟', '🐠', '🦆', '🐢', '🐸', '🦋', '🐌', '🐞', '🪷', '🦢'];
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} zinnen</span>`;
     const next = () => {
       if (n >= tot) return end('ontleed', 'Ontleden', good, `van de ${tot} zinnen helemaal goed`);
-      const zin = ZINNEN[rnd(ZINNEN.length)]; const opts = [['pv', 'Tik de persoonsvorm', x => x.r === 'pv'], ['ow', 'Tik het hele onderwerp', x => x.r === 'ow'], ['zn', 'Tik alle zelfstandige naamwoorden', x => x.s === 'zn'], ['ww', 'Tik alle werkwoorden', x => x.s === 'ww'], ['bn', 'Tik alle bijvoeglijke naamwoorden', x => x.s === 'bn']].filter(o => zin.some(o[2]));
+      const zin = zinKies(usedZ); const opts = [['pv', 'Tik de persoonsvorm', x => x.r === 'pv'], ['ow', 'Tik het hele onderwerp', x => x.r === 'ow'], ['zn', 'Tik alle zelfstandige naamwoorden', x => x.s === 'zn'], ['ww', 'Tik alle werkwoorden', x => x.s === 'ww'], ['bn', 'Tik alle bijvoeglijke naamwoorden', x => x.s === 'bn']].filter(o => zin.some(o[2]));
       const [k, vraag, is] = opts[rnd(opts.length)]; const sel = new Set(); qs();
       const tip = { pv: 'Tip: maak de zin vragend. Het woord dat naar voren gaat, is de persoonsvorm.', ow: 'Tip: vraag "wie of wat + persoonsvorm?"', zn: 'Tip: kun je er "de" of "het" voor zetten?', ww: 'Tip: wat doet iemand in de zin?', bn: 'Tip: welk woord zegt iets over hoe iets is?' }[k];
       body.innerHTML = `<div class="ont"><div class="gsub">Zin ${n + 1} van ${tot}</div><h3>${vraag}</h3><div class="zin">${zin.map((w, i) => `<button class="zw" data-i="${i}">${w.t}</button>`).join(' ')}.</div><div class="dfb" id="oFb">${tip}</div><button class="gbtn" id="oGo">Klaar</button><div class="vijver">${DIER.slice(0, good).map((d, i) => `<span style="left:${8 + i * 9}%;animation-delay:${i * .3}s">${d}</span>`).join('')}</div></div>`;

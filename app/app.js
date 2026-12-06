@@ -79,6 +79,11 @@ const SFX={
   zoem:()=>{const c=acx();if(!c)return;const o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain(),n=c.currentTime;o.type='sawtooth';o.frequency.value=170+Math.random()*60;l.frequency.value=26;lg.gain.value=.012;l.connect(lg).connect(g.gain);g.gain.setValueAtTime(.018,n);g.gain.exponentialRampToValueAtTime(.0001,n+.35);o.connect(g).connect(dst(c));o.start(n);l.start(n);o.stop(n+.36);l.stop(n+.36)},
   slurp:()=>{noise(.12,0,.07,800,2,3200);note(300,.08,.1,'sine',.06,900);pluck(1200,.16,.04,.2)},
   vonk:()=>{for(let i=0;i<4;i++)pluck(1400+Math.random()*1800,i*.045,.025,.18)},
+  fanfare:r=>{if(!r){SFX.level();return}
+    const up=(a,t0,g,v)=>a.forEach((f,i)=>pluck(f,t0+i*g,v,.4));
+    if(r===1){up([523,659,784,1047,1319],0,.08,.06);bell(1568,.45,.05,.9);noise(.5,.05,.03,3000,1.5,6000)}
+    else if(r===2){noise(.5,0,.07,300,.8,2400);up([392,494,587,784,988,1175,1568],.15,.075,.065);bell(1568,.8,.06,1.1);bell(2093,.95,.04,1.1);[523,659,784].forEach(f=>bell(f,.8,.04,1.3));for(let i=0;i<5;i++)pluck(1800+Math.random()*1800,1+i*.07,.03,.2)}
+    else{note(98,.9,0,'sine',.09,196);noise(.9,0,.09,200,.8,3200);up([262,330,392,523,659,784,1047,1319,1568],.3,.09,.07);[523,659,784,1047].forEach(f=>bell(f,1.2,.05,1.8));bell(2093,1.3,.05,1.8);for(let i=0;i<8;i++)pluck(1500+Math.random()*2200,1.4+i*.08,.03,.22);note(130,.5,1.2,'sine',.08,65)}},
   klok:()=>{bell(660,0,.05,.6)},
   ho:()=>{note(392,.14,0,'triangle',.05);note(330,.2,.12,'triangle',.05)}
 };
@@ -685,6 +690,53 @@ const BADGES=[
  ['pizza','Pizzabakker','Haal 8 bij Breukenpizza',p=>((p.games||{}).pizza||0)>=8,BIC('#E0A04A','<path d="M30 30V14a16 16 0 0 1 16 16z" fill="#FF5A36"/>')],
  ['regen','Spellingheld','Haal 15 bij Woordenregen',p=>((p.games||{}).regen||0)>=15,BIC('#7EC8FF','<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#1A6FB8">dt</text>')],
  ['uitdaging','Uitdager','Haal een weekuitdaging',p=>(p.chalDone||[]).length>=1,BIC('#E8559A','<path d="M30 20l3 7 7 .5-5.5 4.5 2 7L30 35l-6.5 4 2-7L20 27.5l7-.5z" fill="#E8559A"/>')]];
+// zeldzaamheid: 0 gewoon, 1 zeldzaam, 2 episch, 3 legendarisch. Hoe zeldzamer, hoe groter de viering.
+const BRC=['#2FC468','#2B7DE9','#9C5BD9','#FFB300'],BRT=['#17964A','#1A5BB8','#6B35A8','#B07800'],RNA=['','Zeldzame','Epische','Legendarische'];
+const RAR0={reeks7:1,duizend:2,tafel:1,pizza:1,regen:1};
+const rarOf=b=>b[5]!=null?b[5]:(RAR0[b[0]]||0);
+const BT=(r,t,fs)=>BIC(BRC[r],`<text x="30" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${fs||13}" fill="${BRT[r]}">${t}</text>`);
+const BS=r=>BIC(BRC[r],`<path d="M30 19l3.2 7 7.5.8-5.6 5 1.6 7.4L30 35.5l-6.7 3.7 1.6-7.4-5.6-5 7.5-.8z" fill="${BRT[r]}"/>`);
+const okN=(p,s)=>(p.log||[]).filter(x=>x.ok&&(!s||x.sub===s)).length;
+const bestRun=p=>{let b=0,c=0;(p.log||[]).forEach(x=>{c=x.ok?c+1:0;if(c>b)b=c});return b};
+const strk=p=>Math.max(streakOf(p),p.bestStreak||0);
+const rdN=(p,f)=>(p.rounds||[]).filter(f).length;
+const gamesDone=p=>Object.keys(p.games||{}).filter(k=>(p.games[k]||0)>0).length;
+const decDays=p=>new Set((p.rounds||[]).filter(r=>new Date(r.t).getMonth()===11).map(r=>dayOf(r.t))).size;
+const myItems=p=>ITEMS.filter(i=>ownsItem(p,i)).length;
+const NB=(k,n,d,f,r,ic,g)=>[k,n,d,f,ic,r,g||0];
+BADGES.push(
+ NB('reeks14','Twee weken vol','Oefen 14 dagen achter elkaar',p=>strk(p)>=14,1,BT(1,'14')),
+ NB('reeks30','Maandkampioen','Oefen 30 dagen achter elkaar',p=>strk(p)>=30,2,BT(2,'30')),
+ NB('reeks100','Honderd dagen','Oefen 100 dagen achter elkaar',p=>strk(p)>=100,3,BT(3,'100',12)),
+ NB('vijfhonderd','500 goed','Beantwoord 500 vragen goed',p=>okN(p)>=500,1,BT(1,'500',12)),
+ NB('tweeduizend','2000 goed','Beantwoord 2000 vragen goed',p=>(p.okTot||0)>=2000||okN(p)>=2000,2,BT(2,'2000',10)),
+ NB('vijfduizend','5000 goed','Beantwoord 5000 vragen goed',p=>(p.okTot||0)>=5000,3,BT(3,'5000',10)),
+ NB('rij10','10 op rij','Beantwoord 10 vragen achter elkaar goed',p=>bestRun(p)>=10,1,BT(1,'10×')),
+ NB('rij25','25 op rij','Beantwoord 25 vragen achter elkaar goed',p=>bestRun(p)>=25,2,BT(2,'25×')),
+ NB('ster10','Sterrenjager','Haal 10 keer 3 sterren in een sprong',p=>rdN(p,r=>r.stars>=3)>=10,1,BS(1)),
+ NB('ster50','Sterrenkoning','Haal 50 keer 3 sterren in een sprong',p=>rdN(p,r=>r.stars>=3)>=50,2,BS(2)),
+ NB('rekenmeester','Rekenmeester','Beantwoord 200 rekenvragen goed',p=>okN(p,'rekenen')>=200,1,BT(1,'×÷',15)),
+ NB('taalmeester','Taalmeester','Beantwoord 200 taalvragen goed',p=>okN(p,'taal')>=200,1,BT(1,'Aa',15)),
+ NB('leesmeester','Leesmeester','Beantwoord 150 leesvragen goed',p=>okN(p,'lezen')>=150,1,BT(1,'?!',16)),
+ NB('driemeesters','Drie meesters','Word rekenmeester, taalmeester en leesmeester',p=>okN(p,'rekenen')>=200&&okN(p,'taal')>=200&&okN(p,'lezen')>=150,2,BT(2,'3×',16)),
+ NB('spel5','Spelletjesfan','Haal een record in 5 spellen',p=>gamesDone(p)>=5,1,BT(1,'5',17)),
+ NB('spel9','Alle spellen','Haal een record in alle 9 spellen',p=>gamesDone(p)>=9,2,BT(2,'9',17)),
+ NB('tafel25','Tafelmeester','Haal 25 bij Tafelrace',p=>((p.games||{}).tafel||0)>=25,2,BT(2,'25')),
+ NB('pizza14','Pizzakoning','Haal 14 bij Breukenpizza',p=>((p.games||{}).pizza||0)>=14,2,BT(2,'14')),
+ NB('regen25','Woordenmeester','Haal 25 bij Woordenregen',p=>((p.games||{}).regen||0)>=25,2,BT(2,'25')),
+ NB('fout1','Foutenjager','Doe een foutenronde',p=>rdN(p,r=>r.sub==='fout')>=1,0,BT(0,'!',20)),
+ NB('fout10','Fouten de baas','Doe 10 foutenrondes',p=>rdN(p,r=>r.sub==='fout')>=10,1,BT(1,'!!',17)),
+ NB('kerst5','Kerstoefenaar','Oefen op 5 dagen in december',p=>decDays(p)>=5,1,BS(1)),
+ NB('boek5','Boekenwurm','Lees 5 verhalen',p=>(p.readStories||[]).length>=5,1,BT(1,'5',17)),
+ NB('uitdager3','Drievoudig uitdager','Haal 3 weekuitdagingen',p=>(p.chalDone||[]).length>=3,1,BT(1,'3×',16)),
+ NB('uitdager10','Uitdagingskoning','Haal 10 weekuitdagingen',p=>(p.chalDone||[]).length>=10,2,BT(2,'10×',14)),
+ NB('dagen30','Dertig oefendagen','Oefen op 30 verschillende dagen',p=>dagenOf(p)>=30,1,BT(1,'30')),
+ NB('dagen60','Zestig oefendagen','Oefen op 60 verschillende dagen',p=>dagenOf(p)>=60,2,BT(2,'60')),
+ NB('sterren500','Sterrenverzamelaar','Verdien 500 sterren',p=>starsOf(p)>=500,1,BS(1)),
+ NB('verz25','Verzamelaar','Heb 25 spullen in het Kikkerhuis',p=>myItems(p)>=25,1,BT(1,'25')),
+ NB('verz60','Grote verzamelaar','Heb 60 spullen in het Kikkerhuis',p=>myItems(p)>=60,2,BT(2,'60')),
+ NB('superbrein','Superbrein','Maak 3 keer een proeftoets zonder fouten',p=>rdN(p,r=>r.sub==='proef'&&r.tot>=10&&r.n===r.tot)>=3,2,BS(2),1),
+ NB('alles_badges','Meester van alles','Haal alle andere badges',p=>BADGES.filter(b=>b[0]!=='alles_badges'&&b[3](p)).length>=BADGES.length-1,3,BS(3),1));
 /* ---------- motivatie: slaapblad, dagopdrachten, hoofdstukken, kisten, vieringen, verhalen, gezinsrace ---------- */
 const todayKey=()=>dayOf(Date.now());
 const isToday=t=>dayOf(t)===todayKey();
@@ -721,8 +773,17 @@ const QUESTS=[
 function questsOf(p){const d=new Date();const seed=d.getFullYear()*400+d.getMonth()*32+d.getDate();const idx=[0];let k=seed;while(idx.length<3){k=(k*9301+49297)%233280;const i=1+k%(QUESTS.length-1);if(!idx.includes(i))idx.push(i)}return idx.map(i=>({...QUESTS[i],v:Math.min(QUESTS[i].n,QUESTS[i].f(p))}))}
 
 function badgeSheet(d,got,fresh,more){let o=document.getElementById('bdgSheet');if(!o){o=document.createElement('div');o.id='bdgSheet';o.className='bsheet';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-bx]'))o.classList.remove('on')});document.addEventListener('keydown',e=>{if(e.key==='Escape')o.classList.remove('on')})}
-  o.innerHTML=`<div class="bsbox" role="dialog" aria-modal="true" aria-label="${esc(d[1])}"><button class="bsx" data-bx aria-label="Sluiten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${fresh?'<div class="bsnew">Nieuwe badge!</div>':''}<div class="bsic${got?'':' off'}${fresh?' pop':''}">${d[4]}</div><h3>${esc(d[1])}</h3><span class="bsst${got?' ok':''}">${got?'Gehaald!':'Nog niet gehaald'}</span><p>${esc(d[2])}</p>${more>0?`<p class="bsmore">En nog ${more} badge${more>1?'s':''}! Kijk bij je voortgang.</p>`:''}<button class="big sun" data-bx>${got?'Super!':'Ik ga ervoor'}</button></div>`;
-  o.classList.add('on');if(got&&!fresh){try{SFX.level()}catch(e){}}if(fresh){try{party(90);setTimeout(()=>party(50),450);const k=window.Kikker;k&&k.hop&&document.querySelector('.skik,.kikker')&&0}catch(e){}}}
+  const r=rarOf(d),hid=d[6]&&!got,fx=got&&r>=1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  o.className='bsheet r'+r+(fresh?' fresh':'');o.style.setProperty('--rc',BRC[r]);
+  const ico=hid?BIC('#9AA8AE','<text x="30" y="38" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="#6B7B83">?</text>'):d[4];
+  const top=fresh?(r>=1?`<div class="bsrare">${RNA[r]} badge!</div>`:'<div class="bsnew">Nieuwe badge!</div>'):(got&&r>=1?`<div class="bsrare sm">${RNA[r].replace(/e$/,'')}</div>`:'');
+  o.innerHTML=`${fresh&&r>=2?'<i class="bsglow"></i>':''}<div class="bsbox${fresh&&r>=2?' shake':''}" role="dialog" aria-modal="true" aria-label="${esc(hid?'Geheime badge':d[1])}"><button class="bsx" data-bx aria-label="Sluiten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${top}<div class="bsic${got?'':' off'}${fresh?' pop':''}${fx?' fx':''}">${ico}</div><h3>${hid?'Geheime badge':esc(d[1])}</h3><span class="bsst${got?' ok':''}">${got?'Gehaald!':'Nog niet gehaald'}</span><p>${hid?'Dit is een geheime badge. Blijf oefenen, dan ontdek je hoe je hem krijgt!':esc(d[2])}</p>${more>0?`<p class="bsmore">En nog ${more} badge${more>1?'s':''}! Kijk bij je voortgang.</p>`:''}<button class="big sun" data-bx>${got?'Super!':'Ik ga ervoor'}</button></div>`;
+  o.classList.add('on');
+  if(got&&!fresh){try{r>=2?SFX.fanfare(1):SFX.level()}catch(e){}}
+  if(fresh){try{SFX.fanfare(r)}catch(e){}
+    const plan=[[[90,0],[50,450]],[[110,0],[70,450],[60,950]],[[140,0],[100,420],[100,850],[70,1300]],[[160,0],[110,400],[110,800],[110,1250],[90,1700],[90,2200]]][r];
+    plan.forEach(([n,t])=>setTimeout(()=>{try{party(n)}catch(e){}},t));
+    if(!calm)try{buzz([[0],[40],[50,30,90],[60,40,60,40,180]][r])}catch(e){}}}
 function questCard(p){const q=questsOf(p),all=q.every(x=>x.v>=x.n);
   if(all&&p.questDay!==todayKey()){p.questDay=todayKey();p.bonus=(p.bonus||0)+3;save();setTimeout(()=>cele('Alle opdrachten gehaald!','Je krijgt <b>3 extra sterren</b>. Morgen staan er nieuwe opdrachten klaar.'),700)}
   return `<div class="pcard quests"><h4>Opdrachten van vandaag<span class="qrew${all?' got':''}">${all?'Gehaald':'+3 ★'}</span><button class="hlp" data-help="opdrachten" aria-label="Uitleg">?</button></h4>${q.map(x=>`<div class="qst${x.v>=x.n?' done':''}"><span class="qck" aria-hidden="true">${x.v>=x.n?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span class="qt">${esc(x.t)}</span><span class="qn num">${x.v}/${x.n}</span></div>`).join('')}<small>${all?'Allemaal gehaald! +3 sterren':'Haal ze alle 3 voor 3 extra sterren'}</small></div>`}
@@ -815,7 +876,7 @@ const HELP={
  sterren:['Sterren en Kikkerhuis','Per sprong verdien je 1 tot 3 sterren. Tik hier om spullen te kopen en te verzamelen in je verzamelalbum.'],
  opdrachten:['Opdrachten van vandaag','Elke dag 3 kleine opdrachten. Haal je ze alle 3, dan krijg je 3 extra sterren. Morgen staan er nieuwe klaar.'],
  uitdaging:['Weekuitdaging','Eén opdracht voor de hele week. Haal je hem, dan krijg je de badge Uitdager.'],
- badges:['Badges','Prijzen die je kunt verdienen. Grijs betekent: nog niet gehaald. Tik op een badge om te zien hoe je hem krijgt.'],
+ badges:['Badges','Prijzen die je kunt verdienen. Grijs betekent: nog niet gehaald. Hoe zeldzamer de badge, hoe groter het feest! Sommige badges zijn geheim. Tik op een badge om te zien hoe je hem krijgt.'],
  vakken:['Kies zelf','Oefen één vak. Na elke 25 goede antwoorden ga je een level omhoog. De sterren laten zien hoe goed het nu gaat: 3 sterren is super.'],
  lastig:['Lastige vragen','Vragen die je eerder fout had, komen hier terug tot je ze goed kent.'],
  gezin:['Gezinsrace','Wie heeft deze week de meeste vragen goed? Alleen de kinderen op dit apparaat doen mee. Elke maandag begint het opnieuw.'],
@@ -846,11 +907,11 @@ function progCard(p){
   const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;return`<span><i class="${days.has(d)?'on':(p.frozen||[]).includes(d)?'frozen':''} ${d===today?'now':''}"></i>${n}</span>`}).join('');
   const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];setTimeout(()=>{toast('Weekuitdaging gehaald!');SFX.level()},600)}
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
-  if(nw.length){p.badges=got;save();const b=BADGES.find(x=>x[0]===nw[0]);setTimeout(()=>{badgeSheet(b,true,true,nw.length-1)},900)}
+  if(nw.length){p.badges=got;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{badgeSheet(b,true,true,nw.length-1)},900)}
   const fz=p.freezes||0;
   return`<div class="prog">${taskCard(p)}${questCard(p)}<div class="pcard"><h4 class="rh"><svg class="flame" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" fill="#FF6B3D"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 3-3 3-5z" fill="#FFC531"/></svg><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4><div class="wdays">${wd}</div><div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div></div>${classRaceCard(p)}${familyCard()}
    <div class="pcard"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div>
-   <div class="badges" role="list"><h4 class="bhead">Badges<span class="bcount num">${got.length} van ${BADGES.length}</span><button class="hlp" data-help="badges" aria-label="Uitleg">?</button></h4>${BADGES.map(b=>`<button class="bdg ${got.includes(b[0])?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(b[1])}${got.includes(b[0])?', gehaald':', nog niet gehaald'}">${b[4]}${esc(b[1])}</button>`).join('')}</div></div>`}
+   <div class="badges" role="list"><h4 class="bhead">Badges<span class="bcount num">${got.length} van ${BADGES.length}</span><button class="hlp" data-help="badges" aria-label="Uitleg">?</button></h4>${[...BADGES.filter(b=>got.includes(b[0])),...BADGES.filter(b=>!got.includes(b[0])).sort((a,b)=>rarOf(a)-rarOf(b))].map(b=>{const has=got.includes(b[0]),hid=b[6]&&!has,nm=hid?'???':b[1];return `<button class="bdg r${rarOf(b)} ${has?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(nm)}${has?', gehaald':', nog niet gehaald'}">${hid?BIC('#9AA8AE','<text x="30" y="37" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#6B7B83">?</text>'):b[4]}${esc(nm)}</button>`}).join('')}</div></div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
 function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
   PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#2FC468':'#17964A'}"/></g>`});
@@ -2101,7 +2162,7 @@ if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller;na
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(!b)return;const t=b.parentElement.querySelector('table');if(!t)return;const rows=[...t.querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.textContent.trim().replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=b.dataset.csv+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();toast('Bestand gedownload.')});
 let _lgT=0;
-function logAns(o){const p=P();if(!p)return;p.log=p.log||[];p.log.push({t:Date.now(),sub:o.sub,skill:o.skill,ok:!!o.ok,ms:Math.max(1500,Math.min(o.ms||5000,20000)),q:String(o.q||'').slice(0,90),g:String(o.g==null?'':o.g).slice(0,40),a:o.a==null?'':o.a,tafel:o.tafel,spel:1});if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}clearTimeout(_lgT);_lgT=setTimeout(save,1500)}
+function logAns(o){const p=P();if(!p)return;p.log=p.log||[];if(o.ok)p.okTot=(p.okTot==null?okN(p):p.okTot)+1;p.log.push({t:Date.now(),sub:o.sub,skill:o.skill,ok:!!o.ok,ms:Math.max(1500,Math.min(o.ms||5000,20000)),q:String(o.q||'').slice(0,90),g:String(o.g==null?'':o.g).slice(0,40),a:o.a==null?'':o.a,tafel:o.tafel,spel:1});if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}clearTimeout(_lgT);_lgT=setTimeout(save,1500)}
 function gameWeak(){const p=P();if(!p)return[];const sk={};(p.log||[]).slice(-300).forEach(x=>{if(!x.skill)return;(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.n>=4&&v.no>0).map(([k,v])=>({k,n:v.n,pct:Math.round((1-v.no/v.n)*100)})).sort((a,b)=>a.pct-b.pct)}
 window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
