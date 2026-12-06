@@ -1116,6 +1116,36 @@ body.bplock{overflow:hidden}
 #v-welkom .trybtn:active{transform:translateY(2px);box-shadow:0 2px 0 #BFE6CC}
 #v-welkom .startlinks .slink{font-size:15px;padding:10px 12px;opacity:.85;box-shadow:none;border-width:1px}
 #v-welkom .wfoot{padding-bottom:calc(36px + env(safe-area-inset-bottom));margin-top:16px}
+/* startscherm nieuwe bezoeker: alles op 1 scherm, geen scrollen */
+#v-welkom.nieuw1.on{height:100dvh;min-height:0;overflow:hidden}
+#v-welkom.nieuw1 .hero{padding-top:max(14px,env(safe-area-inset-top))}
+#v-welkom.nieuw1 .hero .brand{font-size:26px}
+#v-welkom.nieuw1 .hero h1{font-size:clamp(30px,9.5vw,42px);line-height:1.05;margin:6px 0 0;white-space:nowrap}
+#v-welkom.nieuw1 .hero p{font-size:clamp(14px,4vw,17px);line-height:1.35;margin:6px auto 0;max-width:34ch;text-align:center}#v-welkom.nieuw1 .hero h1{text-align:center}
+#v-welkom.nieuw1 .hero svg.scene{margin-top:6px;max-height:clamp(70px,17dvh,150px)}
+#v-welkom.nieuw1 .hhint{display:none}
+#v-welkom.nieuw1 .profiles{margin-top:clamp(14px,3dvh,28px);margin-bottom:0}
+#v-welkom.nieuw1 .prof.add.first{padding:clamp(10px,2dvh,16px) 16px;gap:12px;flex-wrap:nowrap;align-items:center}
+#v-welkom.nieuw1 .prof.add.first .egg svg{width:clamp(58px,9dvh,84px);height:auto}
+#v-welkom.nieuw1 .prof.add.first .ft b{font-size:clamp(18px,2.6dvh,22px)}
+#v-welkom.nieuw1 .prof.add.first .ft small{font-size:14px;margin-top:2px}
+#v-welkom.nieuw1 .prof.add.first .wdots{margin-top:8px}
+#v-welkom.nieuw1 .prof.add.first .wdots{gap:6px;flex-wrap:nowrap}#v-welkom.nieuw1 .prof.add.first .wdot{flex:none;aspect-ratio:1;width:clamp(28px,4.4dvh,36px);height:clamp(28px,4.4dvh,36px)}
+#v-welkom.nieuw1 .prof.add.first .go{flex-basis:100%;width:100%;order:3;padding:clamp(10px,1.8dvh,14px) 16px;font-size:19px;text-align:center}
+#v-welkom.nieuw1 .prof.add.first{flex-wrap:wrap}
+#v-welkom.nieuw1 .prof.add.first .egg{flex:none}
+#v-welkom.nieuw1 .trybtn{width:auto;margin:6px auto 0;padding:6px 12px;min-height:40px;border:0;background:none;box-shadow:none;font-size:16px;text-decoration:underline;text-underline-offset:3px;color:#0E6B35}
+#v-welkom.nieuw1 .wchips{display:none}
+#v-welkom.nieuw1 .startlinks{margin:4px auto 0!important;gap:4px 14px}
+#v-welkom.nieuw1 .startlinks .slink{background:none;border:0;box-shadow:none;min-height:40px;padding:6px 8px;opacity:1;justify-content:center}
+#v-welkom.nieuw1 .startlinks .slink small{display:none}#v-welkom.nieuw1 .startlinks .slink b{white-space:nowrap}
+#v-welkom.nieuw1 .startlinks .slink b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#v-welkom.nieuw1 .wfoot{margin-top:auto;padding:8px 0 max(10px,env(safe-area-inset-bottom));font-size:13px;border-top:0}
+#v-welkom.nieuw1 .wfoot a{min-height:36px}
+#v-welkom.nieuw1 .prof.add.first .ft{min-width:0}#v-welkom.nieuw1 .prof.add.first .wdots{gap:4px}#v-welkom.nieuw1 .prof.add.first .wdot{width:min(34px,8.2vw)!important;height:min(34px,8.2vw)!important}
+#v-welkom.nieuw1 .wfoot{margin-top:auto}#v-welkom.nieuw1>.wrap{justify-content:flex-start}
+@media (max-width:350px){#v-welkom.nieuw1 .startlinks{gap:0}#v-welkom.nieuw1 .startlinks .slink{padding:6px 4px;gap:5px}#v-welkom.nieuw1 .startlinks .slink b{font-size:13px}}
+@media (max-height:600px){#v-welkom.nieuw1 .startlinks .slink b{white-space:nowrap}#v-welkom.nieuw1 .hero svg.scene{display:none}#v-welkom.nieuw1 .profiles{margin-top:10px}}
 </style>
 </head>
 <body>
