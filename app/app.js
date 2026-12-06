@@ -2060,33 +2060,41 @@ const refLevel=v=>v>=75?'Het streefniveau (2F/1S) komt in zicht':v>=50?'Op weg n
 function helpPanel(p,s){
   if(!s.count)return '';const nm=esc(p.name);
   const grit=!s.stuck?'':s.solved?`<p class="grit"><b>${s.solved} van de ${s.stuck}</b> keer dat ${nm} vastliep, lukte het daarna zelf. Dat is oefenen in doorzetten.</p>`:`<p class="grit">${nm} liep ${s.stuck} keer vast deze week. Dat hoort bij leren.</p>`;
-  return `<div class="panel helppanel" style="margin-top:14px"><h3>Als ${nm} vastzit</h3>${grit}<ol class="helpsteps"><li><b>Eerst even niks.</b> Niet redden en niet praten. Geef een paar seconden.</li><li><b>Dan één vraag.</b> Bijvoorbeeld: "Wat weet je al wel?"</li><li><b>Help bij één stapje.</b> Niet bij het hele antwoord.</li></ol><p class="small" style="margin:10px 0 0">In de app werkt het ook zo: de hint komt pas na een paar seconden en helpt maar met één stap.</p></div>`;
+  return `<details class="panel setd acc helppanel"><summary>Als ${nm} vastzit</summary><div class="accb">${grit}<ol class="helpsteps"><li><b>Eerst even niks.</b> Niet redden en niet praten. Geef een paar seconden.</li><li><b>Dan één vraag.</b> Bijvoorbeeld: "Wat weet je al wel?"</li><li><b>Help bij één stapje.</b> Niet bij het hele antwoord.</li></ol><p class="small" style="margin:10px 0 0">In de app werkt het ook zo: de hint komt pas na een paar seconden en helpt maar met één stap.</p></div></details>`;
 }
 function kidDetail(p,who){
   const s=statsFor(p);const weak=s.skills.filter(x=>x.n>=3)[0];const nm=esc(p.name);const mm=n=>n===1?'minuut':'minuten';
   const lead=!s.count?`${nm} heeft deze week nog niet geoefend.`:weak&&weak.p<70?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`:(s.count<10?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. Na een paar sprongen zie je hier hoe het gaat.`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week en doet het goed.`);
   const mx=Math.max(10,...s.days14.map(d=>d.m));
-  return `<p class="lead">${lead}</p>${who==='ouder'?alertsFor(p,s):''}
+  const tl=Math.ceil((7*864e5-(Date.now()-(p.created||Date.now())))/864e5),slim=who==='ouder'&&p.created&&tl>=1&&tl<=3&&!p.paid&&!S.settings.paid&&!owns(p,'toetspas')?`<button class="trialslim" data-tab="ouder" data-jump="1"><b>Proefweek: nog ${tl} ${tl===1?'dag':'dagen'}</b><span>Bekijk wat gratis blijft</span></button>`:'';
+  return `<p class="lead">${lead}</p>${slim}${who==='ouder'&&s.count?alertsFor(p,s):''}
   <div class="kpis">
     <div class="kpi"><small>Minuten deze week</small><b class="num">${s.mins}</b></div>
     <div class="kpi"><small>Vragen gemaakt</small><b class="num">${s.count}</b></div>
     <div class="kpi"><small>Goed beantwoord${s.count<10?' (na 10 vragen)':''}</small><b class="num">${s.acc==null||s.count<10?'–':s.acc+'%'}</b></div>
     <div class="kpi"><small>Dagen geoefend</small><b class="num">${s.activeDays} / 7</b></div>
   </div>
-  <div class="grid2">
-    <div class="panel"><h3>Oefentijd per dag</h3>${s.days14.every(d=>!d.m)?'<div class="empty">Nog niet geoefend in de laatste 14 dagen.</div>':''}<div class="bars"${s.days14.every(d=>!d.m)?' hidden':''}>${s.days14.map(d=>`<div title="${Math.round(d.m)} min"><i class="${d.today?'today':''}" style="height:${d.m/mx*100}%"></i></div>`).join('')}</div><div class="blab"${s.days14.every(d=>!d.m)?' hidden':''}>${s.days14.map((d,i)=>`<span>${i%2?'':WD[d.d.getDay()]}</span>`).join('')}</div><p class="small" style="margin:10px 0 0">Laatste 14 dagen, in minuten. Groen is vandaag.</p></div>
-    <div class="panel"><h3>Per onderdeel</h3>${['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.sub[k])}" style="width:${s.sub[k]||0}%"></i></div><em class="num">${s.sub[k]==null?'–':s.sub[k]+'%'}</em></div>`).join('')}
-    ${weak?`<div class="tip"><b>${who==='leraar'?'Instructie-idee':'Tip voor thuis'}:</b> ${esc(TIPS[weak.k]||'')}</div>`:''}
-    ${s.afk>=1?`<div class="tip"><b>Afgehaakt, niet fout:</b> ${nm} stopte deze week ${s.afk} keer halverwege een ronde${s.afkTop?`, vooral bij ${esc(s.afkTop)}`:''}. Dat telt niet mee in het percentage goed.${s.afk>=3?(who==='leraar'?' Kies een kortere opdracht of start het eerst samen.':' Probeer een kortere ronde, of start samen en laat het laatste stukje zelf doen.'):''}</div>`:''}
-    ${s.guess>=3?`<div class="tip warn"><b>Let op:</b> ${nm} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.${who==='leraar'?'':' Zit er even bij of zet het voorlezen aan.'}</div>`:''}</div>
-  </div>
-  ${who==='ouder'?helpPanel(p,s):''}
   ${planPanel(p,s,who)}
-  <div class="panel" style="margin-top:14px"><h3>Toetsklaar-meter</h3><p class="small" style="margin:-6px 0 10px">Schatting op basis van hoeveel goed is en hoeveel onderdelen al geoefend zijn. Geen echte toetsuitslag.</p>${s.count<10?'<div class="empty">Nog te weinig gegevens. Na 10 vragen zie je hier hoe het gaat.</div>':['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div><div class="small" style="margin:-4px 0 6px">${refLevel(s.ready[k])}</div>`).join('')}<p class="small">1F is het basisniveau, 2F/1S het streefniveau aan het eind van groep 8.</p>${proefList(p)}</div>
-  <div class="grid2">
-    <div class="panel"><h3>Vaardigheden, zwakste eerst</h3>${s.skills.length?skillsHtml(s.skills,who):'<div class="empty">Nog geen gegevens</div>'}</div>
-    <div class="panel"><h3>Wat ${nm} deed</h3>${(p.log||[]).length?`<ul class="log">${p.log.slice(-40).reverse().map(x=>`<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${ago(x.t)}</small></li>`).join('')}</ul>`:'<div class="empty">Nog niets gedaan</div>'}</div>
-  </div>`;
+  ${meterPanel(p,s,who)}
+  <div class="panel"><h3>Oefentijd per dag</h3>${s.days14.every(d=>!d.m)?'<div class="empty">Nog niet geoefend in de laatste 14 dagen.</div>':''}<div class="bars sm"${s.days14.every(d=>!d.m)?' hidden':''}>${s.days14.map(d=>`<div title="${Math.round(d.m)} min"><i class="${d.today?'today':''}" style="height:${d.m/mx*100}%"></i></div>`).join('')}</div><div class="blab"${s.days14.every(d=>!d.m)?' hidden':''}>${s.days14.map(d=>`<span>${WD[d.d.getDay()]}</span>`).join('')}</div><p class="small" style="margin:8px 0 0">Laatste 14 dagen, in minuten. Groen is vandaag.</p></div>
+  <details class="panel setd acc"><summary>Vaardigheden, zwakste eerst</summary><div class="accb">${s.skills.length?skillsHtml(s.skills.slice(0,3),who)+(s.skills.length>3?`<details class="more"><summary>Toon alle ${s.skills.length}</summary>${skillsHtml(s.skills.slice(3),who)}</details>`:''):'<div class="empty">Nog geen gegevens. Na een paar sprongen staat hier wat goed gaat en wat lastig is.</div>'}</div></details>
+  <details class="panel setd acc"><summary>Wat ${nm} deed</summary><div class="accb">${logHtml(p)}</div></details>
+  ${who==='ouder'?helpPanel(p,s):''}`;
+}
+function logHtml(p){
+  const L=(p.log||[]).slice(-40).reverse();if(!L.length)return '<div class="empty">Nog niets gedaan. Zodra er een sprong is gemaakt, zie je hier de vragen.</div>';
+  let prev='';const row=x=>{const t=ago(x.t),sh=t!==prev;prev=t;return `<li><span class="m ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><div>${esc(x.q)}${x.ok?'':`<br><small>Koos ${esc(x.g)}, goed is ${esc(x.a)}</small>`}</div><small class="num">${sh?t:''}</small></li>`};
+  const first=L.slice(0,5).map(row).join(''),rest=L.slice(5).map(row).join('');
+  return `<ul class="log">${first}</ul>${rest?`<details class="more"><summary>Toon meer (${L.length-5})</summary><ul class="log">${rest}</ul></details>`:''}`;
+}
+function meterPanel(p,s,who){
+  const nm=esc(p.name),few=s.count<10;
+  const rows=few?'<div class="empty">Eerste dagen, goed begin. Na 10 vragen zie je hier hoe ver '+nm+' is.</div>':['rekenen','taal','lezen'].map(k=>`<div class="row"><span>${SUBNAME[k]}</span><div class="meter"><i class="${cls(s.ready[k])}" style="width:${s.ready[k]}%"></i></div><em class="num">${s.ready[k]}%</em></div><div class="small" style="margin:-4px 0 8px">${refLevel(s.ready[k])}${s.sub[k]==null?'':' · '+s.sub[k]+'% goed beantwoord'}</div>`).join('');
+  const weak=s.skills.filter(x=>x.n>=3)[0];
+  const tips=`${weak?`<div class="tip"><b>${who==='leraar'?'Instructie-idee':'Tip voor thuis'}:</b> ${esc(TIPS[weak.k]||'')}</div>`:''}
+    ${s.afk>=1?`<div class="tip"><b>Afgehaakt, niet fout:</b> ${nm} stopte deze week ${s.afk} keer halverwege een ronde${s.afkTop?`, vooral bij ${esc(s.afkTop)}`:''}. Dat telt niet mee in het percentage goed.${s.afk>=3?(who==='leraar'?' Kies een kortere opdracht of start het eerst samen.':' Probeer een kortere ronde, of start samen en laat het laatste stukje zelf doen.'):''}</div>`:''}
+    ${s.guess>=3?`<div class="tip warn"><b>Let op:</b> ${nm} klikte deze week ${s.guess} keer heel snel een fout antwoord. Misschien wordt er gegokt.${who==='leraar'?'':' Zit er even bij of zet het voorlezen aan.'}</div>`:''}`;
+  return `<div class="panel"><h3>Hoe ver is ${nm}?</h3><p class="small" style="margin:-6px 0 10px">Een schatting, geen echte toetsuitslag. 1F is het basisniveau, 2F/1S het streefniveau aan het eind van groep 8.</p>${rows}${tips}${proefList(p)}</div>`;
 }
 function proefList(p){const r=(p.rounds||[]).filter(x=>x.sub==='proef').slice(-5).reverse();if(!r.length)return '';return `<h3 style="margin-top:14px">Proeftoetsen</h3><ul class="plan">${r.map(x=>`<li>${new Date(x.t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}: <b class="num">${Math.round(x.n/x.tot*100)}%</b> goed (${x.n} van ${x.tot})</li>`).join('')}</ul>${(()=>{const l=(p.proef||[]).slice(-1)[0];return l&&l.weak&&l.weak.length?`<p class="small">Bij de laatste proeftoets ging dit het vaakst mis: <b>${l.weak.map(k=>esc(SKILLNAME[k]||k)).join(', ')}</b>. Daar valt de meeste winst te halen.</p>`:''})()}`}
 function planPanel(p,s,who){
@@ -2094,10 +2102,8 @@ function planPanel(p,s,who){
   const focus=s.skills.filter(x=>x.n>=3&&x.p<75).slice(0,3).map(x=>SKILLNAME[x.k]||x.k);
   const untried=[...Object.keys(GEN),'werkwoorden','spelling','leestekens','woordenschat','grammatica'].filter(k=>!(p.log||[]).some(x=>x.skill===k)).slice(0,2).map(k=>SKILLNAME[k]||k);
   const R=34,C=2*Math.PI*R;const rd=s.ready;const rav=rd?Math.round((rd.rekenen+rd.taal+rd.lezen)/3):null;
-  const few=s.count<10;const zin=`<div class="panel psumc"><p class="lead psum" style="margin:0"><b>${esc(p.name)}</b>${rav==null||!(p.log||[]).length||few?' heeft nog te weinig geoefend voor een beeld.':' is '+refLevel(rav).charAt(0).toLowerCase()+refLevel(rav).slice(1)+'.'} ${focus.length?'Deze week vooral oefenen: '+esc(focus.join(', ').toLowerCase())+'.':(p.log||[]).length?'Eén sprong per dag is genoeg.':''}</p></div>`;
-  return zin+`<div class="grid2"><div class="panel ringp"><svg viewBox="0 0 90 90" class="ring" aria-hidden="true"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--tint)" stroke-width="10"/><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--lily)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 45 45)"/></svg><div><h3 style="margin-bottom:4px">Weekdoel</h3><b class="num big2">${s.mins} / ${goal} min</b><div class="small">${pct>=100?'Doel gehaald deze week!':`Nog ${goal-s.mins} minuten te gaan deze week.`}</div></div></div>
-  <div class="panel"><h3>Oefenplan${p.groep==8&&dl>0?` · nog ${dl} dagen`:''}</h3>
-  <ul class="plan">${focus.length?`<li><b>Extra aandacht:</b> ${esc(focus.join(', '))}</li>`:(s.count<10?'<li><b>Nog even geduld:</b> na een paar sprongen staat hier wat extra aandacht nodig heeft.</li>':'<li><b>Mooi bezig:</b> geen vaardigheid onder de 75% goed.</li>')}${untried.length?`<li><b>Nog niet geoefend:</b> ${esc(untried.join(', '))}</li>`:''}<li><b>Ritme:</b> elke dag 1 tot 2 sprongen werkt beter dan 1 keer per week heel lang.</li>${who==='ouder'?'<li><b>Tip:</b> de knop "Oefen je lastige vragen" op het startscherm oefent precies de zwakke punten.</li>':''}</ul></div></div>`;
+  return `<div class="panel weekp"><div class="ringp"><svg viewBox="0 0 90 90" class="ring" aria-hidden="true"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--tint)" stroke-width="10"/><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--lily)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 45 45)"/></svg><div><h3 style="margin-bottom:4px">Deze week${p.groep==8&&dl>0?` · nog ${dl} dagen tot de toets`:''}</h3><b class="num big2">${s.mins} van ${goal} min</b><div class="small">${pct>=100?'Doel gehaald deze week!':`Nog ${goal-s.mins} minuten te gaan.`}</div></div></div>
+  <ul class="plan">${focus.length?`<li><b>Extra aandacht:</b> ${esc(focus.join(', '))}</li>`:(s.count<10?'<li><b>Eén sprong per dag is genoeg.</b> Na een paar sprongen staat hier wat extra aandacht nodig heeft.</li>':'<li><b>Mooi bezig:</b> geen vaardigheid onder de 75% goed.</li>')}${untried.length?`<li><b>Nog niet geoefend:</b> ${esc(untried.join(', '))}</li>`:''}${who==='ouder'?'<li><b>Tip:</b> de knop "Oefen je lastige vragen" op het startscherm oefent precies de zwakke punten.</li>':''}</ul></div>`;
 }
 const loading='<div class="empty"><span class="spin"></span>Gegevens ophalen...</div>';
 let aTab='ouder',aKid=null;
