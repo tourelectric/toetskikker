@@ -87,7 +87,8 @@
 .gburst{position:absolute;left:50%;top:46%;z-index:5;pointer-events:none}.gburst i{position:absolute;width:9px;height:9px;border-radius:50%;animation:gb .75s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes gb{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .gpad:active svg{transform:translateY(3px)}.gpad svg{transition:transform .1s}
-.gfrog{position:absolute;left:8px;top:60px;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.gfrog{position:absolute;left:8px;top:60px;bottom:auto;transform:none;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+@media(min-width:700px){.gfrog{left:max(20px,calc(50% - 540px));top:auto;bottom:28px}.gfrog svg{width:78px;height:78px}}
 .gdoel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 14px;margin:0 0 12px;color:#fff}.gdoel b{font:800 16px "Baloo 2",Nunito,system-ui}.gdoel small{flex-basis:100%;opacity:.85;font:600 13px Nunito,system-ui}.gdoel.ok{background:linear-gradient(135deg,#2FC468,#17964A);border-color:#8EE6A8}.gdd{display:flex;gap:6px}.gdd i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font:800 14px Nunito;color:transparent}.gdd i.on{background:#FFC531;color:#3A2A00}
 .gend .gdoel{justify-content:center;text-align:center;max-width:420px;margin:14px auto}.gdoel small{text-align:center}.gend .gnote{text-align:center;max-width:420px;margin-left:auto;margin-right:auto}.gend .gbtn{margin:4px 3px}
 .gfly{position:fixed;left:50%;top:52%;z-index:7;pointer-events:none;width:28px;height:28px;margin:-14px 0 0 -14px;animation:gflyf .8s cubic-bezier(.5,0,.8,.4) forwards}
@@ -143,7 +144,7 @@
     if (gm.querySelector('#kd')) return;
     const p = prof(); let fr = gm.querySelector('.gfrog');
     if (!fr && window.Kikker) { fr = D.createElement('div'); fr.className = 'gfrog'; gm.appendChild(fr); }
-    const mood = m => { if (fr) { fr.innerHTML = T().frog(p ? p.c : '#17964A', 46, m, p ? p.outfit || '' : ''); } };
+    const mood = m => { if (fr) { fr.innerHTML = T().frog(p ? p.c : '#17964A', innerWidth >= 700 ? 78 : 46, m, p ? p.outfit || '' : ''); } };
     if (right) {
       reeks++; flyN++; mood('blij');
       { let c = D.getElementById('gFly'); if (!c && stat) { c = D.createElement('span'); c.id = 'gFly'; stat.appendChild(c); } if (c) c.innerHTML = FLYSVG + flyN; if (!reduce) { const fy = D.createElement('div'); fy.className = 'gfly'; fy.innerHTML = FLYSVG; gm.appendChild(fy); setTimeout(() => fy.remove(), 900); } }
