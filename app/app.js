@@ -660,7 +660,7 @@ const R={
   const txt=reached?(free?'Dagdoel gehaald! Je mag nog extra oefenen.':hasPass(p)||limitFor(p)>1?'Morgen weer nieuwe sprongen. Wil je nog iets leuks? Speel een spel of lees een verhaal.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer. Speel intussen een spel of lees een verhaal.'):(!isFinite(mx-rt)?'Kies een sprong en ga ervoor.':mx-rt===1?(rt?'Nog 1 sprong en je bent klaar voor vandaag.':'Eén sprong en je bent klaar voor vandaag.'):`Vandaag: nog ${mx-rt} sprongen${rt?'. Goed bezig!':''}`)+(p.className&&safeTxt(p.className,'')?` · ${safeTxt(p.className,'')}`:'');
   {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
-  {const pcH=progCard(p);{const sm=$('#progSum');if(sm){const st=streakOf(p),nb=(p.badges||[]).length;sm.textContent=(st>0?st+(st===1?' dag':' dagen')+' op rij':'Jouw voortgang')+(nb?' · '+nb+(nb===1?' badge':' badges'):'')}}$('#progSide').innerHTML=pcH;['#progSide','#progSlot'].forEach(id=>{const ps=$(id);ps.innerHTML=pcH;ps.onclick=e=>{const tg=e.target.closest('.tgo');if(tg){sTap();if(roundsToday(p)>=limitFor(p)&&!(S.settings.freeAfter&&hasPass(p))){toast('Je sprongen voor vandaag zijn op. Morgen verder.');return}start(tg.dataset.task);return}const b=e.target.closest('.bdg');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();badgeSheet(d,!b.classList.contains('off'))}});window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
+  {const pcH=progCard(p);{const sm=$('#progSum');if(sm){const st=streakOf(p),nb=(p.badges||[]).length;sm.textContent=(st>0?st+(st===1?' dag':' dagen')+' op rij':'Jouw voortgang')+(nb?' · '+nb+(nb===1?' badge':' badges'):'')}}$('#progSide').innerHTML=pcH;['#progSide','#progSlot'].forEach(id=>{const ps=$(id);ps.innerHTML=pcH;ps.onclick=e=>{const tg=e.target.closest('.tgo');if(tg){sTap();if(roundsToday(p)>=limitFor(p)&&!(S.settings.freeAfter&&hasPass(p))){toast('Je sprongen voor vandaag zijn op. Morgen verder.');return}start(tg.dataset.task);return}if(e.target.closest('[data-allb]')){sTap();openBadges();return}const b=e.target.closest('.bdg,.bnext');if(!b)return;const d=BADGES.find(x=>x[0]===b.dataset.b);sTap();badgeSheet(d,!b.classList.contains('off'))}});window.gsap&&gsap.from('#progSlot .bdg:not(.off)',{scale:.5,opacity:0,duration:.35,stagger:.05,ease:'back.out(2)'})}
   $('#homeNote').innerHTML=esc(txt)+(p.reward?`<span class="reward">${wk>=goal?'Doel gehaald! Je beloning:':'Haal je weekdoel en je krijgt:'} <b>${esc(p.reward)}</b></span>`:'');
  },
  admin(){renderAdmin()}
@@ -737,6 +737,107 @@ BADGES.push(
  NB('verz60','Grote verzamelaar','Heb 60 spullen in het Kikkerhuis',p=>myItems(p)>=60,2,BT(2,'60')),
  NB('superbrein','Superbrein','Maak 3 keer een proeftoets zonder fouten',p=>rdN(p,r=>r.sub==='proef'&&r.tot>=10&&r.n===r.tot)>=3,2,BS(2),1),
  NB('alles_badges','Meester van alles','Haal alle andere badges',p=>BADGES.filter(b=>b[0]!=='alles_badges'&&b[3](p)).length>=BADGES.length-1,3,BS(3),1));
+/* ---------- badges 2: totaal 100, met rubrieken en voortgang ---------- */
+const PRG={};
+const okT=p=>Math.max(p.okTot||0,okN(p));
+const skN=sk=>p=>(p.log||[]).filter(x=>x.ok&&x.skill===sk).length;
+const subN=sb=>p=>okN(p,sb);
+const gmN=k=>p=>(p.games||{})[k]||0;
+const dgN=p=>dagenOf(p);
+const st3=p=>rdN(p,r=>r.stars>=3);
+const rdS=p=>(p.readStories||[]).length;
+const chN=p=>(p.chalDone||[]).length;
+const foutN=p=>rdN(p,r=>r.sub==='fout');
+const CT=(k,n,d,r,ic,g,t)=>{PRG[k]=[g,t];return NB(k,n,d,p=>g(p)>=t,r,ic)};
+Object.assign(PRG,{reeks3:[strk,3],reeks7:[strk,7],reeks14:[strk,14],reeks30:[strk,30],reeks100:[strk,100],honderd:[okT,100],duizend:[okT,1000],vijfhonderd:[okT,500],tweeduizend:[okT,2000],vijfduizend:[okT,5000],rij10:[bestRun,10],rij25:[bestRun,25],ster10:[st3,10],ster50:[st3,50],rekenmeester:[subN('rekenen'),200],taalmeester:[subN('taal'),200],leesmeester:[subN('lezen'),150],spel5:[gamesDone,5],spel9:[gamesDone,9],tafel:[gmN('tafel'),15],pizza:[gmN('pizza'),8],regen:[gmN('regen'),15],tafel25:[gmN('tafel'),25],pizza14:[gmN('pizza'),14],regen25:[gmN('regen'),25],dagen30:[dgN,30],dagen60:[dgN,60],sterren500:[starsOf,500],verz25:[myItems,25],verz60:[myItems,60],boek5:[rdS,5],uitdaging:[chN,1],uitdager3:[chN,3],uitdager10:[chN,10],kerst5:[decDays,5],fout1:[foutN,1],fout10:[foutN,10]});
+BADGES.push(
+ CT('reeks5','Vijf dagen','Oefen 5 dagen achter elkaar',0,BT(0,'5',17),strk,5),
+ CT('reeks21','Drie weken','Oefen 21 dagen achter elkaar',2,BT(2,'21'),strk,21),
+ CT('reeks50','Vijftig dagen','Oefen 50 dagen achter elkaar',2,BT(2,'50'),strk,50),
+ CT('dagen10','Tien oefendagen','Oefen op 10 verschillende dagen',0,BT(0,'10'),dgN,10),
+ CT('dagen100','Honderd oefendagen','Oefen op 100 verschillende dagen',3,BT(3,'100',12),dgN,100),
+ CT('goed25','25 goed','Beantwoord 25 vragen goed',0,BT(0,'25'),okT,25),
+ CT('goed250','250 goed','Beantwoord 250 vragen goed',1,BT(1,'250',12),okT,250),
+ CT('goed10000','10.000 goed','Beantwoord 10.000 vragen goed',3,BT(3,'10K',13),okT,10000),
+ CT('rij5','5 op rij','Beantwoord 5 vragen achter elkaar goed',0,BT(0,'5×'),bestRun,5),
+ CT('rij15','15 op rij','Beantwoord 15 vragen achter elkaar goed',1,BT(1,'15×'),bestRun,15),
+ CT('rij50','50 op rij','Beantwoord 50 vragen achter elkaar goed',3,BT(3,'50×'),bestRun,50),
+ CT('tafels50','Tafelknobbel','Beantwoord 50 tafelvragen goed',0,BT(0,'×',20),skN('tafels'),50),
+ CT('tafels150','Tafelbaas','Beantwoord 150 tafelvragen goed',1,BT(1,'×',20),skN('tafels'),150),
+ CT('breuken40','Breukenbouwer','Beantwoord 40 breukvragen goed',0,BT(0,'½',18),skN('breuken'),40),
+ CT('breuken120','Breukenmeester','Beantwoord 120 breukvragen goed',1,BT(1,'½',18),skN('breuken'),120),
+ CT('procent40','Procentenpro','Beantwoord 40 procentvragen goed',0,BT(0,'%',20),skN('procenten'),40),
+ CT('meten40','Meetmeester','Beantwoord 40 vragen over meten goed',0,BT(0,'cm',13),skN('meten'),40),
+ CT('delen50','Deelkampioen','Beantwoord 50 deelsommen goed',0,BT(0,'÷',20),skN('delen'),50),
+ CT('hoofd100','Hoofdrekenaar','Beantwoord 100 hoofdrekenvragen goed',1,BT(1,'+−',14),skN('hoofdrekenen'),100),
+ CT('reken50','Rekenstarter','Beantwoord 50 rekenvragen goed',0,BT(0,'+',20),subN('rekenen'),50),
+ CT('reken500','Rekenkampioen','Beantwoord 500 rekenvragen goed',2,BT(2,'×÷',15),subN('rekenen'),500),
+ CT('werkw50','Werkwoordheld','Beantwoord 50 werkwoordvragen goed',0,BT(0,'dt',14),skN('werkwoorden'),50),
+ CT('werkw150','Werkwoordkampioen','Beantwoord 150 werkwoordvragen goed',1,BT(1,'dt',14),skN('werkwoorden'),150),
+ CT('spell50','Spellingvos','Beantwoord 50 spellingvragen goed',0,BT(0,'ij',14),skN('spelling'),50),
+ CT('spell150','Spellingmeester','Beantwoord 150 spellingvragen goed',1,BT(1,'ij',14),skN('spelling'),150),
+ CT('gramm40','Zinsdokter','Beantwoord 40 vragen over zinnen goed',0,BT(0,'pv',14),skN('grammatica'),40),
+ CT('gramm120','Zinsprofessor','Beantwoord 120 vragen over zinnen goed',1,BT(1,'pv',14),skN('grammatica'),120),
+ CT('woord50','Woordkenner','Beantwoord 50 woordenschatvragen goed',0,BT(0,'Aa',15),skN('woordenschat'),50),
+ CT('woord150','Woordenwijs','Beantwoord 150 woordenschatvragen goed',1,BT(1,'Aa',15),skN('woordenschat'),150),
+ CT('taal50','Taalstarter','Beantwoord 50 taalvragen goed',0,BT(0,'Aa',15),subN('taal'),50),
+ CT('taal500','Taalkampioen','Beantwoord 500 taalvragen goed',2,BT(2,'Aa',15),subN('taal'),500),
+ CT('lees50','Leesstarter','Beantwoord 50 leesvragen goed',0,BT(0,'?',18),subN('lezen'),50),
+ CT('lees400','Leeskampioen','Beantwoord 400 leesvragen goed',2,BT(2,'?!',16),subN('lezen'),400),
+ CT('feit25','Feitenvinder','Beantwoord 25 vragen over feit of mening goed',0,BT(0,'F',18),skN('feitmening'),25),
+ CT('feit80','Feitenkenner','Beantwoord 80 vragen over feit of mening goed',1,BT(1,'F',18),skN('feitmening'),80),
+ CT('boek1','Eerste verhaal','Lees je eerste verhaal',0,BT(0,'1',17),rdS,1),
+ CT('boek15','Boekenkoning','Lees 15 verhalen',2,BT(2,'15'),rdS,15),
+ CT('spel1','Eerste spel','Haal een record in je eerste spel',0,BT(0,'1',17),gamesDone,1),
+ CT('spel3','Spelletjesvriend','Haal een record in 3 spellen',0,BT(0,'3',17),gamesDone,3),
+ CT('spel12','Alle twaalf','Haal een record in alle 12 spellen',3,BT(3,'12'),gamesDone,12),
+ CT('dash10','Kikkerdasher','Haal 10 bij Kikkerdash',0,BT(0,'10'),gmN('dash'),10),
+ CT('dash25','Kikkerdash-held','Haal 25 bij Kikkerdash',1,BT(1,'25'),gmN('dash'),25),
+ CT('dash40','Kikkerdash-koning','Haal 40 bij Kikkerdash',2,BT(2,'40'),gmN('dash'),40),
+ CT('feit10','Feitelijk goed','Haal 10 van 10 bij Feit of mening',1,BT(1,'10'),gmN('feit'),10),
+ CT('ontleed10','Ontleedmeester','Haal 10 van 10 bij Ontleden',1,BT(1,'10'),gmN('ontleed'),10),
+ CT('doel1','Dagdoel','Haal het dagdoel van 3 spellen',0,BS(0),p=>p.goalN||0,1),
+ CT('doel5','Dagdoel 5 keer','Haal het dagdoel 5 keer',1,BS(1),p=>p.goalN||0,5),
+ CT('doel20','Dagdoel 20 keer','Haal het dagdoel 20 keer',2,BS(2),p=>p.goalN||0,20),
+ CT('sterren100','Honderd sterren','Verdien 100 sterren',0,BS(0),starsOf,100),
+ CT('sterren1000','Duizend sterren','Verdien 1000 sterren',2,BS(2),starsOf,1000),
+ CT('sterren2500','Sterrenmiljonair','Verdien 2500 sterren',3,BS(3),starsOf,2500),
+ CT('ster1','Drie sterren','Haal 3 sterren in een sprong',0,BT(0,'3★',14),st3,1),
+ CT('ster25','Sterrenvanger','Haal 25 keer 3 sterren in een sprong',1,BT(1,'25★',12),st3,25),
+ CT('ster100','Sterrenregen','Haal 100 keer 3 sterren in een sprong',3,BT(3,'100★',10),st3,100),
+ CT('verz10','Eerste spulletjes','Heb 10 spullen in het Kikkerhuis',0,BT(0,'10'),myItems,10),
+ CT('verz40','Spullenverzamelaar','Heb 40 spullen in het Kikkerhuis',1,BT(1,'40'),myItems,40),
+ CT('verz100','Kikkerhuis vol','Heb 100 spullen in het Kikkerhuis',3,BT(3,'100',12),myItems,100));
+const BCATS=[['reeks','Reeks en dagen'],['goed','Goed zo'],['reken','Rekenen'],['taal','Taal'],['lezen','Lezen'],['spel','Spellen'],['ster','Sterren en Kikkerhuis'],['uitd','Uitdagingen'],['spec','Speciaal']];
+const BCAT={};
+Object.entries({
+ reeks:'reeks3 reeks5 reeks7 reeks14 reeks21 reeks30 reeks50 reeks100 dagen10 dagen30 dagen60 dagen100',
+ goed:'goed25 honderd goed250 vijfhonderd duizend tweeduizend vijfduizend goed10000 rij5 rij10 rij15 rij25 rij50',
+ reken:'rekenmeester reken50 reken500 tafels50 tafels150 breuken40 breuken120 procent40 meten40 delen50 hoofd100',
+ taal:'taalmeester taal50 taal500 werkw50 werkw150 spell50 spell150 gramm40 gramm120 woord50 woord150',
+ lezen:'leesmeester lees50 lees400 feit25 feit80 boek1 boek5 boek15',
+ spel:'tafel pizza regen tafel25 pizza14 regen25 spel1 spel3 spel5 spel9 spel12 dash10 dash25 dash40 feit10 ontleed10 doel1 doel5 doel20',
+ ster:'ster1 ster10 ster25 ster50 ster100 sterren100 sterren500 sterren1000 sterren2500 verz10 verz25 verz40 verz60 verz100',
+ uitd:'uitdaging uitdager3 uitdager10'}).forEach(([c,l])=>l.split(' ').forEach(k=>BCAT[k]=c));
+const bcatOf=b=>BCAT[b[0]]||'spec';
+const bprog=(b,p)=>{const x=PRG[b[0]];if(!x)return null;const v=Math.min(x[0](p),x[1]);return[v,x[1]]};
+const bnum=n=>Number(n).toLocaleString('nl-NL');
+const bTile=(b,p,got)=>{const has=got.includes(b[0]),hid=b[6]&&!has,nm=hid?'???':b[1],pg=!has&&!hid?bprog(b,p):null;
+  return `<button class="bdg r${rarOf(b)} ${has?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(nm)}${has?', gehaald':', nog niet gehaald'}">${hid?BIC('#9AA8AE','<text x="30" y="37" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#6B7B83">?</text>'):b[4]}<b>${esc(nm)}</b>${pg?`<span class="bpg"><i style="width:${pg[0]/pg[1]*100}%"></i></span><small class="num">${bnum(pg[0])} / ${bnum(pg[1])}</small>`:''}</button>`};
+function badgeSum(p,got){const T=p.badgeT||{};
+  const recent=got.map(k=>BADGES.find(x=>x[0]===k)).filter(Boolean).sort((a,b)=>(T[b[0]]||0)-(T[a[0]]||0)||rarOf(b)-rarOf(a)).slice(0,4);
+  let best=null;BADGES.forEach(b=>{if(got.includes(b[0])||!PRG[b[0]])return;const[v,t]=bprog(b,p),f=v/t;if(f<1&&(!best||f>best.f))best={b,v,t,f}});
+  return `<div class="bsumc"><h4>Badges<span class="bcount num">${got.length} van ${BADGES.length}</span><button class="hlp" data-help="badges" aria-label="Uitleg">?</button></h4><div class="bmeter"><i style="width:${got.length/BADGES.length*100}%"></i></div>${recent.length?`<div class="brecent" role="list">${recent.map(b=>bTile(b,p,got)).join('')}</div>`:'<p class="bnone">Maak een sprong en haal je eerste badge.</p>'}${best?`<div class="bnext" data-b="${best.b[0]}" role="button" tabindex="0"><span class="bnic">${best.b[4]}</span><span class="bnt"><b>Bijna: ${esc(best.b[1])}</b><small class="num">${bnum(best.v)} van ${bnum(best.t)}</small><span class="meter"><i style="width:${best.f*100}%"></i></span></span></div>`:''}<button class="btn2 dark ball" data-allb>Alle badges</button></div>`}
+function openBadges(){const p=P();if(!p)return;let o=document.getElementById('bdgPage');
+  if(!o){o=document.createElement('div');o.id='bdgPage';o.className='bpage';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Alle badges');document.body.appendChild(o);
+    const close=()=>{o.classList.remove('on');document.body.classList.remove('bplock')};
+    o.addEventListener('click',e=>{if(e.target.closest('[data-bpx]'))return close();const j=e.target.closest('[data-bj]');if(j){const t=o.querySelector('#bs-'+j.dataset.bj);t&&t.scrollIntoView({behavior:'smooth',block:'start'});return}const t=e.target.closest('.bdg,.bnext');if(!t)return;const d=BADGES.find(x=>x[0]===t.dataset.b);if(d){sTap();badgeSheet(d,!t.classList.contains('off'))}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('on')&&!document.querySelector('#bdgSheet.on'))close()})}
+  const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);
+  const sec=BCATS.map(([c,n])=>{const l=BADGES.map((b,i)=>[b,i]).filter(x=>bcatOf(x[0])===c).sort((x,y)=>rarOf(x[0])-rarOf(y[0])||((PRG[x[0][0]]||[0,0])[1]-(PRG[y[0][0]]||[0,0])[1])||x[1]-y[1]).map(x=>x[0]);return{c,n,l,g:l.filter(b=>got.includes(b[0])).length}}).filter(s=>s.l.length);
+  o.innerHTML=`<div class="bphead"><button class="bpback" data-bpx aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bpt"><h2>Badges</h2><small class="num">${got.length} van ${BADGES.length} gehaald</small></div><span class="bmeter"><i style="width:${got.length/BADGES.length*100}%"></i></span></div><nav class="bchips" aria-label="Rubrieken">${sec.map(s=>`<button data-bj="${s.c}">${s.n} <b class="num">${s.g}/${s.l.length}</b></button>`).join('')}</nav><div class="bpbody">${sec.map(s=>`<section id="bs-${s.c}"><h3>${s.n}<span class="num">${s.g} van ${s.l.length}</span></h3><div class="bgrid" role="list">${s.l.map(b=>bTile(b,p,got)).join('')}</div></section>`).join('')}</div>`;
+  document.body.classList.add('bplock');o.classList.add('on');o.querySelector('.bpbody').scrollTop=0;
+  if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from('#bdgPage .bdg:not(.off)',{scale:.6,opacity:0,duration:.3,stagger:.015,ease:'back.out(2)'})}
 /* ---------- motivatie: slaapblad, dagopdrachten, hoofdstukken, kisten, vieringen, verhalen, gezinsrace ---------- */
 const todayKey=()=>dayOf(Date.now());
 const isToday=t=>dayOf(t)===todayKey();
@@ -777,7 +878,7 @@ function badgeSheet(d,got,fresh,more){let o=document.getElementById('bdgSheet');
   o.className='bsheet r'+r+(fresh?' fresh':'');o.style.setProperty('--rc',BRC[r]);
   const ico=hid?BIC('#9AA8AE','<text x="30" y="38" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="#6B7B83">?</text>'):d[4];
   const top=fresh?(r>=1?`<div class="bsrare">${RNA[r]} badge!</div>`:'<div class="bsnew">Nieuwe badge!</div>'):(got&&r>=1?`<div class="bsrare sm">${RNA[r].replace(/e$/,'')}</div>`:'');
-  o.innerHTML=`${fresh&&r>=2?'<i class="bsglow"></i>':''}<div class="bsbox${fresh&&r>=2?' shake':''}" role="dialog" aria-modal="true" aria-label="${esc(hid?'Geheime badge':d[1])}"><button class="bsx" data-bx aria-label="Sluiten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${top}<div class="bsic${got?'':' off'}${fresh?' pop':''}${fx?' fx':''}">${ico}</div><h3>${hid?'Geheime badge':esc(d[1])}</h3><span class="bsst${got?' ok':''}">${got?'Gehaald!':'Nog niet gehaald'}</span><p>${hid?'Dit is een geheime badge. Blijf oefenen, dan ontdek je hoe je hem krijgt!':esc(d[2])}</p>${more>0?`<p class="bsmore">En nog ${more} badge${more>1?'s':''}! Kijk bij je voortgang.</p>`:''}<button class="big sun" data-bx>${got?'Super!':'Ik ga ervoor'}</button></div>`;
+  o.innerHTML=`${fresh&&r>=2?'<i class="bsglow"></i>':''}<div class="bsbox${fresh&&r>=2?' shake':''}" role="dialog" aria-modal="true" aria-label="${esc(hid?'Geheime badge':d[1])}"><button class="bsx" data-bx aria-label="Sluiten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${top}<div class="bsic${got?'':' off'}${fresh?' pop':''}${fx?' fx':''}">${ico}</div><h3>${hid?'Geheime badge':esc(d[1])}</h3><span class="bsst${got?' ok':''}">${got?'Gehaald!':'Nog niet gehaald'}</span><p>${hid?'Dit is een geheime badge. Blijf oefenen, dan ontdek je hoe je hem krijgt!':esc(d[2])}</p>${(()=>{const q=!got&&!hid?bprog(d,P()):null;return q?`<div class="bsprog"><span class="meter"><i style="width:${q[0]/q[1]*100}%"></i></span><small class="num">${bnum(q[0])} van ${bnum(q[1])}</small></div>`:''})()}${more>0?`<p class="bsmore">En nog ${more} badge${more>1?'s':''}! Kijk bij je voortgang.</p>`:''}<button class="big sun" data-bx>${got?'Super!':'Ik ga ervoor'}</button></div>`;
   o.classList.add('on');
   if(got&&!fresh){try{r>=2?SFX.fanfare(1):SFX.level()}catch(e){}}
   if(fresh){try{SFX.fanfare(r)}catch(e){}
@@ -907,11 +1008,11 @@ function progCard(p){
   const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;return`<span><i class="${days.has(d)?'on':(p.frozen||[]).includes(d)?'frozen':''} ${d===today?'now':''}"></i>${n}</span>`}).join('');
   const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];setTimeout(()=>{toast('Weekuitdaging gehaald!');SFX.level()},600)}
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
-  if(nw.length){p.badges=got;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{badgeSheet(b,true,true,nw.length-1)},900)}
+  if(nw.length){p.badgeT=p.badgeT||{};nw.forEach(k=>{p.badgeT[k]=Date.now()});p.badges=got;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{badgeSheet(b,true,true,nw.length-1)},900)}
   const fz=p.freezes||0;
   return`<div class="prog">${taskCard(p)}${questCard(p)}<div class="pcard"><h4 class="rh"><svg class="flame" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" fill="#FF6B3D"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 3-3 3-5z" fill="#FFC531"/></svg><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4><div class="wdays">${wd}</div><div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div></div>${classRaceCard(p)}${familyCard()}
    <div class="pcard"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div>
-   <div class="badges" role="list"><h4 class="bhead">Badges<span class="bcount num">${got.length} van ${BADGES.length}</span><button class="hlp" data-help="badges" aria-label="Uitleg">?</button></h4>${[...BADGES.filter(b=>got.includes(b[0])),...BADGES.filter(b=>!got.includes(b[0])).sort((a,b)=>rarOf(a)-rarOf(b))].map(b=>{const has=got.includes(b[0]),hid=b[6]&&!has,nm=hid?'???':b[1];return `<button class="bdg r${rarOf(b)} ${has?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(nm)}${has?', gehaald':', nog niet gehaald'}">${hid?BIC('#9AA8AE','<text x="30" y="37" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#6B7B83">?</text>'):b[4]}${esc(nm)}</button>`}).join('')}</div></div>`}
+   ${badgeSum(p,got)}</div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
 function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
   PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#2FC468':'#17964A'}"/></g>`});
