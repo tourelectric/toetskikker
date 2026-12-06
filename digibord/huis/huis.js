@@ -319,7 +319,8 @@ function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);pos
 addEventListener('resize',size);size();
 const intro={k:rm?1:0};if(!rm)gsap.to(intro,{k:1,duration:4.5,ease:'power2.out'});
 let T0=performance.now(),last=T0;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;
+const MAN=/manual/.test(location.search);if(MAN){T0=0;last=0}
+function loop(now){if(!MAN)requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;
  const d=camera.userData.dist*(1.25-.25*intro.k),swayX=rm?0:Math.sin(t*.12)*1.6,swayY=rm?0:Math.sin(t*.17)*.5;camera.position.set(cx+swayX,look.y+1.5+swayY+(1-intro.k)*3,d*.97+ (1-intro.k)*6);camera.lookAt(look.x+swayX*.3,look.y-.3,0);
  for(const f of ticks)f(t,dt);
  for(const o of lights){const fl=1+.07*Math.sin(t*3+o.ph)+.04*Math.sin(t*7.3+o.ph*2);o.l.intensity=o.base*fl}
@@ -327,6 +328,6 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  for(const f of flames){if(f.l){f.l.intensity=f.base*(.85+.15*Math.sin(t*9+Math.sin(t*3)*2)+.06*Math.sin(t*23));continue}const k=.85+.18*Math.sin(t*11+f.ph*2)+.08*Math.sin(t*27+f.ph);f.s.scale.set(f.w*(.9+.15*Math.sin(t*8+f.ph)),f.h*k,1)}
  for(const s of smokes){const u=(t*s.sp+s.ph)%1;s.s.position.y=s.y0+u*s.h;s.s.position.x=s.x0+Math.sin(u*5+s.ph*7)*.12*u;s.s.scale.setScalar(.2+u*.7);s.s.material.opacity=Math.sin(u*Math.PI)*.35}
  post.render()}
-requestAnimationFrame(loop);
+if(MAN){gsap.ticker.lagSmoothing(0);gsap.globalTimeline.pause();window.__frame=(ms)=>{gsap.globalTimeline.time(ms/1000,false);loop(ms)}}else requestAnimationFrame(loop);
 window.__huis={title:IDS[which][0],ready:true};
 document.getElementById('veil')?.classList.add('gone');
