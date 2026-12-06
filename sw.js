@@ -1,6 +1,6 @@
 // Toetskikker: werkt ook offline. App-bestanden uit de cache, de pagina zelf eerst via het netwerk (voor updates).
-const C='toetskikker-v168';
-const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./meta-pixel.js','./voorwaarden/','./veiligheid/','./supabase.min.js','./launch.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js','./fonts/fonts.css','./install.js','./frog3d.js','./hero3d.js','./app/games.js','./app/verkeer.js','./favicon.ico','./apple-touch-icon.png','./icon-maskable-192.png','./404.html','./404.js','./sfx/kwaak.m4a'];
+const C='toetskikker-v169';
+const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./meta-pixel.js','./voorwaarden/','./veiligheid/','./supabase.min.js','./launch.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js','./fonts/fonts.css','./install.js','./frog3d.js','./hero3d.js','./app/games.js','./app/verkeer.js','./favicon.ico','./apple-touch-icon.png','./icon-maskable-192.png','./badge-96.png','./404.html','./404.js','./sfx/kwaak.m4a'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -18,9 +18,12 @@ async function adminPush(d){
   const open=ws.filter(w=>new URL(w.url).pathname.startsWith('/beheer'));
   open.forEach(w=>w.postMessage({tkAdmin:1,kind:d.kind,title:d.title,body:d.body,sound:d.sound}));
   if(open.some(w=>w.visibilityState==='visible'))return;
-  return self.registration.showNotification(d.title||'Toetskikker',{body:d.body||'',icon:'/icon-192.png',badge:'/icon-192.png',tag:d.tag||'tk-admin',renotify:true,silent:d.sound===false,vibrate:d.sound===false?undefined:[140,70,140],data:{url:d.url||'/beheer/'}})}
+  // Per soort een eigen tag: een betaling wordt nooit weggedrukt door een nieuwe bezoeker. Emoji vooraan weg, de kikker staat al als icoon (scheelt ruimte in de titel).
+  const kind=d.kind||'admin',big=kind==='pay_done'||kind==='signup',quiet=kind==='online';
+  const title=(d.title||'Toetskikker').replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'')||'Toetskikker';
+  return self.registration.showNotification(title,{body:d.body||'',icon:'/icon-192.png',badge:'/badge-96.png',tag:d.tag||'tk-'+kind,renotify:!quiet,silent:d.sound===false||quiet,timestamp:Date.now(),requireInteraction:big,vibrate:d.sound===false||quiet?undefined:(big?[140,70,140,70,240]:[140,70,140]),data:{url:d.url||'/beheer/'}})}
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Toetskikker',body:e.data?e.data.text():''}}
   if(d.admin){e.waitUntil(adminPush(d));return}
-  e.waitUntil(self.registration.showNotification(d.title||'Toetskikker',{body:d.body||'',icon:'./icon-192.png',badge:'./icon-192.png',tag:'oefendag',data:{url:d.url||'./app/'}}))});
+  e.waitUntil(self.registration.showNotification(d.title||'Toetskikker',{body:d.body||'',icon:'./icon-192.png',badge:'./badge-96.png',tag:'oefendag',data:{url:d.url||'./app/'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./app/',self.registration.scope).href;
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.startsWith(url)&&'focus' in w)return w.focus()}return clients.openWindow(url)}))});
