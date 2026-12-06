@@ -1937,7 +1937,10 @@ function shopPanel(){
     return `<div class="prod"><div><b>${esc(pr.name)}${''}</b><div class="small">${esc(pr.desc)}</div></div><div class="pp"><b class="num">${eur(pr.price)}</b>${have?'<span class="pill g">In bezit</span>':parent?`<button class="btn2 dark" data-buy="${pr.id}">Kopen</button>`:''}</div></div>`}).join('');
   {const owing=sub&&(sub.pay_failed_at||st==='unpaid');if(owing){const dl=sub.pay_deadline?new Date(sub.pay_deadline).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';lid=`<div class="panel lid owe" style="border:2px solid #E8A33D;background:#FFF8E8"><b>${st==='unpaid'?'Je account is gepauzeerd, want de betaling is niet gelukt.':'Je betaling is niet gelukt.'}</b><div class="small">${st==='unpaid'?'Betaal om meteen weer verder te gaan. Je kikker en alle voortgang zijn bewaard.':'Je kunt nog tot '+dl+' gewoon oefenen. Betaal vóór die datum, anders wordt je account gepauzeerd.'}</div><div class="lidacts"><button class="btn2 dark" data-oweb="1">Nu betalen</button></div></div>`+(st==='unpaid'?'':lid)}}
   if(st==='active'||st==='unpaid')return lid;
-  return trialCard+lid+`<div class="panel shop"><h3>Lid worden</h3>
+  const ja='<span class="cy" aria-label="Ja">✓</span>',nee='<span class="cn" aria-label="Nee">–</span>';
+  const cmpRows=[['Sprongen per dag (rekenen, taal, lezen)','1','Meer, jij stelt het in'],['Proeftoets',nee,ja],['Maandthema',nee,ja],['Uitleg','Basis','Extra uitleg'],['Printpakketten',nee,ja],['Spellen en verhalen',ja,ja],['Verkeersexamen en Klas',ja,ja]];
+  const cmp=st==='active'?'':`<div class="panel cmpwrap"><h3>Gratis of lid?</h3><table class="cmp"><thead><tr><th scope="col"><span class="sr">Wat</span></th><th scope="col">Gratis</th><th scope="col">Lid</th></tr></thead><tbody>${cmpRows.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p class="small" style="margin:10px 0 0">Tijdens de proefweek staat alles open.</p></div>`;
+  return trialCard+cmp+lid+`<div class="panel shop"><h3>Lid worden</h3>
   <p class="small shopintro">Gratis krijg je 1 sprong per dag. Lid worden opent alles. De maandpas zeg je op wanneer je wilt, met één klik.</p>
   ${parent&&(showJoin||prods)?agreeBox:''}
   ${join}
