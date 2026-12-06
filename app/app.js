@@ -1195,11 +1195,24 @@ const RM={
  k_ster:`<ellipse cx="100" cy="128" rx="50" ry="9" fill="#5B8DEF"/><ellipse cx="100" cy="128" rx="42" ry="6.8" fill="#7BA5F5"/>${rmStar(100,128,1.6,'#FFD84D')}`,
  k_regen:`<ellipse cx="100" cy="128" rx="52" ry="9.5" fill="#E53935"/><ellipse cx="100" cy="128" rx="45" ry="8" fill="#FF9A1F"/><ellipse cx="100" cy="128" rx="38" ry="6.5" fill="#FFD43B"/><ellipse cx="100" cy="128" rx="31" ry="5" fill="#2FC468"/><ellipse cx="100" cy="128" rx="24" ry="3.6" fill="#2B7DE9"/>`
 };
+/* levend raam: seizoen en tijdstip uit de klok van het apparaat */
+let rwN=0;
+function liveWin(live){const d=new Date(),m=d.getMonth()+1,h=d.getHours(),night=h>=19||h<7,sz=(m===12||m<=2)?'w':m<=5?'l':m<=8?'z':'h',id='rwc'+(++rwN);
+ const an=(cls,delay,dur)=>live?` class="${cls}" style="animation-delay:${delay}s;animation-duration:${dur}s"`:'';
+ let sky=night?'#14234A':sz==='w'?'#CFE4F5':sz==='z'?'#9ED8FF':sz==='h'?'#C9D6DE':'#BFE6FF',b='';
+ if(night){b+='<circle cx="181" cy="25" r="5" fill="#FFF4C2"/><circle cx="183.6" cy="23.6" r="4.4" fill="#14234A"/>';[[163,21,0],[169,31,.7],[176,37,1.4],[186,35,.3],[162,38,1.1]].forEach(([x,y,dl])=>{b+=`<circle cx="${x}" cy="${y}" r="1"${an('rwtw',dl,2.6)} fill="#FFF4C2"/>`})}
+ else{if(sz==='z'||sz==='l')b+=`<circle cx="181" cy="24" r="${sz==='z'?5.5:4}" fill="#FFD84D"/>`;
+  if(sz!=='z'||true)b+=`<ellipse cx="166" cy="33" rx="7" ry="3" fill="${sz==='h'?'#AEBBC4':'#fff'}"/><ellipse cx="171" cy="31" rx="5" ry="3" fill="${sz==='h'?'#AEBBC4':'#fff'}"/>`;
+  if(sz==='l')b+='<circle cx="163" cy="40" r="1.6" fill="#FF8AB8"/><circle cx="170" cy="39" r="1.6" fill="#FFB3CF"/><circle cx="184" cy="40" r="1.6" fill="#FF8AB8"/><rect x="158" y="40" width="30" height="2" fill="#7FD17F"/>'}
+ if(sz==='w'){[[161,0,3.2],[167,1.1,3.8],[173,.5,3.4],[179,1.8,4],[185,.9,3.6],[164,2.2,4.2]].forEach(([x,dl,du])=>{b+=`<circle cx="${x}" cy="16" r="1.15"${an('rwfall',dl,du)} fill="#fff"/>`})}
+ if(sz==='h'&&!night){[[162,0,4],[170,1.4,4.6],[178,.6,4.2],[185,2.1,5]].forEach(([x,dl,du])=>{b+=`<ellipse cx="${x}" cy="16" rx="1.9" ry="1.1" transform="rotate(30 ${x} 16)"${an('rwfall',dl,du)} fill="${x%2?'#E8782A':'#D9A21B'}"/>`})}
+ const sill=sz==='w'?'<path d="M152 46q4-4.5 9-2.4t9-1.2 9 1.2 9-.4 6 2.8z" fill="#fff"/>':'';
+ return `<g class="rwin" style="cursor:pointer"><rect x="154" y="12" width="38" height="34" rx="3" fill="#fff"/><clipPath id="${id}"><rect x="158" y="16" width="30" height="26"/></clipPath><g clip-path="url(#${id})"><rect x="158" y="16" width="30" height="26" fill="${sky}"/>${b}<g class="rwfly" opacity="0" transform="translate(186 20) scale(.3)" pointer-events="none">${fly().replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g><path d="M173 16v26M158 29h30" stroke="#fff" stroke-width="2.4"/>${sill}</g>`}
 function roomSVG(room,o={}){room=room||{};const g=s=>room[s]?RM[room[s]]||'':'';
  const wall=room.behang&&RM[room.behang]||'<rect width="200" height="96" fill="#FFF1D6"/>';
  const floor=room.vloer&&RM[room.vloer]||'<rect y="96" width="200" height="44" fill="#E8C48A"/><path d="M0 108H200M0 122H200M40 96v12M120 96v12M80 108v14M160 108v14" stroke="#D6AE70" stroke-width="1.4"/>';
  const fg=o.p?frog(o.p.c,60,'blij',o.p.outfit||'').replace('<svg class="fk"','<svg class="fk" x="70" y="74"'):'';
- return `<svg class="rm" viewBox="0 0 200 140" role="img" aria-label="Het huis van je kikker">${wall}${floor}<rect y="92" width="200" height="5" fill="#fff" opacity=".85"/>${room.raam===0?'':'<g><rect x="154" y="12" width="38" height="34" rx="3" fill="#fff"/><rect x="158" y="16" width="30" height="26" fill="#BFE6FF"/><circle cx="180" cy="24" r="4" fill="#FFD84D"/><ellipse cx="166" cy="34" rx="7" ry="3" fill="#fff"/><path d="M173 16v26M158 29h30" stroke="#fff" stroke-width="2.4"/></g>'}${g('muur')}${g('plafond')}${g('kleed')}${g('links')}${g('rechts')}${fg}</svg>`}
+ return `<svg class="rm" viewBox="0 0 200 140" role="img" aria-label="Het huis van je kikker">${wall}${floor}<rect y="92" width="200" height="5" fill="#fff" opacity=".85"/>${room.raam===0?'':liveWin(!!o.p)}${g('muur')}${g('plafond')}${g('kleed')}${g('links')}${g('rechts')}${fg}</svg>`}
 function dagDeals(p){const dk=todayKey();const h=str=>{let x=0;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;return x};
   const el=ITEMS.filter(it=>{const [k,,,price,how,th]=it;if(how||price<5||price>=400||th==='zeldzaam'||ownsItem(p,it))return false;const t=THEMAS.find(x=>x[0]===th);return !t||!t[3]||thOpen(t)});
   const pick=l=>l.map(it=>[h(it[0]+dk),it[0]]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -2272,4 +2285,17 @@ function gameWeak(){const p=P();if(!p)return[];const sk={};(p.log||[]).slice(-30
 window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 addEventListener('load',()=>{try{if(document.querySelector('#v-home.on'))R.home()}catch(e){}});
+
+/* verborgen dingetjes in Jouw hoek: tik op het raam of de kikker */
+let eggTaps=0;
+document.addEventListener('click',e=>{
+ const w=e.target.closest&&e.target.closest('.kroomwrap .rwin');
+ if(w){const svg=w.closest('svg'),fl=w.querySelector('.rwfly'),G=window.gsap,fk=svg.querySelector('.fk');sTap();
+  if(fl&&G&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!fl._on){fl._on=1;const o={t:0};fl.setAttribute('opacity','1');
+   G.to(o,{t:1,duration:1.6,ease:'none',onUpdate:()=>{const x=190-o.t*34,y=22+Math.sin(o.t*14)*4+o.t*10;fl.setAttribute('transform',`translate(${x-14*.3} ${y-14*.3}) scale(.3)`)},onComplete:()=>{fl.setAttribute('opacity','0');fl._on=0;if(fk&&window.Kikker)try{Kikker.hop(fk)}catch(x){}try{SFX.munt&&SFX.munt()}catch(x){}}})}
+  else if(fk&&window.Kikker)try{Kikker.hop(fk)}catch(x){}
+  return}
+ const f=e.target.closest&&e.target.closest('.kroomwrap .fk');
+ if(f){eggTaps++;if(eggTaps%5===0){try{Kikker.hop(f);setTimeout(()=>Kikker.hop(f),420);party(24);toast('Wat een sprong!')}catch(x){}}}
+},false);
 }

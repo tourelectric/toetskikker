@@ -884,6 +884,12 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 #kast .kda{grid-column:1/-1;flex-direction:column;align-items:stretch;gap:8px}
 #kast .kdbuy{width:100%;font-size:22px!important;padding:14px 16px!important;min-height:58px;box-shadow:0 5px 0 #C99300}
 #kast .kdbuy .kst{color:#7A5200}
+.rwfall{animation:rwfall 3.6s linear infinite;transform-box:fill-box}
+@keyframes rwfall{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(27px);opacity:0}}
+.rwtw{animation:rwtw 2.6s ease-in-out infinite}
+@keyframes rwtw{0%,100%{opacity:.25}50%{opacity:1}}
+.kroomwrap .rwin{-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){.rwfall,.rwtw{animation:none;opacity:1}}
 .flyic{width:100%;height:100%;display:block;overflow:visible}
 .kst{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em}
 .kst .flyic{filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
