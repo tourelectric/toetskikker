@@ -225,6 +225,7 @@
     $('#out').hidden = false;
     if (!isA) return claim();
     $('#seg').hidden = false;
+    if (window.tkMeldingen) window.tkMeldingen.init(sb);
     // eigen bezoek van de beheerder telt standaard niet mee, tenzij je dat hier zelf aanzet
     try { if (!localStorage.getItem('tk_stat_self')) localStorage.setItem('tk_nostat', '1'); } catch (e) {}
     await load();
@@ -233,6 +234,6 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) live(); });
   }
   $('#seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); load(); };
-  $('#out').onclick = async () => { await sb.auth.signOut(); clearInterval(timer); login(); };
+  $('#out').onclick = async () => { await sb.auth.signOut(); clearInterval(timer); if (window.tkMeldingen) window.tkMeldingen.hide(); login(); };
   start();
 })();
