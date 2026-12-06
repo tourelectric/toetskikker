@@ -1275,7 +1275,7 @@ function zoneSVG(zn,live){const id='zg'+(++rwN),st=(d,t)=>live?` style="animatio
    win:`<g class="rwin" style="cursor:pointer"><circle cx="176" cy="24" r="20" fill="#fff" opacity="0"/><g class="rwfly" opacity="0" transform="translate(186 20) scale(.3)" pointer-events="none">${fly().replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`}}
  return null}
 function roomSVG(room,o={}){room=room||{};if(room.behang){room={...room};delete room.behang}const g=s=>room[s]?RM[room[s]]||'':'';
- const ZS=o.p?zoneSVG(zoneOf(o.p),true):null;
+ const ZS=o.p?zoneSVG(zoneOf(o.p),!o.still):null;
  const fg=o.p?frog(o.p.c,60,'blij',o.p.outfit||'').replace('<svg class="fk"','<svg class="fk" x="70" y="74"'):'';
  if(ZS&&ZS.isle){
   /* eiland: alles staat op een vlot in de vijver, op schaal met de kikker */
@@ -1331,7 +1331,7 @@ function themeStats(p,th){const its=ITEMS.filter(i=>i[5]===th[0]);return{n:its.l
 let shopTab='nu';let kastView='album',kastTheme=null,kastSlot='hoofd',kastSel=null,kastMsg='';
 const isOn=(p,it)=>it[5]==='kamer'?((p.room||{})[it[2]]===it[0]):(outfitArr(p).includes(it[0])||(it[0]==='oranjeshirt'&&outfitArr(p).some(x=>x.startsWith('shirt_'))));
 const outfitWith=(p,k)=>slotOf(k)==='shirt'?(p.outfit||''):[...outfitArr(p).filter(x=>slotOf(x)!==slotOf(k)),k].join('+');
-const thumbOf=(p,it,sz,sil)=>it[5]==='kamer'?`<span class="kroomth">${roomSVG({[it[2]]:it[0]},{})}</span>`:frog(sil?'#9AA8AE':p.c,sz,'blij',it[0]==='oranjeshirt'?'shirt_FF7A00_FFFFFF':it[0]);
+const thumbOf=(p,it,sz,sil)=>it[5]==='kamer'?`<span class="kroomth">${roomSVG({[it[2]]:it[0]},{p,still:1})}</span>`:frog(sil?'#9AA8AE':p.c,sz,'blij',it[0]==='oranjeshirt'?'shirt_FF7A00_FFFFFF':it[0]);
 function itemState(p,it){const [k,n,slot,price,how]=it;const th=thOf(k),mine=ownsItem(p,it),on=isOn(p,it),bal=balanceOf(p),fur=it[5]==='kamer';let state,lbl,prog=null;
   if(mine){state='mine';lbl=k==='oranjeshirt'?'Van jou · maak hem bij Shirt':fur?(on?'Staat in Jouw eiland · tik om weg te halen':'Van jou · tik om te plaatsen'):on?'Aan · tik om af te doen':'Van jou · tik om aan te doen'}
   else if(how==='kist'){state='lock';lbl='Zit in een schatkist'}else if(how==='reeks'){state='lock';lbl='Bij een lange reeks'}else if(how==='jarig'){state='bday';lbl='Op je verjaardag'}else if(how&&how.startsWith('leden')){state='lock';lbl=`Na ${how.split(':')[1]} maand${how.split(':')[1]==='1'?'':'en'} lid`}
@@ -1431,7 +1431,7 @@ function openKast(){const p=P();walletInit(p);const bal=balanceOf(p);const on=ou
   if(kastView==='album'&&!kastTheme){
     const H=k=>`<button class="hlp" data-help="${k}" aria-label="Uitleg">?</button>`;
     const card=th=>{const {n,have}=themeStats(p,th),open=thOpen(th),seas=!!th[3];const cover=ITEMS.find(i=>i[5]===th[0]);const sub=th[0]==='bijzonder'?'Verdienen':seas?(open?'Nu te ruilen!':(daysTo(th)<=60?`Over ${daysTo(th)} dagen`:`Vanaf ${+th[3].slice(3)} ${MAANDEN[+th[3].slice(0,2)-1].slice(0,3)}`)):'';
-      const cv=th[0]==='kamer'?`<span class="kroomth">${roomSVG({muur:'m_bloem',links:'z_stoel',kleed:'k_rond',rechts:'r_plant'},{})}</span>`:frog(seas&&!open&&!have?'#9AA8AE':p.c,56,'blij',cover[0]==='oranjeshirt'?'shirt_FF7A00_FFFFFF':cover[0]);
+      const cv=th[0]==='kamer'?`<span class="kroomth">${roomSVG({muur:'m_bloem',links:'z_stoel',kleed:'k_rond',rechts:'r_plant'},{p,still:1})}</span>`:frog(seas&&!open&&!have?'#9AA8AE':p.c,56,'blij',cover[0]==='oranjeshirt'?'shirt_FF7A00_FFFFFF':cover[0]);
       return `<button class="thcard${seas&&open?' nu':''}${have===n?' vol':''}${seas&&!open?' later':''}" data-th="${th[0]}" style="--tc:${th[2]}"><span class="thf">${cv}</span><span class="tht"><b>${th[1]}</b>${sub?`<small>${sub}</small>`:''}<i class="thbar"><i style="width:${have/n*100}%"></i></i><em class="num">${have} van ${n}</em></span>${have===n?'<span class="thdone">Compleet!</span>':''}</button>`};
     const nu=THEMAS.filter(t=>t[3]&&thOpen(t)),altijd=THEMAS.filter(t=>!t[3]&&t[0]!=='bijzonder'&&t[0]!=='zeldzaam'),bijz=THEMAS.filter(t=>t[0]==='bijzonder'),later=THEMAS.filter(t=>t[3]&&!thOpen(t)).sort((x,y)=>{const n=md(new Date());const k=t=>(t[3]>=n?'0':'1')+t[3];return k(x)<k(y)?-1:1});
     const sec=(t,k,list)=>list.length?`<h4 class="thsec">${t}${H(k)}</h4><div class="thgrid">${list.map(card).join('')}</div>`:'';
