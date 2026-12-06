@@ -140,6 +140,7 @@
   D.body.appendChild(gm);
   const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle');
   let run = null;
+  try { new MutationObserver(() => { const t = (title.textContent || '').trim(); if (t && t !== 'Spellen' && window.TKStat) TKStat.event('spel_' + t); }).observe(title, { childList: true, characterData: true, subtree: true }); } catch (e) {}
   const helpBtn = gm.querySelector('#gHelp'); let helpKey = null, helpOpen = false;
   const ov = D.createElement('div'); ov.className = 'gov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Uitleg van de kikker'); gm.appendChild(ov);
   function closeHelp() { if (!helpOpen) return; helpOpen = false; ov.hidden = true; ov.innerHTML = ''; if (run) run.paused = false; try { G() && G().globalTimeline.resume(); } catch (e) { } }

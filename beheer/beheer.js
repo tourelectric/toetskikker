@@ -99,6 +99,8 @@
 
       <div id="failWrap"></div>
       <h2>Wie is er online</h2><div class="card" id="whoList"><p class="empty">Laden...</p></div>
+      <h2>Gebruik</h2><div class="card" id="useBox"><p class="empty">Laden...</p></div>
+      <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><p class="empty">Laden...</p></div></details>
       <h2>Kinderen met een account</h2><div class="card" id="kidList"><p class="empty">Laden...</p></div>
       <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
 
@@ -151,10 +153,11 @@
       <h3 class="sub">Meespringpas</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
       <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas, tot en met 14 februari 2027. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
       </details><details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><p class="empty">Laden...</p></div></details>
+      <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><p class="empty">Laden...</p></div></details>
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
       <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
-    loadReviews(); loadHerr(); loadItems(); loadKids(); loadFailed(); loadAcc(); loadLog(); bar(); live();
+    loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -228,6 +231,15 @@
     document.addEventListener('keydown', kd); document.body.appendChild(o);
     const ok = o.querySelector('[data-x="1"]'); setTimeout(() => { ok.disabled = false; }, 700); o.querySelector('[data-x="0"]').focus();
   });
+  const askForm = (title, fieldsHtml, okText, read) => new Promise(res => {
+    const o = document.createElement('div'); o.className = 'cfm'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = `<div class="cfmb"><h3>${E(title)}</h3><div class="cfmf">${fieldsHtml}</div><div class="cfmr"><button type="button" data-x="0">Annuleren</button><button type="button" data-x="1" class="ok">${E(okText)}</button></div></div>`;
+    const done = v => { o.remove(); document.removeEventListener('keydown', kd); res(v); };
+    const kd = e => { if (e.key === 'Escape') done(null); };
+    o.onclick = e => { const x = e.target.dataset && e.target.dataset.x; if (x === '1') done(read(o)); else if (x === '0' || e.target === o) done(null); };
+    document.addEventListener('keydown', kd); document.body.appendChild(o);
+    const f = o.querySelector('input,select'); if (f) f.focus();
+  });
   const dag = d => d ? new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : '';
   async function loadFailed() {
     const { data } = await sb.rpc('sprong_admin_failed'); const el = $('#failWrap'); if (!el || !data || data.error) return;
@@ -239,6 +251,18 @@
   async function accClick(e) {
     const b = e.target.closest('button[data-ac]'); if (!b) return; const card = b.closest('[data-acc]'), id = card.dataset.acc, a = b.dataset.ac, d = +b.dataset.d || 7;
     const nm = '<b>' + E(card.dataset.name || card.querySelector('.pt b').textContent) + '</b>';
+    if (a === 'edit') {
+      const cur = card.dataset.name || '', role = b.dataset.role;
+      const v = await askForm('Account wijzigen', `<label>Naam<input class="t" id="fN" maxlength="60" value="${E(cur)}"></label><label>Soort account<select class="t" id="fR"><option value="ouder"${role === 'ouder' ? ' selected' : ''}>Ouder</option><option value="leraar"${role === 'leraar' ? ' selected' : ''}>Leraar</option></select></label><p class="empty" style="margin:6px 0 0">Het mailadres kan hier niet veranderd worden.</p>`, 'Opslaan', o => ({ n: o.querySelector('#fN').value, r: o.querySelector('#fR').value }));
+      if (!v) return; b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_account_edit', { p_account: id, p_name: v.n, p_role: v.r });
+      b.disabled = false; if (r && r.ok) { loadAcc(); loadLog(); loadAdmins(); } else { b.textContent = 'Mislukt'; } return;
+    }
+    if (a === 'del') {
+      if (['active', 'pending', 'unpaid', 'paused'].includes(b.dataset.st)) { await ask('Nog niet te verwijderen', `${nm} heeft nog een lopend abonnement. Zeg dat eerst op in Mollie, wacht tot de status op opgezegd staat en probeer het dan opnieuw.`, 'Begrepen', false); return; }
+      const go2 = await ask('Account verwijderen?', `${nm} wordt gewist, met alle kinderen, cijfers en vliegjes. Betalingen blijven bewaard voor de boekhouding. Dit kan niet ongedaan worden gemaakt.`, 'Ja, verwijder alles', true);
+      if (!go2) return; b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_account_delete', { p_account: id });
+      if (r && r.ok) { loadAcc(); loadKids(); loadFailed(); loadLog(); } else { b.disabled = false; b.textContent = r && r.error === 'beheerder' ? 'Is beheerder' : 'Mislukt'; } return;
+    }
     const go = a === 'toegang'
       ? await ask('Extra toegang geven?', `${nm} krijgt <b>${d} dagen</b> extra toegang, ook zonder betaling.`, `Ja, ${d} dagen erbij`, false)
       : await ask('Extra toegang stoppen?', `De extra toegang van ${nm} wordt weggehaald. Daarna geldt alleen wat er echt betaald is.`, 'Ja, stoppen', true);
@@ -260,16 +284,73 @@
       return `<div class="kcard" data-acc="${E(a.id)}" data-name="${E(a.name || a.email)}"><div class="kh"><span class="av named" aria-hidden="true">${E((a.name || a.email || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.role === 'leraar' ? 'leraar' : 'ouder'} · sinds ${dag(a.created_at)}</small></div></div>
       <div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${E(ST[a.status] || 'geen abonnement')}</b><small>${a.maanden ? a.maanden + ' maanden betaald' : 'maandpas'}${a.price ? ' · ' + eur(a.price) : ''}</small></div><div><b style="font-size:15px">${a.sub_paid_until ? 'tot ' + dag(a.sub_paid_until) : '-'}</b><small>betaald tot${a.pay_failed_at ? ' · mislukt ' + dag(a.pay_failed_at) : ''}${extra ? ' · extra tot ' + dag(a.access_until) : ''}</small></div></div>
       ${(a.kids || []).length ? `<p class="empty" style="margin:0">Kinderen: ${a.kids.map(E).join(', ')}</p>` : ''}${bet ? `<ul class="empty" style="margin:0;padding-left:18px">${bet}</ul>` : ''}
-      <div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div></div>`;
+      <div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div>
+      <div class="ka"><button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></div>`;
     }).join('') + '</div>';
     el.onclick = accClick;
   }
-  const ACT = { vliegjes_zet: 'Vliegjes gezet', vliegjes_nul: 'Vliegjes op 0', reset_cijfers: 'Cijfers gereset', account_toegang: 'Extra toegang gegeven', account_toegang_stop: 'Extra toegang gestopt' };
+  const ACT = { vliegjes_zet: 'Vliegjes gezet', vliegjes_nul: 'Vliegjes op 0', reset_cijfers: 'Cijfers gereset', account_toegang: 'Extra toegang gegeven', account_toegang_stop: 'Extra toegang gestopt', account_gewijzigd: 'Account gewijzigd', account_verwijderd: 'Account verwijderd', kind_gewijzigd: 'Kind gewijzigd', kind_verwijderd: 'Kind verwijderd', beheerder_toegevoegd: 'Beheerder toegevoegd', beheerder_verwijderd: 'Beheerder verwijderd' };
   async function loadLog() {
     const { data } = await sb.rpc('sprong_admin_log_list'); const el = $('#logList'); if (!el || !data || data.error) return;
     const l = data.lijst || [];
     if (!l.length) { el.innerHTML = '<p class="empty">Nog niets gewijzigd.</p>'; return; }
     el.innerHTML = '<div class="plist">' + l.map(r => `<div class="prow"><div class="pt"><b>${E(ACT[r.action] || r.action)}</b><small>${E(r.target || '')}${r.detail ? ' · ' + E(/^\d+$/.test(r.detail) ? r.detail + ' dagen' : r.detail) : ''}</small></div><span class="ago" style="color:var(--soft)">${new Date(r.t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>`).join('') + '</div>';
+  }
+  const CAP = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  const VIJ = { album: 'Ruilen', aan: 'Aankleden', kamer: 'Jouw eiland', coll: 'Verzameling', shirt: 'Shirt', kleur: 'Kleur' };
+  const VIEW = { home: 'Beginscherm', welkom: 'Welkomstscherm', nieuw: 'Nieuwe kikker maken', res: 'Uitslag na een sprong', admin: 'Ouderdeel', quiz: 'Oefenen' };
+  const wlabel = w => {
+    w = String(w || ''); if (!w) return 'Onbekend';
+    if (w.startsWith('oefenen:')) return 'Oefenen: ' + CAP(w.slice(8) || 'sprong');
+    if (w.startsWith('spel:')) return 'Spel: ' + w.slice(5);
+    if (w.startsWith('vijver:')) return 'De Vijver: ' + (VIJ[w.slice(7)] || w.slice(7));
+    if (VIEW[w]) return VIEW[w];
+    if (w.startsWith('/')) return w === '/app/' ? 'App' : w === '/' ? 'Site: homepage' : 'Site: ' + nice(w);
+    return CAP(w);
+  };
+  const mm = sec => sec < 90 ? sec + ' sec' : Math.round(sec / 60) + ' min';
+  async function loadUse() {
+    const el = $('#useBox'); if (!el) return; const vl = $('#visList');
+    const dd = days === 1 ? 1 : days;
+    const [{ data: u }, { data: v }] = await Promise.all([sb.rpc('sprong_admin_usage', { p_days: dd }), sb.rpc('sprong_admin_visits', { p_days: dd })]);
+    if (!u || u.error) { el.innerHTML = '<p class="empty">Gebruik ophalen lukte niet.</p>'; return; }
+    const T = u.trechter || {}, steps = [['Site bekeken', T.site], ['App geopend', T.app], ['Kikker gemaakt', T.kikker], ['Eerste sprong klaar', T.ronde], ['Drie sprongen klaar', T.ronde3], ['Terug na een dag', T.dag2], ['Account gemaakt', T.account], ['Betaald', T.betaald]];
+    const top = Math.max(1, ...steps.map(x => x[1] || 0));
+    const tr = steps.map(([n, c]) => `<div class="ubar"><span>${E(n)}</span><i style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}</b></div>`).join('');
+    const on = (u.onderdelen || []).filter(x => x.app || String(x.w).includes(':') || VIEW[x.w]);
+    const tmax = Math.max(1, ...on.map(x => x.secs));
+    const tl = on.length ? on.slice(0, 14).map(x => `<div class="ubar"><span>${E(wlabel(x.w))}<small>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gem. ${mm(Math.round(x.secs / x.bezoekers))}</small></span><i style="width:${Math.max(2, x.secs / tmax * 100)}%"></i><b>${mm(x.secs)}</b></div>`).join('') : '<p class="empty">Nog geen tijd gemeten. Vanaf nu wordt per onderdeel bijgehouden hoe lang kinderen bezig zijn.</p>';
+    const st = {}; (u.starts || []).forEach(x => { const m = /^(start|klaar|spel)_(.+)$/.exec(x.name); if (!m) return; (st[m[2]] = st[m[2]] || {})[m[1]] = x.n; });
+    const af = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => { const kl = o.klaar || 0, pct = Math.round(kl / o.start * 100); return `<div class="ubar"><span>${E(CAP(k))}<small>${o.start} gestart · ${kl} af</small></span><i class="${pct < 60 ? 'low' : ''}" style="width:${Math.max(2, pct)}%"></i><b>${pct}%</b></div>`; }).join('');
+    const sp = Object.entries(st).filter(([k, o]) => o.spel).sort((a, b) => b[1].spel - a[1].spel).slice(0, 8).map(([k, o]) => `<div class="ubar"><span>${E(k)}</span><i style="width:${Math.max(2, o.spel / Math.max(1, ...Object.values(st).map(z => z.spel || 0)) * 100)}%"></i><b>${o.spel}x</b></div>`).join('');
+    el.innerHTML = `<p class="empty note">Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Tijd wordt per 20 seconden geteld en 90 dagen bewaard. Alleen een anoniem nummer, geen namen.</p>
+      <h3 class="sub">Hoever komen mensen</h3>${tr}
+      <h3 class="sub">Tijd per onderdeel</h3>${tl}
+      ${af ? `<h3 class="sub">Afgemaakt of gestopt</h3>${af}` : '<h3 class="sub">Afgemaakt of gestopt</h3><p class="empty">Dit vult zich zodra kinderen sprongen starten.</p>'}
+      ${sp ? `<h3 class="sub">Spellen gestart</h3>${sp}` : ''}`;
+    if (!vl) return; const l = (v && v.lijst) || [];
+    if (!l.length) { vl.innerHTML = '<p class="empty">Nog geen bezoeken met route. Dit vult zich vanaf nu.</p>'; return; }
+    vl.innerHTML = '<div class="plist">' + l.map(r => {
+      const ev = {}; (r.events || []).forEach(n => ev[n] = (ev[n] || 0) + 1);
+      const evs = Object.entries(ev).filter(([n]) => n !== 'spellen').map(([n, c]) => n + (c > 1 ? ' x' + c : '')).slice(0, 6).join(', ');
+      const route = (r.route || []).slice(-10).map(x => `<span class="chip">${E(wlabel(x.w))} <em>${mm(x.s)}</em></span>`).join('');
+      return `<div class="vrow"><div class="pt"><b>${r.nick ? E(r.nick) : 'Bezoeker ' + E(String(r.sid).slice(0, 4))}</b><small>${E(plaats(r.place))} · ${r.app ? 'app' : 'site'} · ${mm(r.secs)} · laatst ${new Date(r.laatst).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div><div class="route">${route}</div>${evs ? `<small class="evs">${E(evs)}</small>` : ''}</div>`;
+    }).join('') + '</div>';
+  }
+  async function loadAdmins() {
+    const { data } = await sb.rpc('sprong_admin_admins'); const el = $('#admList'); if (!el || !data || data.error) return;
+    const l = data.lijst || [], own = !!data.owner;
+    el.innerHTML = `<p class="empty note">${own ? 'Jij bent hoofdbeheerder. Alleen jij kunt beheerders toevoegen of weghalen.' : 'Alleen de hoofdbeheerder kan beheerders toevoegen of weghalen.'} Een beheerder ziet alles en kan gebruikers wijzigen en verwijderen. Alles wordt in het logboek bewaard.</p><div class="plist">${l.map(a => `<div class="prow" data-adm="${E(a.id)}" data-em="${E(a.email)}"><span class="av named" aria-hidden="true">${E((a.name || a.email).charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.owner ? 'hoofdbeheerder' : 'beheerder'}</small></div>${own && !a.owner ? '<button type="button" class="tg warn" data-rm="1">Weghalen</button>' : ''}</div>`).join('')}</div>${own ? '<div class="addadm"><input class="t" id="admMail" type="email" placeholder="Mailadres van het account" autocomplete="off"><button type="button" class="btn2" id="admAdd">Beheerder toevoegen</button><p class="empty" id="admMsg" style="margin:6px 0 0">De ander maakt eerst zelf een account op toetskikker.nl en bevestigt het mailadres.</p></div>' : ''}`;
+    el.onclick = async e => {
+      const rm = e.target.closest('[data-rm]');
+      if (rm) { const row = rm.closest('[data-adm]'); if (!await ask('Beheerder weghalen?', `<b>${E(row.dataset.em)}</b> kan daarna niet meer in beheer. Het account zelf blijft bestaan.`, 'Ja, weghalen', true)) return; rm.disabled = true; const { data: r } = await sb.rpc('sprong_admin_admin_remove', { p_id: row.dataset.adm }); if (r && r.ok) { loadAdmins(); loadLog(); } else { rm.disabled = false; rm.textContent = 'Mislukt'; } return; }
+      if (e.target.closest('#admAdd')) {
+        const em = $('#admMail').value.trim(), msg = $('#admMsg'); if (!/^\S+@\S+\.\S+$/.test(em)) { msg.textContent = 'Vul een geldig mailadres in.'; return; }
+        if (!await ask('Beheerder toevoegen?', `<b>${E(em)}</b> krijgt volledige toegang tot beheer: alle gebruikers, cijfers en betalingen. Doe dit alleen voor iemand die je vertrouwt.`, 'Ja, toevoegen', true)) return;
+        const { data: r } = await sb.rpc('sprong_admin_admin_add', { p_email: em });
+        if (r && r.ok) { loadAdmins(); loadLog(); } else msg.textContent = r && r.error === 'geen_account' ? 'Dit mailadres heeft nog geen bevestigd account.' : r && r.error === 'al_beheerder' ? 'Dit is al een beheerder.' : 'Toevoegen lukte niet.';
+      }
+    };
   }
   const LAND = (() => { try { return new Intl.DisplayNames(['nl'], { type: 'region' }); } catch (e) { return null; } })();
   const plaats = p => { if (!p) return 'Plaats onbekend'; if (/^[A-Za-z]{2}$/.test(p)) { try { return (LAND && LAND.of(p.toUpperCase())) || p; } catch (e) { return p; } } return p; };
@@ -290,10 +371,21 @@
     el.innerHTML = '<p class="empty note">Alleen kinderen met een ouder- of leraaraccount. Kinderen zonder account bewaren alles op hun eigen apparaat. Een aanpassing komt aan zodra het kind de app opent.</p><div class="klist">' + l.map(k => `<div class="kcard" data-kid="${E(k.id)}">
       <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
       <div class="kn"><div><b>${nf(k.sprongen)}</b><small>sprongen</small></div><div><b>${nf(k.antwoorden)}</b><small>antwoorden</small></div><div><b>${nf(k.sterren)}</b><small>sterren</small></div><div class="vl"><b>${nf(k.vliegjes)}</b><small>vliegjes</small></div></div>
-      <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button></div></div>`).join('') + '</div>';
+      <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button></div>
+      <div class="ka"><button data-a="edit">Naam of groep</button><button data-a="del" class="warn">Kind verwijderen</button></div></div>`).join('') + '</div>';
     el.onclick = async e => {
       const b = e.target.closest('button[data-a]'); if (!b) return; const card = b.closest('[data-kid]'), id = card.dataset.kid, a = b.dataset.a;
       const k = l.find(x => x.id === id) || {}, naam = '<b>' + E(k.nickname || 'dit kind') + '</b>'; let n = 0, go = false;
+      if (a === 'edit') {
+        const v = await askForm('Kind wijzigen', `<label>Naam<input class="t" id="fN" maxlength="14" value="${E(k.nickname || '')}"></label><label>Groep<select class="t" id="fG">${[1, 2, 3, 4, 5, 6, 7, 8].map(g => `<option${g === k.groep ? ' selected' : ''}>${g}</option>`).join('')}</select></label>`, 'Opslaan', o => ({ n: o.querySelector('#fN').value, g: +o.querySelector('#fG').value }));
+        if (!v || !v.n.trim()) return; b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_kid_edit', { p_kid: id, p_nick: v.n, p_groep: v.g });
+        b.disabled = false; if (r && r.ok) { loadKids(); loadAcc(); loadLog(); } else b.textContent = 'Mislukt'; return;
+      }
+      if (a === 'del') {
+        if (!await ask('Kind verwijderen?', `${naam} wordt gewist, met alle <b>${nf(k.sprongen)}</b> sprongen en <b>${nf(k.vliegjes)}</b> vliegjes. Dit kan niet ongedaan worden gemaakt.`, 'Ja, verwijder', true)) return;
+        b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_kid_delete', { p_kid: id });
+        if (r && r.ok) { loadKids(); loadAcc(); loadLog(); } else { b.disabled = false; b.textContent = 'Mislukt'; } return;
+      }
       if (a === 'vliegjes_zet') {
         const v = prompt('Hoeveel vliegjes moet ' + (k.nickname || 'dit kind') + ' hebben? Nu: ' + nf(k.vliegjes)); if (v === null) return; n = parseInt(v, 10); if (!(n >= 0)) return;
         go = await ask('Vliegjes aanpassen?', `${naam} gaat van <b>${nf(k.vliegjes)}</b> naar <b>${nf(n)}</b> vliegjes.`, 'Ja, aanpassen', false);
