@@ -1080,6 +1080,16 @@ body.bplock{overflow:hidden}
 .sbanner .thbar{height:12px;background:rgba(14,42,51,.16)}.sbanner .sbhint{font:800 13px Nunito,sans-serif;opacity:.75;margin-top:2px}
 .tlegend{margin:6px 0 2px;padding:10px 12px;background:#fff;border:2px solid var(--line);border-radius:16px;font:700 14px Nunito,sans-serif;color:#33474E}.tlegend b{display:block;margin-bottom:6px;color:#0E2A33}
 .tlegend span{display:flex;flex-wrap:wrap;gap:6px}.tlegend i{font-style:normal;font:800 13px Nunito,sans-serif;color:#fff;background:var(--tc);border-radius:99px;padding:3px 12px}
+
+/* startscherm */
+#v-welkom .hhint{text-shadow:0 1px 4px rgba(0,0,0,.5);position:absolute;left:0;right:0;margin:-30px 0 0;text-align:center;font:800 14px Nunito,sans-serif;color:#fff;opacity:.85;pointer-events:none;animation:hhp 1.8s ease-in-out infinite;transition:opacity .3s}#v-welkom .hhint.weg{opacity:0;animation:none}
+#v-welkom .hero{position:relative}
+@keyframes hhp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.wdots{display:flex;gap:10px;margin-top:10px}.wdot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #D9D2BF;cursor:pointer;transition:transform .12s}.wdot.on{box-shadow:0 0 0 3px #0E2A33;transform:scale(1.12)}.wdot:active{transform:scale(.9)}
+#v-welkom .trybtn{display:block;width:100%;margin:12px 0 0;padding:14px 16px;border:2px solid #17964A;border-radius:18px;background:#fff;color:#0E6B35;font:800 18px "Baloo 2",Nunito,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 #BFE6CC}
+#v-welkom .trybtn:active{transform:translateY(2px);box-shadow:0 2px 0 #BFE6CC}
+#v-welkom .startlinks .slink{font-size:15px;padding:10px 12px;opacity:.85;box-shadow:none;border-width:1px}
+#v-welkom .wfoot{padding-bottom:calc(36px + env(safe-area-inset-bottom));margin-top:16px}
 </style>
 </head>
 <body>
@@ -1093,7 +1103,7 @@ body.bplock{overflow:hidden}
       <h1>Wie oefent er?</h1>
       <p>Elke dag een kleine sprong.<br>Geen reclame, geen account nodig.</p>
     </div>
-    <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg>
+    <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg><p class="hhint" id="heroHint">Tik op een kikker!</p>
   </div>
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
