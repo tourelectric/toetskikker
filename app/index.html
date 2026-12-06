@@ -1062,6 +1062,19 @@ body.bplock{overflow:hidden}
 #proefModal .proeflist{margin-top:14px}
 #mini .minifield{height:calc(100dvh - 150px);max-height:760px;min-height:300px}
 #mini .box:has(.miniend:not([hidden])) .minifield{height:min(30vh,240px);min-height:0}
+
+/* beginscherm v2 */
+#v-home .hmain .pn-hs{color:#fff;font-size:19px;margin:16px 0 8px}#v-home .hmain .pn-hs .hlp{vertical-align:middle}
+#v-home.nieuw .pn-hs,#v-home.nieuw #playRail{display:none}
+#v-home .hmain .subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#v-home .hmain .subj{padding:10px 8px;min-height:0;gap:2px}#v-home .hmain .subj .meter{margin:4px 0 2px}
+.pn-rail+.pn-all,.pn-all{display:block;width:100%;margin-top:10px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:16px;padding:10px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.pn-bonus{background:linear-gradient(135deg,#FFE08A,#FFC531)!important}.pn-bonus em{color:#7A4B00}
+.pn-hero .pn-tag{display:inline-block;margin-left:8px;background:#0E2A33;color:#FFE08A;border-radius:99px;padding:2px 10px;font:800 12px Nunito,sans-serif;letter-spacing:.04em;text-transform:none;opacity:1}
+#path .chest{cursor:pointer}#path .chest .chin{transform-box:fill-box;transform-origin:50% 100%}#path .chest.wig .chin{animation:chW .7s ease}@keyframes chW{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}80%{transform:rotate(-5deg)}}@media(prefers-reduced-motion:reduce){#path .chest.wig .chin{animation:none}}
+.wkin{margin-top:12px;padding-top:10px;border-top:2px dashed #E6E0D0}.wkin h4{margin:0 0 4px;font-size:15px}.wkin .chal{margin:0 0 4px;font-size:15px}
+#v-home .hmain .subj svg{width:38px;height:38px}#v-home .hmain .subj b{font-size:18px;margin-top:0}#v-home .hmain .subj .stz{margin-top:2px}#v-home .hmain .subj .stz svg{width:16px;height:16px}
+#v-home .hmain .subj{color:#0E2A33}
 </style>
 </head>
 <body>
@@ -1122,7 +1135,7 @@ body.bplock{overflow:hidden}
         <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
         <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
-        <div class="playnow" id="playNow"></div><p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Dit gaat open na je eerste sprong"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Spellen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verhalen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">Dit gaat open na je eerste sprong.</p>
+        <div class="playnow" id="playNow"></div><h3 class="hsec pn-hs">Kies zelf een vak <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3><div class="subjects" id="subjects"></div><div class="playnow" id="playRail"></div><p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Dit gaat open na je eerste sprong"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Spellen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verhalen</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">Dit gaat open na je eerste sprong.</p>
       </div>
       <aside class="hside" id="progSide"></aside>
     </div>
@@ -1130,8 +1143,6 @@ body.bplock{overflow:hidden}
   <div class="wrap wide">
     <div id="pushSlot"></div>
     <div class="homepeek"><span class="fk-peek" id="homePeek" data-kwaak="Kwaak!"></span></div>
-    <h3 class="hsec">Kies zelf <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3>
-    <div class="subjects" id="subjects"></div>
     <div id="wishBar"></div>
     <div class="tiles" id="tiles"></div>
     <details class="meer" id="progMore"><summary><span id="progSum">Jouw voortgang</span><i aria-hidden="true"></i></summary><div id="progSlot" style="margin-top:12px"></div></details>
