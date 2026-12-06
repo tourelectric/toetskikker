@@ -87,7 +87,17 @@
 .gburst{position:absolute;left:50%;top:46%;z-index:5;pointer-events:none}.gburst i{position:absolute;width:9px;height:9px;border-radius:50%;animation:gb .75s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes gb{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .gpad:active svg{transform:translateY(3px)}.gpad svg{transition:transform .1s}
-@media (prefers-reduced-motion:reduce){.gintroc,.gstreak{animation:none}.gburst{display:none}}
+.gfrog{position:absolute;left:8px;top:60px;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.gdoel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 14px;margin:0 0 12px;color:#fff}.gdoel b{font:800 16px "Baloo 2",Nunito,system-ui}.gdoel small{flex-basis:100%;opacity:.85;font:600 13px Nunito,system-ui}.gdoel.ok{background:linear-gradient(135deg,#2FC468,#17964A);border-color:#8EE6A8}.gdd{display:flex;gap:6px}.gdd i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font:800 14px Nunito;color:transparent}.gdd i.on{background:#FFC531;color:#3A2A00}
+.gend .gdoel{justify-content:center;text-align:center;max-width:420px;margin:14px auto}.gdoel small{text-align:center}.gend .gnote{text-align:center;max-width:420px;margin-left:auto;margin-right:auto}.gend .gbtn{margin:4px 3px}
+.gfly{position:fixed;left:50%;top:52%;z-index:7;pointer-events:none;width:28px;height:28px;margin:-14px 0 0 -14px;animation:gflyf .8s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes gflyf{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(0,-14px) scale(1.1)}100%{transform:translate(calc(42vw - 40px),calc(-47vh + 26px)) scale(.45);opacity:.2}}
+#gFly{display:inline-flex;align-items:center;gap:5px}#gFly svg{width:18px;height:18px}
+.gb1{animation:gb1 .5s ease-out}@keyframes gb1{40%{transform:translateY(-14px) scale(1.15)}}.gb2{animation:gb2 .5s}@keyframes gb2{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+.gpop2{position:absolute;left:50%;top:104px;z-index:6;transform:translateX(-50%);pointer-events:none;white-space:nowrap;font:800 26px "Baloo 2",Nunito,system-ui;color:#FFE08A;text-shadow:0 3px 0 rgba(0,0,0,.35);animation:gpop2 1.1s cubic-bezier(.2,1.2,.4,1) forwards}.gpop2.big{font-size:38px;color:#FFC531}
+@keyframes gpop2{0%{opacity:0;transform:translateX(-50%) scale(.5)}18%{opacity:1;transform:translateX(-50%) scale(1.15)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-34px)}}
+.gshake{animation:gsh .4s}@keyframes gsh{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.gintroc,.gstreak,.gpop2,.gshake,.gb1,.gb2,.gfly{animation:none}.gfly{display:none}.gburst{display:none}}
 .gqs{font-size:clamp(30px,8.5vw,54px);line-height:1.1}
 .gpl span{font-size:26px}
 .jopts{display:grid;gap:10px;margin:8px 0}.jopt{border:0;border-radius:18px;padding:14px 16px;background:#fff;color:#0E2A33;font:700 17px/1.3 Nunito,system-ui;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer;min-height:52px}.jopt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}.jopt.ok{background:#7EE2A3}.jopt.no{background:#FFB09A;opacity:.85}
@@ -108,11 +118,11 @@
   D.body.appendChild(gm);
   const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle');
   let run = null;
-  const stop = () => { if (run) { clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; };
+  const stop = () => { if (run) { clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
   gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); };
 
   const pad = (fill = '#2FC468') => `<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="64" rx="94" ry="40" fill="rgba(0,0,0,.2)"/><ellipse cx="100" cy="55" rx="94" ry="40" fill="${fill}"/><path d="M100 55 L150 17 A94 40 0 0 1 172 28 Z" fill="#0B4A57"/><ellipse cx="80" cy="44" rx="40" ry="10" fill="#fff" opacity=".18"/></svg>`;
-  let streak = 0, lastN = 0;
+  let streak = 0, lastN = 0, reeks = 0, flyN = 0, goldN = 0;
   const hideStreak = () => { const o = gm.querySelector('.gstreak'); if (o) o.remove(); };
   const burst = () => { if (reduce) return; const b = D.createElement('div'); b.className = 'gburst'; const cl = ['#FFC531', '#2FC468', '#fff', '#7EC8FF', '#FF8AB8']; for (let i = 0; i < 12; i++) { const e = D.createElement('i'), a = (i / 12) * 6.283 + Math.random() * .4, d = 60 + Math.random() * 70; e.style.background = cl[i % 5]; e.style.setProperty('--dx', Math.cos(a) * d + 'px'); e.style.setProperty('--dy', Math.sin(a) * d + 'px'); b.appendChild(e); } gm.appendChild(b); setTimeout(() => b.remove(), 800); };
   const flash = c => { if (c === '#FF5A36') { streak = 0; hideStreak(); } const f = gm.querySelector('#gFlash'); f.style.background = c; G() && !reduce ? G().fromTo(f, { opacity: .35 }, { opacity: 0, duration: .4 }) : 0; };
@@ -127,7 +137,27 @@
   /* antwoorden gaan naar het logboek van de app, zodat ouders het zien en de app weet wat lastig is */
   let qT = Date.now();
   const qs = () => { qT = Date.now(); };
-  const lg = (sub, skill, ok, o = {}) => { try { const now = Date.now(); T().logAns(Object.assign({ sub, skill, ok, ms: now - qT }, o)); qT = now; } catch (e) {} };
+  /* feestlaag voor alle spellen (behalve Kikkerdash, die zijn eigen effecten heeft): kikker doet mee, reeksen, confetti en geluid */
+  const FLYSVG = '<svg viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="9" cy="9" rx="7" ry="4.5" transform="rotate(-25 9 9)" fill="#fff" stroke="#0E2A33" stroke-width="1.4"/><ellipse cx="19" cy="9" rx="7" ry="4.5" transform="rotate(25 19 9)" fill="#fff" stroke="#0E2A33" stroke-width="1.4"/><ellipse cx="14" cy="17" rx="5" ry="7" fill="#0E2A33"/><circle cx="14" cy="10" r="3.4" fill="#0E2A33"/></svg>';
+  const funFx = right => {
+    if (gm.querySelector('#kd')) return;
+    const p = prof(); let fr = gm.querySelector('.gfrog');
+    if (!fr && window.Kikker) { fr = D.createElement('div'); fr.className = 'gfrog'; gm.appendChild(fr); }
+    const mood = m => { if (fr) { fr.innerHTML = T().frog(p ? p.c : '#17964A', 46, m, p ? p.outfit || '' : ''); } };
+    if (right) {
+      reeks++; flyN++; mood('blij');
+      { let c = D.getElementById('gFly'); if (!c && stat) { c = D.createElement('span'); c.id = 'gFly'; stat.appendChild(c); } if (c) c.innerHTML = FLYSVG + flyN; if (!reduce) { const fy = D.createElement('div'); fy.className = 'gfly'; fy.innerHTML = FLYSVG; gm.appendChild(fy); setTimeout(() => fy.remove(), 900); } }
+      if (flyN % 5 === 0) { let t; if (run && run.timer && run.left > 0) { run.left += 4; const tt = D.getElementById('gTime'); if (tt) tt.textContent = run.left; t = 'Gouden vlieg! +4 sec'; } else { goldN++; t = 'Gouden vlieg! +1 \u2605'; } try { T().SFX.munt(); } catch (e) {} const g2 = D.createElement('div'); g2.className = 'gpop2 big'; g2.style.top = '150px'; g2.textContent = t; gm.appendChild(g2); setTimeout(() => g2.remove(), 1300); burst(); } fr && (fr.classList.remove('gb1', 'gb2'), void fr.offsetWidth, fr.classList.add('gb1'));
+      const big = reeks === 5 || reeks === 10 || (reeks > 10 && reeks % 5 === 0), t = reeks === 3 ? '3 op rij!' : reeks === 5 ? 'Wat een reeks!' : reeks === 10 ? 'Onstuitbaar!' : big ? reeks + ' op rij!' : ['Goed!', 'Top!', 'Yes!', 'Lekker!'][reeks % 4];
+      const pp = D.createElement('div'); pp.className = 'gpop2' + (big ? ' big' : ''); pp.textContent = t; gm.appendChild(pp); setTimeout(() => pp.remove(), 1200);
+      if (reeks === 3 || reeks === 5) { try { T().SFX.vonk(); } catch (e) {} }
+      if (big) { try { T().SFX.level(); } catch (e) {} burst(); setTimeout(burst, 220); setTimeout(burst, 440); }
+    } else {
+      reeks = 0; mood('oei'); fr && (fr.classList.remove('gb1', 'gb2'), void fr.offsetWidth, fr.classList.add('gb2')); setTimeout(() => mood('blij'), 1400);
+      body.classList.remove('gshake'); void body.offsetWidth; body.classList.add('gshake'); setTimeout(() => body.classList.remove('gshake'), 450);
+    }
+  };
+  const lg = (sub, skill, ok, o = {}) => { try { funFx(!!ok); } catch (e) {} try { const now = Date.now(); T().logAns(Object.assign({ sub, skill, ok, ms: now - qT }, o)); qT = now; } catch (e) {} };
   const grp = () => { const p = prof(); return p && +p.groep >= 8 ? 8 : 7; };
   const nl = n => Number(n).toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 3 });
   const dayK = () => new Date().toDateString();
@@ -135,14 +165,23 @@
   /* een spel levert per dag 1 ster op (2 bij een nieuw record), zodat spelen meetelt voor de kikker */
   function gameBonus(key, nw, n) { const p = prof(); if (!p || !n) return 0; if (!p.gameBon || p.gameBon.d !== dayK()) p.gameBon = { d: dayK(), k: [] }; if (p.gameBon.k.includes(key)) return 0; p.gameBon.k.push(key); const add = nw ? 2 : 1; p.bonus = (p.bonus || 0) + add; T().save(); return add; }
 
+  /* dagdoel: 3 verschillende spellen per dag, daarna +2 sterren om uit te geven */
+  const DOEL = 3, doelNu = () => doneToday().filter(k => k !== 'vlieg').length;
+  function doelCheck() { const p = prof(); if (!p || doelNu() < DOEL || p.goalDay === dayK()) return 0; p.goalDay = dayK(); p.goalN = (p.goalN || 0) + 1; p.bonus = (p.bonus || 0) + 2; T().save(); return 2; }
+  const doelBlok = () => { const c = Math.min(DOEL, doelNu()), p = prof(), ok = c >= DOEL; return `<div class="gdoel${ok ? ' ok' : ''}"><b>${ok ? 'Dagdoel gehaald!' : 'Dagdoel: ' + DOEL + ' spellen'}</b><span class="gdd">${Array.from({ length: DOEL }, (_, i) => `<i class="${i < c ? 'on' : ''}">\u2713</i>`).join('')}</span><small>${ok ? 'Super! Elk spel is nu extra oefening voor je records.' : c ? `Nog ${DOEL - c} ${DOEL - c === 1 ? 'spel' : 'spellen'} voor +2 \u2605 om uit te geven.` : 'Speel er 3 verschillende en krijg +2 \u2605 om uit te geven.'}</small></div>`; };
+  const volgendTip = key => { const today = doneToday(), order = ['dash', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed']; const k = order.find(x => x !== key && GAMES[x] && !today.includes(x) && !rec(x)) || order.find(x => x !== key && GAMES[x] && !today.includes(x)); return k || null; };
+  /* gouden vliegen in spellen zonder timer: +1 \u2605 per gouden vlieg, maximaal 3 per dag */
+  function goldAward(g) { const p = prof(); if (!p || !g) return 0; if (p.flyDay !== dayK()) { p.flyDay = dayK(); p.flyGot = 0; } const add = Math.max(0, Math.min(g, 3 - (p.flyGot || 0))); if (add) { p.flyGot += add; p.bonus = (p.bonus || 0) + add; T().save(); } return add; }
   function end(key, name, n, unit) {
-    const old = rec(key), nw = setRec(key, n); const bon = gameBonus(key, nw, n); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
+    const old = rec(key), nw = setRec(key, n); const fl = flyN, gold = goldN; const bon = gameBonus(key, nw, n), goalBon = doelCheck(), flyBon = goldAward(gold); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
     const p = prof();
-    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} \u2605 om uit te geven</span></p><p class="gnote">De drie sterren laten zien hoe goed je het deed. De \u2605 om uit te geven kun je gebruiken in het Kikkerhuis.</p>` : n ? `<p class="gnote">Voor dit spel kreeg je vandaag al een \u2605 om uit te geven. Morgen weer!</p>` : ''}<button class="gbtn" id="gAgain">Nog een keer</button><button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} \u2605 om uit te geven</span></p><p class="gnote">De drie sterren laten zien hoe goed je het deed. De \u2605 om uit te geven kun je gebruiken in het Kikkerhuis.</p>` : n ? `<p class="gnote">Voor dit spel kreeg je vandaag al een \u2605 om uit te geven. Morgen weer!</p>` : ''}${fl ? `<p class="gnote" style="display:flex;gap:6px;align-items:center;justify-content:center">${FLYSVG} ${fl} ${fl === 1 ? 'vliegje' : 'vliegjes'} gevangen${flyBon ? ` en <b>+${flyBon} \u2605</b> van gouden vliegen` : ''}</p>` : ''}${goalBon ? `<p><span class="gbon">Dagdoel gehaald! +${goalBon} \u2605 extra</span></p>` : ''}${n && !nw && old > n ? `<p class="gnote">Nog ${old - n + 1} erbij voor een nieuw record!</p>` : ''}${doelBlok()}<button class="gbtn" id="gAgain">Nog een keer</button>${(() => { const t = volgendTip(key); return t ? `<button class="gbtn alt gtry" id="gTry" data-g="${t}">Probeer ook: ${GAMES[t].naam.replace('\u00AD', '')}</button>` : ''; })()}<button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    if (goalBon) { try { T().SFX.level(); } catch (e) {} burst(); setTimeout(burst, 250); setTimeout(burst, 500); }
     if (nw && n) T().SFX.level(); else T().SFX.goed();
     if (G() && !reduce) G().from(body.querySelectorAll('.gstars svg.on'), { scale: 0, rotation: -40, duration: .5, stagger: .18, delay: .2, ease: 'back.out(3)', onStart() { try { T().SFX.munt(); } catch (e) {} } });
     const f = body.querySelector('.fk'); f && window.Kikker && (n ? Kikker.hop(f) : Kikker.wobble(f));
     body.querySelector('#gAgain').onclick = () => GAMES[key].play(true);
+    const gt = body.querySelector('#gTry'); if (gt) gt.onclick = () => { T().SFX.tik(); GAMES[gt.dataset.g].play(); };
     body.querySelector('#gBack').onclick = picker;
   }
 
@@ -393,7 +432,7 @@
     const imgs = {}; const frogImg = mood => { if (imgs[mood]) return imgs[mood]; const svg = T().frog(p ? p.c : '#17964A', 160, mood, p ? p.outfit || '' : '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return imgs[mood] = im; };
     frogImg('blij'); frogImg('oei');
     const st = { score: 0, lives: 3, fl: 0, lvl: 0, dist: 0, speed: 0, started: false, dead: false, t: 0, phase: 0, phaseK: 1, prevPhase: 0, yoff: 0, vy: 0, jumps: 0, spin: 0, squash: 0, hurt: 0, buf: 0, mood: 'blij', moodT: 0, shake: 0, flash: 0, mag: 0, slow: 0 };
-    let obs = [], flies = [], gates = [], parts = [], pops = [], lastGateX = 0, bag = [], quiet = 0;
+    let rip = [], fish = [], obs = [], flies = [], gates = [], parts = [], pops = [], lastGateX = 0, bag = [], quiet = 0;
     /* start rustig en word steeds sneller; bij een fout zakt het tempo even terug */ st.ramp = 0; const tempoK = () => { try { return { r: .8, n: 1, s: 1.25 }[localStorage.getItem('tk-kdtempo') || 'n'] || 1; } catch (e) { return 1; } };
     const baseSpeed = () => calmM ? 45 : 60, speedNow = () => Math.min(baseSpeed() + st.ramp * (calmM ? 1.6 : 2.6), calmM ? 150 : 260) * tempoK() * (st.slow > 0 ? .65 : 1);
     const scr = x => 78 + (x - st.dist); /* wereld staat vast, ook als de kikker loopt */
@@ -427,7 +466,7 @@
     const jump = () => {
       if (R.dead || st.dead) return;
       if (!st.started) { st.started = true; goEl.style.display = 'none'; joy.style.display = 'block'; jbtn.style.display = 'block'; const g = newGate(); showQ(g); T().cheer && T().cheer('spel', .5); }
-      if (st.yoff <= .5) { st.vx = (st.vx || 0) + (st.jx || (kx.r - kx.l)) * 60; st.vy = V1; st.jumps = 1; st.squash = -.25; T().SFX.boing(); addPart(FX, gy, 6, '#fff', { v: 70, up: 30, life: .35, s: 3 }); }
+      if (st.yoff <= .5) { st.vx = (st.vx || 0) + (st.jx || (kx.r - kx.l)) * 60; st.vy = V1; st.jumps = 1; st.squash = -.25; T().SFX.boing(); addPart(FX, gy, 6, '#fff', { v: 70, up: 30, life: .35, s: 3 }); rip.push({ x: FX - 78 + st.dist, t0: st.t, y: gy + 34 }); }
       else if (st.jumps < 2) { st.vy = V2; st.jumps = 2; st.spin = 1; T().SFX.boing(); addPart(FX, gy - FR - st.yoff, 8, ['#FFE08A', '#fff'], { v: 90, life: .4, s: 3 }); }
       else st.buf = .12;
     };
@@ -489,7 +528,7 @@
       /* afgehandelde vraag: antwoorden blijven kort zichtbaar (goed/fout) en vervagen dan, zodat ze niet bij de nieuwe vraag lijken te horen */
       const fa = g.done ? Math.max(0, 1 - Math.max(0, st.t - g.doneAt - .9) / .5) : 1; if (fa <= 0) return;
       ctx.save(); ctx.globalAlpha = fa; ctx.strokeStyle = near > 0 ? 'rgba(255,224,138,' + (.3 + .6 * near) + ')' : 'rgba(255,255,255,.28)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2 + 3 * near; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, ltop); ctx.stroke(); ctx.setLineDash([]);
-      if (!g.done && st.score < 3 && x < sw - 30 && x > 20) { ctx.font = '800 14px Nunito,sans-serif'; const lw = ctx.measureText('Hier kies je').width + 20, lx = Math.max(lw / 2 + 4, Math.min(sw - lw / 2 - 4, x)); ctx.fillStyle = '#FFC531'; ctx.beginPath(); ctx.moveTo(x - 6, ltop - 4); ctx.lineTo(x + 6, ltop - 4); ctx.lineTo(x, ltop + 5); ctx.closePath(); ctx.fill(); rrect(lx - lw / 2, ltop - 28, lw, 24, 12); ctx.fill(); ctx.fillStyle = '#3B2A00'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Hier kies je', lx, ltop - 16); }
+      if (!g.done && st.score < 3 && x < sw - 30 && x > 20) { ctx.font = '800 14px Nunito,sans-serif'; const lw = ctx.measureText('Hier kies je').width + 20, lx = Math.max(lw / 2 + 4, Math.min(sw - lw / 2 - 4, x)); const qb = (qEl.offsetTop + qEl.offsetHeight + 6) / S, onder = ltop - 28 < qb; /* past het label niet onder de vraagbalk, zet het dan onder de lijn */ ctx.fillStyle = '#FFC531'; ctx.beginPath(); if (onder) { ctx.moveTo(x - 6, gy + 12); ctx.lineTo(x + 6, gy + 12); ctx.lineTo(x, gy + 3); } else { ctx.moveTo(x - 6, ltop - 4); ctx.lineTo(x + 6, ltop - 4); ctx.lineTo(x, ltop + 5); } ctx.closePath(); ctx.fill(); const ly = onder ? gy + 12 : ltop - 28; rrect(lx - lw / 2, ly, lw, 24, 12); ctx.fill(); ctx.fillStyle = '#3B2A00'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Hier kies je', lx, ly + 12); }
       const act = g.done ? -1 : (() => { let b = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.abs(st.yoff - ZY[i]); if (d < bd) { bd = d; b = i; } } return b; })();
       g.opts.forEach((t, i) => {
         const w = g.wd[i], h = 46, cy = gy - FR - ZY[i], isAct = i === act && x < sw - 40, res = g.done, good = i === g.zOk;
@@ -538,12 +577,18 @@
       // water onder de oever
       ctx.fillStyle = c('wa'); ctx.fillRect(-10, gy + 10, sw + 20, hh - gy);
       ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = gy + 30 + i * 18; ctx.beginPath(); for (let x = -10; x <= sw + 10; x += 12) ctx.lineTo(x, y + Math.sin((x + st.dist * (.6 + i * .1)) * .06 + i) * 2.5); ctx.stroke(); }
+      // leven in het water: bellen, glinsteringen, rimpels
+      ctx.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const bx = (((i * 97 - st.dist * .4) % (sw + 60)) + sw + 60) % (sw + 60) - 30, span = Math.max(30, hh - gy - 16), by = hh - ((st.t * (12 + (i % 3) * 5) + i * 29) % span); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(bx + Math.sin(st.t * 2 + i) * 3, by, 2 + (i % 3), 0, 7); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 6; i++) { const gx = (((i * 131 - st.dist * .7) % (sw + 60)) + sw + 60) % (sw + 60) - 30, a = .5 + .5 * Math.sin(st.t * 3 + i * 2); ctx.globalAlpha = a * .6; ctx.fillRect(gx, gy + 24 + (i % 3) * 20, 10 + a * 8, 2); } ctx.globalAlpha = 1;
+      if (st.nf == null) st.nf = st.t + 2; if (st.started && st.t > st.nf) { const fx = st.dist + 70 + Math.random() * Math.max(60, sw - 140), d = 1 + Math.random() * .4; fish.push({ x: fx, t0: st.t, d, h: 60 + Math.random() * 40 }); rip.push({ x: fx, t0: st.t, y: gy + 40 }, { x: fx + 30 * d, t0: st.t + d, y: gy + 40, big: 1 }); st.nf = st.t + 3 + Math.random() * 4; }
+      rip = rip.filter(q => st.t - q.t0 < 1); rip.forEach(q => { const age = st.t - q.t0; if (age < 0) return; const k = age / .9; ctx.strokeStyle = 'rgba(255,255,255,' + (.5 * (1 - k)) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(scr(q.x), q.y, (q.big ? 10 : 6) + k * (q.big ? 46 : 30), (q.big ? 3 : 2) + k * (q.big ? 11 : 7), 0, 0, 7); ctx.stroke(); });
       // oever
       ctx.fillStyle = c('gr'); ctx.fillRect(-10, gy, sw + 20, 18); ctx.fillStyle = snow ? '#F4FAFF' : c('gt'); ctx.fillRect(-10, gy - 3, sw + 20, 9);
       ctx.fillStyle = 'rgba(0,0,0,.12)'; const off = (st.dist % 40); for (let x = -off; x < sw + 40; x += 40) ctx.fillRect(x, gy + 8, 18, 4);
       if (snow) { ctx.fillStyle = '#fff'; for (let x = -off; x < sw + 40; x += 40) { ctx.beginPath(); ctx.arc(x + 10, gy - 3, 7, Math.PI, 0); ctx.fill(); } }
       // riet op de voorgrond (alleen sfeer)
       ctx.strokeStyle = 'rgba(14,107,58,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = (((i * 83 - st.dist * .55) % (sw + 80)) + sw + 80) % (sw + 80) - 40; ctx.beginPath(); ctx.moveTo(x, gy + 14); ctx.quadraticCurveTo(x + 3 * Math.sin(st.t + i), gy - 6, x + 5, gy - 16 - (i % 3) * 5); ctx.stroke(); }
+      fish = fish.filter(f => st.t - f.t0 < f.d); fish.forEach(f => { const u = (st.t - f.t0) / f.d, x = scr(f.x) + u * 30 * f.d, y = gy + 40 - Math.sin(u * Math.PI) * f.h, ang = Math.atan2(Math.cos(u * Math.PI) * f.h * Math.PI / f.d * -1 * -1, 30) * -1; ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.cos(u * Math.PI) * .9); ctx.fillStyle = '#FF9A3C'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-20, -7); ctx.lineTo(-20, 7); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(7, -2, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = '#0E2A33'; ctx.beginPath(); ctx.arc(7.5, -2, 1, 0, 7); ctx.fill(); ctx.restore(); });
       gates.forEach(drawGate); obs.forEach(drawObs); flies.forEach(f => !f.got && drawFly(f)); drawFrog(); if (st.mag > 0 || st.slow > 0) { ctx.save(); ctx.strokeStyle = st.mag > 0 ? 'rgba(255,107,90,.85)' : 'rgba(108,198,255,.85)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -st.t * 30; ctx.beginPath(); ctx.arc(FX, gy - FR - st.yoff, 34, 0, 7); ctx.stroke(); ctx.restore(); }
       parts.forEach(q => { const a = 1 - q.life / q.max; ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = q.c; if (q.sq) ctx.fillRect(q.x - q.s, q.y - q.s, q.s * 2, q.s * 2); else { ctx.beginPath(); ctx.arc(q.x, q.y, q.s * (.5 + a * .5), 0, 7); ctx.fill(); } }); ctx.globalAlpha = 1;
       pops.forEach(o => { const a = 1 - o.t / 1; ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = o.col; ctx.font = '800 26px "Baloo 2",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 5; ctx.strokeText(o.text, o.x, o.y - o.t * 46); ctx.fillText(o.text, o.x, o.y - o.t * 46); }); ctx.globalAlpha = 1;
@@ -562,7 +607,7 @@
     };
     function stepFrog(dt) {
       st.t += dt; if (st.started) { const ax = st.jx || (kx.r - kx.l), tgt = ax * 280, acc = st.yoff > .5 ? 800 : 2400; st.vx = (st.vx || 0) + Math.max(-acc * dt, Math.min(acc * dt, tgt - (st.vx || 0))); const nf = FX + st.vx * dt; FX = Math.max(34, Math.min(sw - 40, nf)); if (FX !== nf) st.vx = 0; }
- if (st.yoff > 0 || st.vy > 0) { st.vy -= GR * dt; st.yoff += st.vy * dt; if (st.yoff <= 0) { const hard = st.vy < -500; st.yoff = 0; st.vy = 0; st.jumps = 0; st.spin = 0; if (hard) { st.squash = .3; T().SFX.landing(); addPart(FX, gy, 7, ['#fff', '#CFEFD8'], { v: 80, up: 20, life: .4, s: 3 }); } if (st.buf > 0) { st.buf = 0; jump(); } } }
+ if (st.yoff > 0 || st.vy > 0) { st.vy -= GR * dt; st.yoff += st.vy * dt; if (st.yoff <= 0) { const hard = st.vy < -500; st.yoff = 0; st.vy = 0; st.jumps = 0; st.spin = 0; if (hard) { st.squash = .3; T().SFX.landing(); rip.push({ x: FX - 78 + st.dist, t0: st.t, y: gy + 36, big: 1 }); addPart(FX, gy, 7, ['#fff', '#CFEFD8'], { v: 80, up: 20, life: .4, s: 3 }); } if (st.buf > 0) { st.buf = 0; jump(); } } }
       if (st.spin > 0) st.spin = Math.max(0, st.spin - dt * 2.4); if (st.squash) st.squash *= Math.pow(.0005, dt); if (Math.abs(st.squash) < .01) st.squash = 0;
       if (st.buf > 0) st.buf -= dt; if (st.moodT > 0) { st.moodT -= dt; if (st.moodT <= 0) st.mood = 'blij'; }
       if (st.hurt > 0) st.hurt -= dt; if (st.shake > 0) st.shake -= dt; if (st.flash > 0) st.flash -= dt; if (st.phaseK < 1) st.phaseK += dt / 1.6;
@@ -810,21 +855,47 @@
   /* ---------- Feit of mening: begrijpend lezen in het klein ---------- */
   const FM = [['Een week heeft zeven dagen.', 'f'], ['Amsterdam is de hoofdstad van Nederland.', 'f'], ['Een spin heeft acht poten.', 'f'], ['Een kwartier heeft vijftien minuten.', 'f'], ['Maastricht ligt in Limburg.', 'f'], ['Een driehoek heeft drie hoeken.', 'f'], ['Een jaar heeft twaalf maanden.', 'f'], ['De maan draait om de aarde.', 'f'], ['Een kilo is duizend gram.', 'f'], ['Een voetbalteam heeft elf spelers in het veld.', 'f'], ['De Eiffeltoren staat in Parijs.', 'f'], ['Een rechthoek heeft vier rechte hoeken.', 'f'], ['Een vlinder komt uit een rups.', 'f'], ['Nederland heeft twaalf provincies.', 'f'], ['Planten hebben water en licht nodig om te groeien.', 'f'], ['Een kat heeft vier poten.', 'f'],
     ['Pizza is het lekkerste eten.', 'm'], ['Honden zijn betere huisdieren dan katten.', 'm'], ['Rekenen is saai.', 'm'], ['De zomer is de mooiste tijd van het jaar.', 'm'], ['Voetbal is leuker dan hockey.', 'm'], ['Die film is veel te eng.', 'm'], ['Kinderen moeten meer huiswerk krijgen.', 'm'], ['Rood is de mooiste kleur.', 'm'], ['Het is oneerlijk dat we geen snoep op school mogen eten.', 'm'], ['Spruitjes smaken vies.', 'm'], ['Een stad is fijner om te wonen dan een dorp.', 'm'], ['Dit boek is het spannendste boek ooit.', 'm'], ['Tekenen is moeilijker dan zingen.', 'm'], ['Katten zijn mooier dan konijnen.', 'm'], ['Je moet altijd eerst je huiswerk maken.', 'm'], ['De winter is vervelender dan de herfst.', 'm']];
+  /* generator: veel meer feiten en meningen, zodat het spel niet steeds dezelfde zinnen geeft */
+  const FMG = (() => {
+    const pk = a => a[Math.floor(Math.random() * a.length)];
+    const dieren = [['spin', 'acht poten'], ['kat', 'vier poten'], ['vogel', 'twee poten'], ['mier', 'zes poten'], ['koe', 'vier poten'], ['kever', 'zes poten'], ['paard', 'vier poten'], ['kip', 'twee poten']];
+    const tijd = [['week', 'zeven dagen'], ['dag', 'vierentwintig uur'], ['uur', 'zestig minuten'], ['minuut', 'zestig seconden'], ['jaar', 'twaalf maanden'], ['kwartier', 'vijftien minuten'], ['halfuur', 'dertig minuten'], ['eeuw', 'honderd jaar'], ['kilometer', 'duizend meter'], ['meter', 'honderd centimeter'], ['liter', 'tien deciliter'], ['euro', 'honderd cent']];
+    const vorm = [['driehoek', 'drie hoeken'], ['vierkant', 'vier even lange zijden'], ['vijfhoek', 'vijf hoeken'], ['zeshoek', 'zes hoeken'], ['achthoek', 'acht hoeken'], ['kubus', 'zes vlakken'], ['rechthoek', 'vier hoeken']];
+    const prov = [['Groningen', 'Groningen'], ['Friesland', 'Leeuwarden'], ['Drenthe', 'Assen'], ['Overijssel', 'Zwolle'], ['Flevoland', 'Lelystad'], ['Gelderland', 'Arnhem'], ['Utrecht', 'Utrecht'], ['Noord-Holland', 'Haarlem'], ['Zuid-Holland', 'Den Haag'], ['Zeeland', 'Middelburg'], ['Limburg', 'Maastricht']];
+    const natuur = ['Water kookt bij honderd graden Celsius.', 'Een dolfijn is een zoogdier.', 'De zon is een ster.', 'Een bij maakt honing.', 'Ijs is bevroren water.', 'Een spin is geen insect.', 'Vissen ademen met kieuwen.', 'Een tomaat groeit aan een plant.', 'Op de maan is geen lucht om te ademen.', 'Een koe geeft melk.', 'De aarde draait om de zon.', 'Een boom heeft wortels.'];
+    const paren = [['de zomer', 'de winter'], ['honden', 'katten'], ['voetbal', 'tennis'], ['het strand', 'het bos'], ['tekenen', 'zingen'], ['lezen', 'gamen'], ['de bioscoop', 'het zwembad'], ['springen', 'rennen'], ['een konijn', 'een hamster'], ['gym', 'knutselen'], ['de herfst', 'de lente'], ['fietsen', 'wandelen'], ['dino’s', 'draken']];
+    const adj = ['leuker', 'beter', 'fijner', 'spannender'], eten = [['pizza', 'patat'], ['ijs', 'chocolade'], ['pannenkoeken', 'poffertjes'], ['appels', 'peren'], ['frietjes', 'rijst']];
+    const sup = ['De mooiste kleur is blauw.', 'Het leukste dier is de kikker.', 'Het lekkerste ijsje is vanille.', 'De saaiste les is rekenen.', 'Het gezelligste feest is Sinterklaas.', 'Het spannendste spel is verstoppertje.', 'De mooiste stad is Amsterdam.', 'Vrijdag is de beste dag van de week.', 'Zwemmen is de leukste sport.', 'Spinazie smaakt vies.', 'Een grote hond is eng.', 'Het is stom om vroeg naar bed te moeten.', 'Je moet altijd eerst eten en dan pas spelen.', 'Een film met een draak is altijd goed.'];
+    const feit = () => { const t = Math.random() * 5 | 0, d = pk(dieren), z = pk(tijd), v = pk(vorm), pr = pk(prov); return [() => `Een ${d[0]} heeft ${d[1]}.`, () => `Een ${z[0]} is ${z[1]}.`, () => `Een ${v[0]} heeft ${v[1]}.`, () => `${pr[1]} is de hoofdstad van ${pr[0]}.`, () => pk(natuur)][t](); };
+    const mening = () => { const t = Math.random() * 4 | 0, pr = pk(paren), a = pk(adj), e = pk(eten); return [() => `${pr[0][0].toUpperCase()}${pr[0].slice(1)} is ${a} dan ${pr[1]}.`, () => `${e[0][0].toUpperCase()}${e[0].slice(1)} smaakt lekkerder dan ${e[1]}.`, () => pk(sup), () => `Ik vind ${pr[0]} ${pk(['mooi', 'leuk', 'fijn', 'saai'])}.`][t](); };
+    return { deck(n, hand) { const out = [], seen = new Set(); const add = (z, k) => { if (!seen.has(z)) { seen.add(z); out.push([z, k]); } }; const h = shuf(hand).slice(0, 4); h.forEach(x => add(x[0], x[1])); let g = 0; while (out.length < n && g++ < 200) add(...(out.filter(x => x[1] === 'f').length <= out.filter(x => x[1] === 'm').length ? [feit(), 'f'] : [mening(), 'm'])); return shuf(out).slice(0, n); } };
+  })();
+
+  /* Feit of mening: na een goed antwoord gaat het vanzelf door, bij een fout lees je kort waarom */
   function feitmening() {
-    stop(); run = { tw: [] }; const R = run; title.textContent = 'Feit of mening'; let n = 0, good = 0; const tot = 10, deck = shuf(FM).slice(0, tot);
+    stop(); run = { tw: [] }; const R = run; title.textContent = 'Feit of mening'; let n = 0, good = 0, reeks = 0; const tot = 10, deck = FMG.deck(tot, FM);
+    const DIER = ['🐟', '🐠', '🦆', '🐢', '🐸', '🦋', '🐌', '🐞', '🪷', '🦢'];
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} zinnen</span>`;
     const next = () => {
       if (n >= tot) return end('feit', 'Feit of mening', good, `van de ${tot} zinnen goed`);
       const [z, k] = deck[n]; qs();
-      body.innerHTML = `<div class="vsom"><div class="gsub">Zin ${n + 1} van ${tot}</div><div class="fmtxt">${z}</div><div class="fmrow"><button class="gbtn" data-k="f">Feit</button><button class="gbtn" data-k="m" style="background:#B39DFF;box-shadow:0 5px 0 #7A63D6">Mening</button></div><div class="dfb" id="fFb">Een feit kun je controleren. Een mening is wat iemand vindt.</div><div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div></div>`;
-      const fb = body.querySelector('#fFb');
-      body.querySelector('.fmrow').onclick = e => {
+      body.innerHTML = `<div class="vsom"><div class="gsub">Zin ${n + 1} van ${tot}</div><div class="fmtxt">${z}</div><div class="fmrow"><button class="gbtn" data-k="f">Feit</button><button class="gbtn" data-k="m" style="background:#B39DFF;box-shadow:0 5px 0 #7A63D6">Mening</button></div><div class="dfb" id="fFb">${n ? '' : 'Een feit kun je controleren. Een mening is wat iemand vindt.'}</div><div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div><div class="vijver">${DIER.slice(0, good).map((d, i) => `<span style="left:${4 + i * 9}%;animation-delay:${i * .3}s">${d}</span>`).join('')}</div></div>`;
+      const fb = body.querySelector('#fFb'), row = body.querySelector('.fmrow');
+      row.onclick = e => {
         const b = e.target.closest('button'); if (!b || b.disabled) return; const right = b.dataset.k === k; lg('lezen', 'feitmening', right, { q: z, g: b.dataset.k, a: k });
-        body.querySelectorAll('.fmrow button').forEach(x => x.disabled = true);
-        if (right) { good++; D.getElementById('gScore').textContent = good; T().SFX.goed(); }
-        else T().SFX.fout();
-        fb.innerHTML = `<b class="${right ? 'ok' : ''}">${right ? 'Goed!' : 'Nog niet.'}</b> ${k === 'f' ? 'Dit is een feit. Je kunt het controleren of opzoeken.' : 'Dit is een mening. Een ander kan het er niet mee eens zijn. Let op woorden als mooiste, leukste, beter dan en moeten.'}<br><button class="gbtn" id="fNext" style="margin-top:10px">${n + 1 >= tot ? 'Klaar' : 'Volgende'}</button>`;
-        body.querySelector('#fNext').onclick = () => { n++; next(); };
+        row.querySelectorAll('button').forEach(x => { x.disabled = true; if (x !== b && (right || x.dataset.k !== k)) x.style.opacity = '.35'; });
+        b.style.transform = 'scale(1.06)'; b.style.outline = '4px solid ' + (right ? '#2FC468' : '#FF5A36');
+        if (!right) { const gb = row.querySelector(`[data-k="${k}"]`); gb.style.outline = '4px solid #2FC468'; }
+        if (right) {
+          good++; reeks++; D.getElementById('gScore').textContent = good; T().SFX.goed();
+          const v = body.querySelector('.vijver'); if (v) { const sp = D.createElement('span'); sp.style.left = (4 + (good - 1) * 9) + '%'; sp.textContent = DIER[(good - 1) % DIER.length]; v.appendChild(sp); if (G() && !reduce) G().from(sp, { y: -60, scale: 0, duration: .5, ease: 'back.out(2.5)' }); }
+          fb.innerHTML = `<b class="ok">${reeks >= 3 ? reeks + ' goed op rij!' : ['Goed!', 'Top!', 'Yes!', 'Lekker!'][n % 4]}</b> ${k === 'f' ? 'Dat kun je controleren.' : 'Een ander kan het er niet mee eens zijn.'}`;
+          R.to = setTimeout(() => { if (R.dead) return; n++; next(); }, 1300);
+        } else {
+          reeks = 0; T().SFX.fout();
+          fb.innerHTML = `<b>Nog niet.</b> ${k === 'f' ? 'Dit is een feit. Je kunt het controleren of opzoeken.' : 'Dit is een mening. Een ander kan het er niet mee eens zijn. Let op woorden als mooiste, leukste, beter dan en moeten.'}<br><button class="gbtn" id="fNext" style="margin-top:10px">${n + 1 >= tot ? 'Klaar' : 'Volgende'}</button>`;
+          body.querySelector('#fNext').onclick = () => { n++; next(); };
+        }
       };
     };
     next();
@@ -880,7 +951,7 @@
     const calmSw = '<label class="gcalm"><span class="gct"><b>Rustig aan</b><small>Langzamer en twee keer zo veel tijd</small></span><span class="gsw"><input type="checkbox" id="gCalm" class="gswi"' + (calm() ? ' checked' : '') + '><i></i></span></label>';
     const sndOn = (() => { try { return T().soundOn(); } catch (e) { return true; } })();
     const sndSw = '<label class="gcalm"><span class="gct"><b>Geluid</b><small>Geluidjes bij goed en fout</small></span><span class="gsw"><input type="checkbox" id="gSnd" class="gswi"' + (sndOn ? ' checked' : '') + '><i></i></span></label>';
-    body.innerHTML = '<div class="gwrap">' + hero + calmSw + sndSw + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Lezen en woorden', ['lezen']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
+    body.innerHTML = '<div class="gwrap">' + doelBlok() + hero + calmSw + sndSw + sec('Rekenen', ['rekenen']) + sec('Taal', ['taal']) + sec('Lezen en woorden', ['lezen']) + sec('Door elkaar en pauze', ['mix', 'pauze']) + '</div>';
     G() && !reduce && G().from(body.querySelectorAll('.gpick button, .gfor'), { y: 16, opacity: 0, duration: .3, stagger: .035, ease: 'power2.out', clearProps: 'transform,opacity' });
     body.querySelector('#gSnd').onchange = e => { try { if (T().soundOn() !== e.target.checked) T().toggleSound(); } catch (x) {} };
     body.querySelector('#gCalm').onchange = e => { try { localStorage.setItem('tk-rustig', e.target.checked ? '1' : '0'); } catch (x) {} T().SFX.tik(); };
