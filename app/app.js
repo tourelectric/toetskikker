@@ -2033,6 +2033,19 @@ function openPrint(sub,name){
   <div class="sheet-p pbreak"><div class="ph"><b>Antwoorden</b><span>${date}</span></div><ol class="pa">${items.map(q=>`<li><b>${'ABCD'[q.o.indexOf(q.a)]}. ${esc(q.a)}</b> <span>${esc(q.u)}</span></li>`).join('')}</ol></div>`;
   document.body.classList.add('show-print');
 }
+$('#aBody').addEventListener('click',async e=>{
+  const g=e.target.closest('#kpGet');
+  if(g){const out=$('#kpOut');g.disabled=true;
+    try{const {data,error}=await sb.rpc('sprong_class_klaspas',{p_class:aClass});
+      if(error||!data||!data.code){g.disabled=false;out.insertAdjacentHTML('beforeend','<p class="small" id="kpErr">'+(data&&data.error==='limiet'?'Je hebt al genoeg klaspassen gemaakt. Mail ons voor meer.':'Maken lukte niet. Probeer het opnieuw.')+'</p>');return}
+      const tot=new Date(data.tot).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+      out.innerHTML=`<div class="code-big num">${esc(data.code)}</div><div class="small">${data.gebruikt} van ${data.max} gezinnen hebben hem gebruikt. Geldig tot ${tot}.</div><button class="btn2" id="kpCopy" type="button" data-code="${esc(data.code)}" data-tot="${esc(tot)}" style="margin-top:10px">Kopieer klaspas-tekst</button>`;
+    }catch(_){g.disabled=false}
+    return}
+  const c=e.target.closest('#kpCopy');
+  if(c){const txt=`Beste ouders, onze klas oefent voor de doorstroomtoets met Toetskikker (reclamevrij, toetskikker.nl). Met deze klaspas is het gratis tot ${c.dataset.tot}. Open de app, ga naar Account en vul bij Cadeaubon deze code in: ${c.dataset.code}`;
+    try{await navigator.clipboard.writeText(txt);toast('Tekst gekopieerd.')}catch(_){toast('Kopiëren lukte niet.')}}
+});
 const FBT=['Werkblad','Thema of vak','Functie','Fout gevonden','Iets anders'];
 function feedbackPanel(){
   const lr=ME&&ME.role==='leraar';
@@ -2211,6 +2224,7 @@ async function renderLeraar(B,my){
   B.innerHTML=`<div class="kidsel">${RC.map(c=>`<button aria-pressed="${c.id===aClass}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
     <span class="inrow"><input class="fld" id="newClass" maxlength="40" placeholder="Nieuwe klas, bijv. Groep 8B" aria-label="Naam nieuwe klas"><button class="btn2" id="newClassBtn">Maak klas</button></span></div>
     ${cl?`<div class="panel acts"><div><div class="small">Klascode voor ${esc(cl.name)}</div><div class="code-big num">${esc(cl.code)}</div><div class="small">Geef deze code aan ouders. Zij vullen hem in bij hun kind. Zo geven ouders zelf toestemming.</div></div><button class="btn2" id="copyCode">Kopieer tekst voor ouders</button></div>
+    <div class="panel" id="kpPanel"><h3>Gratis klaspas voor ouders</h3><p class="small" style="margin:-6px 0 10px">Ouders die deze code invullen, krijgen Toetskikker gratis tot 14 februari 2027. Ze vullen hem in bij Account, onder Cadeaubon.</p><div id="kpOut"><button class="btn2 dark" id="kpGet" type="button">Maak klaspas</button></div></div>
     ${rows.length?(()=>{const z=rows.filter(r=>!(r.s||statsFor(r)).count),m=rows.length;return `<div class="nextstep"><b>Deze week</b>${z.length?`${z.length} van de ${m} leerlingen ${z.length===1?'heeft':'hebben'} nog niet geoefend. Stuur de klascode nog eens naar de ouders, of zet een weektaak klaar.`:`Alle ${m} leerlingen hebben geoefend. Mooi bezig.`}</div>`})():`<div class="nextstep"><b>Eerste stap</b>Geef de klascode aan de ouders. Zodra zij hem invullen, verschijnen de leerlingen hier.</div>`}
     ${rows.length?classTable(rows,false):'<div class="empty">Nog geen leerlingen in deze klas. Zodra ouders de klascode invullen, verschijnen ze hier.</div>'}
     <div id="student"></div>
