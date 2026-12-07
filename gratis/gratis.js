@@ -42,7 +42,7 @@
     if(!session){show('#kxIn',true);show('#kxOut',false);mode();return}
     show('#kxIn',false);show('#kxOut',true);$('#kxWho').textContent='Ingelogd als '+session.user.email;
     const {data}=await sb.from('sprong_gratis').select('id,titel,omschrijving,vak,kleur,pad').order('volgorde');
-    $('#gList').innerHTML=(data||[]).map(r=>`<a class="wb" href="${esc(r.pad)}" download data-track="Gratis ${esc(r.titel)}"><span class="wbi" style="background:${esc(r.kleur)}">${esc(r.vak)}</span><b>${esc(r.titel)}</b><small>${esc(r.omschrijving)}</small><span class="wbd">Download</span></a>`).join('')+'<a class="wb" href="../kerstpakket/extra/" data-track="Gratis Kerstpakket extra"><span class="wbi" style="background:#E5547A">Kerst</span><b>Kerstpakket extra</b><small>Kerstkalender met 24 opdrachten en 5 extra kleurplaten. Tot en met 6 januari.</small><span class="wbd">Open</span></a>';
+    $('#gList').innerHTML=(data||[]).map(r=>`<a class="wb" href="${esc(r.pad)}" download data-track="Gratis ${esc(r.titel)}"><span class="wbi" style="background:${esc(r.kleur)}">${esc(r.vak)}</span><b>${esc(r.titel)}</b><small>${esc(r.omschrijving)}</small><span class="wbd">Download</span></a>`).join('')+'<a class="wb" href="../kerstpakket/extra/" data-track="Gratis Kerstpakket extra"><span class="wbi" style="background:#E5547A">Kerst</span><b>Kerstpakket extra</b><small>Kerstkalender met 24 opdrachten en 5 kerstmandala\'s. Tot en met 6 januari.</small><span class="wbd">Open</span></a>';
     const {data:c}=await sb.from('sprong_marketing_consent').select('account_id').maybeSingle();$('#kxC').checked=!!c;
   }
   init();
