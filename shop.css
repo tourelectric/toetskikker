@@ -58,3 +58,4 @@
 @media(prefers-reduced-motion:reduce){.tkshop .big,.tkshop .pcb{transition:none}}
 .tkshop [data-tk],.tkshop [data-tk-show]{padding:0;margin:0;background:none;border:0;box-shadow:none;font:inherit;color:inherit;display:inline}.tkshop .jnorm[data-tk-show]{display:block;font-weight:600;font-size:15px;color:#5B7178}.tkshop .launchl[data-tk-show]{display:inline-block;font:800 14px Nunito,system-ui,sans-serif;color:#5A4300;background:#FFF1C2;padding:4px 12px;border-radius:999px;margin:6px 0 2px}.tkshop .mprice small{display:inline}.tkshop [hidden]{display:none!important}
 .tkshop .mprice,.tkshop .jpr{text-align:left}
+.tkshop .maand .badge{position:absolute!important;top:-14px!important;left:18px!important;right:auto!important;transform:none!important;margin:0!important;white-space:nowrap}.tkshop .mprice small{display:block!important;margin-top:2px}
