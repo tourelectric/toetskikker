@@ -1375,6 +1375,33 @@ details.refd summary::after{content:"";width:9px;height:9px;border-right:2.5px s
 #kast .kbub .hlp{display:inline-flex;vertical-align:middle;margin-left:4px}
 #kast .ktabs.sub{-webkit-mask-image:none;mask-image:none}
 .earncard b{white-space:nowrap;font-size:16px;line-height:1.2}.earncard .btn2{padding-inline:14px}
+/* v264: De Vijver donker, passend bij het startscherm. Kaarten blijven licht en kleurrijk. */
+#kast .box{color-scheme:dark;--bg:var(--pond);--card:#10424D;--line:#1D5967;--ink:#EAF6F3;--soft:#A9C9CD;background:var(--pond);color:#EAF6F3}
+#kast .khd{background:#0A3F4C;border-bottom-color:#1D5967;color:#fff}
+#kast .khd h3{color:#fff}
+#kast .khstar{background:rgba(255,197,49,.16);color:#FFD66B}
+#kast .ktabs:not(.sub){background:var(--pond);border-bottom-color:#1D5967}
+#kast .ktabs button{background:#10424D;border-color:#1D5967;color:#EAF6F3}
+#kast .ktabs button[aria-selected=true]{background:#17964A;border-color:#17964A;color:#fff}
+#kast .ktabs.sub{background:rgba(255,255,255,.08)}
+#kast .ktabs.sub button{background:none;border-color:transparent;color:#A9C9CD}
+#kast .ktabs.sub button[aria-selected=true]{background:#fff;color:#0E2A33}
+#kast .kprev{background:#10424D;color:#EAF6F3}
+#kast .kprev .ksafe,#kast .kprev .kwarn{color:#A9C9CD}
+#kast .kbub{color:#0E2A33}
+#kast .kbub .hlp{background:#E9F8EE;color:#17964A}
+#kast h4,#kast .kdl,#kast .thsec h4{color:#EAF6F3}
+/* lichte kaarten houden donkere tekst */
+#kast .kitem,#kast .thcard,#kast .kwishc,#kast .earncard,#kast .kegg,#kast .sbanner,#kast .kdet,#kast .knew{--ink:#0E2A33;--soft:#5B7178;--line:#E7E1D3;--card:#fff;color:#0E2A33}
+#kast .kdet{background:#fff}
+#kast .ktabs.sub button[aria-selected=true]{background:#fff!important;color:#0E2A33!important;border-color:#fff!important}
+#kast .kitem{opacity:1!important;filter:saturate(.8)}
+#kast .kitem.tr1{filter:none}
+#kast h4 .kdl,#kast .thsec .kdl{background:rgba(47,196,104,.2);color:#8FE8B1}
+#kast .kcoll,#kast .kchip{--ink:#0E2A33;--soft:#5B7178;--line:#E7E1D3;color:#0E2A33}
+#kast .kdet .kdbuy:disabled{background:#E7E1D3!important;color:#5B7178!important;box-shadow:0 4px 0 #CFC7B4!important;opacity:1}
+#kast .kdet .kdbuy:disabled .kst{color:#5B7178}
+#kast .kdneed{background:#E9F4F2!important;color:#0B4A57!important}
 </style>
 </head>
 <body>
