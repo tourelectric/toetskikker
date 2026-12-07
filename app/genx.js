@@ -81,7 +81,7 @@ V.breukkomma=[
 ];
 V.breuken=[
  ()=>{const d=P([4,5,6,8,10,12]),n=R(1,d-1),m=R(2,6);const a=n*m;return mc(`Een reep heeft ${d*m} stukjes. Jij eet ${n}/${d} van de reep. Hoeveel stukjes zijn dat?`,a,[a+m,a-m,d*m-a,n+m],`${d*m} : ${d} = ${m}. Dan ${m} × ${n} = ${a}.`)},
- ()=>{const d=P([4,6,8,10,12]),k=R(1,d-2);return tx(`Een pizza is in ${d} gelijke stukken gesneden. Jij eet ${k} stukken. Welk deel van de pizza is nog over?`,`${d-k}/${d}`,[`${k}/${d}`,`${d-k}/${d+1}`,`${d}/${k}`,`${k}/${d-k}`],`${d} - ${k} = ${d-k} stukken over. Dat is ${d-k}/${d}.`)},
+ ()=>{const d=P([4,6,8,10,12]),k=R(1,d-2);return tx(`Een pizza is in ${d} gelijke stukken gesneden. Jij eet ${k} stuk${k>1?'ken':''}. Welk deel van de pizza is nog over?`,`${d-k}/${d}`,[`${k}/${d}`,`${d-k}/${d+1}`,`${d}/${k}`,`${k}/${d-k}`],`${d} - ${k} = ${d-k} stukken over. Dat is ${d-k}/${d}.`)},
  ()=>{const d=P([5,6,7,8,9,10]),a=R(1,d-3),b=R(1,d-1-a);return tx(`${a}/${d} + ${b}/${d} = ?`,`${a+b}/${d}`,[`${a+b}/${d*2}`,`${a*b}/${d}`,`${a+b}/${d+d}`,`${a}/${d+b}`],`Bij gelijke noemers tel je alleen de tellers op: ${a} + ${b} = ${a+b}. De noemer blijft ${d}.`)}
 ];
 V.kommagetallen=[
@@ -179,12 +179,12 @@ V.lijngrafiek=[
  ()=>{const t=[];while(t.length<5){const x=R(2,24);if(!t.includes(x))t.push(x)}const mx=Math.max(...t),mn=Math.min(...t);const a=mx-mn;return mc(`De temperatuur in vijf dagen was: ${t.map(x=>x+'°').join(', ')}. Wat is het verschil tussen de warmste en koudste dag?`,a,[mx,mn,a+1,a-1],`${mx} - ${mn} = ${a} graden.`,x=>x+' graden')}
 ];
 V.pizza=[
- ()=>{const d=P([4,6,8,10,12]),k=R(1,d-1);return tx(`Een pizza is in ${d} gelijke stukken gesneden. Jij eet ${k} stukken. Welk deel van de pizza eet je?`,`${k}/${d}`,[`${d}/${k}`,`${k}/${d+1}`,`${d-k}/${k}`,`${k+1}/${d}`],`Je eet ${k} van de ${d} stukken: ${k}/${d}.`)},
+ ()=>{const d=P([4,6,8,10,12]),k=R(1,d-1);return tx(`Een pizza is in ${d} gelijke stukken gesneden. Jij eet ${k} stuk${k>1?'ken':''}. Welk deel van de pizza eet je?`,`${k}/${d}`,[`${d}/${k}`,`${k}/${d+1}`,`${d-k}/${k}`,`${k+1}/${d}`],`Je eet ${k} van de ${d} stukken: ${k}/${d}.`)},
  ()=>{const d=P([4,5,6,8,10]),k=R(1,d-1),m=R(2,5);return mc(`Een taart heeft ${d*m} stukjes. Welk aantal is ${k}/${d} van de taart?`,k*m,[k*m+m,k*m-1,d*m-k*m,k+m],`${d*m} : ${d} = ${m}. ${k} × ${m} = ${k*m}.`)}
 ];
 V.breukplaatje=[
  ()=>{const d=P([4,6,8,10,12]),k=R(1,d-1);return tx(`Een reep chocola heeft ${d} stukjes. Je hebt er ${k} van gegeten. Welk deel is nog over?`,`${d-k}/${d}`,[`${k}/${d}`,`${d}/${d-k}`,`${d-k}/${k}`,`${d-k}/${d+1}`],`${d} - ${k} = ${d-k}. Over: ${d-k}/${d}.`)},
- ()=>{const d=P([4,5,8,10]),a=R(1,d-1),b=R(1,d-a);return tx(`Aan een taart van ${d} stukken eet Sara ${a} stukken en Tim ${b} stukken. Welk deel hebben ze samen gegeten?`,`${a+b}/${d}`,[`${a*b}/${d}`,`${a+b}/${d*2}`,`${a}/${b}`,`${d-a-b}/${d}`],`${a} + ${b} = ${a+b}. Samen ${a+b}/${d}.`)}
+ ()=>{const d=P([4,5,8,10]),a=R(1,d-1),b=R(1,d-a);return tx(`Aan een taart van ${d} stukken eet Sara ${a} stuk${a>1?'ken':''} en Tim ${b} stuk${b>1?'ken':''}. Welk deel hebben ze samen gegeten?`,`${a+b}/${d}`,[`${a*b}/${d}`,`${a+b}/${d*2}`,`${a}/${b}`,`${d-a-b}/${d}`],`${a} + ${b} = ${a+b}. Samen ${a+b}/${d}.`)}
 ];
 /* kaart, grafiek en taartdiagram: korte tekstvormen */
 V.kaart=[
