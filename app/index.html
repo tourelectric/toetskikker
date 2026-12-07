@@ -1488,6 +1488,17 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 #v-home #kerstSlot .kgo{padding:7px 14px;font-size:14px}
 #v-home.nieuw .pn-hs2{display:none}
 #v-home #wishBar:empty,#v-home .daily+#homeNote:empty{display:none}
+
+/* beginscherm v2b: dagdoel-ring, kleinere route, reeks-kaart */
+#v-home #homeNote.hasring{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+#v-home .dring{flex:none;position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:conic-gradient(#FFC531 calc(var(--p)*1%),rgba(255,255,255,.16) 0)}
+#v-home .dring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#0B4A57}
+#v-home .dring b{position:relative;font:800 14px "Baloo 2",Nunito,sans-serif;color:#fff}
+#v-home .dring.full{background:#2FC468}#v-home .dtx{min-width:0}
+@media(max-width:999px){#v-home .pathbox .path{max-height:150px}#v-home .pathbox{padding-bottom:0}}
+#v-home:not(.nieuw) #progMore summary{padding:16px 16px}
+#v-home:not(.nieuw) #progMore #progSum{display:flex;align-items:center;gap:12px;font:800 20px "Baloo 2",Nunito,sans-serif}
+#v-home:not(.nieuw) #progMore #progSum::before{content:"";flex:none;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 4-8 5-14 3 2 4 4 4 7 3-4 4-10 3-17z' fill='%23FF8A4C'/%3E%3Cpath d='M24 26c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-4 5-9z' fill='%23FFC531'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head>
 <body>
