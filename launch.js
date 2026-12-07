@@ -15,6 +15,7 @@
     q('.lcount', function (e) { e.textContent = 'Nog ' + L.left + ' plekken voor ' + eur(L.maand_now); });
     q('[data-tk="maand"]', function (e) { e.textContent = eur(L.maand_now); });
     q('[data-tk="jaar"]', function (e) { e.textContent = eur(L.jaar_now); });
+    q('[data-tk="jaar-pm"]', function (e) { e.textContent = eur(Math.round(L.jaar_now / 12 * 100) / 100); });
     q('[data-tk="maand-normal"]', function (e) { e.textContent = eur(L.maand_normal); });
     q('[data-tk="jaar-normal"]', function (e) { e.textContent = eur(L.jaar_normal); });
     q('[data-tk-bar]', function (e) { e.style.width = (L.taken > 0 ? Math.max(3, Math.round(L.taken / L.total * 100)) : 0) + '%'; });
