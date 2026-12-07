@@ -1680,6 +1680,19 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 #proefModal .pfi2{background:#FFF1CC;color:#B07A00}
 #proefModal .pfn{text-align:center;margin-top:4px;color:#5C6B70}
 #proefGo{margin-top:auto}#proefModal .pfn{margin-bottom:14px}
+#story .hpanel{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;margin:0;padding:14px 12px 12px;border-radius:22px;box-shadow:0 0 0 100vmax rgba(14,42,51,.5),0 8px 24px rgba(0,0,0,.25);animation:hpUp .2s ease-out}
+#story .hpanel::before{display:none}
+#story .hpanel .hsay{margin:0 34px 10px 2px;font:800 16px/1.3 Nunito;color:#0E2A33}
+#story .hx{position:absolute;top:6px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(14,42,51,.08);font:700 24px/1 Nunito;color:#0E2A33;cursor:pointer}
+#story .hgrid{grid-template-columns:1fr 1fr;gap:8px}
+#story .hlpb{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:74px;padding:8px 10px}
+#story .hlpb svg{width:26px;height:26px}
+#story .hlpb b{font-size:16px;white-space:nowrap}
+#story .hlpb small{margin:0;font-size:12px;white-space:nowrap}
+#story .helpbar{margin:14px 0 4px}
+#story .sopt.dim{opacity:.35}
+#story .sk0{margin:0 0 14px}
+#story .skf,#story .skf svg{flex:none}
 </style>
 </head>
 <body>
