@@ -2381,6 +2381,12 @@ function reviewAskSoon(){
   if(REVTRIED||REVT||!sb||!ME)return;if(aTab!=='ouder'&&aTab!=='leraar')return;
   REVT=setTimeout(()=>{REVT=0;const b=$('#aBody');if(document.hidden||!b||!b.offsetParent)return;REVTRIED=true;reviewAsk()},2500);
 }
+/* testmodus: beheer opent ../app/?reviewtest=ouder of leraar. Toont het blad met de opgeslagen teksten, verstuurt en onthoudt niets. */
+(function(){const m=/[?&]reviewtest=(ouder|leraar)/.exec(location.search);if(!m)return;const rol=m[1];let n=0;
+  const t=setInterval(async()=>{if(++n>60){clearInterval(t);return}
+    try{if(!sb||!ME)return;clearInterval(t);
+      const {data}=await sb.rpc('sprong_admin_review_cfg');const c=(data&&data.cfg)||{};const tx=(c.teksten||{})[rol]||{};
+      showReviewSheet({test:true,rol,naam:rol==='ouder'?'Ouder van groep 8':'Leraar groep 8',titel:tx.titel||'Hoe bevalt Toetskikker?',tekst:tx.tekst||'',chips:(c.chips||{})[rol]||[]})}catch(e){}},500)})();
 async function reviewAsk(){
   if(!sb||!ME||REVBUSY||$('#revSheet'))return;REVBUSY=true;
   try{const {data,error}=await sb.rpc('sprong_review_prompt_check');if(error||!data||!data.show)return;
@@ -2402,7 +2408,7 @@ function showReviewSheet(d){
   <div class="rsfoot"><button type="button" class="rslink" id="rsLater">Later</button><button type="button" class="rslink" id="rsNee">Nee, dank je</button></div></div></div>`;
   document.body.appendChild(el);
   const close=()=>{document.removeEventListener('keydown',key);el.remove()};
-  const answer=async a=>{if(busyS)return;busyS=true;try{await sb.rpc('sprong_review_prompt_set',{p_actie:a})}catch(e){}close()};
+  const answer=async a=>{if(busyS)return;busyS=true;try{if(!d.test)await sb.rpc('sprong_review_prompt_set',{p_actie:a})}catch(e){}close()};
   const key=e=>{if(e.key==='Escape')answer('later')};document.addEventListener('keydown',key);
   const ss=$('#rsStars',el);
   ss.onclick=e=>{const b=e.target.closest('button');if(!b)return;stars=+b.dataset.s;ss.querySelectorAll('button').forEach((x,i)=>{x.innerHTML=star(i<stars);x.setAttribute('aria-pressed',i+1===stars)});
@@ -2411,9 +2417,9 @@ function showReviewSheet(d){
   $('#rsLater',el).onclick=()=>answer('later');$('#rsNee',el).onclick=()=>answer('nee');
   $('#rsSend',el).onclick=async()=>{if(busyS)return;if(!stars){toast('Kies eerst een aantal sterren.');return}
     const sel=[...el.querySelectorAll('#rsChips [aria-pressed="true"]')].map(b=>b.dataset.c);busyS=true;const sb2=$('#rsSend',el);sb2.disabled=true;
-    const {data,error}=await sb.rpc('sprong_submit_review',{p_stars:stars,p_text:$('#rsText',el).value,p_name:$('#rsName',el).value,p_chips:sel});
+    const {data,error}=d.test?{data:{ok:true},error:null}:await sb.rpc('sprong_submit_review',{p_stars:stars,p_text:$('#rsText',el).value,p_name:$('#rsName',el).value,p_chips:sel});
     if(error||(data&&data.error)){busyS=false;sb2.disabled=false;toast(data&&data.error==='link'?'Laat links weg uit je review.':errText(error||{}));return}
-    el.querySelector('.rs').innerHTML=`<div class="rsh" style="padding:16px">${frog('#17964A',52,'blij','')}<div><h3>Dank je wel!</h3><p class="small" style="margin:4px 0 0">We lezen je review eerst door. Daarna kan hij op de site en in de app staan.</p></div></div>`;
+    el.querySelector('.rs').innerHTML=`<div class="rsh" style="padding:16px">${frog('#17964A',52,'blij','')}<div><h3>Dank je wel!</h3><p class="small" style="margin:4px 0 0">${d.test?'Dit was een test, er is niets opgeslagen.':'We lezen je review eerst door. Daarna kan hij op de site en in de app staan.'}</p></div></div>`;
     setTimeout(close,3200)};
 }
 function reviewPanel(){return '<div id="pubRevs"></div>'}
