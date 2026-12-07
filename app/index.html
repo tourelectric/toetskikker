@@ -1734,6 +1734,15 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .thhead,.thhead b,.thhead em{color:#0E2A33!important}
 .thhead small{color:#4A5A5F!important}
 .thhead .thback{color:color-mix(in srgb,var(--tc) 55%,#0E2A33)!important;font-weight:800}
+
+@media (min-width:640px){
+#v-quiz .hpanel,#story .hpanel{left:0;right:0;margin:0 auto;width:min(560px,calc(100vw - 24px));bottom:calc(24px + env(safe-area-inset-bottom));padding:18px 16px 16px}
+#v-quiz .hpanel .hsay,#story .hpanel .hsay{font-size:19px}
+#v-quiz .hlpb,#story .hlpb{min-height:84px;padding:12px 14px}
+#v-quiz .hlpb b,#story .hlpb b{font-size:19px}
+#v-quiz .hlpb small,#story .hlpb small{font-size:14px}
+#v-quiz .hlpb svg,#story .hlpb svg{width:30px;height:30px}
+}
 </style>
 </head>
 <body>
