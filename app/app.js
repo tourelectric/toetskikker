@@ -1096,7 +1096,7 @@ function startTour(p){p.tourDone=1;save();const steps=[['#dailyBtn','spring'],['
 function progCard(p){
   const s=streakOf(p);if(s>(p.bestStreak||0))p.bestStreak=s;
   const ws=weekStart(),days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),today=dayOf(Date.now());
-  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;const on=days.has(d),fz=!on&&(p.frozen||[]).includes(d),gh=d===today&&!on;return`<span><i class="${on?'on':fz?'frozen':gh?'ghost':''} ${d===today?'now':''}${d>today?' fut':''}">${on||gh?FLW:fz?'<em>z</em>':''}</i>${n}</span>`}).join('');
+  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;const on=days.has(d),fz=!on&&(p.frozen||[]).includes(d),gh=d===today&&!on;return`<span><i class="${on?'on':fz?'frozen':gh?'gh0':''} ${d===today?'now':''}${d>today?' fut':''}">${on||gh?FLW:fz?'<em>z</em>':''}</i>${n}</span>`}).join('');
   const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];setTimeout(()=>{toast('Weekuitdaging gehaald!');SFX.level()},600)}
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
   if(nw.length){const known=Array.isArray(p.badges)&&p.badges.length>0;p.badgeT=p.badgeT||{};nw.forEach(k=>{p.badgeT[k]=Date.now()});p.badges=got;const rew=known?nw.reduce((s,k)=>s+BREW[rarOf(BADGES.find(x=>x[0]===k))],0):0;if(rew)p.bonus=(p.bonus||0)+rew;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{badgeSheet(b,true,true,nw.length-1,rew)},900)}
