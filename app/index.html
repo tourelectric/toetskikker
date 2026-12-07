@@ -1535,6 +1535,18 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .bpage .bmorebtn{display:block;width:100%;margin:12px 0 4px;padding:11px;border:2px solid #2A6572;background:transparent;color:#EAF6F3;border-radius:16px;font:800 15px Nunito,sans-serif;cursor:pointer}
 .bpage .bmorebtn:active{background:rgba(255,255,255,.08)}.bpage .bmorebox{margin-top:16px}
 .bpage .bmorebox[hidden]{display:none}
+
+/* badges: kleur = zeldzaamheid (net als in De Vijver), goud glanst, nog niet behaald = donker met slotje */
+@keyframes bglow{0%,100%{filter:drop-shadow(0 0 5px rgba(255,179,0,.65))}50%{filter:drop-shadow(0 0 13px rgba(255,214,77,1))}}
+@keyframes btw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
+.bpage .bdg,.bsumc .bdg,.prog .badges .bdg{position:relative}
+.bpage .bdg.r3:not(.off) svg,.prog .badges .bdg.r3:not(.off) svg{animation:bglow 2.4s ease-in-out infinite}
+.bpage .bdg.r3:not(.off)::after,.prog .badges .bdg.r3:not(.off)::after{content:"";position:absolute;top:0;right:calc(50% - 34px);width:14px;height:14px;background:radial-gradient(circle,#fff 0 25%,transparent 27%),conic-gradient(from 45deg,#FFF3B0,#FFD84D,#FFF3B0,#FFD84D,#FFF3B0);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:btw 2.4s ease-in-out infinite}
+.bpage .bdg.r2:not(.off) svg{filter:drop-shadow(0 0 7px rgba(156,91,217,.85))}
+.bpage .bdg.off svg,.prog .badges .bdg.off svg{filter:brightness(.5) saturate(.75)!important;opacity:1}
+.bpage .bdg.off::after{content:"";position:absolute;top:34px;right:calc(50% - 31px);width:20px;height:20px;border-radius:50%;background:#0B2229 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C4DADD' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='6' y='11' width='12' height='9' rx='2' fill='%23C4DADD'/%3E%3Cpath d='M9 11V8a3 3 0 0 1 6 0v3'/%3E%3C/svg%3E") center/13px no-repeat;border:1.5px solid #2A6572}
+.bpage .bnear .bdg.off svg{filter:none!important}.bpage .bnear .bdg.off::after{display:none}
+@media(prefers-reduced-motion:reduce){.bpage .bdg.r3:not(.off) svg,.bpage .bdg.r3:not(.off)::after{animation:none}}
 </style>
 </head>
 <body>

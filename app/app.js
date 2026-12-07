@@ -858,8 +858,9 @@ Object.entries({
 const bcatOf=b=>BCAT[b[0]]||'spec';
 const bprog=(b,p)=>{const x=PRG[b[0]];if(!x)return null;const v=Math.min(x[0](p),x[1]);return[v,x[1]]};
 const bnum=n=>Number(n).toLocaleString('nl-NL');
+const bIcon=b=>{const r=rarOf(b);return String(b[4]).replace(/(<path d="M30 3l7 5[^"]*" fill=")#[0-9A-Fa-f]{6}/,'$1'+BRC[r]).replace(/(<text [^>]*fill=")#[0-9A-Fa-f]{6}/g,'$1'+BRT[r])};
 const bTile=(b,p,got)=>{const has=got.includes(b[0]),hid=b[6]&&!has,nm=hid?'???':b[1],pg=!has&&!hid?bprog(b,p):null;
-  return `<button class="bdg r${rarOf(b)} ${has?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(nm)}${has?', gehaald':', nog niet gehaald'}">${hid?BIC('#9AA8AE','<text x="30" y="37" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#6B7B83">?</text>'):b[4]}<b>${esc(nm)}</b>${pg?`<span class="bpg"><i style="width:${pg[0]/pg[1]*100}%"></i></span><small class="num">${bnum(pg[0])} / ${bnum(pg[1])}</small>`:''}</button>`};
+  return `<button class="bdg r${rarOf(b)} ${has?'':'off'}" data-b="${b[0]}" role="listitem" aria-label="${esc(nm)}${has?', gehaald':', nog niet gehaald'}">${hid?BIC('#9AA8AE','<text x="30" y="37" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#6B7B83">?</text>'):bIcon(b)}<b>${esc(nm)}</b>${pg?`<span class="bpg"><i style="width:${pg[0]/pg[1]*100}%"></i></span><small class="num">${bnum(pg[0])} / ${bnum(pg[1])}</small>`:''}</button>`};
 function badgeSum(p,got){const T=p.badgeT||{};
   const recent=got.map(k=>BADGES.find(x=>x[0]===k)).filter(Boolean).sort((a,b)=>(T[b[0]]||0)-(T[a[0]]||0)||rarOf(b)-rarOf(a)).slice(0,4);
   let best=null;BADGES.forEach(b=>{if(got.includes(b[0])||!PRG[b[0]])return;const[v,t]=bprog(b,p),f=v/t;if(f<1&&(!best||f>best.f))best={b,v,t,f}});
