@@ -9,11 +9,12 @@
     q('[data-tk="left"]', function (e) { e.textContent = L.left; });
     q('[data-tk="taken"]', function (e) { e.textContent = L.taken; });
     q('[data-tk="total"]', function (e) { e.textContent = L.total; });
+    if (L.taken <= 0) { q('.lcount', function (e) { e.textContent = 'De eerste ' + L.total + ' leden betalen ' + eur(L.maand_now) + ' per maand en houden die prijs.'; }); }
     q('[data-tk="maand"]', function (e) { e.textContent = eur(L.maand_now); });
     q('[data-tk="jaar"]', function (e) { e.textContent = eur(L.jaar_now); });
     q('[data-tk="maand-normal"]', function (e) { e.textContent = eur(L.maand_normal); });
     q('[data-tk="jaar-normal"]', function (e) { e.textContent = eur(L.jaar_normal); });
-    q('[data-tk-bar]', function (e) { e.style.width = Math.max(3, Math.round(L.taken / L.total * 100)) + '%'; });
+    q('[data-tk-bar]', function (e) { e.style.width = (L.taken > 0 ? Math.max(3, Math.round(L.taken / L.total * 100)) : 0) + '%'; });
     q('[data-tk-show="open"]', function (e) { e.hidden = !L.open; });
     q('[data-tk-show="closed"]', function (e) { e.hidden = !!L.open; });
   }
