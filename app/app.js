@@ -930,7 +930,7 @@ function classRaceCard(p){const r=p&&p.race;if(!Array.isArray(r)||r.length<2)ret
 function familyCard(){if(S.profiles.length<2)return '';const w=weekStart();const rows=S.profiles.map(k=>({k,n:(k.log||[]).filter(x=>x.ok&&x.t>=w).length})).sort((a,b)=>b.n-a.n);
   return `<div class="pcard fam"><h4>Gezinsrace deze week<button class="hlp" data-help="gezin" aria-label="Uitleg">?</button></h4>${rows.map((r,i)=>`<div class="famr${r.k.id===cur?' me':''}"><b class="num">${i+1}</b>${frog(r.k.c,34,'blij',r.k.outfit||'')}<span>${esc(r.k.name)}</span><em class="num">${r.n} goed</em></div>`).join('')}<small>Elke maandag begint de race opnieuw.</small></div>`}
 // 5. de kikker praat (met een knipoog)
-const stoer=()=>S.settings.stoer!==false;
+function stoer(){return S.settings.stoer!==false}
 function frogLine(p){const s=streakOf(p),h=new Date().getHours(),q=questsOf(p).filter(x=>x.v<x.n).length,rt=(p.rounds||[]).filter(r=>isToday(r.t)).length;
   const L=[];if(!rt){L.push(h<12?'Goeiemorgen! Mijn blad is nog koud. Spring je mee?':h<18?'Kwaak! Ik zit hier al de hele middag te wachten.':'Nog even een sprong voor het slapen?');if(s>=2)L.push(`${s} dagen op rij! Laat ons niet in het water vallen.`)}
   else{L.push(rt>=2?'Wat een sprongen vandaag. Mijn pootjes tintelen!':'Lekker gesprongen! Ik heb er een vlieg van gevangen.');if(q)L.push(`Nog ${q} ${q===1?'opdracht':'opdrachten'} en ik vang extra vliegjes. Help je mee?`)}
