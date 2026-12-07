@@ -1584,6 +1584,23 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .kalm{margin:12px 0 4px;text-align:center;font:800 15px Nunito}.kalm .num{color:#FF8A4D;font-size:18px}
 .kall{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 0;font:700 12px Nunito;color:#A9C9CD}.kall .lo,.kall .lz,.kall .ln{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px}.kall .lo{background:#FF7A40;margin-left:6px}.kall .lo svg{width:13px;height:13px}.kall .lo .fa{fill:#fff}.kall .lo .fb{fill:#FFE08A}.kall .lz{background:#CFE8FF;color:#2B7DE9;font-weight:800;margin-left:6px}.kall .ln{border:3px solid #FFC531;margin-left:6px;width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){.fl2,.fl3,.fl4,.wdays i.on svg{animation:none}}
+
+/* hulp op het vraagscherm */
+.helpbar{margin:6px 0 4px}.hbtn{display:flex;align-items:center;gap:8px;margin:0 auto;min-height:48px;padding:2px 16px 2px 8px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 16px Nunito;cursor:pointer}
+.hbtn .hfrog{display:inline-flex;width:40px;height:40px;overflow:hidden;animation:hbob 3s ease-in-out infinite}.hbtn .hfrog svg{width:40px;height:40px}
+.hbtn.offer{border-color:var(--sun);animation:hpulse 1.6s ease-in-out 3}
+@keyframes hbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes hpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--sun) 40%,transparent)}}
+.hpanel{margin-top:8px;padding:12px;border-radius:18px;background:color-mix(in srgb,var(--sun) 18%,var(--bg));border:2px solid color-mix(in srgb,var(--sun) 50%,var(--bg))}.hpanel[hidden]{display:none}
+.hsay{margin:0 0 10px;font:700 16px/1.35 Nunito}.hacts{display:flex;flex-wrap:wrap;gap:8px}.hacts button{flex:1 1 auto;min-height:46px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito;cursor:pointer}.hacts button:disabled{opacity:.45}.hacts button[data-h=weet]{border-style:dashed}
+.fbsteps{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.35}.fbsteps:not(:empty)::before{content:"Zo pak je het aan";display:block;margin:0 0 2px -20px;font:800 14px Nunito;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+/* reeks: kikker, doel, week */
+.ksay{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px 8px 8px;border-radius:16px;background:rgba(255,255,255,.07)}.ksf{flex:none;width:46px;height:46px}.ksf svg{width:46px;height:46px}.ksb{font:800 15px/1.3 Nunito}
+.ngoal .meter,.chal .meter{margin:10px 0 0}
+.wdays i:not(.on):not(.frozen){background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}.wdays i.fut{opacity:.55}
+.wdays i.ghost svg{animation:hpulse2 1.6s ease-in-out infinite}.wdays i.ghost .fa{fill:none;stroke:#FFC531;stroke-width:1.6}.wdays i.ghost .fb{display:none}@keyframes hpulse2{50%{transform:scale(1.18);opacity:.6}}
+.rh .flw svg{width:40px;height:40px}.kalf svg{width:54px;height:54px}.kall{font-size:13px}
+.kalm{display:flex;align-items:center;gap:10px;text-align:left;margin:12px 0 4px}.kalm small{display:block;font:700 13px Nunito;color:#A9C9CD}.kmf{flex:none;width:54px;height:54px}.kmf svg{width:54px;height:54px}
+@media (prefers-reduced-motion:reduce){.hbtn .hfrog,.hbtn.offer,.wdays i.ghost svg{animation:none}}
 </style>
 </head>
 <body>
@@ -1664,10 +1681,10 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
     <div class="qtop"><button class="icon-btn" style="background:var(--tint)" id="qClose" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="dots"></div><span class="timer num" id="timer" style="display:none">45:00</span></div>
     <div class="qmid">
     <div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="qtag" id="qTag"></span><button class="ghost" id="speakBtn" style="padding:9px 16px;background:#E6F6EB;color:#0E6B32;border:2px solid #BFE5CB;font-weight:800;font-size:16px;border-radius:999px;flex:none" aria-label="Lees de vraag voor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Voorlezen</button></div><div id="qPassage"></div><div class="qtext" id="qText"></div></div>
-    <div class="opts" id="opts"></div>
+    <div class="opts" id="opts"></div><div class="helpbar" id="helpBar"></div>
     </div>
     <div class="qbot">
-    <div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p></div></div>
+    <div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p><ol class="fbsteps" id="fbSteps"></ol></div></div>
     <button class="ghost" id="uitlegBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Uitleg over dit onderdeel</button>
     <button class="big" id="nextBtn" style="display:none;margin:8px 0 30px">Verder</button>
     </div>

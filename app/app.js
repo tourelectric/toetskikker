@@ -718,6 +718,7 @@ function repairTick(p){const b=p.broken;if(!b)return false;
   if(repairCount(p)>=3){p.frozen=[...(p.frozen||[]),...b.miss].slice(-60);p.repairedN=b.n;p.broken=null;p.repaired=(p.repaired||0)+1;save();return true}
   return false}
 function repairCard(p){const b=p.broken;if(!b)return'';const c=Math.min(3,repairCount(p));return `<div class="rep"><span class="rept"><b>Je reeks van ${b.n} dagen is even weg</b><small>Doe 3 sprongen en hij komt terug!</small></span><span class="repd">${[0,1,2].map(i=>`<i class="${i<c?'on':''}">${i<c?FLW:''}</i>`).join('')}</span></div>`}
+function streakSay(p,sn,done){const t=done?(sn>0?`Je reeks is veilig voor vandaag. Morgen word het ${sn+1}!`.replace('word het','wordt het'):'Goed bezig!'):(sn>0?`Doe vandaag 1 sprong en je reeks groeit naar ${sn+1}!`:'Begin vandaag je reeks met 1 sprong.');return `<div class="ksay"><span class="ksf">${frog(p.c,46,'blij',p.outfit||'')}</span><span class="ksb">${t}</span></div>`}
 function nextGoal(p,sn){if(sn<=0)return'';const m=MIJL.find(x=>x>sn);if(!m)return'';const pv=MIJL.filter(x=>x<=sn).pop()||0,pc=Math.round((sn-pv)/(m-pv)*100),left=m-sn;return `<div class="ngoal"><span>Volgend doel: <b>${m} dagen</b></span><span class="num">nog ${left}</span><span class="meter"><i style="width:${pc}%"></i></span></div>`}
 function streakCele(n,title,text,acc){cele(title,text,acc);const f=document.querySelector('#cele .celef');if(f){f.insertAdjacentHTML('afterbegin',`<span class="sflame">${flameSVG(n,88)}<b class="num">${n}</b></span>`);const G=window.gsap;if(G&&!matchMedia('(prefers-reduced-motion: reduce)').matches)G.fromTo(f.querySelector('.sflame'),{scale:.3,opacity:0,rotate:-14},{scale:1,opacity:1,rotate:0,duration:.7,ease:'back.out(2.2)',delay:.15})}
   if(n>=30){try{SFX.fanfare(1)}catch(e){}try{party(60)}catch(e){}}}
@@ -735,7 +736,7 @@ function openKalender(off){const p=P();if(!p)return;off=off||0;let o=document.ge
   o.innerHTML=`<div class="kalb" role="dialog" aria-modal="true" aria-label="Kalender van je reeks"><div class="kalh"><span class="kalf">${flameSVG(sn,46)}</span><span class="kalt"><b class="num">${sn}</b> ${sn===1?'dag':'dagen'} op rij<small>Langste reeks: <b class="num">${best}</b> ${best===1?'dag':'dagen'}</small></span><button class="kalx" data-kx type="button" aria-label="Sluiten">✕</button></div>
   <div class="kaln"><button type="button" data-kn="${off-1}" ${off<=minOff?'disabled':''} aria-label="Vorige maand">‹</button><b>${MND[mo]} ${y}</b><button type="button" data-kn="${off+1}" ${off>=0?'disabled':''} aria-label="Volgende maand">›</button></div>
   <div class="kalw" aria-hidden="true">${['Ma','Di','Wo','Do','Vr','Za','Zo'].map(x=>`<span>${x}</span>`).join('')}</div><div class="kalg" role="img" aria-label="${cnt} ${cnt===1?'dag':'dagen'} geoefend in ${MND[mo]}">${cells}</div>
-  <p class="kalm"><b class="num">${cnt}</b> ${cnt===1?'dag':'dagen'} geoefend in ${MND[mo]}</p><p class="kall"><span class="lo">${FLW}</span> geoefend <span class="lz">z</span> slaapblad <span class="ln"></span> vandaag</p></div>`;
+  <div class="kalm"><span class="kmf">${frog(p.c,54,'blij',p.outfit||'')}</span><span><b class="num">${cnt}</b> ${cnt===1?'dag':'dagen'} geoefend in ${MND[mo]}<small>${cnt>=20?'Kampioen! 20 dagen of meer.':cnt>=10?'Wat een maand! Nog '+(20-cnt)+' voor kampioen.':cnt>=5?'Lekker bezig! Nog '+(10-cnt)+' voor +5 vliegjes.':cnt>0?'Goed bezig. Bij 10 dagen krijg je +5 vliegjes.':'Een nieuwe maand, een nieuwe kans.'}</small></span></div><p class="kall"><span class="lo">${FLW}</span> geoefend <span class="lz">z</span> slaapblad <span class="ln"></span> vandaag</p></div>`;
   o.classList.add('on');const G=window.gsap;if(G&&!matchMedia('(prefers-reduced-motion: reduce)').matches)G.from(o.querySelectorAll('.kalg i.on'),{scale:.3,opacity:0,duration:.35,stagger:.02,ease:'back.out(2)'})}
 const CHAL=[
  {t:'Beantwoord 40 rekenvragen goed',f:l=>l.filter(x=>x.ok&&x.sub==='rekenen').length,n:40},
@@ -1047,6 +1048,7 @@ function weekMissie(p){const wk=weekStart();if(p.misWk===wk||weekDays(p)<3)retur
 const REEKS_PRIJS={3:'ster',7:'zwem',14:'vlinder',30:'bloem'};
 function afterRound(p){
   weekMissie(p);
+  {const now=new Date(),mk=now.getFullYear()+'-'+(now.getMonth()+1),mdays=new Set((p.rounds||[]).filter(r=>{const d=new Date(r.t);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()}).map(r=>dayOf(r.t))).size;p.mb=p.mb||{};const lv=mdays>=20?20:mdays>=10?10:0;if(lv&&!p.mb[mk+':'+lv]){p.mb[mk+':'+lv]=1;const v=lv===20?10:5;p.bonus=(p.bonus||0)+v;save();setTimeout(()=>cele(`${lv} dagen deze maand!`,`Wat een maand. Je vangt <b>${v} extra vliegjes</b>.`),3800)}}
   if(repairTick(p)){const n=p.repairedN||0;setTimeout(()=>streakCele(streakOf(p),'Reeks gered!',`Yes! Je reeks van <b>${n} dagen</b> is terug. Goed gedaan, dat waren 3 sprongen.`),1600);return}
   {const nwE=earnNew(p);if(nwE.length){const it=nwE[0];setTimeout(()=>cele('Nieuw spulletje verdiend!',`Je hebt <b>${esc(it[1])}</b> verdiend${nwE.length>1?' en nog '+(nwE.length-1)+' andere':''}. Je vindt het in je Kikkerhuis.`,it[0]),2800)}}
   if(!p.startGift&&(p.rounds||[]).length<=1){p.startGift=1;p.bonus=(p.bonus||0)+10;save();setTimeout(()=>cele('Een cadeautje voor jou!','Je ving <b>10 vliegjes</b> bij je eerste sprong. Ruil ze in De Vijver voor iets stoers.'),1500)}
@@ -1094,12 +1096,12 @@ function startTour(p){p.tourDone=1;save();const steps=[['#dailyBtn','spring'],['
 function progCard(p){
   const s=streakOf(p);if(s>(p.bestStreak||0))p.bestStreak=s;
   const ws=weekStart(),days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),today=dayOf(Date.now());
-  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;const on=days.has(d),fz=!on&&(p.frozen||[]).includes(d);return`<span><i class="${on?'on':fz?'frozen':''} ${d===today?'now':''}">${on?FLW:fz?'<em>z</em>':''}</i>${n}</span>`}).join('');
+  const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;const on=days.has(d),fz=!on&&(p.frozen||[]).includes(d),gh=d===today&&!on;return`<span><i class="${on?'on':fz?'frozen':gh?'ghost':''} ${d===today?'now':''}${d>today?' fut':''}">${on||gh?FLW:fz?'<em>z</em>':''}</i>${n}</span>`}).join('');
   const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];setTimeout(()=>{toast('Weekuitdaging gehaald!');SFX.level()},600)}
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
   if(nw.length){const known=Array.isArray(p.badges)&&p.badges.length>0;p.badgeT=p.badgeT||{};nw.forEach(k=>{p.badgeT[k]=Date.now()});p.badges=got;const rew=known?nw.reduce((s,k)=>s+BREW[rarOf(BADGES.find(x=>x[0]===k))],0):0;if(rew)p.bonus=(p.bonus||0)+rew;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{badgeSheet(b,true,true,nw.length-1,rew)},900)}
   const fz=p.freezes||0;
-  return`<div class="prog">${taskCard(p)}${questCard(p)}<div class="pcard"><h4 class="rh"><span class="flw">${flameSVG(s,30)}</span><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4>${repairCard(p)}${nextGoal(p,s)}<div class="wdays" data-kal role="button" tabindex="0" aria-label="Open kalender">${wd}</div><button class="kalbtn" data-kal type="button">Bekijk kalender</button><div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div><div class="wkin"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div></div>${classRaceCard(p)}${familyCard()}
+  return`<div class="prog">${taskCard(p)}${questCard(p)}<div class="pcard"><h4 class="rh"><span class="flw">${flameSVG(s,40)}</span><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4>${streakSay(p,s,days.has(today))}${repairCard(p)}${nextGoal(p,s)}<div class="wdays" data-kal role="button" tabindex="0" aria-label="Open kalender">${wd}</div><button class="kalbtn" data-kal type="button">Bekijk kalender</button><div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div><div class="wkin"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v} van ${c.n}${c.v>=c.n?' · gehaald!':''}</small></div></div>${classRaceCard(p)}${familyCard()}
 
    ${badgeSum(p,got)}</div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
@@ -1759,7 +1761,7 @@ function start(sub){
 function kikkerPauze(){const t0=Date.now();const o=document.createElement('div');o.className='kpauze';o.setAttribute('role','dialog');o.setAttribute('aria-label','Kikkerpauze');o.innerHTML=`<div class="kpbox"><div class="kpfrog">${frog(P().c,120,'blij',P().outfit||'')}</div><h3>Kikkerpauze</h3><p>Je bent op de helft. Adem rustig mee met de kikker: in als hij groot wordt, uit als hij klein wordt.</p><p class="small">De klok staat stil.</p><button class="big" id="kpGo">Ik ga verder</button></div>`;document.body.appendChild(o);const go=()=>{if(Q&&Q.end)Q.end+=Date.now()-t0;o.remove();renderQ()};o.querySelector('#kpGo').onclick=go;setTimeout(()=>{const b=o.querySelector('#kpGo');b&&b.focus()},50)}
 function renderQ(){
   if(Q.exam&&!Q.pauzed&&Q.i===Math.floor(Q.items.length/2)){Q.pauzed=1;return kikkerPauze()}
-  const it=Q.items[Q.i];Q.tries=0;clearTimeout(Q.hintT);
+  const it=Q.items[Q.i];Q.tries=0;Q.helped=0;Q.giveUp=false;clearTimeout(Q.hintT);
   $('#dots').innerHTML=Q.items.length>20?`<span class="prog num">Vraag ${Q.i+1} van ${Q.items.length}</span><span class="pbar"><i style="width:${Q.i/Q.items.length*100}%"></i></span>`:Q.items.map((_,i)=>`<i class="${i<Q.i?(Q.exam?'ok':Q.res[i]?'ok':'no'):i===Q.i?'cur':''}"></i>`).join('');
   $('#qTag').textContent=it.sub==='lezen'?'Lezen':(SUBNAME[it.sub]||'')+' · '+(SKILLNAME[it.skill]||'');
   $('#qPassage').innerHTML=it.passage?`<div class="passage${it.passage.lang?' long':''}"><b>${esc(it.passage.t)}</b><br>${esc(it.passage.p).replace(/\n\n/g,'<br><br>')}</div>`:'';
@@ -1773,7 +1775,7 @@ function renderQ(){
   }else{
     $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt${it.oh?' img':''}" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${it.oh?it.oh[i]:esc(o)}</span></button>`).join('');
   }
-  $('#fb').className='fb';$('#nextBtn').style.display='none';$('#uitlegBtn').style.display='none';Q.qt=Date.now();Q.locked=false;
+  $('#fb').className='fb';$('#nextBtn').style.display='none';$('#uitlegBtn').style.display='none';{const fs=$('#fbSteps');if(fs)fs.innerHTML=''}helpBar(it,(Q.wr||0)>=2&&!Q.exam);Q.qt=Date.now();Q.locked=false;
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(audEl){audEl.pause();audEl=null}
   if(P()&&(P().voorlezen||it.read))setTimeout(speak,250);
 }
@@ -1783,6 +1785,15 @@ $('#opts').addEventListener('click',e=>{
   const b=e.target.closest('.opt');if(!b||Q.locked||b.disabled)return;
   answer(b.dataset.v===Q.items[Q.i].a,b.dataset.v,b);
 });
+function helpHint(it){const u=UITLEG[it.skill];if(u&&u.stappen&&u.stappen[0])return u.stappen[0];return 'Lees de vraag rustig nog een keer. Welke getallen of woorden heb je nodig? Streep weg wat niet kan.'}
+function helpBar(it,offer){const b=$('#helpBar');if(!b)return;if(Q.exam){b.innerHTML='';return}const p=P(),choice=!it.kind&&!it.type&&it.o&&it.o.length>2;
+  b.innerHTML=`<button type="button" class="hbtn${offer?' offer':''}" id="hOpen" aria-expanded="${offer?'true':'false'}"><span class="hfrog">${frog(p.c,44,'blij',p.outfit||'')}</span><b>Hulp nodig?</b></button><div class="hpanel" id="hPanel" ${offer?'':'hidden'}><p class="hsay" id="hSay" aria-live="polite">${offer?'Dit waren lastige vragen. Zal ik je helpen?':'Kom je er niet uit? Dat mag. Kies wat je wilt:'}</p><div class="hacts"><button type="button" data-h="hint">Geef een hint</button>${choice?'<button type="button" data-h="half">2 antwoorden weg</button>':''}<button type="button" data-h="weet">Ik weet het niet</button></div></div>`}
+document.addEventListener('click',e=>{const hb=e.target.closest('#helpBar');if(!hb||typeof Q==='undefined'||!Q||Q.locked)return;const it=Q.items[Q.i];if(!it)return;
+  if(e.target.closest('#hOpen')){sTap();const pn=$('#hPanel'),o=$('#hOpen');pn.hidden=!pn.hidden;o.setAttribute('aria-expanded',String(!pn.hidden));return}
+  const a=e.target.closest('[data-h]');if(!a)return;sTap();const k=a.dataset.h,say=$('#hSay');
+  if(k==='hint'){Q.helped=1;say.textContent='Hint: '+helpHint(it);a.disabled=true}
+  else if(k==='half'){Q.helped=1;const bs=[...document.querySelectorAll('#opts .opt')].filter(x=>x.dataset.v!==it.a&&!x.disabled);bs.sort(()=>Math.random()-.5).slice(0,2).forEach(x=>{x.disabled=true;x.classList.add('dim')});say.textContent='Twee antwoorden zijn weg. Welke past nu?';a.disabled=true}
+  else if(k==='weet'){Q.helped=1;Q.giveUp=true;answer(false,'weet ik niet',null)}});
 const HINT_WAIT=8000;
 function hintFor(it){const u=UITLEG[it.skill];if(u)return u.stappen[0];return (it.u||'').split('. ')[0]+'.'}
 function answer(ok,given,btn){
@@ -1790,7 +1801,7 @@ function answer(ok,given,btn){
   const it=Q.items[Q.i];const p=P();clearTimeout(Q.hintT);
   const ms=Date.now()-Q.qt;
   if(Q.tries===0){
-    const fast=ms<(it.passage?6000:2500);Q.fast=fast?Q.fast+1:0;Q.ff=Q.ff||[];Q.ff[Q.i]=Q.fast>=3;Q.res[Q.i]=ok;Q.wr=ok?0:(Q.wr||0)+1;
+    const fast=!Q.giveUp&&ms<(it.passage?6000:2500);Q.fast=fast?Q.fast+1:0;Q.ff=Q.ff||[];Q.ff[Q.i]=Q.fast>=3;Q.res[Q.i]=ok;Q.wr=ok?0:(Q.wr||0)+1;
     p.log.push({t:Date.now(),sub:it.sub,skill:it.skill,ok,ms:Math.min(ms,120000),fast,q:it.q.slice(0,90),g:String(given).slice(0,40),a:it.a,tafel:it.tafel});
     if(!Q.exam)qLog(it,ok,ms,fast);
     if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}
@@ -1798,7 +1809,7 @@ function answer(ok,given,btn){
     p.srs=p.srs||{};const key=it.passage||TAAL.some(t=>t[1]===it.q)||TKC.plannen.some(t=>t[1]===it.q)?'b:'+it.q+'\u0001'+(it.a||''):'g:'+it.skill;
     if(!ok)p.srs[key]={k:key,skill:it.skill,sub:it.sub,q:key[0]==='b'?key.slice(2):null,due:Date.now()+864e5,step:0};
     else if(it.srs&&p.srs[it.srs]){const s=p.srs[it.srs];s.step++;if(s.step>=3)delete p.srs[it.srs];else s.due=Date.now()+[1,3,7][s.step]*864e5}
-    const lvr=Q.exam||it.alt?null:skUpdate(p,it,ok,fast);
+    const lvr=Q.exam||it.alt||Q.helped?null:skUpdate(p,it,ok,fast);
     if(lvr==='up')setTimeout(()=>toast('Dit gaat goed! Het wordt een beetje moeilijker.'),400);
     if(lvr==='down'){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}
     if(Q.wr>=3&&!Q.exam&&!Q.adapt&&Q.sub!=='instap'){Q.calm=1;const nx=Q.items[Q.i+1];if(!it.alt&&!(nx&&nx.alt)){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}}
@@ -1807,24 +1818,25 @@ function answer(ok,given,btn){
   if(Q.adapt){const nx=Q.items[Q.i+1];if(nx&&nx.sub==='rekenen'){const adv=REKEN.filter(k=>!BASIC.includes(k));Q.items[Q.i+1]={...rekenQ(null,ok?pick(adv):pick(BASIC)),type:false}}}
   if(Q.exam){Q.locked=true;sTap();setTimeout(()=>{if(Q&&Q.exam)next()},180);return}
   // eerste fout: hint en nog een kans
-  if(!ok&&Q.tries===0&&!Q.ff[Q.i]){
+  if(!ok&&Q.tries===0&&!Q.ff[Q.i]&&!Q.giveUp){
     Q.tries=1;sBad();buzz(30);
     if(btn){btn.classList.add('no');btn.disabled=true}else if($('#typeIn')){const i=$('#typeIn');i.classList.add('shake');i.select()}
     $('#fbFrog').innerHTML=frog(p.c,52,'oei',p.outfit||'');fkAnim('#fbFrog',false);$('#fbT').textContent='Nog niet';$('#fbP').textContent='Kijk rustig nog eens. Zo meteen komt er een hint.';$('#fb').className='fb on hint wait';
     {const qi=Q.i;Q.hintT=setTimeout(()=>{if(!Q||Q.locked||Q.i!==qi||Q.tries!==1)return;const mh=it.mis&&it.mis[String(given)];$('#fbP').textContent=mh?mh:'Hint: '+hintFor(it);if(mh){p.misN=(p.misN||0)+1;save()}$('#fb').classList.remove('wait')},HINT_WAIT)}
     return;
   }
-  Q.locked=true;
+  Q.locked=true;{const hb=$('#helpBar');if(hb)hb.innerHTML=''}
   if(Q.tries===1){const l=p.log[p.log.length-1];if(l&&!l.ok&&l.r==null){l.r=ok?1:0;save()}}
   if(btn||!it.type)document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===it.a)x.classList.add('ok');else if(x===btn)x.classList.add('no');else x.classList.add('dim')});
   else if($('#typeIn')){const i=$('#typeIn');i.disabled=true;i.classList.add(ok?'okin':'noin')}
   if(it.kind)$('#opts').querySelectorAll('button').forEach(b=>b.disabled=true);
   const firstOk=Q.res[Q.i];
   if(ok){sGood();if(firstOk&&++kwN%3===0)kwaakSample();buzz(15);cheer(combo>=4?'reeks':(firstOk?'goed':'hint'),firstOk?.3:.6)}else{sBad();buzz([30,40,30]);cheer('fout',.25)}
-  $('#fbFrog').innerHTML=frog(p.c,52,ok?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
-  $('#fbT').textContent=ok?(firstOk?pick(stoer()?['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!','Bro, goed zo!','Lekker, bro!']:['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met de hint gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':'Nog niet. Zo zit het:');
-  $('#fbP').textContent=(ok?'':(it.type?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Lees rustig: snel klikken geeft geen sterren.':'');
+  $('#fbFrog').innerHTML=frog(p.c,52,(ok||Q.giveUp)?'blij':'oei',p.outfit||'');fkAnim('#fbFrog',ok);
+  $('#fbT').textContent=ok?(firstOk&&!Q.helped?pick(stoer()?['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!','Bro, goed zo!','Lekker, bro!']:['Goed zo!','Top gedaan!','Yes, goed!','Lekker bezig!']):'Goed, met hulp gelukt.'):((()=>{const g=parseFloat(String(given).replace(',','.')),r=parseFloat(String(it.a).replace(/[^0-9,.\-]/g,'').replace(',','.'));return isFinite(g)&&isFinite(r)&&r!==0&&Math.abs(g-r)/Math.abs(r)<=.1})()?'Bijna! Zo zit het:':(Q.giveUp?'Geen probleem. Zo zit het:':'Nog niet. Zo zit het:'));
+  $('#fbP').textContent=(ok?'':((it.type||(Q.giveUp&&!it.kind&&it.a!=null))?`Het antwoord is ${it.a}. `:'')+it.u)+(Q.fast>=3?(ok?'':' ')+'Lees rustig: snel klikken geeft geen sterren.':'');
   if(Q.fast>=3&&ok)$('#fbT').textContent='Goed, maar rustig aan.';
+  {const st=$('#fbSteps'),u=UITLEG[it.skill];if(st){st.innerHTML=(!ok&&u&&u.stappen&&u.stappen.length)?u.stappen.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join(''):''}}
   $('#fb').className='fb on '+(ok?'good':'bad');
   document.querySelectorAll('#dots i')[Q.i]&&(document.querySelectorAll('#dots i')[Q.i].className=firstOk?'ok':'no');
   $('#uitlegBtn').style.display=(!ok&&UITLEG[it.skill])?'flex':'none';
