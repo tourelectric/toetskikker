@@ -1602,6 +1602,31 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .kalm{display:flex;align-items:center;gap:10px;text-align:left;margin:12px 0 4px}.kalm small{display:block;font:700 13px Nunito;color:#A9C9CD}.kmf{flex:none;width:54px;height:54px}.kmf svg{width:54px;height:54px}
 @media (prefers-reduced-motion:reduce){.hbtn .hfrog,.hbtn.offer,.wdays i.gh0 svg{animation:none}}
 .ksay{white-space:normal}.ksb{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+
+/* filmpjes */
+.filmp{position:fixed;inset:0;z-index:960;background:rgba(6,30,36,.82);display:grid;place-items:center;padding:0;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}.filmp.on{opacity:1;visibility:visible}
+.filmb{display:flex;flex-direction:column;width:100%;max-width:520px;height:100%;max-height:760px;background:#0E3A44;color:#EAF6F3;padding:12px 14px calc(14px + env(safe-area-inset-bottom));overflow:hidden}
+@media (min-width:560px){.filmb{border-radius:28px;height:auto;min-height:640px;border:2px solid #1D5967}}
+.filmh{display:flex;align-items:center;justify-content:space-between;gap:10px}.filmh b{font:800 22px "Baloo 2"}.filmx{width:44px;height:44px;border-radius:50%;border:0;background:#1D5967;color:#EAF6F3;font-size:16px;cursor:pointer}
+.fstage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;margin:8px 0;padding:10px;border-radius:22px;background:#10424D;border:2px solid #1D5967;cursor:pointer;overflow:auto}
+.fsvg{width:100%;max-height:46vh;display:block}
+.fv{opacity:0;transform:scale(.85);transform-origin:center;transform-box:fill-box;transition:opacity .4s var(--d,0s),transform .5s cubic-bezier(.3,1.5,.5,1) var(--d,0s)}.fv.on{opacity:1;transform:none}
+.ft{font:800 17px "Baloo 2",Nunito,sans-serif;fill:#EAF6F3}.ft.sm{font-size:14px}.ft.big{font-size:30px;fill:#FFC531;paint-order:stroke;stroke:#0E3A44;stroke-width:6px;stroke-linejoin:round}.ft.dark{fill:#0E3A44}.ft.big2{font-size:26px}
+.fq{min-height:3.3em;font:700 16px/1.35 Nunito;text-align:center;color:#A9C9CD}
+.fgen{display:flex;flex-direction:column;gap:12px;padding:4px 6px}.fgen .gk{font:800 20px/1.3 "Baloo 2"}.fgen ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font:700 17px/1.35 Nunito}.fgen .gq{padding:12px;border-radius:16px;background:#16505C;font:700 16px/1.35 Nunito}.fgen .ga{padding:10px 14px;border-radius:16px;background:#2FC468;color:#0E3A44;font:800 20px "Baloo 2"}
+.filmf{display:flex;align-items:center;gap:10px;min-height:92px}.ffrog{flex:none;width:70px;height:70px}.ffrog svg{width:70px;height:70px}.fsay{margin:0;padding:12px 14px;border-radius:18px;background:#16505C;font:700 17px/1.35 Nunito;flex:1}
+.filmc{display:flex;align-items:center;gap:8px;margin-top:8px}.filmc button{width:48px;height:48px;border-radius:50%;border:0;background:#1D5967;color:#EAF6F3;font-size:20px;cursor:pointer;display:grid;place-items:center}.filmc button[aria-pressed=false]{opacity:.5}
+.fdots{flex:1;display:flex;gap:6px;justify-content:center}.fdots i{width:10px;height:10px;border-radius:50%;background:#1D5967}.fdots i.d{background:#2FC468}.fdots i.c{background:#FFC531;transform:scale(1.3)}
+.filmend{display:flex;gap:10px;margin-top:10px}.filmend[hidden]{display:none}.filmend button{flex:1;min-height:52px}
+.filmbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 10px;min-height:48px}
+/* toets, week, samen, lastig, rust */
+.tkr{display:grid;grid-template-columns:64px 1fr 44px 34px;align-items:center;gap:8px;margin:8px 0;font:800 14px Nunito}.tkm{position:relative;height:12px;border-radius:99px;background:var(--tint);display:block}.tkm i{display:block;height:100%;border-radius:99px;background:#2B9DFF}.tkm.mid i{background:#FFC531}.tkm.hi i{background:#2FC468}.tkm u{position:absolute;left:75%;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--ink);opacity:.6;text-decoration:none}.tkr em{font:800 12px Nunito;font-style:normal;color:#2FC468}.tkc small{display:block;color:var(--soft);font-weight:700;margin-top:4px}
+.tkline{margin:10px 0 0;padding:10px 14px;border-radius:16px;background:rgba(47,196,104,.14);font:700 15px/1.35 Nunito;text-align:left}
+.wkr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;font:700 14px Nunito}.wkd{display:flex;gap:5px}.wkd i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.1)}.wkd i.on{background:#2FC468}.wkw{display:block;margin-top:4px;color:var(--soft);font-weight:700}
+.samen{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(43,157,255,.14);font:700 14px Nunito}.samen b{display:block}.samen small{color:var(--soft)}
+.kpraat,.rustp{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;padding:12px;border-radius:18px;text-align:left;background:color-mix(in srgb,var(--sun) 20%,var(--bg));border:2px solid color-mix(in srgb,var(--sun) 50%,var(--bg))}.rustp{background:color-mix(in srgb,#2B9DFF 14%,var(--bg));border-color:color-mix(in srgb,#2B9DFF 40%,var(--bg))}
+.kpraat b,.rustp b{font:800 17px "Baloo 2";display:block}.kpraat p,.rustp p{margin:2px 0 8px;font:600 15px/1.35 Nunito}.rustp p{margin-bottom:0}.kpf{flex:none;width:52px;height:52px}.kpf svg{width:52px;height:52px}.kpb{display:flex;gap:8px;flex-wrap:wrap}.kpb button{flex:1 1 auto;min-height:46px}
+@media (prefers-reduced-motion:reduce){.fv{transition:none}}
 </style>
 </head>
 <body>
@@ -1686,7 +1711,7 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
     </div>
     <div class="qbot">
     <div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p><ol class="fbsteps" id="fbSteps"></ol></div></div>
-    <button class="ghost" id="uitlegBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Uitleg over dit onderdeel</button>
+    <button class="ghost" id="uitlegBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Uitleg over dit onderdeel</button><button class="ghost" id="filmBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Kijk het filmpje</button>
     <button class="big" id="nextBtn" style="display:none;margin:8px 0 30px">Verder</button>
     </div>
   </div>
