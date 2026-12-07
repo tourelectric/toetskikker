@@ -52,7 +52,8 @@ body.film #cv{animation:kzoom 46s ease-in-out infinite alternate,kin 2.2s ease-o
 @keyframes kzoom{from{transform:scale(1)}to{transform:scale(1.045)}}@keyframes kin{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.film #cv{animation:none}}
 body.msgtop .bubble{top:5.5vh;font-size:clamp(28px,4.8vw,70px);padding:8px 30px 12px;background:radial-gradient(ellipse at center,rgba(8,12,40,.42),rgba(8,12,40,0) 72%);text-shadow:0 3px 16px rgba(5,10,40,.7)}body.msgtop .bubble small{margin-top:5px;font-size:clamp(14px,1.8vw,24px)}
-</style></head><body>
+</style><link rel="stylesheet" href="../../pagina.css">
+</head><body>
 <canvas id="cv" aria-hidden="true"></canvas><div class="lights" id="lights" aria-hidden="true"></div>
 <div class="bubble" id="msg" aria-live="polite"></div>
 <div id="quiz"><div class="qn" id="qn"></div><div class="qq" id="qq"></div><div class="qa" id="qa"></div><div class="qbar"><i id="qb"></i></div><div class="qh" id="qh"></div><button id="qlv" type="button"></button></div>
