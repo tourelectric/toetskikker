@@ -347,7 +347,8 @@
       <div class="grid2"><div><h3 class="sub">Tekst voor ouders</h3>${txt('rcOT', 'Kop', (t.ouder || {}).titel, 70)}${txt('rcOX', 'Uitleg', (t.ouder || {}).tekst, 240)}${area('rcOC', 'Keuzewoorden voor ouders', ch.ouder)}</div>
         <div><h3 class="sub">Tekst voor leraren</h3>${txt('rcLT', 'Kop', (t.leraar || {}).titel, 70)}${txt('rcLX', 'Uitleg', (t.leraar || {}).tekst, 240)}${area('rcLC', 'Keuzewoorden voor leraren', ch.leraar)}</div></div>
       <p style="margin-top:14px"><button class="btn2" id="rcSave">Opslaan</button> <span id="rcMsg" class="empty" role="status"></span></p>
-      <p style="margin-top:6px"><span class="empty">Test met de opgeslagen instellingen. Er wordt niets verstuurd of opgeslagen:</span><br><a class="btn2" href="../app/?reviewtest=ouder" target="_blank" rel="noopener">Test als ouder</a> <a class="btn2" href="../app/?reviewtest=leraar" target="_blank" rel="noopener">Test als leraar</a></p>`;
+      <p class="empty" style="margin:16px 0 8px">Test met de opgeslagen instellingen. Er wordt niets verstuurd of opgeslagen.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn2" style="text-decoration:none;display:inline-block" href="../app/?reviewtest=ouder" target="_blank" rel="noopener">Test als ouder</a><a class="btn2" style="text-decoration:none;display:inline-block" href="../app/?reviewtest=leraar" target="_blank" rel="noopener">Test als leraar</a></div>`;
     const lines = id => $('#' + id).value.split('\n').map(x => x.trim()).filter(Boolean);
     const v = id => $('#' + id).value, n = id => +$('#' + id).value, on = id => $('#' + id).checked;
     $('#rcSave').onclick = async () => {
