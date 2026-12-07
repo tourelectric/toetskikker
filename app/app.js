@@ -599,7 +599,13 @@ function makeRound0(sub,n=10){
 }
 function tafelWeak(p){const st={};(p.log||[]).filter(x=>x.skill==='tafels'&&x.tafel).slice(-300).forEach(x=>{(st[x.tafel]=st[x.tafel]||[]).push(x.ok)});const w=[];for(let t=2;t<=10;t++){const a=(st[t]||[]).slice(-10);if(a.length<8||a.filter(Boolean).length<8)w.push(t)}return w}
 const owns=(p,f)=>(p&&p.owned&&p.owned.includes(f))||(S.settings.owned||[]).includes(f);
-const inTrial=p=>Date.now()-(p.created||Date.now())<7*864e5;
+/* Proefweek: heeft de server de proef per account in beheer (trialSrv), dan telt alleen die. Eén proef per e-mailadres, niet per kind of apparaat.
+   Zonder account (alleen dit apparaat) blijft de oude regel: 7 dagen vanaf het aanmaken van de kikker. */
+const trialEnd=p=>{if(!p)return 0;
+  if(p.remote){if(typeof ME!=='undefined'&&ME&&ME.trialSrv)return ME.trialUntil?Date.parse(ME.trialUntil):0}
+  else if(p.remoteId&&p.trialSrv)return p.trialUntil?Date.parse(p.trialUntil):0;
+  return (p.created||Date.now())+7*864e5};
+const inTrial=p=>trialEnd(p)>Date.now();
 const hasPass=p=>p.paid||S.settings.paid||owns(p,'toetspas')||inTrial(p);
 
 
@@ -1913,7 +1919,7 @@ async function loadMe(role,name){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){ME=null;return}
   const {data,error}=await sb.rpc('sprong_ensure_account',{p_role:role||'ouder',p_name:name||null});
-  ME={user:session.user,role:error?'ouder':data.role,name:error?null:data.name,paid:!error&&data.paid,owned:error?[]:(data.owned||[]),ref:error?null:data.ref_code,weekly:error?true:data.weekly_mail,referred:!error&&data.referred,created_at:error?null:data.created_at,sub:error?null:(data.sub||null)};if(!error){S.settings.owned=data.owned||[];save()}
+  ME={user:session.user,role:error?'ouder':data.role,name:error?null:data.name,paid:!error&&data.paid,owned:error?[]:(data.owned||[]),ref:error?null:data.ref_code,weekly:error?true:data.weekly_mail,referred:!error&&data.referred,created_at:error?null:data.created_at,sub:error?null:(data.sub||null),trialSrv:!error&&('trial_status' in data),trialUntil:error?null:(data.trial_until||null),trialStatus:error?null:(data.trial_status||null)};if(!error){S.settings.owned=data.owned||[];save()}
   if(ME.paid){S.settings.paid=true;save()}
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
@@ -1975,7 +1981,7 @@ async function syncKid(p){
     if(error){if(/unknown_device/.test(error.message)){delete p.key;delete p.remoteId;save()}break}
     p.sl+=a.length;p.sr+=r.length;
     if(data&&data.admin_cmd&&data.admin_cmd.id&&p.admDone!==data.admin_cmd.id){const c=data.admin_cmd;if(c.reset){p.rounds=[];p.log=[];p.sr=0;p.sl=0;p.pullT=Date.now();p.niv={}}if(c.bonus!=null)p.bonus=c.bonus;if(c.spent!=null)p.spent=c.spent;if(Array.isArray(c.give))p.inv=[...new Set([...(p.inv||[]),...c.give])];p.admDone=c.id;save();try{if(cur===p.id)R.home()}catch(e){}}
-    if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
+    if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.trialSrv=('trial_status' in data);p.trialUntil=data.trial_until||null;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}
     await pullKid(p);
     {const af=(p.afk||[]).slice(p.sk||0,(p.sk||0)+50);if(af.length){const {error:e3}=await sb.rpc('sprong_kid_afk',{p_key:p.key,p_afk:af});if(!e3){p.sk=(p.sk||0)+af.length;save()}}}}
@@ -2001,7 +2007,7 @@ function trialEv(p){try{if(!window.TKStat||!p||p.guest)return;const d=(Date.now(
 function shopPanel(){
   const own=ownedAll();const parent=ME&&ME.role==='ouder';const sub=ME&&ME.sub;const st=sub&&sub.status;
   const trialKids=S.profiles.filter(p=>inTrial(p)&&!own.has('toetspas'));
-  const left=trialKids.length?Math.max(1,Math.ceil(7-(Date.now()-trialKids[0].created)/864e5)):0;
+  const left=trialKids.length?Math.max(1,Math.ceil((trialEnd(trialKids[0])-Date.now())/864e5)):0;
   const trialCard=left&&st!=='active'?`<div class="panel trialc"><div class="trialf">${frog(trialKids[0].c,56)}</div><div><b>De proefweek van ${esc(trialKids[0].name)} loopt nog ${left} ${left===1?'dag':'dagen'}.</b><div class="small">${left>2?'Tot dan staat alles open voor je kind, zonder betaalgegevens. ':''}Daarna blijft 1 sprong per dag gratis. Er wordt niets afgeschreven zolang je zelf geen lid wordt.</div>${left<=3&&!ME?'<div class="trialcta"><span>Maak een gratis ouderaccount. Dan mailen we je vlak voor het einde van de proefweek en zie je de voortgang op elk apparaat.</span><button class="btn2 dark" data-tab="account">Account maken</button></div>':''}</div></div>`:'';
   const dt=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'';
   const eur=n=>'€'+Number(n).toFixed(2).replace('.',',');
@@ -2025,7 +2031,8 @@ function shopPanel(){
   const ja='<span class="ci y" role="img" aria-label="Ja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',nee='<span class="ci n" role="img" aria-label="Nee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="#D7261E" stroke-width="3" stroke-linecap="round"/></svg></span>';
   const cmpRows=[['Sprongen per dag<small class="sb">10 vragen, ± 5 min</small>','<b class="cv">1</b>','<b class="cv">3 tot 10</b>'],['Proeftoets',nee,'<b class="cv">1 per dag</b>'],['Maandthema',nee,ja],['Tafels, Brugklas en Zomer',nee,ja],['Spellen en verhalen',ja,ja],['Verkeersexamen en Klas',ja,ja]];
   const cmp=st==='active'?'':`<div class="panel cmpwrap"><h3>Gratis of lid?</h3><table class="cmp"><thead><tr><th scope="col"><span class="sr">Wat je krijgt</span></th><th scope="col" class="g">Gratis</th><th scope="col" class="l">Lid</th></tr></thead><tbody>${cmpRows.map(r=>`<tr><th scope="row">${r[0]}</th><td class="g">${r[1]}</td><td class="l">${r[2]}</td></tr>`).join('')}</tbody></table>${left>0?'':'<div class="pw"><b>Elk nieuw kind:</b> 7 dagen alles open, gratis</div>'}</div>`;
-  return trialCard+cmp+lid+`<div class="panel shop"><h3>Lid worden</h3>
+  const noTrial=ME&&ME.trialSrv&&!ME.trialUntil&&ME.trialStatus&&st!=='active'&&!own.has('toetspas')?`<div class="panel trialc"><div><b>${ME.trialStatus==='onbevestigd'?'Bevestig eerst je e-mailadres.':'De proefweek is voor dit e-mailadres niet beschikbaar.'}</b><div class="small">${ME.trialStatus==='onbevestigd'?'Open de mail die we je stuurden en klik op de link. Daarna start je gratis proefweek.':ME.trialStatus==='al_gebruikt'?'Er is met dit e-mailadres al eerder een proefweek gebruikt. Je kind oefent nog steeds elke dag 1 sprong gratis, en een pas of lidmaatschap kan altijd.':'Voor een tijdelijk e-mailadres geven we geen proefweek. Je kind oefent nog steeds elke dag 1 sprong gratis, en een pas of lidmaatschap kan altijd.'}</div></div></div>`:'';
+  return trialCard+noTrial+cmp+lid+`<div class="panel shop"><h3>Lid worden</h3>
   <p class="small shopintro">De maandpas zeg je op wanneer je wilt, met één klik.</p>
   ${join}
   ${prods?`<p class="small" style="margin:16px 0 8px"><b>${st==='active'?'':'Liever één keer betalen?'}</b></p><div class="prods">${prods}</div>`:''}
@@ -2184,7 +2191,7 @@ function kidDetail(p,who){
   const s=statsFor(p);const weak=s.skills.filter(x=>x.n>=3)[0];const nm=esc(p.name);const mm=n=>n===1?'minuut':'minuten';
   const lead=!s.count?`${nm} heeft deze week nog niet geoefend.`:weak&&weak.p<70?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`:(s.count<10?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. Na een paar sprongen zie je hier hoe het gaat.`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week en doet het goed.`);
   const mx=Math.max(10,...s.days14.map(d=>d.m));
-  const tl=Math.ceil((7*864e5-(Date.now()-(p.created||Date.now())))/864e5),slim=who==='ouder'&&p.created&&tl>=1&&tl<=3&&!p.paid&&!S.settings.paid&&!owns(p,'toetspas')?`<button class="trialslim" data-tab="ouder" data-jump="1"><b>Proefweek: nog ${tl} ${tl===1?'dag':'dagen'}</b><span>Bekijk wat gratis blijft</span></button>`:'';
+  const tl=Math.ceil((trialEnd(p)-Date.now())/864e5),slim=who==='ouder'&&p.created&&tl>=1&&tl<=3&&!p.paid&&!S.settings.paid&&!owns(p,'toetspas')?`<button class="trialslim" data-tab="ouder" data-jump="1"><b>Proefweek: nog ${tl} ${tl===1?'dag':'dagen'}</b><span>Bekijk wat gratis blijft</span></button>`:'';
   return `<p class="lead">${lead}</p>${slim}${who==='ouder'&&s.count?alertsFor(p,s):''}
   <div class="kpis">
     <div class="kpi"><small>Minuten deze week</small><b class="num">${s.mins}</b></div>
@@ -2414,7 +2421,7 @@ function memRow(){
   if(sb_.status==='active'){t='Lid sinds '+d(sb_.since)+(sb_.paid_until?'. Betaald t/m '+d(sb_.paid_until)+'.':'.');if(sb_.pay_failed_at)t='Betaling mislukt. Werk je betaalmethode bij.'}
   else if(sb_.status==='paused'){t='Gepauzeerd'+(sb_.paused_until?' tot '+d(sb_.paused_until):'')+'.'}
   else if(ME.paid){t='Toetspas actief.'}
-  else{const left=Math.ceil((7*864e5-(Date.now()-Date.parse(ME.created_at||0)))/864e5);t=left>=1&&left<=7?'Gratis proefperiode: nog '+left+(left===1?' dag':' dagen')+'.':'Nog geen lid. Een pas of lidmaatschap begint bij €4,95 per maand.';btn='<button class="btn2 dark" data-tab="ouder" data-jump="shop">Bekijk</button>'}
+  else{const left=ME.trialSrv?Math.ceil((Date.parse(ME.trialUntil||0)-Date.now())/864e5):Math.ceil((7*864e5-(Date.now()-Date.parse(ME.created_at||0)))/864e5);t=left>=1&&left<=7?'Gratis proefperiode: nog '+left+(left===1?' dag':' dagen')+'.':'Nog geen lid. Een pas of lidmaatschap begint bij €4,95 per maand.';btn='<button class="btn2 dark" data-tab="ouder" data-jump="shop">Bekijk</button>'}
   if(sb_.status==='active'||sb_.status==='paused')btn='<button class="btn2" data-tab="ouder" data-jump="shop">Beheren</button>';
   return `<div class="set"><div><b>Lidmaatschap</b><div class="small">${t}</div></div>${btn}</div>`}
 function renderAccount(B){
