@@ -2305,10 +2305,11 @@ const pcDate=()=>new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'lon
 const pcHead=(t,name)=>`<div class="ph"><b>${PCLOGO} ${esc(t)}</b><span>Naam: ${esc(name||'..................')} · ${pcDate()}</span></div>`;
 const pcQs=(items,start=1)=>`<ol class="pq" start="${start}">${items.map(q=>`<li>${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(q.passage.p)}</div>`:''}<div>${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div></li>`).join('')}</ol>`;
 const pcAns=(items,start=1)=>`<ol class="pa" start="${start}">${items.map(q=>`<li><b>${'ABCD'[q.o.indexOf(q.a)]}. ${esc(q.a)}</b> <span>${esc(q.u||'')}</span></li>`).join('')}</ol>`;
-function pcShow(html){$('#printSheet').innerHTML=html;document.body.classList.add('show-print');window.TKStat&&TKStat.event('print_open')}
+let PCFOOT=false;
+function pcShow(html){$('#printSheet').innerHTML=html;if(PCFOOT)document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>{const h=sh.querySelector('.ph b');if(h&&/Antwoorden|Nakijkblad/.test(h.textContent))return;sh.insertAdjacentHTML('beforeend','<div class="pfoot">Thuis verder oefenen op je eigen niveau? Kijk op <b>toetskikker.nl</b>, de eerste 7 dagen zijn gratis.</div>')});document.body.classList.add('show-print');window.TKStat&&TKStat.event('print_open')}
 function pcDiploma(name,what,sub){return `<div class="sheet-p pdip"><div class="pdin">${frog('#2FC468',120,'blij','medaille')}<div class="pdk">Diploma</div><div class="pdn">${esc(name)}</div><p>heeft laten zien dat ${esc(name)} dit goed kan:</p><div class="pdw">${esc(what)}</div>${sub?`<p>${sub}</p>`:''}<div class="pdf"><span>${pcDate()}</span><span>${PCLOGO}</span></div></div></div>`}
 function pcWeak(p){const w=p?weakSkills(p).filter(k=>SKILLNAME[k]||TAALSK.includes(k)):[];return w}
-function pcRun(kind,free){const p=PCKID,name=p?p.name:'';const own=ownedAll();if(kind!=='dictee'){DICT=null;['#dictGo','#dictRe'].forEach(x=>{const b=$(x);if(b)b.remove()})}
+function pcRun(kind,free){PCFOOT=!!free;const p=PCKID,name=p?p.name:'';const own=ownedAll();if(kind!=='dictee'){DICT=null;['#dictGo','#dictRe'].forEach(x=>{const b=$(x);if(b)b.remove()})}
   const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];if(need&&!own.has(need)&&!free){toast('Dit hoort bij het lidmaatschap.');return}
   if(kind==='mix'){openPrint('mix',name);return}
   if(kind==='boekje'){let w=pcWeak(p);const mixed=!w.length;if(mixed)w=['procenten','breuken','werkwoorden','spelling','hoofdgedachte'];
@@ -2712,7 +2713,7 @@ function openTaskPick(cur,done){
 }
 let KLROWS=[];if(location.hash==="#selftest")window.__kl=r=>{KLROWS=r};
 function klasPrintPanel(){return `<div class="panel pcp"><h3>Printen voor de klas <span class="pcmem free">Gratis</span></h3><p class="small" style="margin:-6px 0 10px">Elke keer nieuw gemaakt, met antwoorden.</p><div class="pcg"><button type="button" class="pcb" data-kprint="set"><b>Werkblad per leerling</b><small>Voor elke leerling een blad op eigen niveau, met naam erop</small></button><button type="button" class="pcb" data-kprint="proef"><b>Proeftoets op papier</b><small>Rekenen, taal en lezen, met nakijkblad</small></button><button type="button" class="pcb" data-kprint="week"><b>Weekpakket</b><small>5 dagen, elke dag 8 vragen</small></button><button type="button" class="pcb" data-kprint="dictee"><b>Dictee met voorleesstem</b><small>De app leest voor, de klas schrijft</small></button></div></div>`}
-function klasPrint(kind,k){if(window.__demoT){toast('Dit is een voorbeeld.');return}PCKID=null;
+function klasPrint(kind,k){if(window.__demoT){toast('Dit is een voorbeeld.');return}PCKID=null;PCFOOT=true;
   if(kind==='skill'){const it=pcList([k],15);const nm=SKILLNAME[k]||k;pcShow(`<div class="sheet-p">${pcHead('Werkblad '+nm,'')}<p class="pint">15 vragen over ${esc(nm.toLowerCase())}.</p>${pcQs(it)}</div><div class="sheet-p pbreak">${pcHead('Antwoorden '+nm,'')}${pcAns(it)}</div>`);return}
   if(kind==='set'){const R=KLROWS.map(r=>({name:r.name,s:r.s||statsFor(r)}));if(!R.length){toast('Nog geen leerlingen.');return}let html='',ans='';
     R.forEach((r,i)=>{let w=(r.s.skills||[]).filter(x=>x.n>=3&&(SKILLNAME[x.k]||TAALSK.includes(x.k))).slice(0,2).map(x=>x.k);if(!w.length)w=['procenten','werkwoorden'];const it=pcList(w.concat(w),12);const nms=w.map(x=>SKILLNAME[x]||x).join(' en ');
