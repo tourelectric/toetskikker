@@ -546,6 +546,17 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 details.adv.setd{padding:0}details.adv.setd>summary{padding:12px 14px;min-height:48px;font-size:15px}details.adv.setd[open]>*:not(summary){margin-left:14px;margin-right:14px}details.adv.setd[open]{padding-bottom:12px}
 html.dys body{letter-spacing:.035em;word-spacing:.12em}html.dys #v-quiz,html.dys .modal,html.dys #v-home{font-size:112%;line-height:1.7}html.dys #v-quiz .opt,html.dys #v-quiz button{letter-spacing:.04em}
 .whyq{margin:10px 0 2px}.whyc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.whyc .chip{border:1.5px solid #D9E2DF;background:#fff;border-radius:99px;padding:7px 12px;font:700 14px Nunito,sans-serif;color:#0B4A57;cursor:pointer;min-height:36px}.whyc .chip[aria-pressed="true"]{background:#0B4A57;border-color:#0B4A57;color:#fff}
+/* pincode: direct zien wat je indrukt */
+.pad button{transition:transform .12s,background .25s,color .25s,box-shadow .25s;touch-action:manipulation}
+.pad button.hit{background:#2FC468;color:#fff;box-shadow:0 0 0 6px rgba(47,196,104,.28);transform:scale(.94);transition:transform .05s,background .05s,color .05s,box-shadow .05s}
+.pad button[data-k="⌫"].hit{background:#0B4A57;box-shadow:0 0 0 6px rgba(11,74,87,.2)}
+.pad button:focus-visible{outline:3px solid #FFC531;outline-offset:2px}
+.pin i.f{background:#17964A;border-color:#17964A}
+.pin i.pop{animation:pinpop .25s ease-out}
+@keyframes pinpop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1.18)}}
+.pin.bad i.f{background:#E5484D;border-color:#E5484D}
+.pin.ok i.f{background:#2FC468;border-color:#2FC468}
+@media (prefers-reduced-motion:reduce){.pin i.pop{animation:none}.pad button.hit{transform:none}}
 </style>
 <script src="stack.js"></script>
 <link rel="stylesheet" href="../kikker.css">

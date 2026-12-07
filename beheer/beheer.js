@@ -8,6 +8,7 @@
   const nf = n => (+n || 0).toLocaleString('nl-NL');
   const eur = n => '€' + (+n || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  const LOWN = 20; // onder dit aantal geen percentage: dat zegt nog niets
   let days = 1, timer = null, lastLive = 0;
   const selfOff = () => { try { return !!localStorage.getItem('tk_nostat'); } catch (e) { return false; } };
   const since = v => v ? new Date(v).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -17,6 +18,47 @@
   const nice = n => { if (PAGE[n]) return PAGE[n]; const seg = String(n || '').split('/').filter(Boolean).pop() || String(n || ''); const t = seg.replace(/-/g, ' ').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : n; };
   const SUB = { rekenen: 'Rekenen', taal: 'Taal', lezen: 'Lezen', proef: 'Proeftoets', instap: 'Instaptoets', tafels: 'Tafels', brugklas: 'Brugklas', zomer: 'Zomer', fout: 'Lastige vragen', thema: 'Maandthema' };
 
+  // ---------- tweestapsverificatie (TOTP) ----------
+  let MFA_SKIP = false;
+  async function mfa(msg) {
+    $('#seg').hidden = true; const tn = $('#tabs'); if (tn) tn.hidden = true;
+    main.innerHTML = '<div class="login"><div class="sk" aria-label="Laden"></div></div>';
+    const { data: fl } = await sb.auth.mfa.listFactors();
+    const all = (fl && fl.all) || [], ok = all.find(f => f.factor_type === 'totp' && f.status === 'verified');
+    const box = main.querySelector('.login');
+    const codeForm = (title, intro, extra) => `<h2 style="margin-top:0">${title}</h2>${intro}${extra || ''}
+      <label for="mc">Code van 6 cijfers</label><input id="mc" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required style="font:800 24px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:6px;text-align:center">
+      <button class="btn" id="mgo">Bevestigen</button><div class="msg" id="mm" role="status">${E(msg || '')}</div>`;
+    const verify = async fid => {
+      const v = ($('#mc').value || '').replace(/\D/g, ''); if (v.length !== 6) { $('#mm').textContent = 'Vul de 6 cijfers in.'; return; }
+      $('#mgo').disabled = true; $('#mm').textContent = 'Controleren...';
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: fid, code: v });
+      $('#mgo').disabled = false;
+      if (error) { $('#mm').textContent = 'Deze code klopt niet of is verlopen. Probeer de nieuwe code.'; $('#mc').select(); return; }
+      start();
+    };
+    if (ok) {
+      box.innerHTML = codeForm('Code invullen', '<p class="empty">Open je app voor codes (bijvoorbeeld Google Authenticator) en vul de code voor Toetskikker in.</p>');
+      $('#mgo').onclick = () => verify(ok.id); $('#mc').onkeydown = e => { if (e.key === 'Enter') verify(ok.id); }; $('#mc').focus();
+      return;
+    }
+    // nog niet ingesteld: oude, half ingestelde pogingen opruimen en een nieuwe maken
+    for (const f of all.filter(f => f.status !== 'verified')) { try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch (e) {} }
+    const { data: en, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Toetskikker beheer ' + new Date().toISOString().slice(0, 10) });
+    if (error || !en) {
+      const { data: tmp } = await sb.rpc('sprong_is_admin');
+      box.innerHTML = '<h2 style="margin-top:0">Tweestapsverificatie</h2><p>Instellen lukte nu niet. Ververs de pagina en probeer het opnieuw.</p>' + (tmp === true ? '<p class="empty">Je kunt tot 10 december nog zonder. Daarna is de code verplicht.</p><button class="btn" id="mskip">Nu even zonder verder</button>' : '');
+      const sk = $('#mskip'); if (sk) sk.onclick = () => { MFA_SKIP = true; start(); };
+      return;
+    }
+    const qr = String(en.totp.qr_code || ''), ci = qr.indexOf(','), safeQr = /^data:image\/svg\+xml/.test(qr) && ci > 0 ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(decodeURIComponent(qr.slice(ci + 1).replace(/%(?![0-9A-Fa-f]{2})/g, '%25'))) : '';
+    box.innerHTML = codeForm('Beheer extra beveiligen', `<p class="empty">Eenmalig instellen. Daarna vraagt beheer bij inloggen om een code uit je telefoon. Zo kan niemand erin met alleen je wachtwoord.</p>
+      <ol class="mfasteps"><li>Installeer een app voor codes, bijvoorbeeld <b>Google Authenticator</b> of <b>Microsoft Authenticator</b>.</li><li>Scan deze QR-code met die app.</li><li>Vul de code in die de app laat zien.</li></ol>
+      ${safeQr ? `<img class="mfaqr" src="${E(safeQr)}" alt="QR-code om te scannen" width="200" height="200">` : ''}
+      <details class="more"><summary>Scannen lukt niet? Typ deze sleutel over</summary><p class="mfakey" style="user-select:all">${E(en.totp.secret)}</p></details>
+      <p class="empty note">Bewaar deze sleutel in je wachtwoordmanager. Ben je je telefoon kwijt, dan kom je daarmee weer binnen.</p>`);
+    $('#mgo').onclick = () => verify(en.id); $('#mc').onkeydown = e => { if (e.key === 'Enter') verify(en.id); };
+  }
   function login(msg) {
     $('#seg').hidden = true; $('#out').hidden = true; const tn = $('#tabs'); if (tn) tn.hidden = true;
     main.innerHTML = `<form class="login" id="lf"><h2 style="margin-top:0">Inloggen voor beheer</h2><p class="empty">Gebruik je ouderaccount van Toetskikker.</p>
@@ -81,11 +123,18 @@
     n.onclick = e => { const b = e.target.closest('button[data-t]'); if (b) setTab(b.dataset.t, true); };
     document.body.insertBefore(n, main); return n;
   }
+  // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
+  const LZ = new Set();
+  const LAZY = { gebruik: () => [loadUse(), loadItems()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce()], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  let cfgP = null, geldP = null;
+  const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
+  const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
+  function lazy(t) { if (!LAZY[t] || LZ.has(t)) return; LZ.add(t); LAZY[t](); }
   function setTab(t, scroll) {
-    tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) {}
+    tab = t; lazy(t); try { history.replaceState(null, '', '#' + t); } catch (e) {}
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
     document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
-    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer');
+    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld');
     if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
   const BT = { mensen: ['fb'], geld: ['fail', 'rev', 'herr'] };
@@ -137,17 +186,13 @@
 
   // ---------- wat valt op ----------
   function renderTips() {
-    const el = $('#tipsBox'); if (!el || !S) return; const s = S, f = s.trechter, L = [];
+    const el = $('#tipsBox'); if (!el || !S) return; const s = S, L = [];
     const add = (lv, t) => L.push({ lv, t });
     const n1 = (n, een, meer) => n === 1 ? een : meer;
     if (SIG.fail) add('bad', `${SIG.fail} ${n1(SIG.fail, 'betaling is', 'betalingen zijn')} mislukt. Zie de kaart hieronder.`);
     if (SIG.herr) add('bad', `${SIG.herr} ${n1(SIG.herr, 'herroeping is', 'herroepingen zijn')} nog niet terugbetaald (tab Geld).`);
-    if (SIG.rev) add('warn', `${SIG.rev} ${n1(SIG.rev, 'review wacht', 'reviews wachten')} op goedkeuring (tab Geld).`);
+    if (SIG.rev) add('warn', `${SIG.rev} ${n1(SIG.rev, 'review wacht', 'reviews wachten')} op goedkeuring (tab Mensen).`);
     if (SIG.fb) add('warn', `${SIG.fb} ${n1(SIG.fb, 'bericht van ouders staat', 'berichten van ouders staan')} open (tab Mensen).`);
-    const st = [['site bezoeken', f.site], ['de app openen', f.app], ['een kind maken', f.kind], ['een sprong maken', f.sprong], ['een account maken', f.account], ['betalen', f.betaald]];
-    let leak = null; for (let i = 1; i < st.length; i++) { const b = st[i - 1][1], c = st[i][1]; if (b >= 5) { const r = c / b; if (!leak || r < leak.r) leak = { r, i, b, c }; } }
-    if (leak && leak.r < .6) add('warn', `Grootste lek: van ${st[leak.i - 1][0]} naar ${st[leak.i][0]}. ${leak.b - leak.c} van ${leak.b} haken af.`);
-    if (SIG.use && SIG.use.length) { const w = SIG.use.filter(x => x.start >= 5).sort((a, b) => a.pct - b.pct)[0]; if (w && w.pct < 80) add('warn', `${w.name}: ${w.start - w.klaar} van ${w.start} stoppen voor het einde.`); }
     if (SIG.teach) add('info', `${SIG.teach} ${n1(SIG.teach, 'leraar heeft', 'leraren hebben')} een account maar nog geen klas gemaakt.`);
     if (ACCALL) { const real = Math.max(0, s.accounts.totaal - ACCALL.filter(a => isIntern(a.email)).length); if (!real) add('info', `Nog geen echte accounts. De ${nf(s.accounts.totaal)} bestaande zijn van jou of van tests.`); }
     const mob = (s.apparaten || []).find(a => a.dev === 'mobiel'), tot = (s.apparaten || []).reduce((a, b) => a + b.n, 0);
@@ -206,8 +251,8 @@
         <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
         ${days === 1 ? `<div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small><span class="pv">${nf(s.today.views)} pagina's</span>${trend(s.today.bezoekers, pv('bez'))}</small></div>` : `<div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app${trend(pv('bezNow'), pv('bez'))}</small></div>`}
         ${G ? `<div class="k"><span>Actieve kinderen</span><b>${nf(G.kids_actief7)}</b><small>echte kinderen, laatste 7 dagen, van ${nf(G.kids_echt)}</small></div>
-        <div class="k"><span>Komt terug</span><b>${G.terug_n ? pct(G.terug, G.terug_n) : '–'}</b><small>${G.terug_n ? nf(G.terug) + ' van ' + nf(G.terug_n) + ' echte kinderen oefende op een tweede dag' : 'nog geen echte kinderen'}</small></div>` : `<div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
-        <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>`}
+        <div class="k"><span>Komt terug</span><b>${G.terug_n >= LOWN ? pct(G.terug, G.terug_n) : G.terug_n ? nf(G.terug) + '/' + nf(G.terug_n) : '–'}</b><small>${G.terug_n ? nf(G.terug) + ' van ' + nf(G.terug_n) + ' echte kinderen oefende op een tweede dag' : 'nog geen echte kinderen'}</small></div>` : `<div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
+        <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n >= LOWN ? pct(rt.dag1_terug, rt.dag1_n) : rt && rt.dag1_n ? nf(rt.dag1_terug) + '/' + nf(rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>`}
         ${omzLeeg ? `<div class="k"><span>Omzet ${lbl}</span><b>€0</b><small>nog geen betalende leden</small></div>` : ''}
       </div>
       <div class="livebar">
@@ -217,17 +262,13 @@
         <span class="chip" id="sinceChip" hidden></span>
       </div>
 
-      <h2>Van bezoek naar betalen</h2>
-      <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs${i === leakI ? ' leak' : ''}"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i && steps[i - 1][1] && x[1] <= steps[i - 1][1] ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}${i === leakI ? ' ▼' : ''}</small></div>`).join('')}</div>
-      <p class="empty" style="margin:10px 0 0">Elke stap telt unieke bezoekers per dag. Het percentage is ten opzichte van de stap erboven. Een account maken kan ook vóór de eerste sprong; dan staat er geen percentage.${leakI > 0 ? ' Rood is de grootste lek.' : ''}</p></div>
-
-      ${G ? `<h2>Proefweek eindigt binnen 2 dagen</h2><div class="card">${G.proef_eindigt.length ? '<div class="bars">' + G.proef_eindigt.map(x => `<div class="bar"><span class="t">${E(x.name || x.email)}<small style="display:block;color:#5B7178">${E(x.email)} · ${nf(x.kids)} ${x.kids === 1 ? 'kind' : 'kinderen'} · ${nf(x.sprongen7)} sprongen deze week</small></span><b>${new Date(x.trial_until).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>`).join('') + '</div><p class="empty note">Veel sprongen en bijna klaar: die ouders twijfelen. De automatische mail gaat vlak voor het einde.</p>' : '<p class="empty">Nu niemand. Hier zie je ouders van wie de proefweek bijna afloopt.</p>'}</div>` : ''}
-      <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
-      <h2>Wie is er online</h2><div class="card" id="whoList"><div class="sk" aria-label="Laden"></div></div>
+      ${G && G.proef_eindigt.length ? `<h2>Proefweek eindigt binnen 2 dagen</h2><div class="card">${G.proef_eindigt.length ? '<div class="bars">' + G.proef_eindigt.map(x => `<div class="bar"><span class="t">${E(x.name || x.email)}<small style="display:block;color:#5B7178">${E(x.email)} · ${nf(x.kids)} ${x.kids === 1 ? 'kind' : 'kinderen'} · ${nf(x.sprongen7)} sprongen deze week</small></span><b>${new Date(x.trial_until).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>`).join('') + '</div><p class="empty note">Veel sprongen en bijna klaar: die ouders twijfelen. De automatische mail gaat vlak voor het einde.</p>' : '<p class="empty">Nu niemand. Hier zie je ouders van wie de proefweek bijna afloopt.</p>'}</div>` : ''}
+      <details class="sec"><summary><h2>Wie is er online</h2></summary><div class="card" id="whoList"><div class="sk" aria-label="Laden"></div></div></details>
       </div>
 
       <div class="pane" data-pane="gebruik" hidden>
       <h2>Gebruik</h2><div class="card" id="useBox"><div class="sk" aria-label="Laden"></div></div>
+      <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
       <details class="sec" ${OPEN}><summary><h2>Bezoekers</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Meest bekeken pagina's</h3>${bars(s.paginas, r => nice(r.name), 'n')}</div>
@@ -273,7 +314,7 @@
 
       <div class="pane" data-pane="geld" hidden>
       <div class="kpis hero gtiles">
-        <div class="k"><span>Omzet ${lbl}</span><b>${eur(g.omzet_periode || 0)}</b><small>${omzLeeg ? 'nog geen betalingen' : eur(g.mrr) + ' per maand aan abonnementen'}</small></div>
+        <div class="k" id="kOmz"><span>Omzet deze maand</span><b>…</b><small>${eur(g.mrr)} per maand aan abonnementen</small></div>
         <div class="k"><span>Actieve leden</span><b>${nf(g.actief)}</b><small>${nf(g.opgezegd)} opgezegd · ${nf(g.toetspas)} toetspassen</small></div>
         <div class="k" id="kHerr"><span>Herroepingen</span><b>…</b><small>laden</small></div>
       </div>
@@ -285,7 +326,7 @@
           <div class="bar"><span class="t">Actief</span><b>${nf(g.actief)}</b></div><div class="bar"><span class="t">Gepauzeerd</span><b>${nf(g.gepauzeerd)}</b></div>
           <div class="bar"><span class="t">Opgezegd</span><b>${nf(g.opgezegd)}</b></div><div class="bar"><span class="t">Toetspassen</span><b>${nf(g.toetspas)}</b></div>
           <div class="bar"><span class="t">Terugbetaald</span><b>${nf(g.terugbetaald)}</b></div></div></div>
-        <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
+        <div class="card"><h3>Omzet per product (laatste ${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
       </div>
       </details>
       <details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><div class="sk" aria-label="Laden"></div></div></details>
@@ -294,7 +335,7 @@
       <div class="pane" data-pane="beheer" hidden>
       <h2>Lanceeractie</h2><div class="card" id="lnBox"><div class="sk" aria-label="Laden"></div></div>
       <h2>Downloads voor je boekhouding</h2><div class="card" id="btwBox"></div>
-      <h2>Dit apparaat en meldingen</h2><div class="card"><div class="setrow"><div><b>Telt dit apparaat mee?</b><small>Zet hem op "telt niet mee" op je eigen telefoon en laptop.</small></div><button type="button" class="tg" id="selfBtn" aria-pressed="false"></button></div><div class="setrow"><div><b>Meldingen</b><small>Kies welke meldingen je krijgt en wanneer het stil is.</small></div><button type="button" class="btn2 ghost" id="toBell">Instellen</button></div>
+      <h2>Beveiliging, apparaat en meldingen</h2><div class="card"><div class="setrow" id="mfaRow"></div><div class="setrow"><div><b>Telt dit apparaat mee?</b><small>Zet hem op "telt niet mee" op je eigen telefoon en laptop.</small></div><button type="button" class="tg" id="selfBtn" aria-pressed="false"></button></div><div class="setrow"><div><b>Meldingen</b><small>Kies welke meldingen je krijgt en wanneer het stil is.</small></div><button type="button" class="btn2 ghost" id="toBell">Instellen</button></div>
       <details class="how" style="margin-top:10px"><summary>Hoe tellen we?</summary><p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p></details>
       </div>
       <details class="sec"><summary><h2>Reviewvraag instellen</h2></summary><div class="card" id="revCfg"><div class="sk" aria-label="Laden"></div></div></details>
@@ -302,9 +343,9 @@
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Cijfers resetten</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
       </div>`;
-    setTab(tab, false); badges(); renderTips();
+    LZ.clear(); setTab(tab, false); badges(); renderTips();
     document.querySelectorAll('[data-n]').forEach(countUp);
-    loadReviewCfg(); loadReviews(); loadHerr(); loadGeldExtra(); btwBox(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadItems(); loadUse(); loadKids(); loadFeedback(); loadKlaspassen(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
+    loadReviews(); loadHerr(); btwBox(); secRow(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadFeedback(); loadTeachers(); loadFailed(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -398,10 +439,11 @@
     const om = $('#omzMaand'), op = $('#opzRed');
     if (!GX) { if (om) om.innerHTML = '<p class="empty">Ophalen lukte niet.</p>'; if (op) op.innerHTML = ''; return; }
     const ms = GX.maanden || [], mx = Math.max(1, ...ms.map(m => +m.bedrag)), MN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-    const tot = ms.reduce((t, m) => t + (+m.bedrag || 0), 0);
+    const tot = ms.reduce((t, m) => t + (+m.bedrag || 0), 0), yr = String(new Date().getFullYear()), jr = ms.filter(m => m.m.startsWith(yr)).reduce((t, m) => t + (+m.bedrag || 0), 0), dm = ms.length ? +ms[ms.length - 1].bedrag || 0 : 0;
+    const ko = $('#kOmz'); if (ko) { ko.querySelector('b').textContent = eur(dm); ko.querySelector('small').textContent = `dit jaar ${eur(jr)} · ${ko.querySelector('small').textContent}`; }
     if (om) om.innerHTML = tot ? `<div class="mbars">${ms.map(m => { const v = +m.bedrag || 0, mm = MN[+m.m.slice(5) - 1]; return `<div class="mb" title="${mm}: ${eur(v)}"><b>${v ? eur(v).replace(',00', '') : ''}</b><i style="height:${Math.max(v ? 4 : 1, v / mx * 100)}%"></i><span>${mm}</span></div>`; }).join('')}</div><p class="empty note">Laatste 12 maanden, zonder terugbetalingen. Totaal ${eur(tot)}.</p>` : '<p class="empty">Nog geen betalingen. Zodra er betaald wordt, zie je hier per maand of het groeit.</p>';
     const rd = GX.redenen || [], rn = rd.reduce((t, r) => t + r.n, 0), rx = Math.max(1, ...rd.map(r => r.n));
-    if (op) op.innerHTML = rn ? rd.map(r => `<div class="ubar"><span>${E(REDEN[r.reason] || r.reason)}</span><i style="width:${Math.max(2, r.n / rx * 100)}%"></i><b>${nf(r.n)} <small class="upct">${pct(r.n, rn)}</small></b></div>`).join('') + '<p class="empty note">Laatste 90 dagen. Ouders kiezen dit bij opzeggen, het hoeft niet.</p>' : '<p class="empty">Nog niemand opgezegd. Wie opzegt, kan kort kiezen waarom (hoeft niet).</p>';
+    if (op) op.innerHTML = rn ? rd.map(r => `<div class="ubar"><span>${E(REDEN[r.reason] || r.reason)}</span><i style="width:${Math.max(2, r.n / rx * 100)}%"></i><b>${nf(r.n)}${rn >= LOWN ? ` <small class="upct">${pct(r.n, rn)}</small>` : ''}</b></div>`).join('') + '<p class="empty note">Laatste 90 dagen. Ouders kiezen dit bij opzeggen, het hoeft niet.</p>' : '<p class="empty">Nog niemand opgezegd. Wie opzegt, kan kort kiezen waarom (hoeft niet).</p>';
     loadLaunchBox();
   }
   async function loadLaunchBox() {
@@ -418,6 +460,11 @@
       e.target.disabled = true; const { data: r } = await sb.rpc('sprong_admin_launch_set', { p_total: t, p_open: o }); e.target.disabled = false;
       if (r && r.ok) { $('#lnMsg').textContent = 'Opgeslagen. De site past zich vanzelf aan.'; cfg.total = t; cfg.open = o; GX && (GX.launch = cfg); setTimeout(loadLaunchBox, 1500); loadLog(); } else $('#lnMsg').textContent = 'Opslaan lukte niet.';
     };
+  }
+  async function secRow() {
+    const el = $('#mfaRow'); if (!el) return;
+    const { data } = await sb.auth.mfa.listFactors(); const f = ((data && data.totp) || []).find(x => x.status === 'verified');
+    el.innerHTML = `<div><b>Tweestapsverificatie ${f ? 'staat aan' : 'staat nog uit'}</b><small>${f ? 'Ingesteld op ' + dag(f.created_at) + '. Telefoon kwijt? Gebruik de sleutel uit je wachtwoordmanager, of laat de code-app via de database resetten.' : 'Log opnieuw in om hem in te stellen.'}</small></div><span class="itag" style="${f ? 'background:#E6F5EC;color:#0F6B38' : ''}">${f ? 'aan' : 'uit'}</span>`;
   }
   // ---------- btw-overzicht per kwartaal (CSV voor de boekhouding) ----------
   function btwBox() {
@@ -608,8 +655,7 @@
       return `<div class="kcard" data-acc="${E(a.id)}" data-name="${E(a.name || a.email)}" data-email="${E(a.email)}"><div class="kh"><span class="av named" aria-hidden="true">${E((a.name || a.email || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.role === 'leraar' ? 'leraar' : 'ouder'} · sinds ${dag(a.created_at)}</small></div>${intern ? '<span class="itag">intern</span>' : ''}</div>
       ${tegels}
       ${(a.kids || []).length ? `<p class="empty" style="margin:0">Kinderen: ${a.kids.map(E).join(', ')}</p>` : ''}${bet ? `<ul class="empty" style="margin:0;padding-left:18px">${bet}</ul>` : ''}
-      ${lr ? '' : `<div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div>`}
-      <details class="more"><summary>Meer</summary><div class="ka">${lr ? `<button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}` : ''}<button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="intern" data-on="${intern ? 0 : 1}">${intern ? 'Niet meer intern' : 'Markeer als intern'}</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></details></div>`;
+      <details class="more"><summary>Meer</summary><div class="ka">${lr ? '' : '<button data-ac="toegang" data-d="7">Toegang +7 dagen</button>'}<button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}<button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="intern" data-on="${intern ? 0 : 1}">${intern ? 'Niet meer intern' : 'Markeer als intern'}</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></details></div>`;
     };
     const list = x => '<div class="klist">' + x.map(card).join('') + '</div>';
     if (qv) el.innerHTML = list(l);
@@ -647,8 +693,8 @@
     if (!u || u.error) { el.innerHTML = '<p class="empty">Gebruik ophalen lukte niet.</p>'; return; }
     const T = u.trechter || {}, steps = [['Site bekeken', T.site], ['App geopend', T.app], ['Kikker gemaakt', T.kikker], ['Eerste sprong klaar', T.ronde], ['Drie sprongen klaar', T.ronde3], ['Terug na een dag', T.dag2], ['Account gemaakt', T.account], ['Betaald', T.betaald]];
     const top = Math.max(1, ...steps.map(x => x[1] || 0));
-    let ul = -1, ur = 2; steps.forEach(([n, c], i) => { if (i && i <= 4 && (steps[i - 1][1] || 0) >= 5) { const r = (c || 0) / steps[i - 1][1]; if (r < ur) { ur = r; ul = i; } } }); if (ur >= .5) ul = -1;
-    const tr = steps.map(([n, c], i) => { const pr = steps[i - 1] && steps[i - 1][1]; const sm = i && i <= 4 && pr && (c || 0) <= pr ? ` <small class="upct">${pct(c || 0, pr)}</small>` : ''; return `<div class="ubar"><span>${E(n)}</span><i class="${i === ul ? 'low' : ''}" style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}${sm}</b></div>`; }).join('');
+    let ul = -1, ur = 2; steps.forEach(([n, c], i) => { if (i && i <= 4 && (steps[i - 1][1] || 0) >= LOWN) { const r = (c || 0) / steps[i - 1][1]; if (r < ur) { ur = r; ul = i; } } }); if (ur >= .5) ul = -1;
+    const tr = steps.map(([n, c], i) => { const pr = steps[i - 1] && steps[i - 1][1]; const sm = i && i <= 4 && pr >= LOWN && (c || 0) <= pr ? ` <small class="upct">${pct(c || 0, pr)}</small>` : ''; return `<div class="ubar"><span>${E(n)}</span><i class="${i === ul ? 'low' : ''}" style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}${sm}</b></div>`; }).join('');
     const on = (u.onderdelen || []).filter(x => x.app || String(x.w).includes(':') || VIEW[x.w]);
     const tmax = Math.max(1, ...on.map(x => x.secs));
     const trow = x => `<div class="ubar"><span>${E(wlabel(x.w))}<small>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gem. ${mm(Math.round(x.secs / x.bezoekers))}</small></span><i style="width:${Math.max(2, x.secs / tmax * 100)}%"></i><b>${mm(x.secs)}</b></div>`;
@@ -659,7 +705,7 @@
     const sp = Object.entries(st).filter(([k, o]) => o.spel).sort((a, b) => b[1].spel - a[1].spel).slice(0, 8).map(([k, o]) => `<div class="ubar"><span>${E(k)}</span><i style="width:${Math.max(2, o.spel / Math.max(1, ...Object.values(st).map(z => z.spel || 0)) * 100)}%"></i><b>${o.spel}x</b></div>`).join('');
     const AH = ah && !ah.error ? ah : null, pv2 = (AH && AH.per_vraag) || [], pmx = Math.max(1, ...pv2.map(x => x.n)), topQ = pv2.slice().sort((a, b) => b.n - a.n)[0];
     const ahHtml = AH && AH.totaal ? pv2.map(x => `<div class="ubar"><span>Gestopt bij vraag ${x.vraag}</span><i class="${topQ && x.vraag === topQ.vraag ? 'low' : ''}" style="width:${Math.max(2, x.n / pmx * 100)}%"></i><b>${nf(x.n)}</b></div>`).join('') + '<p class="empty note">Alleen kinderen met een account (zonder je eigen en testkinderen).</p>' : '<p class="empty">Nog geen afgebroken sprongen van echte kinderen.</p>';
-    const wv = []; { const k = T.kikker || 0, r = T.ronde || 0; if (k >= 3 && r < k) wv.push(`${nf(k - r)} van de ${nf(k)} kinderen ${k - r === 1 ? 'maakt' : 'maken'} hun eerste sprong niet af${topQ ? `. Meestal stoppen ze bij vraag ${topQ.vraag}` : ''}.`); const a = T.app || 0; if ((T.site || 0) >= 20 && a / (T.site || 1) < .3) wv.push(`Maar ${pct(a, T.site)} van de bezoekers opent de app. De knop naar de app kan beter opvallen.`); }
+    const wv = []; { const k = T.kikker || 0, r = T.ronde || 0; if (k >= LOWN && r < k) wv.push(`${nf(k - r)} van de ${nf(k)} kinderen ${k - r === 1 ? 'maakt' : 'maken'} hun eerste sprong niet af${topQ ? `. Meestal stoppen ze bij vraag ${topQ.vraag}` : ''}.`); const a = T.app || 0; if ((T.site || 0) >= LOWN && a / (T.site || 1) < .3) wv.push(`Maar ${pct(a, T.site)} van de bezoekers opent de app. De knop naar de app kan beter opvallen.`); }
     el.innerHTML = `${wv.length ? `<div class="tips"><h3>Wat valt op</h3><ul class="tpl">${wv.map(t => `<li class="warn"><i></i><span>${E(t)}</span></li>`).join('')}</ul></div>` : ''}<p class="empty note">Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Anoniem geteld, 90 dagen bewaard. Je eigen apparaten tellen niet mee (tablet van je kind: open één keer toetskikker.nl/beheer/?eigen).</p>
       <h3 class="sub">Hoever komen mensen</h3>${tr}
       <h3 class="sub">Tijd per onderdeel</h3>${tl}
@@ -752,9 +798,14 @@
   async function start() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return login();
-    const { data: isA } = await sb.rpc('sprong_is_admin');
     $('#out').hidden = false;
-    if (!isA) return claim();
+    // tweestapsverificatie: beheer werkt pas met een code uit een app (de database dwingt dit ook af)
+    const { data: mem } = await sb.rpc('sprong_is_admin_member');
+    if (mem !== true) return claim();
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if ((!aal || aal.currentLevel !== 'aal2') && !MFA_SKIP) return mfa();
+    const { data: isA } = await sb.rpc('sprong_is_admin');
+    if (!isA) return mfa();
     $('#seg').hidden = false; nav().hidden = false;
     if (window.tkMeldingen) window.tkMeldingen.init(sb);
     // eigen bezoek van de beheerder telt standaard niet mee, tenzij je dat hier zelf aanzet
