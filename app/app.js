@@ -2192,7 +2192,7 @@ function kidDetail(p,who){
   const s=statsFor(p);const weak=s.skills.filter(x=>x.n>=3)[0];const nm=esc(p.name);const mm=n=>n===1?'minuut':'minuten';
   const lead=!s.count?`${nm} heeft deze week nog niet geoefend.`:weak&&weak.p<70?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`:(s.count<10?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. Na een paar sprongen zie je hier hoe het gaat.`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week en doet het goed.`);
   const mx=Math.max(10,...s.days14.map(d=>d.m));
-  const tl=Math.ceil((trialEnd(p)-Date.now())/864e5),slim=who==='ouder'&&p.created&&tl>=1&&tl<=3&&!p.paid&&!S.settings.paid&&!owns(p,'toetspas')?`<button class="trialslim" data-tab="ouder" data-jump="1"><b>Proefweek: nog ${tl} ${tl===1?'dag':'dagen'}</b><span>Bekijk wat gratis blijft</span></button>`:'';
+  const tl=Math.ceil((trialEnd(p)-Date.now())/864e5),slim=who==='ouder'&&p.created&&tl>=1&&tl<=3&&!p.paid&&!S.settings.paid&&!owns(p,'toetspas')?`<button class="trialslim" data-tab="ouder" data-jump="cmp"><b>Proefweek: nog ${tl} ${tl===1?'dag':'dagen'}</b><span>Wat blijft gratis?</span></button>`:'';
   return `<p class="lead">${lead}</p>${slim}${who==='ouder'&&s.count?alertsFor(p,s):''}
   <div class="kpis">
     <div class="kpi"><small>Minuten deze week</small><b class="num">${s.mins}</b></div>
@@ -2235,7 +2235,7 @@ function planPanel(p,s,who){
 const loading='<div class="empty"><span class="spin"></span>Gegevens ophalen...</div>';
 let aTab='ouder',aKid=null,ADM=false,ADMU=null;
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aTab=b.dataset.t;renderAdmin()});
-$('#aBody').addEventListener('click',async e=>{const t=e.target.closest('[data-tab]');if(t){aTab=t.dataset.tab;if(t.dataset.reg)authMode='register';await renderAdmin();if(t.dataset.jump){const el=document.querySelector('#aBody .panel.lid, #aBody .panel.shop');if(el){try{el.scrollIntoView({block:'start'})}catch(_){}window.scrollBy(0,-70)}}else window.scrollTo(0,0)}});
+$('#aBody').addEventListener('click',async e=>{const t=e.target.closest('[data-tab]');if(t){aTab=t.dataset.tab;if(t.dataset.reg)authMode='register';await renderAdmin();if(t.dataset.jump){const el=t.dataset.jump==='cmp'?(document.querySelector('#aBody .cmpwrap')||document.querySelector('#aBody .panel.lid, #aBody .panel.shop')):document.querySelector('#aBody .panel.lid, #aBody .panel.shop');if(el){try{el.scrollIntoView({block:'start'})}catch(_){}window.scrollBy(0,-70)}}else window.scrollTo(0,0)}});
 async function renderAdmin(){
   const B=$('#aBody');const my=++busy;
   if(sb&&ME===null){try{await loadMe()}catch(e){}}
