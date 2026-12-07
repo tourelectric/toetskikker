@@ -262,15 +262,20 @@
       </div>
 
       <div class="pane" data-pane="mensen" hidden>
-      <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
-      <h2>Kinderen met een account</h2><div class="card" id="kidList"><div class="sk" aria-label="Laden"></div></div>
-      <h2>Leraren en klassen</h2><div class="card" id="teachList"><div class="sk" aria-label="Laden"></div></div>
-      <h2>Wat ouders missen</h2><div class="card" id="fbList"><div class="sk" aria-label="Laden"></div></div>
-      <h2>Klaspassen</h2><div class="card" id="kpList"><div class="sk" aria-label="Laden"></div></div>
+      <h2>Accounts</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mail, naam of kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
+      <section id="secKids"><h2>Kinderen met een account</h2><div class="card" id="kidList"><div class="sk" aria-label="Laden"></div></div></section>
+      <section id="secFb"><h2>Wat ouders missen</h2><div class="card" id="fbList"><div class="sk" aria-label="Laden"></div></div></section>
+      <section id="secKp"><h2>Klaspassen</h2><div class="card" id="kpList"><div class="sk" aria-label="Laden"></div></div></section>
+      <p class="empty leeg" id="leegLine" hidden></p>
       </div>
 
       <div class="pane" data-pane="geld" hidden>
-      <details class="sec" ${OPEN}><summary><h2>Geld</h2></summary>
+      <div class="kpis hero gtiles">
+        <div class="k"><span>Omzet ${lbl}</span><b>${eur(g.omzet_periode || 0)}</b><small>${omzLeeg ? 'nog geen betalingen' : eur(g.mrr) + ' per maand aan abonnementen'}</small></div>
+        <div class="k"><span>Actieve leden</span><b>${nf(g.actief)}</b><small>${nf(g.opgezegd)} opgezegd · ${nf(g.toetspas)} toetspassen</small></div>
+        <div class="k" id="kHerr"><span>Herroepingen</span><b>…</b><small>laden</small></div>
+      </div>
+      <details class="sec"><summary><h2>Leden en omzet per product</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Leden</h3><div class="bars">
           <div class="bar"><span class="t">Actief</span><b>${nf(g.actief)}</b></div><div class="bar"><span class="t">Gepauzeerd</span><b>${nf(g.gepauzeerd)}</b></div>
@@ -391,6 +396,7 @@
   async function loadHerr() {
     const { data } = await sb.rpc('sprong_admin_withdrawals'); const el = $('#herr'); if (!el) return;
     SIG.herr = Array.isArray(data) ? data.filter(r => !r.handled).length : 0; badges(); renderTips();
+    const kh = $('#kHerr'); if (kh) { const tot = Array.isArray(data) ? data.length : 0; kh.classList.toggle('alert', SIG.herr > 0); kh.querySelector('b').textContent = SIG.herr ? SIG.herr + ' open' : nf(tot); kh.querySelector('small').textContent = SIG.herr ? 'nog terugbetalen, zie onder' : tot ? 'alles afgehandeld' : 'nog geen herroepingen'; if (SIG.herr) { const d = el.closest('details'); if (d) d.open = true; } }
     if (!Array.isArray(data) || !data.length) { el.innerHTML = '<p class="empty">Nog geen herroepingen.</p>'; return; }
     el.innerHTML = data.map(r => `<div class="rev"><div><b>${E(r.ref)}</b> · ${E(r.product)} · ${E(r.name)} · <a href="mailto:${E(r.email)}">${E(r.email)}</a> <small class="empty">${new Date(r.created_at).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })}${r.bought_on ? ' · gekocht ' + new Date(r.bought_on).toLocaleDateString('nl-NL') : ''}</small>${r.note ? `<p style="margin:4px 0 0">${E(r.note)}</p>` : ''}</div>
       <button data-id="${r.id}" data-v="${r.handled ? 0 : 1}">${r.handled ? 'Terugbetaald, ongedaan maken' : 'Markeer als terugbetaald'}</button></div>`).join('');
@@ -476,12 +482,19 @@
     b.disabled = true; const { data: r } = await sb.rpc('sprong_admin_account_set', { p_account: id, p_action: a, p_days: d });
     if (r && r.ok) { loadFailed(); loadAcc(); loadLog(); } else { b.disabled = false; b.textContent = 'Mislukt'; }
   }
+  // lege blokken op Mensen: verbergen en samen in één regel noemen
+  const LEEG = {};
+  function leeg(id, txt) {
+    const sec = $('#' + id); if (!sec) return; sec.hidden = !!txt; if (txt) LEEG[id] = txt; else delete LEEG[id];
+    const l = $('#leegLine'), v = ['secKids', 'secFb', 'secKp'].filter(k => LEEG[k]).map(k => LEEG[k]);
+    if (l) { l.hidden = !v.length; l.textContent = v.length ? 'Nog leeg: ' + v.join(', ') + '.' : ''; }
+  }
   async function loadFeedback() {
     const el = $('#fbList'); if (!el) return;
     const { data } = await sb.rpc('sprong_admin_feedback');
     if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
     const l = data.lijst || []; const open = l.filter(x => !x.done); SIG.fb = open.length; badges(); renderTips();
-    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen berichten.</p>'; return; }
+    leeg('secFb', l.length ? '' : 'berichten van ouders'); if (!l.length) return;
     const tel = {}; open.forEach(x => { tel[x.type] = (tel[x.type] || 0) + 1; });
     const top = Object.entries(tel).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${E(t)}: ${n}`).join(' · ');
     el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${open.length} open</b>${top ? ' · ' + top : ''}</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0${x.done ? ';opacity:.55' : ''}"><small>${dag(x.created_at)} · <b>${E(x.type)}</b>${x.role ? ' · ' + E(x.role) : ''}${x.email ? ' · ' + E(x.email) : ''}</small><div style="margin:4px 0 6px">${E(x.msg)}</div>${x.plaatje ? `<div data-img="${x.id}" style="margin:0 0 6px"><button data-iid="${x.id}">Bekijk screenshot</button></div>` : ''}<button data-fid="${x.id}" data-d="${x.done ? 0 : 1}">${x.done ? 'Weer openen' : 'Afvinken'}</button></div>`).join('');
@@ -492,14 +505,17 @@
     const { data } = await sb.rpc('sprong_admin_klaspassen');
     if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
     const l = data.lijst || [];
-    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen klaspassen.</p>'; return; }
+    leeg('secKp', l.length ? '' : 'klaspassen'); if (!l.length) return;
     el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${l.length}</b> klaspassen · ${l.filter(x => x.door_leraar).length} door leraren zelf gemaakt</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0"><b>${E(x.naam)}</b> <small>${E(x.code)}</small><br><small>${x.gebruikt} van ${x.max_gebruik} gezinnen · tot ${dag(x.valid_until)} · ${x.door_leraar ? 'door leraar ' + E(x.leraar || '') : 'door jou'}</small></div>`).join('');
   }
-  async function loadTeachers() {
+  let TCH = null;
+  const tchAll = force => { if (force || !TCH) TCH = sb.rpc('sprong_admin_teachers').then(r => { const l = (r.data && r.data.leraren) || [], m = {}; l.forEach(t => { if (t.email) m[String(t.email).toLowerCase()] = t; }); SIG.teach = l.filter(t => !(t.klassen || []).length && !isIntern(t.email)).length; renderTips(); return m; }); return TCH; };
+  async function loadTeachers() { await tchAll(true); }
+  async function loadTeachersOld() {
     const el = $('#teachList'); if (!el) return;
     const { data } = await sb.rpc('sprong_admin_teachers');
     if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
-    const l = data.leraren || []; SIG.teach = l.filter(t => !(t.klassen || []).length).length; renderTips();
+    const l = data.leraren || [];
     if (!l.length) { el.innerHTML = '<p class="empty">Nog geen leraren met een account.</p>'; return; }
     el.innerHTML = l.map(t => {
       const kl = (t.klassen || []).map(c => `<div style="margin:10px 0 0;padding:10px 12px;background:var(--tint,#f4efe3);border-radius:12px"><b>${E(c.name)}</b> <small>code ${E(c.code)}${c.race ? ' · klasrace aan' : ''}${c.klas_on ? ' · klasvijver aan' : ''}${c.stickers_on === false ? ' · stickers uit' : ''}</small>
@@ -516,22 +532,29 @@
     let l;
     if (qv) { const { data } = await sb.rpc('sprong_admin_accounts', { p_q: q.value }); l = (data && data.lijst) || []; }
     else { l = await accAll(true); internStats(); }
+    const TM = await tchAll().catch(() => ({}));
     if (!l.length) { el.innerHTML = '<p class="empty">Geen accounts gevonden.</p>'; return; }
     const ST = { active: 'lid', paused: 'gepauzeerd', canceled: 'opgezegd', pending: 'bezig met starten', unpaid: 'betaling mislukt, gepauzeerd' };
+    const klBlok = t => (t.klassen || []).map(c => `<div class="kkl"><b>${E(c.name)}</b> <small>code ${E(c.code)}${c.race ? ' · klasrace aan' : ''}</small>${(c.leerlingen || []).length ? `<ul class="empty">${c.leerlingen.map(k => `<li>${E(k.nickname)}${k.groep ? ' (groep ' + E(k.groep) + ')' : ''} · ${k.sprongen} sprongen${k.laatst ? ' · laatst ' + dag(k.laatst) : ''}</li>`).join('')}</ul>` : '<small class="empty"> · nog geen leerlingen</small>'}</div>`).join('');
     const card = a => {
-      const extra = a.access_until && new Date(a.access_until) > new Date(), intern = isIntern(a.email);
+      const extra = a.access_until && new Date(a.access_until) > new Date(), intern = isIntern(a.email), lr = a.role === 'leraar', t = lr ? (TM[String(a.email || '').toLowerCase()] || { klassen: [] }) : null;
+      const nk = t ? (t.klassen || []).length : 0, nl = t ? (t.klassen || []).reduce((n, c) => n + (c.leerlingen || []).length, 0) : 0, iets = a.status || a.sub_paid_until || extra || (a.betalingen || []).length;
+      const tegels = lr ? `<div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${nk ? nk + (nk === 1 ? ' klas' : ' klassen') : 'geen klas'}</b><small>${nk ? 'gratis voor leraren' : 'nog geen klas gemaakt'}</small></div><div><b style="font-size:15px">${nf(nl)}</b><small>${nl === 1 ? 'leerling' : 'leerlingen'}</small></div></div>${klBlok(t)}`
+        : iets ? `<div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${E(ST[a.status] || 'geen abonnement')}</b><small>${a.maanden ? a.maanden + ' maanden betaald' : a.price ? 'maandpas' : 'los gekocht'}${a.price ? ' · ' + eur(a.price) : ''}</small></div><div><b style="font-size:15px">${a.sub_paid_until ? 'tot ' + dag(a.sub_paid_until) : extra ? 'tot ' + dag(a.access_until) : '-'}</b><small>${a.sub_paid_until ? 'betaald tot' : extra ? 'extra toegang' : 'niet betaald'}${a.pay_failed_at ? ' · mislukt ' + dag(a.pay_failed_at) : ''}${extra && a.sub_paid_until ? ' · extra tot ' + dag(a.access_until) : ''}</small></div></div>`
+        : `<p class="kniets">Nog niets gekocht</p>`;
       const bet = (a.betalingen || []).map(p => `<li>${dag(p.created_at)} · ${eur(p.amount)} · ${E(p.product_id || '')} · ${p.refunded ? 'terugbetaald' : E(p.status)}</li>`).join('');
       return `<div class="kcard" data-acc="${E(a.id)}" data-name="${E(a.name || a.email)}" data-email="${E(a.email)}"><div class="kh"><span class="av named" aria-hidden="true">${E((a.name || a.email || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.role === 'leraar' ? 'leraar' : 'ouder'} · sinds ${dag(a.created_at)}</small></div>${intern ? '<span class="itag">intern</span>' : ''}</div>
-      <div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${E(ST[a.status] || 'geen abonnement')}</b><small>${a.maanden ? a.maanden + ' maanden betaald' : 'maandpas'}${a.price ? ' · ' + eur(a.price) : ''}</small></div><div><b style="font-size:15px">${a.sub_paid_until ? 'tot ' + dag(a.sub_paid_until) : '-'}</b><small>betaald tot${a.pay_failed_at ? ' · mislukt ' + dag(a.pay_failed_at) : ''}${extra ? ' · extra tot ' + dag(a.access_until) : ''}</small></div></div>
+      ${tegels}
       ${(a.kids || []).length ? `<p class="empty" style="margin:0">Kinderen: ${a.kids.map(E).join(', ')}</p>` : ''}${bet ? `<ul class="empty" style="margin:0;padding-left:18px">${bet}</ul>` : ''}
-      <div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div>
-      <details class="more"><summary>Meer</summary><div class="ka"><button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="intern" data-on="${intern ? 0 : 1}">${intern ? 'Niet meer intern' : 'Markeer als intern'}</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></details></div>`;
+      ${lr ? '' : `<div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div>`}
+      <details class="more"><summary>Meer</summary><div class="ka">${lr ? `<button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}` : ''}<button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="intern" data-on="${intern ? 0 : 1}">${intern ? 'Niet meer intern' : 'Markeer als intern'}</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></details></div>`;
     };
     const list = x => '<div class="klist">' + x.map(card).join('') + '</div>';
     if (qv) el.innerHTML = list(l);
     else {
       const real = l.filter(a => !isIntern(a.email)), own = l.filter(a => isIntern(a.email));
-      el.innerHTML = (real.length ? list(real) : '<p class="empty">Nog geen echte accounts. Alleen jouw eigen en testaccounts.</p>') + (own.length ? `<details class="more"><summary>Eigen en testaccounts (${own.length})</summary>${list(own)}</details>` : '');
+      const rl = real.filter(a => a.role === 'leraar'), ro = real.filter(a => a.role !== 'leraar');
+      el.innerHTML = (real.length ? (ro.length ? `<h3 class="sub">Ouders (${ro.length})</h3>${list(ro)}` : '') + (rl.length ? `<h3 class="sub">Leraren (${rl.length})</h3>${list(rl)}` : '') : '<p class="empty">Nog geen echte accounts. Alleen jouw eigen en testaccounts.</p>') + (own.length ? `<details class="more"><summary>Eigen en testaccounts (${own.length})</summary>${list(own)}</details>` : '');
     }
     el.onclick = accClick;
   }
@@ -621,13 +644,14 @@
     const [{ data }] = await Promise.all([sb.rpc('sprong_admin_kids'), accAll()]); const el = $('#kidList'); if (!el) return;
     const l = (data && data.kids) || [];
     internStats();
-    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen kinderen met een account. Zodra een ouder een kikker koppelt, staat die hier.</p>'; return; }
+    if (!l.length) { leeg('secKids', 'kinderen met een account'); return; }
     const kc = k => `<div class="kcard" data-kid="${E(k.id)}">
       <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${kidIntern(k.nickname) ? '<span class="itag">intern</span>' : ''}${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
       <div class="kn"><div><b>${nf(k.sprongen)}</b><small>sprongen</small></div><div><b>${nf(k.antwoorden)}</b><small>antwoorden</small></div><div><b>${nf(k.sterren)}</b><small>sterren</small></div><div class="vl"><b>${nf(k.vliegjes)}</b><small>vliegjes</small></div></div>
       <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button></div>
       <details class="more"><summary>Meer</summary><div class="ka"><button data-a="edit">Naam of groep</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button><button data-a="del" class="warn">Kind verwijderen</button></div></details></div>`;
     const real = l.filter(k => !kidIntern(k.nickname)), own = l.filter(k => kidIntern(k.nickname));
+    leeg('secKids', real.length ? '' : 'echte kinderen met een account' + (own.length ? ' (' + own.length + ' eigen of test)' : ''));
     el.innerHTML = '<p class="empty note">Alleen kinderen met een ouder- of leraaraccount. Kinderen zonder account bewaren alles op hun eigen apparaat. Een aanpassing komt aan zodra het kind de app opent.</p>'
       + (real.length ? '<div class="klist">' + real.map(kc).join('') + '</div>' : '<p class="empty">Nog geen echte kinderen met een account. Alleen jouw eigen en testkinderen.</p>')
       + (own.length ? `<details class="more"><summary>Eigen en testkinderen (${own.length})</summary><div class="klist">${own.map(kc).join('')}</div></details>` : '');
