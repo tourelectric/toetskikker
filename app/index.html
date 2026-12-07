@@ -669,6 +669,20 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 #nSave:disabled{opacity:1;background:#B7CBC3;color:#fff;box-shadow:0 6px 0 #9DB3AA;cursor:default}
 .nhint{display:none;text-align:center;margin:10px 0 0;font:700 15px Nunito,system-ui,sans-serif;color:var(--soft)}#nSave:disabled~.nhint{display:block}
 #v-nieuw .sheet #newFrog .fk{filter:drop-shadow(0 10px 14px rgba(14,42,51,.16))}
+/* kikker maken: alles op 1 scherm, zonder scrollen */
+#v-nieuw.on{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+#v-nieuw .hero{flex:none;padding-top:10px!important}
+#v-nieuw .hero h1{font-size:32px}
+#v-nieuw .sheet{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding-bottom:max(14px,env(safe-area-inset-bottom))!important}
+#v-nieuw .sheet>.wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+#v-nieuw #newFrog{zoom:.78;margin-bottom:0!important}
+#v-nieuw label.l{margin:10px 0 6px}
+#v-nieuw .sheet input.t{padding:10px 14px}
+#v-nieuw .sheet .nfield+*{margin:6px 0 0!important;font-size:13px;line-height:1.3}
+#v-nieuw .seg button{min-height:44px}
+#v-nieuw .sheet .big{margin-top:auto;min-height:58px}
+#v-nieuw .sheet .nhint{margin-top:6px}
+@media(max-height:700px){#v-nieuw #newFrog{zoom:.6}#v-nieuw .hero h1{font-size:28px}#v-nieuw label.l{margin:6px 0 4px}#v-nieuw .sheet .big{min-height:52px}}
 #guestCard input{flex:none;width:100%;box-sizing:border-box}#guestCard .gseg button{flex:1}#guestCard #gSave{background:#fff;color:var(--lily,#1FA35B);border:2px solid var(--lily,#1FA35B);box-shadow:none;min-height:46px;font-size:17px}#guestCard{gap:10px}
 .tmeer summary>span:first-child{background:none;padding:0;border-radius:0}.tmeer summary>span:first-child small{background:none;padding:0}
 .subj:disabled,.tile:disabled{opacity:.6;filter:saturate(.35);position:relative}.subj:disabled::after,.tile:disabled::after{content:'';position:absolute;top:8px;right:8px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7C85' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
