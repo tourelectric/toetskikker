@@ -1628,6 +1628,16 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .kpraat b,.rustp b{font:800 17px "Baloo 2";display:block}.kpraat p,.rustp p{margin:2px 0 8px;font:600 15px/1.35 Nunito}.rustp p{margin-bottom:0}.kpf{flex:none;width:52px;height:52px}.kpf svg{width:52px;height:52px}.kpb{display:flex;gap:8px;flex-wrap:wrap}.kpb button{flex:1 1 auto;min-height:46px}
 @media (prefers-reduced-motion:reduce){.fv{transition:none}}
 .tsc small,.wkw,.samen,.samen small,.tkline,.wkr,.kpraat,.rustp{white-space:normal;overflow-wrap:anywhere}.tsr{border:0!important;padding:0!important;background:none!important;min-height:0!important;box-shadow:none!important;border-radius:0!important}
+
+/* hulp v2: onderin, met icoontjes en uitleg per knop */
+.helpbar{margin:0 0 8px}.hbtn{box-shadow:0 3px 0 var(--line)}.hchev{font-size:14px;opacity:.6;margin-left:2px}
+.hbtn.nudge{border-color:var(--sun);animation:hnudge 1.2s ease-in-out infinite}@keyframes hnudge{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}60%{transform:translateY(0)}}
+.hpanel{position:relative;margin-top:12px;padding:14px 12px 12px;background:#FFF7DC;border:2px solid #F2D77A}.hpanel::before{content:"";position:absolute;left:50%;top:-9px;width:16px;height:16px;background:#FFF7DC;border-left:2px solid #F2D77A;border-top:2px solid #F2D77A;transform:translateX(-50%) rotate(45deg)}
+.hsay{font-size:18px}.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hb{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;padding:8px 12px;border-radius:16px;border:2px solid var(--hc);background:#fff;color:#0E2A33;cursor:pointer;box-shadow:0 3px 0 color-mix(in srgb,var(--hc) 35%,transparent)}.hb:active{transform:translateY(2px);box-shadow:none}
+.hb svg{flex:none;width:30px;height:30px}.hb b{display:block;font:800 17px/1.1 "Baloo 2"}.hb small{display:block;margin-top:2px;font:700 12px/1.25 Nunito;color:#5C6B70}.hb:disabled{opacity:.4;box-shadow:none}.hb[data-h=weet]{border-style:dashed}
+@media (max-width:360px){.hgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.hbtn.nudge{animation:none}}
 </style>
 </head>
 <body>
@@ -1708,10 +1718,10 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
     <div class="qtop"><button class="icon-btn" style="background:var(--tint)" id="qClose" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="dots"></div><span class="timer num" id="timer" style="display:none">45:00</span></div>
     <div class="qmid">
     <div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="qtag" id="qTag"></span><button class="ghost" id="speakBtn" style="padding:9px 16px;background:#E6F6EB;color:#0E6B32;border:2px solid #BFE5CB;font-weight:800;font-size:16px;border-radius:999px;flex:none" aria-label="Lees de vraag voor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Voorlezen</button></div><div id="qPassage"></div><div class="qtext" id="qText"></div></div>
-    <div class="opts" id="opts"></div><div class="helpbar" id="helpBar"></div>
+    <div class="opts" id="opts"></div>
     </div>
     <div class="qbot">
-    <div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p><ol class="fbsteps" id="fbSteps"></ol></div></div>
+    <div class="helpbar" id="helpBar"></div><div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p><ol class="fbsteps" id="fbSteps"></ol></div></div>
     <button class="ghost" id="uitlegBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Uitleg over dit onderdeel</button><button class="ghost" id="filmBtn" style="display:none;width:100%;justify-content:center;margin-bottom:4px">Kijk het filmpje</button>
     <button class="big" id="nextBtn" style="display:none;margin:8px 0 30px">Verder</button>
     </div>
