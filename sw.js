@@ -1,5 +1,5 @@
 // Toetskikker: werkt ook offline. App-bestanden uit de cache, de pagina zelf eerst via het netwerk (voor updates).
-const C='toetskikker-v266';
+const C='toetskikker-v268';
 const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/genx.js','./app/lezen2.js','./app/taal2.js','./app/lezen4.js','./app/taal6.js','./app/genx6.js','./app/lezen3.js','./app/extra.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./meta-pixel.js','./voorwaarden/','./veiligheid/','./supabase.min.js','./launch.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js','./fonts/fonts.css','./install.js','./frog3d.js','./hero3d.js','./app/games.js','./app/verkeer.js','./favicon.ico','./apple-touch-icon.png','./icon-maskable-192.png','./badge-96.png','./404.html','./404.js','./sfx/kwaak.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

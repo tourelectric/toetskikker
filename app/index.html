@@ -1376,17 +1376,17 @@ details.refd summary::after{content:"";width:9px;height:9px;border-right:2.5px s
 #kast .ktabs.sub{-webkit-mask-image:none;mask-image:none}
 .earncard b{white-space:nowrap;font-size:16px;line-height:1.2}.earncard .btn2{padding-inline:14px}
 /* v264: De Vijver donker, passend bij het startscherm. Kaarten blijven licht en kleurrijk. */
-#kast .box{color-scheme:dark;--bg:var(--pond);--card:#10424D;--line:#1D5967;--ink:#EAF6F3;--soft:#A9C9CD;background:var(--pond);color:#EAF6F3}
-#kast .khd{background:#0A3F4C;border-bottom-color:#1D5967;color:#fff}
+#kast .box{color-scheme:dark;--bg:#0B4A57;--card:#1B5361;--line:#2A6877;--ink:#EAF6F3;--soft:#A9C9CD;background:#0B4A57;color:#EAF6F3}
+#kast .khd{background:#0B4A57;border-bottom-color:#2A6877;color:#fff}
 #kast .khd h3{color:#fff}
 #kast .khstar{background:rgba(255,197,49,.16);color:#FFD66B}
-#kast .ktabs:not(.sub){background:var(--pond);border-bottom-color:#1D5967}
-#kast .ktabs button{background:#10424D;border-color:#1D5967;color:#EAF6F3}
+#kast .ktabs:not(.sub){background:#0B4A57;border-bottom-color:#2A6877}
+#kast .ktabs button{background:#1B5361;border-color:#2A6877;color:#EAF6F3}
 #kast .ktabs button[aria-selected=true]{background:#17964A;border-color:#17964A;color:#fff}
 #kast .ktabs.sub{background:rgba(255,255,255,.08)}
 #kast .ktabs.sub button{background:none;border-color:transparent;color:#A9C9CD}
 #kast .ktabs.sub button[aria-selected=true]{background:#fff;color:#0E2A33}
-#kast .kprev{background:#10424D;color:#EAF6F3}
+#kast .kprev{background:#1B5361;color:#EAF6F3}
 #kast .kprev .ksafe,#kast .kprev .kwarn{color:#A9C9CD}
 #kast .kbub{color:#0E2A33}
 #kast .kbub .hlp{background:#E9F8EE;color:#17964A}
@@ -1405,6 +1405,17 @@ details.refd summary::after{content:"";width:9px;height:9px;border-right:2.5px s
 #kast .thsec:first-of-type{margin-top:26px}
 #kast .krow{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
 #kast .kprev .ksafe{white-space:nowrap}
+/* v267: filter donker, met aantal en Wis filters pas actief als er iets staat */
+body:has(#kast.on) .tkpick .tksh{background:#0E5260;color:#EAF6F3}
+body:has(#kast.on) .tkpick .tkhd b{color:#fff}
+body:has(#kast.on) .tkpick .tkx{background:rgba(255,255,255,.1);color:#fff}
+body:has(#kast.on) .tkpick .tkg{color:#A9C9CD}
+body:has(#kast.on) .tkpick .fchip{background:#1B5F6E;border-color:#357C8B;color:#EAF6F3}
+body:has(#kast.on) .tkpick .fchip[aria-pressed=true]{background:#fff;border-color:#fff;color:#0E2A33}
+body:has(#kast.on) .tkpick #fcReset{background:transparent;border:2px solid #3F8E9D;color:#EAF6F3;box-shadow:none}
+body:has(#kast.on) .tkpick #fcReset:disabled{opacity:.4}
+body:has(#kast.on) .tkpick #fcDone{background:#FFC531;color:#3B2B00;border:0;box-shadow:0 4px 0 #C99300}
+body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow:none}
 </style>
 </head>
 <body>
