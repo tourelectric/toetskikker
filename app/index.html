@@ -1181,6 +1181,14 @@ body.bplock{overflow:hidden}
 #v-welkom.nieuw1 .wfoot,#v-welkom.nieuw1 .wfoot a{color:#3E5860}
 #v-welkom.nieuw1 .wfoot{font-size:14px}
 @media (max-height:600px){#v-welkom.nieuw1 .wchecks li:nth-child(3){display:none}}
+/* kikker maken: kikker overlapt de kop, kleuren als kikkertjes, knop meteen klaar */
+#v-nieuw .hero{padding-bottom:84px!important}
+#v-nieuw .sheet{margin-top:-30px;padding-top:0}
+#v-nieuw #newFrog{margin-top:-46px;position:relative;z-index:2;margin-bottom:6px}
+#v-nieuw .sw{background:var(--tint);padding:0}
+#v-nieuw .sw svg{width:86%;height:auto;display:block;pointer-events:none}
+#v-nieuw .sw[aria-pressed=true]{background:#E6F5EC;border-color:#17964A}
+#v-nieuw .nfield .t{font-weight:800}
 /* shop opruiming */
 .agree.dark{background:#fff;border:2px solid var(--line);margin:16px 0 4px}.agree.dark.ok{background:#EAF7EE;border-color:var(--lily)}.agree.dark span b{font-size:16px}
 .maand .big.wait,.prod.jaar .btn2.wait{opacity:1}
@@ -1359,7 +1367,7 @@ details.refd summary::after{content:"";width:9px;height:9px;border-right:2.5px s
     <div style="display:grid;place-items:center" id="newFrog" data-kwaak="Hoi!"></div>
     <label class="l" for="nName">Je bijnaam</label>
     <div class="nfield"><input class="t" id="nName" maxlength="14" autocomplete="off" placeholder="Bijv. Raketje"><button type="button" class="dice" id="nDice" aria-label="Verras me met een bijnaam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg></button></div>
-    <p class="small" style="margin:6px 0 0">Gebruik geen achternaam. Alleen een bijnaam is genoeg.</p>
+    <p class="small" style="margin:6px 0 0">Geen achternaam nodig. Tik op de dobbelsteen voor een andere naam.</p>
     <label class="l">Kies een kleur</label>
     <div class="swatches" id="swatches"></div>
     <label class="l">In welke groep zit je?</label>
