@@ -199,6 +199,30 @@ V.taartdiagram=[
  ()=>{const p=P([25,50,75,10,20]),n=P([20,40,80,100,200]);const a=n*p/100;return mc(`In een taartdiagram is ${p}% van ${n} leerlingen blij. Hoeveel leerlingen zijn dat?`,a,[n-a,a+5,a/2,p],`${p}% van ${n} = ${N(a)}.`)},
  ()=>{const a=P([10,20,25,30,40]),b=P([10,20,25,30]),c=100-a-b;if(c<=0)return null;return mc(`In een taartdiagram is het ene stuk ${a}% en het andere ${b}%. Hoeveel procent is het derde stuk?`,c,[a+b,100-a,100-b,c+10],`Alles samen is 100%. 100 - ${a} - ${b} = ${c}.`,x=>x+'%')}
 ];
+
+/* meerstaps verhaalsommen (groep 8) */
+const W=['Sara','Daan','Noor','Milan','Fenna','Luuk','Yara','Tim'];
+V.geld.push(
+ ()=>{const w=P(W),a=P([2,3,4]),p=P([1.5,2.5,3.5,4]),b=P([5,8,10,12]),pay=P([20,30,50]);const t=a*p+b;if(t>=pay)return null;const r=pay-t;return mc(`${w} koopt ${a} ijsjes van ${E(p)} en een drankje van ${E(b)}. ${w} betaalt met ${E(pay)}. Hoeveel krijgt ${w} terug?`,r,[r+p,r-p,a*p,pay-b],`${a} × ${E(p)} = ${E(a*p)}. Plus ${E(b)} is ${E(t)}. ${E(pay)} - ${E(t)} = ${E(r)}.`,E)},
+ ()=>{const w=P(W),sp=P([4,5,6,8]),wk=R(5,12),t=sp*wk,h=t+P([5,10,15]);const r=h-t;return mc(`${w} spaart elke week ${E(sp)}. Een spel kost ${E(h)}. Na ${wk} weken heeft ${w} nog niet genoeg. Hoeveel geld ontbreekt er nog?`,r,[t,r+sp,r-1,h+t],`${wk} × ${E(sp)} = ${E(t)} gespaard. ${E(h)} - ${E(t)} = ${E(r)} te weinig.`,E)}
+);
+V.verhoudingen.push(
+ ()=>{const w=P(W),r=P([4,6,8,10]),a=R(2,4),p=R(2,4)*2;const n=r*a;return mc(`Een recept voor ${r} personen gebruikt ${p} eieren. ${w} kookt voor ${n} personen. Hoeveel eieren heeft ${w} nodig?`,p*a,[p+a,p*a+p,p*a-2,n],`${n} personen is ${a} keer zoveel als ${r}. Dus ${p} × ${a} = ${p*a} eieren.`)},
+ ()=>{const km=P([40,60,80,90]),m=P([30,45,90,120]),h=R(1,3);const a=km*h+km*m/60;if(!int(a))return null;return mc(`Een bus rijdt ${km} km per uur. Hoeveel kilometer rijdt de bus in ${h} uur en ${m} minuten?`,a,[km*h,km*(h+1),a+10,a-10],`${h} uur is ${km*h} km. ${m} minuten is ${N(m/60)} uur, dat is ${N(km*m/60)} km. Samen ${N(a)} km.`,x=>N(x)+' km')}
+);
+V.tijd.push(
+ ()=>{const h=R(8,10),m=P([0,15,30,45]),d1=P([45,50,60]),d2=P([20,30,40]);const t=h*60+m+d1+d2;const f=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;return tx(`De les begint om ${f(h*60+m)}. Eerst is er ${d1} minuten rekenen en daarna ${d2} minuten taal. Hoe laat is de les klaar?`,f(t),[f(t+10),f(t-10),f(t+30),f(h*60+m+d1)],`${d1} + ${d2} = ${d1+d2} minuten. ${f(h*60+m)} plus ${d1+d2} minuten is ${f(t)}.`)}
+);
+V.oppervlakte.push(
+ ()=>{const l=R(6,14),b=R(4,9),pr=P([2,3,5]);const a=l*b;return mc(`Een kamer is ${l} m lang en ${b} m breed. Een m² vloer kost ${E(pr)}. Wat kost de hele vloer?`,a*pr,[a,2*(l+b)*pr,a*pr+pr,a+pr],`Eerst de oppervlakte: ${l} × ${b} = ${a} m². Dan ${a} × ${E(pr)} = ${E(a*pr)}.`,E)},
+ ()=>{const l=R(4,12),b=R(3,8),z=P([20,25,50]);const o=2*(l+b);return mc(`Rond een weiland van ${l} m bij ${b} m komt een hek. Elke meter hek kost €${z}. Wat kost het hek?`,o*z,[l*b*z,o,o*z+z,(l+b)*z],`Omtrek: 2 × (${l} + ${b}) = ${o} m. ${o} × €${z} = €${o*z}.`,E)}
+);
+V.procenten.push(
+ ()=>{const pr=P([40,60,80,120,200]),pc=P([10,20,25,50]),n=R(2,4);const nw=pr*(100-pc)/100;return mc(`Een jas kost ${E(pr)}. Met ${pc}% korting. Je koopt er ${n}. Wat betaal je samen?`,nw*n,[pr*n,nw+n,nw*n+pr*pc/100,pr*pc/100*n],`Eén jas kost ${E(nw)}. ${n} × ${E(nw)} = ${E(nw*n)}.`,E)}
+);
+V.gemiddelde.push(
+ ()=>{const a=[R(5,9),R(5,9),R(5,9),R(5,9)];const s=a.reduce((x,y)=>x+y,0);if(s%4)return null;const m=s/4,wil=m+1,need=wil*5-s;if(need<1||need>10)return null;return mc(`Je haalde 4 cijfers: ${a.join(', ')}. Je wilt gemiddeld een ${wil} halen na 5 toetsen. Welk cijfer moet je voor de vijfde toets halen?`,need,[wil,need+1,need-1,m],`Voor 5 toetsen met gemiddeld ${wil} heb je ${wil*5} punten nodig. Je hebt er ${s}. Dus ${wil*5} - ${s} = ${need}.`)}
+);
 /* koppelen */
 const keys=Object.keys(V);
 for(const k of keys){const o=GEN[k];if(!o)continue;
