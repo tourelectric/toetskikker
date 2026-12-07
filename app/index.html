@@ -1754,7 +1754,10 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 #v-quiz .hlpb small,#story .hlpb small{font-size:14px}
 #v-quiz .hlpb svg,#story .hlpb svg{width:30px;height:30px}
 }
-.kast .kitem b,.krow>.kitem b{overflow-wrap:anywhere;hyphens:manual}.kitem small{white-space:nowrap;font-size:clamp(12px,1.05vw,14px)}.kitem small b{white-space:nowrap}
+.kast .kitem b,.krow>.kitem b{overflow-wrap:anywhere;hyphens:manual}.kitem small{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:center;font-size:clamp(12px,1.05vw,14px)}.kitem small b{white-space:nowrap}
+#kast .krow.sc{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;padding-bottom:14px}
+@media(min-width:640px){#kast .krow.sc{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}}
+#kast .krow.sc>.kitem{flex:0 0 150px;width:150px;scroll-snap-align:start}
 </style>
 </head>
 <body>
