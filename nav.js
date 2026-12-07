@@ -106,3 +106,12 @@ document.addEventListener('click', e => { if (e.target.closest('[data-print]')) 
   });
   upd();
 })();
+
+/* menu: label "Nog X dagen" op de knop Groep 8 */
+(function () {
+  const g = document.querySelector('.mmenu .glist a[href*="groep-8"]'); if (!g || g.querySelector('.gdays')) return;
+  const d = Math.ceil((Date.parse('2027-01-25T09:00:00+01:00') - Date.now()) / 864e5);
+  if (d < 1 || d > 300) return;
+  const s = document.createElement('span'); s.className = 'gdays'; s.textContent = 'Nog ' + d + ' dagen';
+  g.appendChild(s);
+})();
