@@ -1,0 +1,60 @@
+/* Prijsblok zoals in de app (Lid worden + Printcentrum + Gratis of lid). Kleuren en vormen komen uit app/index.html. */
+.tkshop{max-width:560px;margin:18px auto 0;text-align:left}
+.tkshop .mjseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F3EEE2;border-radius:16px;padding:4px;margin:0 0 18px}
+.tkshop .mjseg button{min-height:52px;border:0;border-radius:12px;background:transparent;font:800 17px/1.1 "Baloo 2",Nunito,sans-serif;color:#5B7178;cursor:pointer}
+.tkshop .mjseg button small{display:block;font:700 12px Nunito,sans-serif;color:#17964A}
+.tkshop .mjseg button[aria-pressed=true]{background:#fff;color:#0E2A33;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tkshop .maand{position:relative;border:3px solid #17964A;border-radius:22px;padding:22px 18px 18px;background:#F2FBF5}
+.tkshop .maand .badge{position:absolute;top:-14px;left:18px;background:#17964A;color:#fff;font:800 14px "Baloo 2",Nunito,sans-serif;padding:4px 12px;border-radius:999px}
+.tkshop .mtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tkshop .mtop b,.tkshop .jhd b{font:800 24px "Baloo 2",Nunito,sans-serif;color:#0E2A33}
+.tkshop .mprice{font:800 34px/1.1 "Baloo 2",Nunito,sans-serif;color:#0B4A57}
+.tkshop .mprice small{font:700 15px Nunito,sans-serif;color:#5B7178}
+.tkshop .launchl{margin:6px 0 2px;display:inline-block;background:#FFF1C2;border-radius:999px;padding:4px 12px;font:800 14px Nunito,system-ui,sans-serif;color:#5A4300}
+.tkshop .mchk{list-style:none;padding:0;margin:12px 0 16px;display:grid;gap:7px}
+.tkshop .mchk li{padding-left:28px;position:relative;font-weight:700;color:#0E2A33;line-height:1.35}
+.tkshop .mchk li::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:7px;border-left:3px solid #17964A;border-bottom:3px solid #17964A;transform:rotate(-45deg)}
+.tkshop .jhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tkshop .pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;background:#D7EFDF;color:#0F7438}
+.tkshop .jpr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 4px}
+.tkshop .jpr .num{font:800 34px/1.1 "Baloo 2",Nunito,sans-serif;color:#0B4A57}.tkshop .jpr small{font:700 15px Nunito,sans-serif;color:#5B7178}
+.tkshop .jsub{margin:2px 0 0;font:800 15px Nunito,sans-serif;color:#0F7438}
+.tkshop .jnorm{display:block;color:#5B7178;font-weight:600;font-size:15px}
+.tkshop .big{display:flex;width:100%;justify-content:center;align-items:center;min-height:58px;border-radius:20px;background:#FFC531;color:#3A2A00;font:800 22px "Baloo 2",Nunito,sans-serif;box-shadow:0 6px 0 #D9A000;text-decoration:none;transition:transform .1s,box-shadow .1s}
+.tkshop .big:hover{transform:translateY(-2px)}.tkshop .big:active{transform:translateY(4px);box-shadow:0 2px 0 #D9A000}
+.tkshop .shopnote{margin:12px 0 0;text-align:center;font-size:14px;font-weight:700;color:#5B7178}
+.tkshop .tpas{display:flex;gap:14px;justify-content:space-between;align-items:center;border:2px solid #E7E1D3;border-radius:16px;padding:12px 14px;margin-top:14px;background:#fff}.tkshop .tpas p{margin:2px 0 0;font-size:14px;color:#5B7178}.tkshop .tpas .price{font:800 22px "Baloo 2",Nunito,sans-serif;color:#0B4A57;white-space:nowrap}
+.tkshop .pcp{background:#fff;border:2px solid #E7E1D3;border-radius:22px;padding:18px 18px 14px;margin-top:22px}
+.tkshop .pcp h3{margin:0 0 4px;font:800 22px "Baloo 2",Nunito,sans-serif;color:#0E2A33}
+.tkshop .pcmem{display:inline-block;margin-left:6px;background:#FFC531;color:#3A2A00;border-radius:99px;font:800 12px/1 Nunito,sans-serif;padding:4px 9px;vertical-align:3px}
+.tkshop .pcp>p{margin:0 0 12px;font-size:14.5px;color:#5B7178;line-height:1.45}.tkshop .pcp>p a{color:#0E6B32;font-weight:700}
+.tkshop .pcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tkshop .pcb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:16px;border:2px solid #E7E1D3;background:#F6F4EE;color:#0E2A33;text-decoration:none;transition:transform .12s,border-color .12s}
+.tkshop .pcb:hover{transform:translateY(-2px);border-color:#17964A}
+.tkshop .pcb b{font:800 16px/1.2 "Baloo 2",Nunito,sans-serif}.tkshop .pcb small{color:#5B7178;font-size:13px;line-height:1.3}
+.tkshop .pclk{font-style:normal;font-size:13px}
+.tkshop .pcmore{margin-top:4px}.tkshop .pcmore>summary{cursor:pointer;font:800 15px Nunito,system-ui,sans-serif;color:#0E6B35;padding:10px 0;min-height:44px;display:flex;align-items:center;list-style:none}.tkshop .pcmore>summary::-webkit-details-marker{display:none}
+.tkshop .pcwl{display:inline-block;margin-top:6px;font:800 16px Nunito,sans-serif;color:#0E6B32;text-decoration:underline;text-underline-offset:3px}
+.tkshop .cmpwrap{background:#fff;border:2px solid #E7E1D3;border-radius:22px;margin-top:12px;overflow:hidden}
+.tkshop .cmpwrap>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;font:800 17px Nunito,system-ui,sans-serif;color:#0E2A33}
+.tkshop .cmpwrap>summary::-webkit-details-marker{display:none}
+.tkshop .cmpwrap>summary::after{content:"";flex:none;width:9px;height:9px;border-right:3px solid #5B7178;border-bottom:3px solid #5B7178;transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+.tkshop .cmpwrap[open]>summary::after{transform:rotate(-135deg)}
+.tkshop .accb{padding:0 14px 16px}
+.tkshop .cmp{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:15px}
+.tkshop .cmp th,.tkshop .cmp td{padding:0;height:52px;text-align:center;vertical-align:middle;border-bottom:1px solid #EFE9DA}
+.tkshop .cmp tbody th{text-align:left;font-weight:700;color:#0E2A33;padding-right:8px;line-height:1.25}
+.tkshop .cmp .sb{display:block;font-weight:600;font-size:12.5px;color:#5B7178}
+.tkshop .cmp thead th{height:44px;border-bottom:0;font-weight:800;font-size:15px;color:#5C6F75}
+.tkshop .cmp th.g,.tkshop .cmp td.g{width:70px}
+.tkshop .cmp th.l,.tkshop .cmp td.l{width:100px;background:#EAF7EE;border-left:2px solid #CFEBD8;border-right:2px solid #CFEBD8}
+.tkshop .cmp thead th.l{background:#17964A;color:#fff;border-radius:14px 14px 0 0;border:0}
+.tkshop .cmp tbody tr:last-child th,.tkshop .cmp tbody tr:last-child td{border-bottom:0}
+.tkshop .cmp tbody tr:last-child td.l{border-radius:0 0 14px 14px;border-bottom:2px solid #CFEBD8}
+.tkshop .cmp .cv{font-weight:800;font-size:16px;color:#0E2A33}.tkshop .cmp td.l .cv{color:#0B6B33}
+.tkshop .cmp .ci{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%}.tkshop .cmp .ci svg{width:18px;height:18px}
+.tkshop .cmp .ci.y{background:#17964A}.tkshop .cmp .ci.n{background:#FDECEA}
+.tkshop .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.tkshop .big,.tkshop .pcb{transition:none}}
+.tkshop [data-tk],.tkshop [data-tk-show]{padding:0;margin:0;background:none;border:0;box-shadow:none;font:inherit;color:inherit;display:inline}.tkshop .jnorm[data-tk-show]{display:block;font-weight:600;font-size:15px;color:#5B7178}.tkshop .launchl[data-tk-show]{display:inline-block;font:800 14px Nunito,system-ui,sans-serif;color:#5A4300;background:#FFF1C2;padding:4px 12px;border-radius:999px;margin:6px 0 2px}.tkshop .mprice small{display:inline}.tkshop [hidden]{display:none!important}
+.tkshop .mprice,.tkshop .jpr{text-align:left}
