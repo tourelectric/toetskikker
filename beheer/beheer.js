@@ -1,5 +1,7 @@
 /* Toetskikker beheer: cijfers over site, app, kinderen, geld en reviews. */
 (function () {
+  // ?eigen: dit apparaat (bijvoorbeeld de tablet van je kind) telt vanaf nu niet mee in de cijfers
+  try { if (/[?&]eigen\b/.test(location.search)) { localStorage.setItem('tk_nostat', '1'); localStorage.removeItem('tk_stat_self'); addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#17964A;color:#fff;border-radius:16px;padding:14px 16px;font:800 16px Nunito,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.2)'; d.textContent = 'Klaar: dit apparaat telt niet meer mee in de cijfers. Je hoeft hier niet in te loggen.'; document.body.appendChild(d); setTimeout(() => d.remove(), 8000); }); } } catch (e) {}
   const sb = supabase.createClient('https://kkigybjlqkebbcwziqae.supabase.co', 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM', { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = s => document.querySelector(s), main = $('#main');
   const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -186,7 +188,7 @@
     const G = r5 && r5.data && !r5.data.error ? r5.data : null;
     const omzLeeg = !(+g.omzet_periode) && !(+g.mrr);
     const lbl = days === 1 ? 'vandaag' : `${days} dagen`;
-    const steps = [['Bezoek site', f.site], ['Opent app', f.app], ['Maakt kind', f.kind], ['Maakt sprong', f.sprong], ['Account', f.account], ['Betaalt', f.betaald]];
+    const steps = [['Site bekeken', f.site], ['App geopend', f.app], ['Kikker gemaakt', f.kind], ['Eerste sprong klaar', f.sprong], ['Account gemaakt', f.account], ['Betaald', f.betaald]];
     const fm = Math.max(1, ...steps.map(x => x[1]));
     let leakI = -1, lr = 2; steps.forEach((x, i) => { if (i && steps[i - 1][1] >= 5 && x[1] <= steps[i - 1][1]) { const r = x[1] / steps[i - 1][1]; if (r < lr) { lr = r; leakI = i; } } }); if (lr >= .6) leakI = -1;
     const OPEN = window.innerWidth >= 760 ? 'open' : '';
@@ -556,23 +558,28 @@
   async function loadUse() {
     const el = $('#useBox'); if (!el) return; const vl = $('#visList');
     const dd = days === 1 ? 1 : days;
-    const [{ data: u }, { data: v }] = await Promise.all([sb.rpc('sprong_admin_usage', { p_days: dd }), sb.rpc('sprong_admin_visits', { p_days: dd })]);
+    const [{ data: u }, { data: v }, { data: ah }] = await Promise.all([sb.rpc('sprong_admin_usage', { p_days: dd }), sb.rpc('sprong_admin_visits', { p_days: dd }), sb.rpc('sprong_admin_afhaak', { p_days: dd })]);
     if (!u || u.error) { el.innerHTML = '<p class="empty">Gebruik ophalen lukte niet.</p>'; return; }
     const T = u.trechter || {}, steps = [['Site bekeken', T.site], ['App geopend', T.app], ['Kikker gemaakt', T.kikker], ['Eerste sprong klaar', T.ronde], ['Drie sprongen klaar', T.ronde3], ['Terug na een dag', T.dag2], ['Account gemaakt', T.account], ['Betaald', T.betaald]];
     const top = Math.max(1, ...steps.map(x => x[1] || 0));
     let ul = -1, ur = 2; steps.forEach(([n, c], i) => { if (i && i <= 4 && (steps[i - 1][1] || 0) >= 5) { const r = (c || 0) / steps[i - 1][1]; if (r < ur) { ur = r; ul = i; } } }); if (ur >= .5) ul = -1;
-    const tr = steps.map(([n, c], i) => { const pr = steps[i - 1] && steps[i - 1][1]; const sm = i && i <= 4 && pr && (c || 0) <= pr ? `<small>${pct(c || 0, pr)} van de vorige stap</small>` : ''; return `<div class="ubar"><span>${E(n)}${sm}</span><i class="${i === ul ? 'low' : ''}" style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}</b></div>`; }).join('');
+    const tr = steps.map(([n, c], i) => { const pr = steps[i - 1] && steps[i - 1][1]; const sm = i && i <= 4 && pr && (c || 0) <= pr ? ` <small class="upct">${pct(c || 0, pr)}</small>` : ''; return `<div class="ubar"><span>${E(n)}</span><i class="${i === ul ? 'low' : ''}" style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}${sm}</b></div>`; }).join('');
     const on = (u.onderdelen || []).filter(x => x.app || String(x.w).includes(':') || VIEW[x.w]);
     const tmax = Math.max(1, ...on.map(x => x.secs));
-    const tl = on.length ? on.slice(0, 14).map(x => `<div class="ubar"><span>${E(wlabel(x.w))}<small>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gem. ${mm(Math.round(x.secs / x.bezoekers))}</small></span><i style="width:${Math.max(2, x.secs / tmax * 100)}%"></i><b>${mm(x.secs)}</b></div>`).join('') : '<p class="empty">Nog geen tijd gemeten. Vanaf nu wordt per onderdeel bijgehouden hoe lang kinderen bezig zijn.</p>';
+    const trow = x => `<div class="ubar"><span>${E(wlabel(x.w))}<small>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gem. ${mm(Math.round(x.secs / x.bezoekers))}</small></span><i style="width:${Math.max(2, x.secs / tmax * 100)}%"></i><b>${mm(x.secs)}</b></div>`;
+    const tl = on.length ? on.slice(0, 5).map(trow).join('') + (on.length > 5 ? `<details class="more"><summary>Meer onderdelen (${Math.min(on.length, 20) - 5})</summary>${on.slice(5, 20).map(trow).join('')}</details>` : '') : '<p class="empty">Nog geen tijd gemeten. Vanaf nu wordt per onderdeel bijgehouden hoe lang kinderen bezig zijn.</p>';
     const st = {}; (u.starts || []).forEach(x => { const m = /^(start|klaar|spel)_(.+)$/.exec(x.name); if (!m) return; (st[m[2]] = st[m[2]] || {})[m[1]] = x.n; });
     const af = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => { const kl = o.klaar || 0, pct = Math.round(kl / o.start * 100); return `<div class="ubar"><span>${E(CAP(k))}<small>${o.start} gestart · ${kl} af</small></span><i class="${pct < 60 ? 'low' : ''}" style="width:${Math.max(2, pct)}%"></i><b>${pct}%</b></div>`; }).join('');
     SIG.use = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => ({ name: CAP(k), start: o.start, klaar: o.klaar || 0, pct: Math.round((o.klaar || 0) / o.start * 100) })); renderTips();
     const sp = Object.entries(st).filter(([k, o]) => o.spel).sort((a, b) => b[1].spel - a[1].spel).slice(0, 8).map(([k, o]) => `<div class="ubar"><span>${E(k)}</span><i style="width:${Math.max(2, o.spel / Math.max(1, ...Object.values(st).map(z => z.spel || 0)) * 100)}%"></i><b>${o.spel}x</b></div>`).join('');
-    el.innerHTML = `<p class="empty note">Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Tijd wordt per 20 seconden geteld en 90 dagen bewaard. Alleen een anoniem nummer, geen namen.</p>
+    const AH = ah && !ah.error ? ah : null, pv2 = (AH && AH.per_vraag) || [], pmx = Math.max(1, ...pv2.map(x => x.n)), topQ = pv2.slice().sort((a, b) => b.n - a.n)[0];
+    const ahHtml = AH && AH.totaal ? pv2.map(x => `<div class="ubar"><span>Gestopt bij vraag ${x.vraag}</span><i class="${topQ && x.vraag === topQ.vraag ? 'low' : ''}" style="width:${Math.max(2, x.n / pmx * 100)}%"></i><b>${nf(x.n)}</b></div>`).join('') + '<p class="empty note">Alleen kinderen met een account (zonder je eigen en testkinderen).</p>' : '<p class="empty">Nog geen afgebroken sprongen van echte kinderen.</p>';
+    const wv = []; { const k = T.kikker || 0, r = T.ronde || 0; if (k >= 3 && r < k) wv.push(`${nf(k - r)} van de ${nf(k)} kinderen ${k - r === 1 ? 'maakt' : 'maken'} hun eerste sprong niet af${topQ ? `. Meestal stoppen ze bij vraag ${topQ.vraag}` : ''}.`); const a = T.app || 0; if ((T.site || 0) >= 20 && a / (T.site || 1) < .3) wv.push(`Maar ${pct(a, T.site)} van de bezoekers opent de app. De knop naar de app kan beter opvallen.`); }
+    el.innerHTML = `${wv.length ? `<div class="tips"><h3>Wat valt op</h3><ul class="tpl">${wv.map(t => `<li class="warn"><i></i><span>${E(t)}</span></li>`).join('')}</ul></div>` : ''}<p class="empty note">Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Tijd wordt per 20 seconden geteld en 90 dagen bewaard. Alleen een anoniem nummer, geen namen. Jouw eigen apparaten tellen niet mee zodra ze op "telt niet mee" staan: in de app gebeurt dat vanzelf als je inlogt, op een ander apparaat (de tablet van je kind) open je één keer toetskikker.nl/beheer/?eigen.</p>
       <h3 class="sub">Hoever komen mensen</h3>${tr}
       <h3 class="sub">Tijd per onderdeel</h3>${tl}
       ${af ? `<h3 class="sub">Afgemaakt of gestopt</h3>${af}` : '<h3 class="sub">Afgemaakt of gestopt</h3><p class="empty">Dit vult zich zodra kinderen sprongen starten.</p>'}
+      <h3 class="sub">Waar stoppen kinderen in een sprong?</h3>${ahHtml}
       ${sp ? `<h3 class="sub">Spellen gestart</h3>${sp}` : ''}`;
     if (!vl) return; const l = (v && v.lijst) || [];
     if (!l.length) { vl.innerHTML = '<p class="empty">Nog geen bezoeken met route. Dit vult zich vanaf nu.</p>'; return; }
