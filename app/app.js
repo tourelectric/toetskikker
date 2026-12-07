@@ -2234,7 +2234,7 @@ function shopPanel(){
   if(showJoin&&!window.__lidSeen){window.__lidSeen=1;window.TKStat&&TKStat.event('lid_zien')}
   const agreeBox=`<label class="agree dark" id="agreeBox"><input type="checkbox" id="agree"><span><b>Akkoord nodig om te starten</b>Ik wil direct toegang en zie af van mijn herroepingsrecht. De geld‑terug‑garantie van 14 dagen blijft gelden. <i class="agp" data-agp="m">De maandpas (${eur(MAAND.price)} per maand) loopt door tot ik pauzeer of opzeg.</i><i class="agp" data-agp="j" hidden>De Jaarpas (${eur((PRODUCTS.find(x=>x.id==='jaar')||{}).price||54.45)}) is één betaling en stopt vanzelf na een jaar.</i></span></label>`;
   const agreeHint='';
-  const launchLine=()=>LAUNCH.open?`<div class="launchl"><b>Lanceringsprijs</b>${LAUNCH.taken>0?` · nog ${LAUNCH.left} van ${LAUNCH.total} plekken`:''}</div>`:'';
+  const launchLine=()=>LAUNCH.open?`<div class="launchl"><b>Lanceringsprijs</b>${LAUNCH.left<40?` · nog ${LAUNCH.left} van ${LAUNCH.total} plekken`:''}</div>`:'';
   const join=showJoin?`<div class="maand"><span class="badge">Handig voor groep 6 tot 8</span><div class="mtop"><div><b>Maandpas</b><div class="mprice num">${eur(MAAND.price)} <small>per maand${LAUNCH.open?`, daarna ${eur(LAUNCH.maand_normal)}`:''}</small></div></div>${frog('#2FC468',64,'blij','muts')}</div>${launchLine()}
     <ul class="mchk"><li>Voor al je kinderen, alles open</li><li>Pauzeren of opzeggen met één klik, hier in de app</li><li>Je prijs blijft gelijk zolang je lid bent</li></ul>
     ${parent?`<button class="big sun" data-join="1">${st==='canceled'||st==='paused'?'Weer lid worden':'Word lid'}</button>${agreeHint}`:''}</div>`:'';
