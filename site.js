@@ -402,25 +402,27 @@ if (G && !reduce && window.ScrollTrigger) {
   }
 }
 
-/* ---------- echte reviews (alleen goedgekeurd) ---------- */
+/* ---------- echte reviews (alleen goedgekeurd, aan/uit en drempel in beheer) ---------- */
 (async () => {
   try {
-    const r = await fetch('https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/sprong_public_reviews', { method: 'POST', headers: { apikey: 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM', 'Content-Type': 'application/json' }, body: '{}' });
-    if (!r.ok) return;
-    const list = await r.json();
-    if (!Array.isArray(list) || list.length < 3) return;
+    const call = n => fetch('https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM', 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.ok ? r.json() : null);
+    const [list, st] = await Promise.all([call('sprong_public_reviews'), call('sprong_public_review_stats').catch(() => null)]);
+    const min = st && st.min ? st.min : 3;
+    if (!Array.isArray(list) || !list.length || list.length < Math.min(min, 3) || (st && (st.tonen === false || st.n < min))) return;
     const box = document.getElementById('revs');
     list.forEach(v => {
       const d = document.createElement('div'); d.className = 'rev';
-      const st = document.createElement('div'); st.className = 'st'; st.textContent = '★'.repeat(v.stars) + '☆'.repeat(5 - v.stars); st.setAttribute('aria-label', v.stars + ' van 5 sterren');
-      const p = document.createElement('p'); p.textContent = v.text;
-      const s = document.createElement('small'); s.textContent = (v.name || 'Ouder') + ' · ' + new Date(v.date).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
-      d.append(st, p, s); box.append(d);
+      const s = document.createElement('div'); s.className = 'st'; s.textContent = '★'.repeat(v.stars) + '☆'.repeat(5 - v.stars); s.setAttribute('aria-label', v.stars + ' van 5 sterren');
+      d.append(s);
+      if (v.text) { const p = document.createElement('p'); p.textContent = v.text; d.append(p); }
+      if (Array.isArray(v.chips) && v.chips.length) { const c = document.createElement('p'); c.style.cssText = 'font-size:13px;color:var(--soft);margin:4px 0'; c.textContent = v.chips.join(' · '); d.append(c); }
+      const m = document.createElement('small'); m.textContent = (v.name || (v.rol === 'leraar' ? 'Leraar' : 'Ouder')) + ' · ' + new Date(v.date).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+      d.append(m); box.append(d);
     });
     document.getElementById('reviews').hidden = false;
-    const avg = list.reduce((a, v) => a + v.stars, 0) / list.length;
+    const n = st && st.n ? st.n : list.length, avg = st && st.avg != null ? +st.avg : list.reduce((a, v) => a + v.stars, 0) / list.length;
     const tr = document.querySelector('.hero .trust');
-    if (tr) { const sp = document.createElement('span'); sp.textContent = avg.toFixed(1).replace('.', ',') + ' van 5 uit ' + list.length + ' reviews van ouders'; tr.prepend(sp); }
+    if (tr) { const sp = document.createElement('span'); sp.textContent = avg.toFixed(1).replace('.', ',') + ' van 5 uit ' + n + ' reviews van ouders en leraren'; tr.prepend(sp); }
   } catch (e) {}
 })();
 

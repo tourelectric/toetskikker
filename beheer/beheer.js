@@ -269,7 +269,7 @@
         <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
       </div>
       </details>
-      <details class="sec" ${OPEN}><summary><h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2></summary><div class="card" id="revs"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec" ${OPEN}><summary><h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2></summary><div class="card" id="revCfg"><div class="sk" aria-label="Laden"></div></div><div class="card" id="revs" style="margin-top:14px"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Codes voor gezinnen en klassen</h2></summary>
       <h3 class="sub">Meespringpas</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
       <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas: 14 dagen gratis per gezin, de code werkt 14 dagen. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
@@ -284,19 +284,83 @@
       </div>`;
     setTab(tab, false); badges(); renderTips();
     document.querySelectorAll('[data-n]').forEach(countUp);
-    loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFeedback(); loadKlaspassen(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
+    loadReviewCfg(); loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFeedback(); loadKlaspassen(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
   }
 
+  const REVST = { nieuw: 'Wacht op keuring', goedgekeurd: 'Op site en in app', afgewezen: 'Afgewezen', verborgen: 'Verborgen' };
+  const revStatus = r => r.status || (r.approved ? 'goedgekeurd' : 'nieuw');
   async function loadReviews() {
     const { data } = await sb.rpc('sprong_admin_reviews'); const el = $('#revs'); if (!el) return;
-    SIG.rev = Array.isArray(data) ? data.filter(r => !r.approved).length : 0; badges(); renderTips();
-    if (!Array.isArray(data) || !data.length) { el.innerHTML = '<p class="empty">Nog geen reviews. Ouders kunnen een review geven in het ouderdeel van de app.</p>'; return; }
-    el.innerHTML = data.map(r => `<div class="rev"><div><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${new Date(r.created_at).toLocaleDateString('nl-NL')}</small><p style="margin:4px 0 0">${E(r.text)}</p></div>
-      ${r.approved ? '<button data-id="' + r.id + '" data-v="0">Verbergen</button>' : '<button data-id="' + r.id + '" data-v="1">Tonen op site</button>'}<button data-id="${r.id}" data-v="x">Verwijderen</button></div>`).join('');
-    el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'x' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker?'; return; } await sb.rpc('sprong_admin_review_set', { p_id: +b.dataset.id, p_ok: b.dataset.v === 'x' ? null : b.dataset.v === '1' }); loadReviews(); };
+    const list = Array.isArray(data) ? data : [];
+    SIG.rev = list.filter(r => revStatus(r) === 'nieuw').length; badges(); renderTips();
+    if (!list.length) { el.innerHTML = '<p class="empty">Nog geen reviews. Ouders en leraren krijgen na een paar dagen een vraag in de app (instellingen hierboven).</p>'; return; }
+    const who = r => (r.rol === 'leraar' ? 'Leraar' : 'Ouder') + (r.groep ? ' groep ' + r.groep : '');
+    const btns = r => {
+      const st = revStatus(r), id = ' data-id="' + r.id + '"';
+      const b = (v, t, cls) => '<button' + id + ' data-v="' + v + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + t + '</button>';
+      return (st === 'nieuw' ? b('goedgekeurd', 'Goedkeuren') + b('afwijzen', 'Afwijzen')
+        : st === 'goedgekeurd' ? b('verborgen', 'Verbergen')
+        : b('goedgekeurd', 'Toch goedkeuren')) + b('x', 'Verwijderen');
+    };
+    el.innerHTML = '<p class="empty" style="margin:0 0 8px">Keur op inhoud, niet op toon. Weiger spam, scheldwoorden en namen of gegevens van kinderen. Nette kritische reviews horen er ook bij: alleen de leuke tonen kan als misleidend gelden.</p>'
+      + list.map(r => { const st = revStatus(r);
+        return `<div class="rev" style="flex-wrap:wrap"><div style="flex:1 1 260px"><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${E(who(r))} · ${new Date(r.created_at).toLocaleDateString('nl-NL')} · <b>${E(REVST[st] || st)}</b>${r.stars <= 3 ? ' · lage score' : ''}</small>`
+        + (r.text ? `<p style="margin:4px 0 0">${E(r.text)}</p>` : '')
+        + ((r.chips || []).length ? `<p class="empty" style="margin:4px 0 0">${(r.chips || []).map(E).join(' · ')}</p>` : '')
+        + (r.reden ? `<p class="empty" style="margin:4px 0 0">Reden: ${E(r.reden)}</p>` : '')
+        + `<div class="revwhy" hidden style="margin-top:8px"><input class="fld" maxlength="200" placeholder="Reden, alleen voor jou (bijvoorbeeld: naam van kind)" aria-label="Reden van afwijzen" style="width:min(420px,100%)"> <button data-id="${r.id}" data-v="afwijzen-ok">Afwijzen bevestigen</button></div></div><div style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">${btns(r)}</div></div>`; }).join('');
+    el.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v, id = +b.dataset.id;
+      if (v === 'afwijzen') { const w = b.closest('.rev').querySelector('.revwhy'); w.hidden = !w.hidden; if (!w.hidden) w.querySelector('input').focus(); return; }
+      if (v === 'x' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Zeker? Dit wist de review echt'; return; }
+      b.disabled = true;
+      if (v === 'x') await sb.rpc('sprong_admin_review_set', { p_id: id, p_ok: null });
+      else if (v === 'afwijzen-ok') await sb.rpc('sprong_admin_review_status', { p_id: id, p_status: 'afgewezen', p_reden: b.closest('.revwhy').querySelector('input').value });
+      else await sb.rpc('sprong_admin_review_status', { p_id: id, p_status: v, p_reden: null });
+      loadReviews(); loadReviewCfg();
+    };
+  }
+
+  // ---------- reviewvraag: aan/uit, drempels, teksten en keuzewoorden ----------
+  async function loadReviewCfg() {
+    const el = $('#revCfg'); if (!el) return;
+    const { data } = await sb.rpc('sprong_admin_review_cfg');
+    if (!data || data.error || !data.cfg) { el.innerHTML = '<p class="empty">Instellingen ophalen lukte niet. Is de reviewmigratie al uitgevoerd?</p>'; return; }
+    const c = data.cfg, st = data.stats || {}, o = c.ouder || {}, l = c.leraar || {}, t = c.teksten || {}, ch = c.chips || {};
+    const chk = (id, label, on) => `<label style="display:flex;gap:8px;align-items:center;font-weight:800;margin:6px 0"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="width:20px;height:20px"> ${label}</label>`;
+    const num = (id, label, v, min, max) => `<label style="display:block;font-weight:700;font-size:14px">${label}<br><input class="fld" type="number" id="${id}" min="${min}" max="${max}" value="${+v || min}" style="width:110px;margin-top:4px"></label>`;
+    const txt = (id, label, v, max) => `<label style="display:block;font-weight:700;font-size:14px;margin-top:8px">${label}<br><input class="fld" id="${id}" maxlength="${max}" value="${E(v)}" style="width:100%;margin-top:4px"></label>`;
+    const area = (id, label, arr) => `<label style="display:block;font-weight:700;font-size:14px;margin-top:8px">${label} (één per regel, maximaal 12)<br><textarea class="fld" id="${id}" rows="6" style="width:100%;margin-top:4px">${E((arr || []).join('\n'))}</textarea></label>`;
+    const conv = st.gevraagd ? Math.round(st.ingestuurd / st.gevraagd * 100) + '%' : '–';
+    el.innerHTML = `<h3>Reviewvraag in de app</h3>
+      <p class="empty" style="margin:0 0 10px">Gevraagd: <b>${nf(st.gevraagd)}</b> · ingestuurd: <b>${nf(st.ingestuurd)}</b> (${conv}) · later: ${nf(st.later)} · nee: ${nf(st.nee)} · wacht op keuring: <b>${nf(st.nieuw)}</b> · goedgekeurd: ${nf(st.goedgekeurd)} · afgewezen: ${nf(st.afgewezen)}</p>
+      ${chk('rcAan', 'Reviewvraag in de app staat aan', c.aan)}
+      ${chk('rcSite', 'Goedgekeurde reviews tonen op de site en in de app', c.site_tonen)}
+      <div class="grid2" style="margin-top:10px"><div><h3 class="sub">Ouders</h3>${chk('rcOAan', 'Vraag aan ouders', o.aan)}
+        <div style="display:flex;gap:12px;flex-wrap:wrap">${num('rcOd', 'Dagen na aanmelden', o.min_dagen, 1, 60)}${num('rcOg', 'Minstens dagen geoefend', o.min_dagen_geoefend, 1, 30)}${num('rcOa', 'Of antwoorden', o.min_antwoorden, 1, 1000)}</div></div>
+        <div><h3 class="sub">Leraren</h3>${chk('rcLAan', 'Vraag aan leraren', l.aan)}
+        <div style="display:flex;gap:12px;flex-wrap:wrap">${num('rcLd', 'Dagen na aanmelden', l.min_dagen, 1, 60)}${num('rcLk', 'Kinderen in de klas', l.min_kinderen, 1, 100)}</div></div></div>
+      <h3 class="sub">Hoe vaak</h3><div style="display:flex;gap:12px;flex-wrap:wrap">${num('rcMax', 'Keer vragen (maximaal)', c.max_vragen, 1, 5)}${num('rcLater', 'Dagen wachten na Later', c.later_dagen, 3, 90)}${num('rcMin', 'Reviews nodig om te tonen', c.site_min, 1, 20)}${num('rcSiteMax', 'Maximaal op de site', c.max_site, 1, 50)}</div>
+      <div class="grid2"><div><h3 class="sub">Tekst voor ouders</h3>${txt('rcOT', 'Kop', (t.ouder || {}).titel, 70)}${txt('rcOX', 'Uitleg', (t.ouder || {}).tekst, 240)}${area('rcOC', 'Keuzewoorden voor ouders', ch.ouder)}</div>
+        <div><h3 class="sub">Tekst voor leraren</h3>${txt('rcLT', 'Kop', (t.leraar || {}).titel, 70)}${txt('rcLX', 'Uitleg', (t.leraar || {}).tekst, 240)}${area('rcLC', 'Keuzewoorden voor leraren', ch.leraar)}</div></div>
+      <p style="margin-top:14px"><button class="btn2" id="rcSave">Opslaan</button> <span id="rcMsg" class="empty" role="status"></span></p>`;
+    const lines = id => $('#' + id).value.split('\n').map(x => x.trim()).filter(Boolean);
+    const v = id => $('#' + id).value, n = id => +$('#' + id).value, on = id => $('#' + id).checked;
+    $('#rcSave').onclick = async () => {
+      const btn = $('#rcSave'); btn.disabled = true; $('#rcMsg').textContent = 'Bezig...';
+      const { data: r, error } = await sb.rpc('sprong_admin_review_cfg_set', { p_cfg: {
+        aan: on('rcAan'), site_tonen: on('rcSite'), max_vragen: n('rcMax'), later_dagen: n('rcLater'), site_min: n('rcMin'), max_site: n('rcSiteMax'),
+        ouder: { aan: on('rcOAan'), min_dagen: n('rcOd'), min_dagen_geoefend: n('rcOg'), min_antwoorden: n('rcOa') },
+        leraar: { aan: on('rcLAan'), min_dagen: n('rcLd'), min_kinderen: n('rcLk') },
+        teksten: { ouder: { titel: v('rcOT'), tekst: v('rcOX') }, leraar: { titel: v('rcLT'), tekst: v('rcLX') } },
+        chips: { ouder: lines('rcOC'), leraar: lines('rcLC') } } });
+      btn.disabled = false;
+      if (error || !r || r.error) { $('#rcMsg').textContent = 'Opslaan lukte niet.'; return; }
+      $('#rcMsg').textContent = 'Opgeslagen. Geldt meteen voor nieuwe vragen.';
+    };
   }
 
   async function loadItems() {
