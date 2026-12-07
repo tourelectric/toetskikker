@@ -38,3 +38,20 @@
     });
   }, { passive: true });
 })();
+// Probeervraag bij "Dezelfde stof als op school".
+(function () {
+  var box = document.querySelector('.tq2'); if (!box) return;
+  var f = box.querySelector('.tq2f'), fout = 0;
+  box.querySelector('.mo').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var all = box.querySelectorAll('.mo button');
+    if (b.dataset.ok) {
+      b.classList.add('ok'); [].forEach.call(all, function (x) { x.disabled = true; });
+      f.className = 'tq2f'; f.innerHTML = '<b>Goed!</b> Gisteren is verleden tijd. Fiets eindigt op een s uit \'t kofschip, dus: fietste.';
+    } else {
+      fout++; b.classList.add('no'); b.disabled = true; f.className = 'tq2f h';
+      if (fout < 2) f.innerHTML = '<b>Bijna.</b> Tip: het gebeurde gisteren, en het gaat over één persoon.';
+      else { [].forEach.call(all, function (x) { x.disabled = true; if (x.dataset.ok) x.classList.add('ok'); }); f.className = 'tq2f'; f.innerHTML = '<b>Zo zit het:</b> verleden tijd, één persoon. Fiets eindigt op een s uit \'t kofschip, dus -te: fietste.'; }
+    }
+  });
+})();
