@@ -331,7 +331,7 @@ function leestekenQ(){
   if(k==='zei'){const zin=pick(['Ga je mee naar buiten?','Ik heb honger.','Waar is mijn tas?','Wat een mooie dag!']);const z2=zin.toLowerCase();return['leestekens','Welke zin is goed?',[`${n} zei: "${zin}"`,`${n} zei "${z2}"`,`${n} zei: ${zin}`,`${n} zei, "${zin.slice(0,-1)}"`],'Na "zei" komt een dubbele punt. Wat iemand zegt, zet je tussen aanhalingstekens en begint met een hoofdletter.']}
   const q=pick([['Hoe laat begint de film','?'],['Wat een spannende wedstrijd','!'],['Morgen gaan we naar opa','.'],['Heb jij mijn gum gezien','?'],['Pas op, de vloer is glad','!']]);const a=q[0]+q[1];const f=['?','!','.'].filter(x=>x!==q[1]).map(x=>q[0]+x);return['leestekens','Welk leesteken hoort aan het eind?',[a,...f,q[0].toLowerCase()+q[1]],q[1]==='?'?'Het is een vraag, dus een vraagteken.':q[1]==='!'?'Het is een uitroep of waarschuwing, dus een uitroepteken.':'Het is een gewone mededeling, dus een punt.']}
 const TGEN={werkwoorden:wwVorm,spelling:()=>Math.random()<.25?vormQ():spellingQ(),woordenschat:()=>{const r=Math.random();return r<.25?synQ():r<.5?tegQ():woordQ()},grammatica:grammaticaQ,leestekens:leestekenQ};
-function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens']);if(TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}const pool=TAAL.filter(x=>!skill||x[0]===skill);return pick(pool.length?pool:TAAL)}
+function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens']);if(TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}const pool=TAAL.filter(x=>!skill||x[0]===skill);const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
 
 const UITLEG=TKC.uitleg;
 for(const k in UITLEG){if(!SKILLNAME[k])SKILLNAME[k]=UITLEG[k].titel;if(!TIPS[k])TIPS[k]=UITLEG[k].ouder}
@@ -465,6 +465,7 @@ function renderKind(it){
     box.querySelectorAll('.tw').forEach(b=>b.onclick=()=>{if(Q.locked||b.disabled)return;const ok=b.dataset.w===it.a;b.classList.add(ok?'ok':'no');if(ok||Q.tries>0)box.querySelectorAll('.tw').forEach(x=>{if(x.dataset.w===it.a)x.classList.add('ok')});if(!ok)b.disabled=true;answer(ok,b.dataset.w,null)});return}
 }
 
+if(window.TK_GENX)window.TK_GENX({GEN,pick,rnd,shuf,nl,eur,uniq4,opts,lv:()=>LV});
 /* ---------- groeit mee: niveau per onderdeel, en een andere aanpak als het niet lukt ---------- */
 let LV=2;
 const nivOf=(p,sub)=>Math.max(-1,Math.min(1,+((p&&p.niv||{})[sub])||0));
@@ -500,7 +501,7 @@ const XGEN={
  engels(){const pair=pick(TKC.engels);const dir=Math.random()<.5;const others=shuf(TKC.engels.filter(x=>x!==pair)).slice(0,3);if(dir)return{q:`Wat is "${pair[0]}" in het Engels?`,a:pair[1],o:shuf([pair[1],...others.map(x=>x[1])]),u:`${pair[0]} = ${pair[1]}.`};return{q:`Wat betekent "${pair[1]}"?`,a:pair[0],o:shuf([pair[0],...others.map(x=>x[0])]),u:`${pair[1]} = ${pair[0]}.`}}
 };
 // Vaste reeks vragen per soort en niveau: zo heeft elke gemaakte vraag een echte voorleesstem (mp3)
-const POOL=40;let POOLN=null,inPool=0;
+const POOL=150;let POOLN=null,inPool=0;
 (()=>{const hs=k=>{let h=7;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);return h>>>0};
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const wrapAll=o=>{for(const k in o){const f=o[k];if(typeof f!=='function')continue;const kh=hs(k);o[k]=function(...a){if(inPool)return f.apply(this,a);inPool=1;const n=POOLN!==null?POOLN:Math.floor(Math.random()*POOL),r=Math.random;Math.random=rng((LV*1000+n)*7919+kh);try{return f.apply(this,a)}finally{Math.random=r;inPool=0}}}};
@@ -516,7 +517,7 @@ function skillQ(k){
   const L=LEZEN.filter(x=>x.q.some(q=>q[0]===k));if(L.length){const tx=pickTx(typeof P==='function'?P():null,L);return{sub:'lezen',passage:tx,...bankQ(pick(tx.q.filter(q=>q[0]===k)))}}
   return null;
 }
-function findBank(q){const t=TAAL.find(x=>x[1]===q);if(t)return{sub:'taal',...bankQ(t)};for(const tx of LEZEN){const it=tx.q.find(x=>x[1]===q);if(it)return{sub:'lezen',passage:tx,...bankQ(it)}}const pl=TKC.plannen.find(x=>x[1]===q);if(pl)return{sub:'brugklas',...bankQ(pl)};return null}
+function findBank(qa){const [q,a]=String(qa).split('\u0001');const m=x=>x[1]===q&&(!a||x[2][0]===a);const t=TAAL.find(m);if(t)return{sub:'taal',...bankQ(t)};for(const tx of LEZEN){const it=tx.q.find(m);if(it)return{sub:'lezen',passage:tx,...bankQ(it)}}const pl=TKC.plannen.find(m);if(pl)return{sub:'brugklas',...bankQ(pl)};return null}
 function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.no>0).sort((a,b)=>b[1].no/b[1].n-a[1].no/a[1].n).slice(0,3).map(x=>x[0])}
 function levelOf(p){const l=(p.log||[]).filter(x=>x.sub==='rekenen').slice(-60);if(l.length<10)return Math.max(1,Math.min(3,(p.groep>=8?2:1)+nivOf(p,'rekenen')));const a=l.filter(x=>x.ok).length/l.length;let lv=a>=.8?3:a>=.6?2:1;if(p.groep<8&&lv===3&&a<.9)lv=2;return Math.max(1,Math.min(3,lv+nivOf(p,'rekenen')))}
 const G8ONLY=['negatief','schaal','inhoud','vooraanzicht','breukkomma'];
@@ -536,22 +537,37 @@ function pickTx(p,list){if(!list.length)return null;const lv=leesLv(p);const see
 function longText(){const L=LEZEN.filter(x=>x.lang);return L.length?pick(L):pick(LEZEN)}
 function themaNu(){const T=TKC.themas||{};const d=new Date();const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(T[k])return{k,...T[k]};const ks=Object.keys(T).filter(x=>x<=k).sort();return ks.length?{k:ks[ks.length-1],...T[ks[ks.length-1]]}:null}
 function srsDue(p){const now=Date.now();return Object.values(p.srs||{}).filter(x=>x.due<=now)}
-/* Per kind per dag nooit dezelfde opdracht twee keer: dubbele vragen worden vervangen door nieuwe */
+/* Per kind lange tijd geen dubbele vragen: we onthouden de laatste 3000 vragen (korte hash) en vervangen herhalingen */
+const hsh=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 function makeRound(sub,n=10){
   const out=makeRound0(sub,n),p=P();
   if(!p||sub==='fout')return out;
-  const dag=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})();
-  if(p.seenQd!==dag){p.seenQd=dag;p.seenQ=[]}
+  if(!Array.isArray(p.seenQ)||p.seenQv!==2){p.seenQ=(p.seenQ||[]).filter(x=>String(x).length<=9);p.seenQv=2}
   const seen=new Set(p.seenQ),used=new Set();
-  const key=q=>String(q.q||'')+'|'+String(q.a||'')+(q.passage?'|'+q.passage.t:'');
+  const key=q=>hsh(String(q.q||'')+'|'+String(q.a||'')+(q.passage?'|'+q.passage.t:''));
   const take=q=>{const k=key(q);if(seen.has(k)||used.has(k))return false;used.add(k);return true};
   const res=out.map(q=>take(q)?q:null);
-  for(let t=0;t<10&&res.includes(null);t++){const extra=makeRound0(sub,n);let ei=0;for(let i=0;i<res.length;i++){if(res[i]!==null)continue;while(ei<extra.length&&!take(extra[ei]))ei++;if(ei<extra.length)res[i]=extra[ei++]}}
+  for(let t=0;t<14&&res.includes(null);t++){const extra=makeRound0(sub,n);let ei=0;for(let i=0;i<res.length;i++){if(res[i]!==null)continue;while(ei<extra.length&&!take(extra[ei]))ei++;if(ei<extra.length)res[i]=extra[ei++]}}
   const fin=res.map((q,i)=>q||out[i]);
-  fin.forEach(q=>p.seenQ.push(key(q)));p.seenQ=p.seenQ.slice(-2500);
+  fin.forEach(q=>p.seenQ.push(key(q)));p.seenQ=p.seenQ.slice(-3000);
   try{save()}catch(e){}
   return fin;
 }
+/* vraagstatistiek: per vraag tellen we goed en fout (anoniem). Daarmee past de app het niveau van vragen aan en zie je in beheer welke vragen beter kunnen */
+const qTpl=q=>String(q||'').replace(/[0-9]+([.,][0-9]+)?/g,'#').replace(/\s+/g,' ').slice(0,110);
+function qKey(it){if(!it)return null;if(it.passage&&it.passage.t)return 'l:'+it.passage.t.slice(0,28)+':'+String(it.q||'').slice(0,100);if(it.skill&&GEN[it.skill]&&!it.kind)return 'g:'+it.skill+'/'+qTpl(it.q);return 'b:'+(it.skill||'')+':'+String(it.q||'').slice(0,70)+'|'+String(it.a||'').slice(0,40)}
+let QL={};try{QL=(JSON.parse(localStorage.getItem('tk-qlv')||'{}').m)||{}}catch(e){}
+function loadQL(){try{const c=JSON.parse(localStorage.getItem('tk-qlv')||'{}');if(c.t&&Date.now()-c.t<12*36e5)return;if(!sb)return;sb.rpc('sprong_qlevels').then(r=>{if(r&&r.data&&typeof r.data==='object'){QL=r.data;localStorage.setItem('tk-qlv',JSON.stringify({t:Date.now(),m:QL}))}}).catch(()=>{})}catch(e){}}
+setTimeout(loadQL,3000);
+let QQ=[];try{QQ=JSON.parse(localStorage.getItem('tk-qq')||'[]')}catch(e){}
+function qLog(it,ok,ms,fast){try{if(!it||it.alt||it.kind==='tik')return;const k=qKey(it);if(!k||k.length<4)return;QQ.push({k:k.slice(0,160),ok:ok?1:0,ms:Math.min(ms|0,120000),f:fast?1:0});if(QQ.length>400)QQ=QQ.slice(-400);localStorage.setItem('tk-qq',JSON.stringify(QQ));if(QQ.length>=15)qFlush()}catch(e){}}
+let qFl=false;
+function qFlush(){if(qFl||!sb||!QQ.length)return;qFl=true;const batch=QQ.slice(0,50);sb.rpc('sprong_qstat_log',{p_items:batch}).then(r=>{if(!r.error){QQ=QQ.slice(batch.length);try{localStorage.setItem('tk-qq',JSON.stringify(QQ))}catch(e){}}qFl=false}).catch(()=>{qFl=false})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)qFlush()});
+const lvOfItem=(it,key)=>QL[key]||(Array.isArray(it)?it[4]:it&&it.lv)||2;
+function lvPick(pool,keyOf,K){if(pool.length<2)return pool[0];const w=pool.map(x=>{const d=Math.abs(lvOfItem(x,keyOf(x))-K);return d===0?6:d===1?2:.5});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
+const lvKeyT=x=>'b:'+x[0]+':'+String(x[1]).slice(0,70)+'|'+String(x[2][0]).slice(0,40);
+function pickLq(p,t){const K=p&&t.q.length?skLv(p,t.q[0][0]):2;return lvPick(t.q,x=>'l:'+t.t.slice(0,28)+':'+String(x[1]).slice(0,100),K)}
 function makeRound0(sub,n=10){
   const p=P();const out=[];
   if(sub==='fout'){
@@ -575,7 +591,7 @@ function makeRound0(sub,n=10){
   const add=s=>{
     if(s==='rekenen')out.push(rekenQ(p,pickReken(p)));
     if(s==='taal'){const wt=p?weakSkills(p).filter(x=>TAAL.some(t=>t[0]===x)):[];if(Math.random()<.12)out.push(tikWoordQ());else out.push({sub:s,...bankQ(taalItem(wt.length&&Math.random()<.35?pick(wt):null))})}
-    if(s==='lezen'){const t=Math.random()<[0,.2,.5][nivOf(p,'lezen')+1]?longText():pickTx(p,LEZEN.filter(x=>!x.lang));out.push({sub:s,passage:t,...bankQ(pick(t.q))})}
+    if(s==='lezen'){const t=Math.random()<[0,.2,.5][nivOf(p,'lezen')+1]?longText():pickTx(p,LEZEN.filter(x=>!x.lang));out.push({sub:s,passage:t,...bankQ(pickLq(p,t))})}
   };
   const pattern=sub==='zomer'?['rekenen','taal','rekenen','lezen','taal']:['rekenen','rekenen','taal','lezen'];
   for(let i=0;i<n;i++)add(sub==='mix'||sub==='zomer'?pattern[i%pattern.length]:sub);
@@ -1694,10 +1710,11 @@ function answer(ok,given,btn){
   if(Q.tries===0){
     const fast=ms<(it.passage?6000:2500);Q.fast=fast?Q.fast+1:0;Q.ff=Q.ff||[];Q.ff[Q.i]=Q.fast>=3;Q.res[Q.i]=ok;Q.wr=ok?0:(Q.wr||0)+1;
     p.log.push({t:Date.now(),sub:it.sub,skill:it.skill,ok,ms:Math.min(ms,120000),fast,q:it.q.slice(0,90),g:String(given).slice(0,40),a:it.a,tafel:it.tafel});
+    if(!Q.exam)qLog(it,ok,ms,fast);
     if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}
     // herhalen op het juiste moment (1, 3, 7 dagen)
-    p.srs=p.srs||{};const key=it.passage||TAAL.some(t=>t[1]===it.q)||TKC.plannen.some(t=>t[1]===it.q)?'b:'+it.q:'g:'+it.skill;
-    if(!ok)p.srs[key]={k:key,skill:it.skill,sub:it.sub,q:key[0]==='b'?it.q:null,due:Date.now()+864e5,step:0};
+    p.srs=p.srs||{};const key=it.passage||TAAL.some(t=>t[1]===it.q)||TKC.plannen.some(t=>t[1]===it.q)?'b:'+it.q+'\u0001'+(it.a||''):'g:'+it.skill;
+    if(!ok)p.srs[key]={k:key,skill:it.skill,sub:it.sub,q:key[0]==='b'?key.slice(2):null,due:Date.now()+864e5,step:0};
     else if(it.srs&&p.srs[it.srs]){const s=p.srs[it.srs];s.step++;if(s.step>=3)delete p.srs[it.srs];else s.due=Date.now()+[1,3,7][s.step]*864e5}
     const lvr=Q.exam||it.alt?null:skUpdate(p,it,ok,fast);
     if(lvr==='up')setTimeout(()=>toast('Dit gaat goed! Het wordt een beetje moeilijker.'),400);
