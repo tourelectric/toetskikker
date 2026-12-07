@@ -1644,6 +1644,17 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .hbtn{min-height:42px;padding:0 14px 0 6px;gap:6px}.hbtn .hfrog,.hbtn .hfrog svg{width:34px;height:34px}.hbtn b{font-size:15px}.helpbar{margin:2px 0 6px}
 #v-quiz .qfig svg{max-height:30vh;width:100%;height:auto}
 .qmore{position:sticky;bottom:4px;display:block;margin:6px auto 0;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:#0E2A33;color:#fff;font:800 14px Nunito;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;z-index:3}.qmore[hidden]{display:none}
+
+#v-quiz .hpanel{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;margin:0;padding:14px 12px 12px;border-radius:22px;box-shadow:0 0 0 100vmax rgba(14,42,51,.5),0 8px 24px rgba(0,0,0,.25);animation:hpUp .2s ease-out}
+#v-quiz .hpanel::before{display:none}
+@keyframes hpUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+#v-quiz .hpanel .hsay{margin:0 34px 10px 2px;font:800 16px/1.3 Nunito;color:#0E2A33}
+#v-quiz .hx{position:absolute;top:6px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(14,42,51,.08);font:700 24px/1 Nunito;color:#0E2A33;cursor:pointer}
+#v-quiz .hgrid{grid-template-columns:1fr 1fr;gap:8px}
+#v-quiz .hlpb{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:74px;padding:8px 10px}
+#v-quiz .hlpb svg{width:26px;height:26px}
+#v-quiz .hlpb b{font-size:16px;white-space:nowrap}
+#v-quiz .hlpb small{margin:0;font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
