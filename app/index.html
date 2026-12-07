@@ -1016,6 +1016,24 @@ h4.ug{margin:22px 0 10px;font-size:13px}.ug.taal{background:#FFEAD6;color:#B5580
 .dlt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:99px;border:2px solid var(--line,#DCE9E1);background:#fff;color:var(--ink);font:800 14px Nunito;cursor:pointer}
 .dlt i{font:800 12px Nunito;font-style:normal;background:var(--tint);border-radius:99px;padding:1px 7px;color:var(--soft)}
 .dlt[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}.dlt[aria-selected=true] i{background:rgba(255,255,255,.2);color:#fff}
+.dlt.xm{position:relative;border-color:#D7263D;color:#B5172E;background:#FFF3F4;padding-left:30px}
+.dlt.xm::before{content:"";position:absolute;left:11px;top:50%;width:11px;height:11px;margin-top:-6px;background:#FFC531;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:dlxs 2.4s ease-in-out infinite}
+.dlt.xm[aria-selected=true]{background:linear-gradient(135deg,#D7263D,#A8122A);border-color:#A8122A;color:#fff;box-shadow:0 0 0 0 rgba(215,38,61,.45);animation:dlxp 2.6s ease-out infinite}
+@keyframes dlxs{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(72deg) scale(1.25)}}
+@keyframes dlxp{0%{box-shadow:0 0 0 0 rgba(215,38,61,.45)}70%,100%{box-shadow:0 0 0 10px rgba(215,38,61,0)}}
+.dlxm{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:28px 14px 14px;border-radius:20px;background:radial-gradient(120% 140% at 0% 100%,#17964A 0,#0B4A57 55%,#0A3A45 100%);color:#fff}
+.dlxm .kcl{position:absolute;left:0;right:0;top:0;height:26px}
+.dlxf{flex:none;position:relative;z-index:1;animation:dlxb 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes dlxb{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-5px) rotate(-4deg)}60%{transform:translateY(-5px) rotate(3deg)}}
+.dlxt{position:relative;z-index:1}.dlxt b{display:block;font:800 20px/1.1 "Baloo 2",Nunito,sans-serif}.dlxt small{display:block;font:600 14px/1.35 Nunito;opacity:.9;margin-top:3px}
+.dlsn{position:absolute;inset:0;pointer-events:none}
+.dlsn i{position:absolute;top:-8px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55;animation:dlsf 7s linear infinite}
+.dlsn i:nth-child(1){left:6%;animation-delay:-1s}.dlsn i:nth-child(2){left:14%;animation-delay:-4s;width:4px;height:4px}.dlsn i:nth-child(3){left:23%;animation-delay:-2.5s}.dlsn i:nth-child(4){left:31%;animation-delay:-6s;width:4px;height:4px}.dlsn i:nth-child(5){left:40%;animation-delay:-3.2s}.dlsn i:nth-child(6){left:49%;animation-delay:-.4s;width:5px;height:5px}.dlsn i:nth-child(7){left:58%;animation-delay:-5.1s}.dlsn i:nth-child(8){left:66%;animation-delay:-2s;width:4px;height:4px}.dlsn i:nth-child(9){left:74%;animation-delay:-4.6s}.dlsn i:nth-child(10){left:82%;animation-delay:-1.7s;width:5px;height:5px}.dlsn i:nth-child(11){left:90%;animation-delay:-6.4s}.dlsn i:nth-child(12){left:96%;animation-delay:-3.8s;width:4px;height:4px}
+@keyframes dlsf{0%{transform:translate(0,0)}50%{transform:translate(8px,70px)}100%{transform:translate(-4px,150px);opacity:0}}
+.dlnew{display:inline-block;font:800 11px/1 Nunito;font-style:normal;color:#fff;background:#D7263D;border-radius:99px;padding:3px 7px;margin-right:6px;vertical-align:2px;animation:dlnw 2.2s ease-in-out infinite}
+@keyframes dlnw{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.dlsum{display:inline-block;margin-left:8px;font:800 12px/1 Nunito;color:#fff;background:#D7263D;border-radius:99px;padding:4px 9px;vertical-align:2px;animation:dlnw 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.dlt.xm::before,.dlt.xm[aria-selected=true],.dlxf,.dlsn i,.dlnew,.dlsum{animation:none}.dlsn{display:none}}
 .dlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .dlc{position:relative;display:flex;flex-direction:column;border-radius:16px;background:var(--tint);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .12s,box-shadow .12s}
 .dlc:active{transform:scale(.98)}.dlc:focus-visible{outline:3px solid #2FC468}@media(hover:hover){.dlc:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,60,45,.14)}}
