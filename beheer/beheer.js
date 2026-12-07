@@ -43,8 +43,9 @@
     const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${rows.map((r, i) => x(i) + ',' + y(r[k])).join(' ')}"/>`;
     const bw = Math.max(2, (W - P.l - P.r) / rows.length * .55);
     const grid = [0, .5, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="#ECE7DC"/><text x="${P.l - 6}" y="${y(mx * f) + 4}" text-anchor="end" font-size="13" fill="#8A9BA0">${Math.round(mx * f)}</text>`).join('');
-    const step = Math.ceil(rows.length / 8);
-    const xl = rows.map((r, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === rows.length - 1 && rows.length > 2 ? 'end' : i === 0 && rows.length > 2 ? 'start' : 'middle'}" font-size="13" fill="#8A9BA0">${new Date(r.dag).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</text>`).join('');
+    const step = Math.ceil(rows.length / (W < 400 ? 4 : 8));
+    const showL = i => i === rows.length - 1 || (i % step === 0 && rows.length - 1 - i >= Math.max(1, step * .6));
+    const xl = rows.map((r, i) => !showL(i) ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === rows.length - 1 && rows.length > 2 ? 'end' : i === 0 && rows.length > 2 ? 'start' : 'middle'}" font-size="13" fill="#8A9BA0">${new Date(r.dag).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</text>`).join('');
     const sp = rows.map((r, i) => `<rect x="${x(i) - bw / 2}" y="${y(r.sprongen)}" width="${bw}" height="${H - P.b - y(r.sprongen)}" rx="2" fill="#FFC531" opacity=".55"><title>${r.dag}: ${r.sprongen} sprongen</title></rect>`).join('');
     const pts = rows.map((r, i) => [x(i), y(r.bezoekers)]), base = H - P.b;
     const area = rows.length > 1 ? `<path d="M${pts[0][0]},${base} ${pts.map(p => 'L' + p[0] + ',' + p[1]).join(' ')} L${pts[pts.length - 1][0]},${base}Z" fill="url(#ga)"/>` : '';
@@ -160,11 +161,12 @@
   }
 
   async function load() {
-    const [r1, r2, r3, r4] = await Promise.all([
+    const [r1, r2, r3, r4, r5] = await Promise.all([
       sb.rpc('sprong_admin_stats', { p_days: days }),
       sb.rpc('sprong_admin_stats', { p_days: days === 1 ? 7 : days * 2 }),
       days === 1 ? sb.rpc('sprong_admin_stats', { p_days: 2 }) : Promise.resolve(null),
       sb.rpc('sprong_admin_retention', { p_days: Math.max(days, 30) }),
+      sb.rpc('sprong_admin_goals', { p_days: days, p_extra: lsGet('tk_intern_extra'), p_not: lsGet('tk_intern_not') }),
     ]);
     const { data: s, error } = r1;
     if (error || !s) { main.innerHTML = '<p class="msg">Cijfers ophalen lukte niet.</p>'; return; }
@@ -181,25 +183,30 @@
       PREV = { spr: s2.oefenen.sprongen - o.sprongen, acc: s2.accounts.nieuw - a.nieuw, omz: s2.geld.omzet_periode - g.omzet_periode, bez: pre.length === days ? sum(pre, 'bezoekers') : null, bezNow: sum(now, 'bezoekers') };
     }
     const pv = key => PREV ? PREV[key] : null;
+    const G = r5 && r5.data && !r5.data.error ? r5.data : null;
+    const omzLeeg = !(+g.omzet_periode) && !(+g.mrr);
     const lbl = days === 1 ? 'vandaag' : `${days} dagen`;
     const steps = [['Bezoek site', f.site], ['Opent app', f.app], ['Maakt kind', f.kind], ['Maakt sprong', f.sprong], ['Account', f.account], ['Betaalt', f.betaald]];
     const fm = Math.max(1, ...steps.map(x => x[1]));
-    let leakI = -1, lr = 2; steps.forEach((x, i) => { if (i && steps[i - 1][1] >= 5) { const r = x[1] / steps[i - 1][1]; if (r < lr) { lr = r; leakI = i; } } }); if (lr >= .6) leakI = -1;
+    let leakI = -1, lr = 2; steps.forEach((x, i) => { if (i && steps[i - 1][1] >= 5 && x[1] <= steps[i - 1][1]) { const r = x[1] / steps[i - 1][1]; if (r < lr) { lr = r; leakI = i; } } }); if (lr >= .6) leakI = -1;
     const OPEN = window.innerWidth >= 760 ? 'open' : '';
     main.innerHTML = `
       <div class="pane" data-pane="vandaag">
       <div class="tips" id="tipsBox"></div>
       <div id="failWrap"></div>
+      ${G ? `<div class="goal"><div><span>Jaarpassen deze maand</span><b>${nf(G.jaar_maand)} <small>van ${nf(G.doel)}</small></b></div><div class="gbar" role="img" aria-label="${G.jaar_maand} van ${G.doel} Jaarpassen"><i style="width:${Math.min(100, Math.round(G.jaar_maand / G.doel * 100))}%"></i></div><small>${G.jaar_maand >= G.doel ? 'Doel gehaald!' : 'Nog ' + nf(G.doel - G.jaar_maand) + ' te gaan. Alleen echte klanten tellen mee.'}</small></div>` : ''}
       <div class="kpis hero">
         <div class="k"><span>Sprongen ${lbl}</span><b data-n="${+o.sprongen || 0}">${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden${trend(o.sprongen, pv('spr'))}</small></div>
-        <div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+a.nieuw || 0}" data-plus="1">+${nf(a.nieuw)}</b><small>${nf(a.totaal)} in totaal<span id="kAccReal"></span>${trend(a.nieuw, pv('acc'))}</small></div>
-        <div class="k"><span>Omzet ${lbl}</span><b data-n="${+g.omzet_periode || 0}" data-f="eur">${eur(g.omzet_periode)}</b><small>${nf(g.actief)} leden · ${eur(g.mrr)} per maand${trend(g.omzet_periode, pv('omz'), eur)}</small></div>
+        ${G ? `<div class="k"><span>Nieuwe echte accounts ${lbl}</span><b data-n="${+G.nieuw_echt || 0}" data-plus="1">+${nf(G.nieuw_echt)}</b><small>${nf(G.accounts_echt)} echte accounts in totaal</small></div>` : `<div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+a.nieuw || 0}" data-plus="1">+${nf(a.nieuw)}</b><small>${nf(a.totaal)} in totaal<span id="kAccReal"></span>${trend(a.nieuw, pv('acc'))}</small></div>`}
+        ${omzLeeg ? '' : `<div class="k"><span>Omzet ${lbl}</span><b data-n="${+g.omzet_periode || 0}" data-f="eur">${eur(g.omzet_periode)}</b><small>${nf(g.actief)} leden · ${eur(g.mrr)} per maand${trend(g.omzet_periode, pv('omz'), eur)}</small></div>`}
       </div>
       <div class="kpis small">
         <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
         ${days === 1 ? `<div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small><span class="pv">${nf(s.today.views)} pagina's</span>${trend(s.today.bezoekers, pv('bez'))}</small></div>` : `<div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app${trend(pv('bezNow'), pv('bez'))}</small></div>`}
-        <div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
-        <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>
+        ${G ? `<div class="k"><span>Actieve kinderen</span><b>${nf(G.kids_actief7)}</b><small>echte kinderen, laatste 7 dagen, van ${nf(G.kids_echt)}</small></div>
+        <div class="k"><span>Komt terug</span><b>${G.terug_n ? pct(G.terug, G.terug_n) : '–'}</b><small>${G.terug_n ? nf(G.terug) + ' van ' + nf(G.terug_n) + ' echte kinderen oefende op een tweede dag' : 'nog geen echte kinderen'}</small></div>` : `<div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
+        <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>`}
+        ${omzLeeg ? `<div class="k"><span>Omzet ${lbl}</span><b>€0</b><small>nog geen betalende leden</small></div>` : ''}
       </div>
       <div class="livebar">
         <span class="lv"><i></i><span id="upd">Live</span></span>
@@ -211,9 +218,10 @@
       <details class="how"><summary>Hoe tellen we?</summary><p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p></details>
 
       <h2>Van bezoek naar betalen</h2>
-      <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs${i === leakI ? ' leak' : ''}"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}${i === leakI ? ' ▼' : ''}</small></div>`).join('')}</div>
-      <p class="empty" style="margin:10px 0 0">Elke stap telt unieke bezoekers per dag. Het percentage is ten opzichte van de stap erboven.${leakI > 0 ? ' Rood is de grootste lek.' : ''}</p></div>
+      <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs${i === leakI ? ' leak' : ''}"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i && steps[i - 1][1] && x[1] <= steps[i - 1][1] ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}${i === leakI ? ' ▼' : ''}</small></div>`).join('')}</div>
+      <p class="empty" style="margin:10px 0 0">Elke stap telt unieke bezoekers per dag. Het percentage is ten opzichte van de stap erboven. Een account maken kan ook vóór de eerste sprong; dan staat er geen percentage.${leakI > 0 ? ' Rood is de grootste lek.' : ''}</p></div>
 
+      ${G ? `<h2>Proefweek eindigt binnen 2 dagen</h2><div class="card">${G.proef_eindigt.length ? '<div class="bars">' + G.proef_eindigt.map(x => `<div class="bar"><span class="t">${E(x.name || x.email)}<small style="display:block;color:#5B7178">${E(x.email)} · ${nf(x.kids)} ${x.kids === 1 ? 'kind' : 'kinderen'} · ${nf(x.sprongen7)} sprongen deze week</small></span><b>${new Date(x.trial_until).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>`).join('') + '</div><p class="empty note">Veel sprongen en bijna klaar: die ouders twijfelen. De automatische mail gaat vlak voor het einde.</p>' : '<p class="empty">Nu niemand. Hier zie je ouders van wie de proefweek bijna afloopt.</p>'}</div>` : ''}
       <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
       <h2>Wie is er online</h2><div class="card" id="whoList"><div class="sk" aria-label="Laden"></div></div>
       </div>
