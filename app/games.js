@@ -79,6 +79,7 @@
 .gm .gbody{z-index:1}
 .gm .ghelp{background:#FFC531;color:#0E2A33;box-shadow:0 3px 0 #D99A00;font:800 24px "Baloo 2",system-ui}
 .gm .ghelp[hidden]{display:none}
+.gm .ghelp{width:auto;height:44px;border-radius:22px;padding:0 14px 0 6px;display:flex;align-items:center;gap:6px;font:800 17px "Baloo 2",system-ui}.gm .ghelp .ghf{width:32px;height:32px;display:block}.gm .ghelp .ghf svg{width:32px;height:32px}
 .gov{position:absolute;inset:0;z-index:6;background:#062C36;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:calc(18px + env(safe-area-inset-top)) 16px 24px}
 .gov[hidden]{display:none}
 .govc{width:100%;max-width:460px;margin:auto 0;text-align:center}
@@ -964,13 +965,18 @@
     const g = GUIDE[k]; if (!g) return ''; const p = prof(); const fr = T().frog(p ? p.c : '#17964A', 78, 'blij', p ? p.outfit || '' : '');
     return `<div class="gguide"><div class="ggh"><span class="ggf">${fr}</span><div class="ggb"><b>Zo werkt het</b><span>${g.w}</span></div></div><ol class="ggs">${g.s.map(x => `<li>${x}</li>`).join('')}</ol>${g.vb ? `<div class="ggv"><small>Voorbeeld</small>${g.vb}</div>` : ''}${full && g.woorden ? `<dl class="ggw">${g.woorden.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${full && g.tip ? `<p class="ggt">${g.tip}</p>` : ''}${!full && (g.woorden || g.tip) ? '<p class="ggt more">Meer uitleg? Tik tijdens het spel op het gele vraagteken.</p>' : ''}</div>`;
   };
+  const filmSkill = () => { try { return Object.keys(SK2G).find(s => SK2G[s] === helpKey && window.TKFilmHas && TKFilmHas(s)) || null; } catch (e) { return null; } };
   function openHelp() {
     if (!helpKey || !GUIDE[helpKey] || helpOpen) return; helpOpen = true; try { T().SFX.tik(); } catch (e) { }
     if (run) run.paused = true; try { G() && G().globalTimeline.pause(); } catch (e) { }
-    ov.innerHTML = `<div class="govc">${guideHTML(helpKey)}<button class="gbtn" id="gOvOk" type="button">Snap ik, verder</button></div>`; ov.hidden = false;
+    ov.innerHTML = `<div class="govc">${guideHTML(helpKey)}${filmSkill() ? '<button class="gbtn alt" id="gOvFilm" type="button">Filmpje van de kikker</button>' : ''}<button class="gbtn" id="gOvOk" type="button">Snap ik, verder</button></div>`; ov.hidden = false;
+    const fb = ov.querySelector('#gOvFilm'); if (fb) fb.onclick = () => { try { T().SFX.tik(); } catch (e) { } window.TKFilm && TKFilm(filmSkill()); };
     ov.querySelector('#gOvOk').onclick = () => { try { T().SFX.tik(); } catch (e) { } closeHelp(); };
     ov.onclick = e => { if (e.target === ov) closeHelp(); };
   }
+  const fr = () => { try { const p = prof(); return T().frog(p ? p.c : '#17964A', 30, 'blij', p ? p.outfit || '' : ''); } catch (e) { return ''; } };
+  const paintHelp = () => { helpBtn.innerHTML = '<span class="ghf">' + fr() + '</span><b>Hulp</b>'; };
+  paintHelp(); helpBtn.setAttribute('aria-label', 'Hulp van de kikker');
   helpBtn.onclick = openHelp;
 
   /* korte uitleg voor elk spel, zoals bij Kikkerdash, met record en Start */
@@ -986,7 +992,7 @@
     };
   });
 
-  Object.keys(GAMES).forEach(k => { const g = GAMES[k], o = g.play; g.play = function (...a) { helpKey = k; helpBtn.hidden = !GUIDE[k]; return o.apply(this, a); }; });
+  Object.keys(GAMES).forEach(k => { const g = GAMES[k], o = g.play; g.play = function (...a) { helpKey = k; helpBtn.hidden = !GUIDE[k]; paintHelp(); return o.apply(this, a); }; });
 
   /* welk spel past nu het best bij dit kind? Eerst wat nog lastig gaat, daarna wat vandaag nog niet is gespeeld */
   const SK2G = { tafels: 'tafel', hoofdrekenen: 'snel', delen: 'snel', vermenigvuldigen: 'snel', afronden: 'snel', breuken: 'pizza', procenten: 'korting', meten: 'omreken', tijd: 'omreken', werkwoorden: 'regen', spelling: 'dictee', grammatica: 'ontleed', woordenschat: 'jager', feitmening: 'feit', geld: 'verhaal', schaal: 'verhaal', oppervlakte: 'verhaal', verhoudingen: 'verhaal', gemiddelde: 'verhaal', negatief: 'verhaal', inhoud: 'verhaal', kommagetallen: 'verhaal' };
