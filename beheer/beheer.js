@@ -16,7 +16,7 @@
   const SUB = { rekenen: 'Rekenen', taal: 'Taal', lezen: 'Lezen', proef: 'Proeftoets', instap: 'Instaptoets', tafels: 'Tafels', brugklas: 'Brugklas', zomer: 'Zomer', fout: 'Lastige vragen', thema: 'Maandthema' };
 
   function login(msg) {
-    $('#seg').hidden = true; $('#out').hidden = true;
+    $('#seg').hidden = true; $('#out').hidden = true; const tn = $('#tabs'); if (tn) tn.hidden = true;
     main.innerHTML = `<form class="login" id="lf"><h2 style="margin-top:0">Inloggen voor beheer</h2><p class="empty">Gebruik je ouderaccount van Toetskikker.</p>
       <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required><label for="pw">Wachtwoord</label><input id="pw" type="password" autocomplete="current-password" required>
       <button class="btn">Inloggen</button><div class="msg" id="lm">${E(msg || '')}</div></form>`;
@@ -24,6 +24,7 @@
   }
 
   function claim() {
+    const tn = $('#tabs'); if (tn) tn.hidden = true;
     main.innerHTML = `<div class="login"><h2 style="margin-top:0">Geen toegang</h2><p>Dit deel is alleen voor de beheerder van Toetskikker.</p><p><a href="/app/">Terug naar de app</a></p></div>`;
   }
 
@@ -35,7 +36,7 @@
 
   function chart(rows) {
     if (!rows || !rows.length) return '';
-    const W = window.innerWidth < 640 ? 340 : 760, H = 220, P = { l: 34, r: 10, t: 10, b: 26 };
+    const W = window.innerWidth < 640 ? 340 : 760, H = 220, P = { l: 34, r: 12, t: 16, b: 26 };
     const mx = Math.max(4, ...rows.map(r => Math.max(r.bezoekers, r.app, r.sprongen)));
     const x = i => P.l + (rows.length === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (rows.length - 1));
     const y = v => H - P.b - v / mx * (H - P.t - P.b);
@@ -45,46 +46,159 @@
     const step = Math.ceil(rows.length / 8);
     const xl = rows.map((r, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === rows.length - 1 && rows.length > 2 ? 'end' : i === 0 && rows.length > 2 ? 'start' : 'middle'}" font-size="13" fill="#8A9BA0">${new Date(r.dag).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</text>`).join('');
     const sp = rows.map((r, i) => `<rect x="${x(i) - bw / 2}" y="${y(r.sprongen)}" width="${bw}" height="${H - P.b - y(r.sprongen)}" rx="2" fill="#FFC531" opacity=".55"><title>${r.dag}: ${r.sprongen} sprongen</title></rect>`).join('');
+    const pts = rows.map((r, i) => [x(i), y(r.bezoekers)]), base = H - P.b;
+    const area = rows.length > 1 ? `<path d="M${pts[0][0]},${base} ${pts.map(p => 'L' + p[0] + ',' + p[1]).join(' ')} L${pts[pts.length - 1][0]},${base}Z" fill="url(#ga)"/>` : '';
     const dots = rows.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.bezoekers)}" r="3" fill="#0B4A57"><title>${r.dag}: ${r.bezoekers} bezoekers, ${r.app} in de app</title></circle>`).join('');
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bezoekers, app en sprongen per dag">${grid}${sp}${line('app', '#17964A')}${line('bezoekers', '#0B4A57')}${dots}${xl}</svg>
-      <div class="legend"><span><i style="background:#0B4A57"></i>Bezoekers</span><span><i style="background:#17964A"></i>In de app</span><span><i style="background:#FFC531"></i>Sprongen</span></div>`;
+    const last = rows[rows.length - 1], lx = x(rows.length - 1), ly = y(last.bezoekers);
+    const tip = `<circle cx="${lx}" cy="${ly}" r="7" fill="#0B4A57" opacity=".15"/><text x="${lx}" y="${Math.max(11, ly - 11)}" text-anchor="${rows.length > 1 ? 'end' : 'middle'}" font-size="13" font-weight="800" fill="#0B4A57">${last.bezoekers}</text>`;
+    const filled = rows.filter(r => r.bezoekers || r.app || r.sprongen).length;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bezoekers, app en sprongen per dag"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B4A57" stop-opacity=".22"/><stop offset="1" stop-color="#0B4A57" stop-opacity="0"/></linearGradient></defs>${grid}${sp}${area}${line('app', '#17964A')}${line('bezoekers', '#0B4A57')}${dots}${tip}${xl}</svg>
+      <div class="legend"><span><i style="background:#0B4A57"></i>Bezoekers</span><span><i style="background:#17964A"></i>In de app</span><span><i style="background:#FFC531"></i>Sprongen</span></div>${filled < 3 ? '<p class="empty note">Nog maar weinig dagen met bezoek. De lijn wordt rustiger zodra er meer data is.</p>' : ''}`;
   }
 
-  function tips(s) {
-    const t = [], f = s.trechter;
-    if (f.site > 30 && f.app / f.site < .15) t.push(`Maar ${pct(f.app, f.site)} van de bezoekers opent de app. Test een andere kop of knoptekst bovenaan.`);
-    if (f.app > 20 && f.kind / f.app < .4) t.push(`Van wie de app opent, maakt ${pct(f.kind, f.app)} een kind aan. Maak die eerste stap korter.`);
-    if (f.account > 5 && f.betaald / f.account < .1) t.push(`${pct(f.betaald, f.account)} van de nieuwe accounts betaalt. Herinner ouders op dag 5 van de proefweek.`);
+  // ---------- staat, tabs, meldingen op de tabs ----------
+  const TABS = ['vandaag', 'gebruik', 'mensen', 'geld', 'beheer'];
+  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', geld: 'Geld', beheer: 'Beheer' };
+  const ICON = {
+    vandaag: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    gebruik: '<path d="M5 20v-8M12 20V4M19 20v-6"/>',
+    mensen: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
+    geld: '<path d="M17.5 6.5a6.5 6.5 0 1 0 0 11M4.5 10h9M4.5 14h9"/>',
+    beheer: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
+  };
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+  let tab = TABS.includes((location.hash || '').slice(1)) ? location.hash.slice(1) : 'vandaag';
+  let S = null, PREV = null, ACCALL = null, accP = null;
+  const SIG = { fail: 0, fb: 0, rev: 0, herr: 0, teach: 0, use: null };
+
+  function nav() {
+    let n = $('#tabs'); if (n) return n;
+    n = document.createElement('nav'); n.id = 'tabs'; n.setAttribute('role', 'tablist'); n.setAttribute('aria-label', 'Onderdelen van beheer');
+    n.innerHTML = TABS.map(t => `<button type="button" role="tab" data-t="${t}" aria-selected="${t === tab}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg></span><span class="tl">${LBL[t]}</span><i class="nb" hidden></i></button>`).join('');
+    n.onclick = e => { const b = e.target.closest('button[data-t]'); if (b) setTab(b.dataset.t, true); };
+    document.body.insertBefore(n, main); return n;
+  }
+  function setTab(t, scroll) {
+    tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) {}
+    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+    document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
+    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer');
+    if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  const BT = { mensen: ['fb'], geld: ['fail', 'rev', 'herr'] };
+  function badges() {
+    document.querySelectorAll('#tabs button').forEach(b => {
+      const keys = BT[b.dataset.t], i = b.querySelector('.nb'); if (!keys || !i) return;
+      const n = keys.reduce((t, x) => t + (SIG[x] || 0), 0); i.hidden = !n; i.textContent = n > 9 ? '9+' : n;
+    });
+  }
+
+  // ---------- eigen en testaccounts apart houden ----------
+  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const INTERN_RE = /@bouwmijnshop\.nl$|^davitsio@gmail\.com$/i;
+  const isIntern = em => { em = String(em || '').toLowerCase(); if (lsGet('tk_intern_not').includes(em)) return false; return INTERN_RE.test(em) || lsGet('tk_intern_extra').includes(em); };
+  const setIntern = (em, on) => {
+    em = String(em || '').toLowerCase();
+    const ex = lsGet('tk_intern_extra').filter(v => v !== em), no = lsGet('tk_intern_not').filter(v => v !== em);
+    if (on) ex.push(em); else no.push(em);
+    lsSet('tk_intern_extra', ex); lsSet('tk_intern_not', no);
+  };
+  const internKidSet = () => { const s = new Set(); (ACCALL || []).forEach(a => { if (isIntern(a.email)) (a.kids || []).forEach(n => s.add(String(n).toLowerCase())); }); return s; };
+  const kidIntern = n => /^testkikker$/i.test(n) || internKidSet().has(String(n).toLowerCase());
+  const accAll = force => { if (force || !accP) accP = sb.rpc('sprong_admin_accounts', { p_q: '' }).then(r => (ACCALL = (r.data && r.data.lijst) || [])); return accP; };
+  function internStats() {
+    if (!S || !ACCALL) return;
+    const ia = ACCALL.filter(a => isIntern(a.email)).length, ik = internKidSet().size;
+    const ea = $('#kAccReal'); if (ea) ea.textContent = ` · ${Math.max(0, S.accounts.totaal - ia)} echt`;
+    const ek = $('#kKidReal'); if (ek) ek.textContent = ` · ${Math.max(0, S.kinderen.totaal - ik)} echt`;
+    renderTips();
+  }
+
+  // ---------- pijltjes en tellers ----------
+  const trend = (cur, prev, fmt) => {
+    if (prev == null || cur == null || isNaN(prev) || isNaN(cur)) return '';
+    if (days === 1) return ` <em class="tr nt" title="Gisteren, hele dag">gisteren ${(fmt || nf)(prev)}</em>`;
+    const d = cur - prev;
+    if (!d) return ` <em class="tr nt">gelijk aan ervoor</em>`;
+    if (!prev) return ` <em class="tr up">▲ nieuw</em>`;
+    return ` <em class="tr ${d > 0 ? 'up' : 'dn'}" title="Ten opzichte van de ${days} dagen ervoor">${d > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d / prev * 100))}%</em>`;
+  };
+  function countUp(el) {
+    const to = +el.dataset.n, eurm = el.dataset.f === 'eur', plus = el.dataset.plus ? '+' : '', fm = eurm ? eur : nf;
+    if (reduce || !isFinite(to) || !to) return;
+    const t0 = performance.now(), D = 700;
+    const stepf = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = plus + fm(eurm ? to * e : Math.round(to * e)); if (p < 1) requestAnimationFrame(stepf); };
+    requestAnimationFrame(stepf);
+  }
+
+  // ---------- wat valt op ----------
+  function renderTips() {
+    const el = $('#tipsBox'); if (!el || !S) return; const s = S, f = s.trechter, L = [];
+    const add = (lv, t) => L.push({ lv, t });
+    const n1 = (n, een, meer) => n === 1 ? een : meer;
+    if (SIG.fail) add('bad', `${SIG.fail} ${n1(SIG.fail, 'betaling is', 'betalingen zijn')} mislukt. Zie de kaart hieronder.`);
+    if (SIG.herr) add('bad', `${SIG.herr} ${n1(SIG.herr, 'herroeping is', 'herroepingen zijn')} nog niet terugbetaald (tab Geld).`);
+    if (SIG.rev) add('warn', `${SIG.rev} ${n1(SIG.rev, 'review wacht', 'reviews wachten')} op goedkeuring (tab Geld).`);
+    if (SIG.fb) add('warn', `${SIG.fb} ${n1(SIG.fb, 'bericht van ouders staat', 'berichten van ouders staan')} open (tab Mensen).`);
+    const st = [['site bezoeken', f.site], ['de app openen', f.app], ['een kind maken', f.kind], ['een sprong maken', f.sprong], ['een account maken', f.account], ['betalen', f.betaald]];
+    let leak = null; for (let i = 1; i < st.length; i++) { const b = st[i - 1][1], c = st[i][1]; if (b >= 5) { const r = c / b; if (!leak || r < leak.r) leak = { r, i, b, c }; } }
+    if (leak && leak.r < .6) add('warn', `Grootste lek: van ${st[leak.i - 1][0]} naar ${st[leak.i][0]}. ${leak.b - leak.c} van ${leak.b} haken af.`);
+    if (SIG.use && SIG.use.length) { const w = SIG.use.filter(x => x.start >= 5).sort((a, b) => a.pct - b.pct)[0]; if (w && w.pct < 80) add('warn', `${w.name}: ${w.start - w.klaar} van ${w.start} stoppen voor het einde.`); }
+    if (SIG.teach) add('info', `${SIG.teach} ${n1(SIG.teach, 'leraar heeft', 'leraren hebben')} een account maar nog geen klas gemaakt.`);
+    if (ACCALL) { const real = Math.max(0, s.accounts.totaal - ACCALL.filter(a => isIntern(a.email)).length); if (!real) add('info', `Nog geen echte accounts. De ${nf(s.accounts.totaal)} bestaande zijn van jou of van tests.`); }
     const mob = (s.apparaten || []).find(a => a.dev === 'mobiel'), tot = (s.apparaten || []).reduce((a, b) => a + b.n, 0);
-    if (mob && tot > 20 && mob.n / tot > .6) t.push(`${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
-    if (s.oefenen && s.oefenen.antwoorden > 50 && s.oefenen.gokken / s.oefenen.antwoorden > .15) t.push('Veel snelle antwoorden. Kinderen gokken vaak; misschien zijn de vragen te moeilijk of de beloning te snel.');
-    if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) t.push(`Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Goed onderwerp voor een uitlegpagina of filmpje.`);
-    if (s.overig.reviews_wachten) t.push(`${s.overig.reviews_wachten} review(s) wachten op goedkeuring, onderaan deze pagina.`);
-    if (!t.length) t.push('Nog te weinig gegevens voor tips. Na een paar dagen bezoek verschijnen hier aanwijzingen.');
-    return '<ul>' + t.map(x => `<li>${E(x)}</li>`).join('') + '</ul>';
+    if (mob && tot > 20 && mob.n / tot > .6) add('info', `${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
+    if (s.oefenen && s.oefenen.antwoorden > 50 && s.oefenen.gokken / s.oefenen.antwoorden > .15) add('info', 'Veel snelle antwoorden. Kinderen gokken vaak; misschien zijn de vragen te moeilijk of de beloning te snel.');
+    if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) add('info', `Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Goed onderwerp voor een uitlegpagina of filmpje.`);
+    if (days === 1 && s.today && s.today.bezoekers < 10) add('info', `Rustig: ${s.today.bezoekers} ${n1(s.today.bezoekers, 'bezoeker', 'bezoekers')} vandaag.`);
+    if (PREV && days > 1 && PREV.spr != null && s.oefenen && s.oefenen.sprongen > PREV.spr) add('ok', `Sprongen: ${nf(s.oefenen.sprongen - PREV.spr)} meer dan de ${days} dagen ervoor.`);
+    if (!L.some(x => x.lv === 'bad' || x.lv === 'warn')) add('ok', 'Niets mislukt en niets dat op jou wacht.');
+    const ord = { bad: 0, warn: 1, info: 2, ok: 3 };
+    L.sort((a, b) => ord[a.lv] - ord[b.lv]);
+    el.innerHTML = `<h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
   }
 
   async function load() {
-    const { data: s, error } = await sb.rpc('sprong_admin_stats', { p_days: days });
+    const [r1, r2, r3, r4] = await Promise.all([
+      sb.rpc('sprong_admin_stats', { p_days: days }),
+      sb.rpc('sprong_admin_stats', { p_days: days === 1 ? 7 : days * 2 }),
+      days === 1 ? sb.rpc('sprong_admin_stats', { p_days: 2 }) : Promise.resolve(null),
+      sb.rpc('sprong_admin_retention', { p_days: Math.max(days, 30) }),
+    ]);
+    const { data: s, error } = r1;
     if (error || !s) { main.innerHTML = '<p class="msg">Cijfers ophalen lukte niet.</p>'; return; }
     if (s.error === 'forbidden') return claim();
-    let reeks = s.reeks; if (days === 1) { const { data: w } = await sb.rpc('sprong_admin_stats', { p_days: 7 }); if (w && w.reeks) reeks = w.reeks; }
-    const { data: rt } = await sb.rpc('sprong_admin_retention', { p_days: Math.max(days, 30) });
+    const okd = r => r && r.data && !r.data.error ? r.data : null;
+    const w = okd(r2), s2 = days === 1 ? okd(r3) : w, rt = r4 && r4.data;
+    let reeks = s.reeks; if (days === 1 && w && w.reeks) reeks = w.reeks;
+    S = s;
     const f = s.trechter, g = s.geld, o = s.oefenen || {}, k = s.kinderen, a = s.accounts;
+    // vorige periode, voor de pijltjes
+    PREV = null;
+    if (s2 && s2.accounts && s2.oefenen && s2.geld) {
+      const rr = s2.reeks || [], now = rr.slice(-days), pre = rr.slice(-2 * days, -days), sum = (l, key) => l.reduce((t, r) => t + (+r[key] || 0), 0);
+      PREV = { spr: s2.oefenen.sprongen - o.sprongen, acc: s2.accounts.nieuw - a.nieuw, omz: s2.geld.omzet_periode - g.omzet_periode, bez: pre.length === days ? sum(pre, 'bezoekers') : null, bezNow: sum(now, 'bezoekers') };
+    }
+    const pv = key => PREV ? PREV[key] : null;
     const lbl = days === 1 ? 'vandaag' : `${days} dagen`;
     const steps = [['Bezoek site', f.site], ['Opent app', f.app], ['Maakt kind', f.kind], ['Maakt sprong', f.sprong], ['Account', f.account], ['Betaalt', f.betaald]];
     const fm = Math.max(1, ...steps.map(x => x[1]));
+    let leakI = -1, lr = 2; steps.forEach((x, i) => { if (i && steps[i - 1][1] >= 5) { const r = x[1] / steps[i - 1][1]; if (r < lr) { lr = r; leakI = i; } } }); if (lr >= .6) leakI = -1;
     const OPEN = window.innerWidth >= 760 ? 'open' : '';
     main.innerHTML = `
+      <div class="pane" data-pane="vandaag">
+      <div class="tips" id="tipsBox"></div>
+      <div id="failWrap"></div>
       <div class="kpis hero">
-        <div class="k"><span>Sprongen ${lbl}</span><b>${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden</small></div>
-        <div class="k"><span>Nieuwe accounts ${lbl}</span><b>+${nf(a.nieuw)}</b><small>${nf(a.totaal)} in totaal</small></div>
-        <div class="k"><span>Omzet ${lbl}</span><b>${eur(g.omzet_periode)}</b><small>${nf(g.actief)} leden · ${eur(g.mrr)} per maand</small></div>
+        <div class="k"><span>Sprongen ${lbl}</span><b data-n="${+o.sprongen || 0}">${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden${trend(o.sprongen, pv('spr'))}</small></div>
+        <div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+a.nieuw || 0}" data-plus="1">+${nf(a.nieuw)}</b><small>${nf(a.totaal)} in totaal<span id="kAccReal"></span>${trend(a.nieuw, pv('acc'))}</small></div>
+        <div class="k"><span>Omzet ${lbl}</span><b data-n="${+g.omzet_periode || 0}" data-f="eur">${eur(g.omzet_periode)}</b><small>${nf(g.actief)} leden · ${eur(g.mrr)} per maand${trend(g.omzet_periode, pv('omz'), eur)}</small></div>
       </div>
       <div class="kpis small">
         <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
-        ${days === 1 ? `<div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small>${nf(s.today.views)} pagina's</small></div>` : `<div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app</small></div>`}
-        <div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}</small></div>
+        ${days === 1 ? `<div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small><span class="pv">${nf(s.today.views)} pagina's</span>${trend(s.today.bezoekers, pv('bez'))}</small></div>` : `<div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app${trend(pv('bezNow'), pv('bez'))}</small></div>`}
+        <div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
         <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>
       </div>
       <div class="livebar">
@@ -94,26 +208,18 @@
         <span class="chip" id="sinceChip" hidden></span>
         <button type="button" class="tg" id="selfBtn" aria-pressed="false"></button>
       </div>
-      <p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p>
-
-      <div id="failWrap"></div>
-      <h2>Wie is er online</h2><div class="card" id="whoList"><p class="empty">Laden...</p></div>
-      <h2>Gebruik</h2><div class="card" id="useBox"><p class="empty">Laden...</p></div>
-      <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><p class="empty">Laden...</p></div></details>
-      <h2>Kinderen met een account</h2><div class="card" id="kidList"><p class="empty">Laden...</p></div>
-      <h2>Wat ouders missen</h2><div class="card" id="fbList"><p class="empty">Laden...</p></div>
-      <h2>Klaspassen</h2><div class="card" id="kpList"><p class="empty">Laden...</p></div>
-      <h2>Leraren en klassen</h2><div class="card" id="teachList"><p class="empty">Laden...</p></div>
-      <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
-
-      <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
+      <details class="how"><summary>Hoe tellen we?</summary><p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p></details>
 
       <h2>Van bezoek naar betalen</h2>
-      <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}</small></div>`).join('')}</div>
-      <p class="empty" style="margin:10px 0 0">Elke stap telt unieke bezoekers per dag. Het percentage is ten opzichte van de stap erboven.</p></div>
+      <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs${i === leakI ? ' leak' : ''}"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}${i === leakI ? ' ▼' : ''}</small></div>`).join('')}</div>
+      <p class="empty" style="margin:10px 0 0">Elke stap telt unieke bezoekers per dag. Het percentage is ten opzichte van de stap erboven.${leakI > 0 ? ' Rood is de grootste lek.' : ''}</p></div>
 
-      <div class="tips" style="margin-top:14px"><h3>Wat valt op</h3>${tips(s)}</div>
+      <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
+      <h2>Wie is er online</h2><div class="card" id="whoList"><div class="sk" aria-label="Laden"></div></div>
+      </div>
 
+      <div class="pane" data-pane="gebruik" hidden>
+      <h2>Gebruik</h2><div class="card" id="useBox"><div class="sk" aria-label="Laden"></div></div>
       <details class="sec" ${OPEN}><summary><h2>Bezoekers</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Meest bekeken pagina's</h3>${bars(s.paginas, r => nice(r.name), 'n')}</div>
@@ -121,8 +227,8 @@
         <div class="card"><h3>Apparaat</h3>${bars(s.apparaten, r => r.dev, 'n')}</div>
         <div class="card"><h3>Waar wordt op geklikt</h3>${bars(s.klikken, r => r.name, 'n')}</div>
       </div>
-
-      </details><details class="sec" ${OPEN}><summary><h2>In de app</h2></summary>
+      </details>
+      <details class="sec" ${OPEN}><summary><h2>In de app</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Wat doen ze</h3>${bars(s.gebeurtenissen, r => EV[r.name] || r.name, 'n')}</div>
         <div class="card"><h3>Oefenen</h3><div class="bars">
@@ -140,8 +246,21 @@
           <div class="bar"><span class="t">In een klas</span><b>${nf(k.in_klas)}</b></div><div class="bar"><span class="t">Leraren / klassen</span><b>${nf(a.leraren)} / ${nf(s.overig.klassen)}</b></div>
           <div class="bar"><span class="t">Meldingen aan</span><b>${nf(s.overig.push)}</b></div><div class="bar"><span class="t">Weekoverzicht per mail</span><b>${nf(s.overig.weekmail)}</b></div></div></div>
       </div>
+      </details>
+      <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><div class="sk" aria-label="Laden"></div></div></details>
+      </div>
 
-      </details><details class="sec" ${OPEN}><summary><h2>Geld</h2></summary>
+      <div class="pane" data-pane="mensen" hidden>
+      <h2>Accounts zoeken</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mailadres, naam of bijnaam van een kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
+      <h2>Kinderen met een account</h2><div class="card" id="kidList"><div class="sk" aria-label="Laden"></div></div>
+      <h2>Leraren en klassen</h2><div class="card" id="teachList"><div class="sk" aria-label="Laden"></div></div>
+      <h2>Wat ouders missen</h2><div class="card" id="fbList"><div class="sk" aria-label="Laden"></div></div>
+      <h2>Klaspassen</h2><div class="card" id="kpList"><div class="sk" aria-label="Laden"></div></div>
+      </div>
+
+      <div class="pane" data-pane="geld" hidden>
+      <details class="sec" ${OPEN}><summary><h2>Geld</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Leden</h3><div class="bars">
           <div class="bar"><span class="t">Actief</span><b>${nf(g.actief)}</b></div><div class="bar"><span class="t">Gepauzeerd</span><b>${nf(g.gepauzeerd)}</b></div>
@@ -149,16 +268,22 @@
           <div class="bar"><span class="t">Terugbetaald</span><b>${nf(g.terugbetaald)}</b></div></div></div>
         <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
       </div>
-
-      </details><details class="sec" ${OPEN}><summary><h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2></summary><div class="card" id="revs"><p class="empty">Laden...</p></div></details>
+      </details>
+      <details class="sec" ${OPEN}><summary><h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2></summary><div class="card" id="revs"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Codes voor gezinnen en klassen</h2></summary>
       <h3 class="sub">Meespringpas</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
       <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas: 14 dagen gratis per gezin, de code werkt 14 dagen. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
-      </details><details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><p class="empty">Laden...</p></div></details>
-      <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><p class="empty">Laden...</p></div></details>
-      <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><p class="empty">Laden...</p></div></details>
-      <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><p class="empty">Laden...</p></div></details>
-      <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>`;
+      </details>
+      <details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><div class="sk" aria-label="Laden"></div></div></details>
+      </div>
+
+      <div class="pane" data-pane="beheer" hidden>
+      <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
+      </div>`;
+    setTab(tab, false); badges(); renderTips();
+    document.querySelectorAll('[data-n]').forEach(countUp);
     loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFeedback(); loadKlaspassen(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
@@ -167,6 +292,7 @@
 
   async function loadReviews() {
     const { data } = await sb.rpc('sprong_admin_reviews'); const el = $('#revs'); if (!el) return;
+    SIG.rev = Array.isArray(data) ? data.filter(r => !r.approved).length : 0; badges(); renderTips();
     if (!Array.isArray(data) || !data.length) { el.innerHTML = '<p class="empty">Nog geen reviews. Ouders kunnen een review geven in het ouderdeel van de app.</p>'; return; }
     el.innerHTML = data.map(r => `<div class="rev"><div><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${new Date(r.created_at).toLocaleDateString('nl-NL')}</small><p style="margin:4px 0 0">${E(r.text)}</p></div>
       ${r.approved ? '<button data-id="' + r.id + '" data-v="0">Verbergen</button>' : '<button data-id="' + r.id + '" data-v="1">Tonen op site</button>'}<button data-id="${r.id}" data-v="x">Verwijderen</button></div>`).join('');
@@ -188,6 +314,7 @@
 
   async function loadHerr() {
     const { data } = await sb.rpc('sprong_admin_withdrawals'); const el = $('#herr'); if (!el) return;
+    SIG.herr = Array.isArray(data) ? data.filter(r => !r.handled).length : 0; badges(); renderTips();
     if (!Array.isArray(data) || !data.length) { el.innerHTML = '<p class="empty">Nog geen herroepingen.</p>'; return; }
     el.innerHTML = data.map(r => `<div class="rev"><div><b>${E(r.ref)}</b> · ${E(r.product)} · ${E(r.name)} · <a href="mailto:${E(r.email)}">${E(r.email)}</a> <small class="empty">${new Date(r.created_at).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })}${r.bought_on ? ' · gekocht ' + new Date(r.bought_on).toLocaleDateString('nl-NL') : ''}</small>${r.note ? `<p style="margin:4px 0 0">${E(r.note)}</p>` : ''}</div>
       <button data-id="${r.id}" data-v="${r.handled ? 0 : 1}">${r.handled ? 'Terugbetaald, ongedaan maken' : 'Markeer als terugbetaald'}</button></div>`).join('');
@@ -218,7 +345,7 @@
     lastLive = Date.now();
     const k = $('#kLive'), d = $('#kToday');
     if (k) { setNum(k.querySelector('b'), data.online); k.querySelector('small').textContent = nf(data.online_app) + ' in de app'; }
-    if (d) { setNum(d.querySelector('b'), data.today.bezoekers); d.querySelector('small').textContent = nf(data.today.views) + " pagina's"; }
+    if (d) { setNum(d.querySelector('b'), data.today.bezoekers); const pvEl = d.querySelector('.pv'); if (pvEl) pvEl.textContent = nf(data.today.views) + " pagina's"; }
     const wh = $('#where'); if (wh) wh.innerHTML = (data.waar || []).map(r => `<span class="chip on">${E(nice(r.name))}${r.n > 1 ? ' · ' + nf(r.n) : ''}</span>`).join('');
     const sc = $('#sinceChip'); if (sc) { sc.hidden = !data.since; sc.textContent = data.since ? 'Telt vanaf ' + since(data.since) : ''; }
     loadWho();
@@ -245,7 +372,7 @@
   const dag = d => d ? new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : '';
   async function loadFailed() {
     const { data } = await sb.rpc('sprong_admin_failed'); const el = $('#failWrap'); if (!el || !data || data.error) return;
-    const l = data.lijst || [];
+    const l = data.lijst || []; SIG.fail = l.length; badges(); renderTips();
     if (!l.length) { el.innerHTML = ''; return; }
     el.innerHTML = `<h2>Betaling mislukt (${l.length})</h2><div class="card failcard"><p class="empty note">De app blijft 7 dagen gewoon werken. Daarna wordt het account gepauzeerd. Mails gaan automatisch op dag 0, 3 en 6.</p><div class="klist">${l.map(r => `<div class="kcard" data-acc="${E(r.id)}"><div class="kh"><span class="av" style="background:#FFF1CC;color:#8A5A00" aria-hidden="true">!</span><div class="pt"><b>${E(r.name || r.email)}</b><small>${E(r.email)} · ${r.price ? eur(r.price) + ' p/m' : ''}</small></div><span class="wacht">${r.status === 'unpaid' ? 'gepauzeerd' : r.dagen_over > 0 ? 'nog ' + r.dagen_over + (r.dagen_over === 1 ? ' dag' : ' dagen') : 'sluit vandaag'}</span></div><div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button></div></div>`).join('')}</div></div>`;
     el.onclick = accClick;
@@ -253,6 +380,7 @@
   async function accClick(e) {
     const b = e.target.closest('button[data-ac]'); if (!b) return; const card = b.closest('[data-acc]'), id = card.dataset.acc, a = b.dataset.ac, d = +b.dataset.d || 7;
     const nm = '<b>' + E(card.dataset.name || card.querySelector('.pt b').textContent) + '</b>';
+    if (a === 'intern') { setIntern(card.dataset.email, b.dataset.on === '1'); loadAcc(); loadKids(); return; }
     if (a === 'edit') {
       const cur = card.dataset.name || '', role = b.dataset.role;
       const v = await askForm('Account wijzigen', `<label>Naam<input class="t" id="fN" maxlength="60" value="${E(cur)}"></label><label>Soort account<select class="t" id="fR"><option value="ouder"${role === 'ouder' ? ' selected' : ''}>Ouder</option><option value="leraar"${role === 'leraar' ? ' selected' : ''}>Leraar</option></select></label><p class="empty" style="margin:6px 0 0">Het mailadres kan hier niet veranderd worden.</p>`, 'Opslaan', o => ({ n: o.querySelector('#fN').value, r: o.querySelector('#fR').value }));
@@ -276,7 +404,7 @@
     const el = $('#fbList'); if (!el) return;
     const { data } = await sb.rpc('sprong_admin_feedback');
     if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
-    const l = data.lijst || []; const open = l.filter(x => !x.done);
+    const l = data.lijst || []; const open = l.filter(x => !x.done); SIG.fb = open.length; badges(); renderTips();
     if (!l.length) { el.innerHTML = '<p class="empty">Nog geen berichten.</p>'; return; }
     const tel = {}; open.forEach(x => { tel[x.type] = (tel[x.type] || 0) + 1; });
     const top = Object.entries(tel).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${E(t)}: ${n}`).join(' · ');
@@ -295,7 +423,7 @@
     const el = $('#teachList'); if (!el) return;
     const { data } = await sb.rpc('sprong_admin_teachers');
     if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
-    const l = data.leraren || [];
+    const l = data.leraren || []; SIG.teach = l.filter(t => !(t.klassen || []).length).length; renderTips();
     if (!l.length) { el.innerHTML = '<p class="empty">Nog geen leraren met een account.</p>'; return; }
     el.innerHTML = l.map(t => {
       const kl = (t.klassen || []).map(c => `<div style="margin:10px 0 0;padding:10px 12px;background:var(--tint,#f4efe3);border-radius:12px"><b>${E(c.name)}</b> <small>code ${E(c.code)}${c.race ? ' · klasrace aan' : ''}${c.klas_on ? ' · klasvijver aan' : ''}${c.stickers_on === false ? ' · stickers uit' : ''}</small>
@@ -308,19 +436,27 @@
   async function loadAcc() {
     const q = $('#accQ'); const el = $('#accList'); if (!el) return;
     if (q && !q._b) { q._b = 1; q.addEventListener('input', () => { clearTimeout(accT); accT = setTimeout(loadAcc, 300); }); }
-    const { data } = await sb.rpc('sprong_admin_accounts', { p_q: q ? q.value : null });
-    const l = (data && data.lijst) || [];
+    const qv = q ? q.value.trim() : '';
+    let l;
+    if (qv) { const { data } = await sb.rpc('sprong_admin_accounts', { p_q: q.value }); l = (data && data.lijst) || []; }
+    else { l = await accAll(true); internStats(); }
     if (!l.length) { el.innerHTML = '<p class="empty">Geen accounts gevonden.</p>'; return; }
     const ST = { active: 'lid', paused: 'gepauzeerd', canceled: 'opgezegd', pending: 'bezig met starten', unpaid: 'betaling mislukt, gepauzeerd' };
-    el.innerHTML = '<div class="klist">' + l.map(a => {
-      const extra = a.access_until && new Date(a.access_until) > new Date();
+    const card = a => {
+      const extra = a.access_until && new Date(a.access_until) > new Date(), intern = isIntern(a.email);
       const bet = (a.betalingen || []).map(p => `<li>${dag(p.created_at)} · ${eur(p.amount)} · ${E(p.product_id || '')} · ${p.refunded ? 'terugbetaald' : E(p.status)}</li>`).join('');
-      return `<div class="kcard" data-acc="${E(a.id)}" data-name="${E(a.name || a.email)}"><div class="kh"><span class="av named" aria-hidden="true">${E((a.name || a.email || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.role === 'leraar' ? 'leraar' : 'ouder'} · sinds ${dag(a.created_at)}</small></div></div>
+      return `<div class="kcard" data-acc="${E(a.id)}" data-name="${E(a.name || a.email)}" data-email="${E(a.email)}"><div class="kh"><span class="av named" aria-hidden="true">${E((a.name || a.email || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(a.name || a.email)}</b><small>${E(a.email)} · ${a.role === 'leraar' ? 'leraar' : 'ouder'} · sinds ${dag(a.created_at)}</small></div>${intern ? '<span class="itag">intern</span>' : ''}</div>
       <div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${E(ST[a.status] || 'geen abonnement')}</b><small>${a.maanden ? a.maanden + ' maanden betaald' : 'maandpas'}${a.price ? ' · ' + eur(a.price) : ''}</small></div><div><b style="font-size:15px">${a.sub_paid_until ? 'tot ' + dag(a.sub_paid_until) : '-'}</b><small>betaald tot${a.pay_failed_at ? ' · mislukt ' + dag(a.pay_failed_at) : ''}${extra ? ' · extra tot ' + dag(a.access_until) : ''}</small></div></div>
       ${(a.kids || []).length ? `<p class="empty" style="margin:0">Kinderen: ${a.kids.map(E).join(', ')}</p>` : ''}${bet ? `<ul class="empty" style="margin:0;padding-left:18px">${bet}</ul>` : ''}
       <div class="ka"><button data-ac="toegang" data-d="7">Toegang +7 dagen</button><button data-ac="toegang" data-d="30">Toegang +30 dagen</button>${extra ? '<button data-ac="toegang_stop" class="warn">Extra toegang stoppen</button>' : ''}</div>
-      <div class="ka"><button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></div>`;
-    }).join('') + '</div>';
+      <details class="more"><summary>Meer</summary><div class="ka"><button data-ac="edit" data-role="${E(a.role || 'ouder')}">Wijzigen</button><button data-ac="intern" data-on="${intern ? 0 : 1}">${intern ? 'Niet meer intern' : 'Markeer als intern'}</button><button data-ac="del" class="warn" data-st="${E(a.status || '')}">Account verwijderen</button></div></details></div>`;
+    };
+    const list = x => '<div class="klist">' + x.map(card).join('') + '</div>';
+    if (qv) el.innerHTML = list(l);
+    else {
+      const real = l.filter(a => !isIntern(a.email)), own = l.filter(a => isIntern(a.email));
+      el.innerHTML = (real.length ? list(real) : '<p class="empty">Nog geen echte accounts. Alleen jouw eigen en testaccounts.</p>') + (own.length ? `<details class="more"><summary>Eigen en testaccounts (${own.length})</summary>${list(own)}</details>` : '');
+    }
     el.onclick = accClick;
   }
   const ACT = { vliegjes_zet: 'Vliegjes gezet', vliegjes_nul: 'Vliegjes op 0', reset_cijfers: 'Cijfers gereset', account_toegang: 'Extra toegang gegeven', account_toegang_stop: 'Extra toegang gestopt', account_gewijzigd: 'Account gewijzigd', account_verwijderd: 'Account verwijderd', kind_gewijzigd: 'Kind gewijzigd', kind_verwijderd: 'Kind verwijderd', beheerder_toegevoegd: 'Beheerder toegevoegd', beheerder_verwijderd: 'Beheerder verwijderd' };
@@ -350,12 +486,14 @@
     if (!u || u.error) { el.innerHTML = '<p class="empty">Gebruik ophalen lukte niet.</p>'; return; }
     const T = u.trechter || {}, steps = [['Site bekeken', T.site], ['App geopend', T.app], ['Kikker gemaakt', T.kikker], ['Eerste sprong klaar', T.ronde], ['Drie sprongen klaar', T.ronde3], ['Terug na een dag', T.dag2], ['Account gemaakt', T.account], ['Betaald', T.betaald]];
     const top = Math.max(1, ...steps.map(x => x[1] || 0));
-    const tr = steps.map(([n, c]) => `<div class="ubar"><span>${E(n)}</span><i style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}</b></div>`).join('');
+    let ul = -1, ur = 2; steps.forEach(([n, c], i) => { if (i && i <= 4 && (steps[i - 1][1] || 0) >= 5) { const r = (c || 0) / steps[i - 1][1]; if (r < ur) { ur = r; ul = i; } } }); if (ur >= .5) ul = -1;
+    const tr = steps.map(([n, c], i) => { const pr = steps[i - 1] && steps[i - 1][1]; const sm = i && i <= 4 && pr && (c || 0) <= pr ? `<small>${pct(c || 0, pr)} van de vorige stap</small>` : ''; return `<div class="ubar"><span>${E(n)}${sm}</span><i class="${i === ul ? 'low' : ''}" style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}</b></div>`; }).join('');
     const on = (u.onderdelen || []).filter(x => x.app || String(x.w).includes(':') || VIEW[x.w]);
     const tmax = Math.max(1, ...on.map(x => x.secs));
     const tl = on.length ? on.slice(0, 14).map(x => `<div class="ubar"><span>${E(wlabel(x.w))}<small>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gem. ${mm(Math.round(x.secs / x.bezoekers))}</small></span><i style="width:${Math.max(2, x.secs / tmax * 100)}%"></i><b>${mm(x.secs)}</b></div>`).join('') : '<p class="empty">Nog geen tijd gemeten. Vanaf nu wordt per onderdeel bijgehouden hoe lang kinderen bezig zijn.</p>';
     const st = {}; (u.starts || []).forEach(x => { const m = /^(start|klaar|spel)_(.+)$/.exec(x.name); if (!m) return; (st[m[2]] = st[m[2]] || {})[m[1]] = x.n; });
     const af = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => { const kl = o.klaar || 0, pct = Math.round(kl / o.start * 100); return `<div class="ubar"><span>${E(CAP(k))}<small>${o.start} gestart · ${kl} af</small></span><i class="${pct < 60 ? 'low' : ''}" style="width:${Math.max(2, pct)}%"></i><b>${pct}%</b></div>`; }).join('');
+    SIG.use = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => ({ name: CAP(k), start: o.start, klaar: o.klaar || 0, pct: Math.round((o.klaar || 0) / o.start * 100) })); renderTips();
     const sp = Object.entries(st).filter(([k, o]) => o.spel).sort((a, b) => b[1].spel - a[1].spel).slice(0, 8).map(([k, o]) => `<div class="ubar"><span>${E(k)}</span><i style="width:${Math.max(2, o.spel / Math.max(1, ...Object.values(st).map(z => z.spel || 0)) * 100)}%"></i><b>${o.spel}x</b></div>`).join('');
     el.innerHTML = `<p class="empty note">Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Tijd wordt per 20 seconden geteld en 90 dagen bewaard. Alleen een anoniem nummer, geen namen.</p>
       <h3 class="sub">Hoever komen mensen</h3>${tr}
@@ -392,21 +530,26 @@
   async function loadWho() {
     const { data } = await sb.rpc('sprong_admin_online_list'); const el = $('#whoList'); if (!el || !data || data.error) return;
     const l = data.lijst || [];
-    if (!l.length) { el.innerHTML = '<p class="empty">Nu niemand online.</p>'; return; }
+    if (!l.length) { el.innerHTML = '<p class="empty">Nu niemand online. Zodra iemand de site of app opent, zie je hier wie en waar.</p>'; return; }
     el.innerHTML = '<div class="plist">' + l.map(r => {
       const pg = nice(r.pagina || '/'), where = r.app ? 'In de app' : 'Op de site';
       return `<div class="prow"><span class="av ${r.nick ? 'named' : ''}" aria-hidden="true">${r.nick ? E(r.nick.charAt(0).toUpperCase()) : '?'}</span><div class="pt"><b>${r.nick ? E(r.nick) : 'Nog geen naam'}</b><small>${E(plaats(r.place))} · ${where}${pg && pg !== 'App' && pg !== 'Homepage' ? ' · ' + E(pg) : ''}</small></div><span class="ago"><i></i>${ago(r.sec)}</span></div>`;
     }).join('') + '</div>';
   }
   async function loadKids() {
-    const { data } = await sb.rpc('sprong_admin_kids'); const el = $('#kidList'); if (!el) return;
+    const [{ data }] = await Promise.all([sb.rpc('sprong_admin_kids'), accAll()]); const el = $('#kidList'); if (!el) return;
     const l = (data && data.kids) || [];
-    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen kinderen met een account.</p>'; return; }
-    el.innerHTML = '<p class="empty note">Alleen kinderen met een ouder- of leraaraccount. Kinderen zonder account bewaren alles op hun eigen apparaat. Een aanpassing komt aan zodra het kind de app opent.</p><div class="klist">' + l.map(k => `<div class="kcard" data-kid="${E(k.id)}">
-      <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
+    internStats();
+    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen kinderen met een account. Zodra een ouder een kikker koppelt, staat die hier.</p>'; return; }
+    const kc = k => `<div class="kcard" data-kid="${E(k.id)}">
+      <div class="kh"><span class="av named" aria-hidden="true">${E((k.nickname || '?').charAt(0).toUpperCase())}</span><div class="pt"><b>${E(k.nickname)}</b><small>Groep ${k.groep}${k.laatst ? ' · laatst ' + new Date(k.laatst).toLocaleDateString('nl-NL') : ' · nog niet geoefend'}</small></div>${kidIntern(k.nickname) ? '<span class="itag">intern</span>' : ''}${k.wacht ? '<span class="wacht">wacht op kind</span>' : ''}</div>
       <div class="kn"><div><b>${nf(k.sprongen)}</b><small>sprongen</small></div><div><b>${nf(k.antwoorden)}</b><small>antwoorden</small></div><div><b>${nf(k.sterren)}</b><small>sterren</small></div><div class="vl"><b>${nf(k.vliegjes)}</b><small>vliegjes</small></div></div>
-      <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button></div>
-      <div class="ka"><button data-a="edit">Naam of groep</button><button data-a="del" class="warn">Kind verwijderen</button></div></div>`).join('') + '</div>';
+      <div class="ka"><button data-a="vliegjes_zet">Vliegjes zetten</button><button data-a="vliegjes_nul">Vliegjes naar 0</button></div>
+      <details class="more"><summary>Meer</summary><div class="ka"><button data-a="edit">Naam of groep</button><button data-a="reset_cijfers" class="warn">Cijfers resetten</button><button data-a="del" class="warn">Kind verwijderen</button></div></details></div>`;
+    const real = l.filter(k => !kidIntern(k.nickname)), own = l.filter(k => kidIntern(k.nickname));
+    el.innerHTML = '<p class="empty note">Alleen kinderen met een ouder- of leraaraccount. Kinderen zonder account bewaren alles op hun eigen apparaat. Een aanpassing komt aan zodra het kind de app opent.</p>'
+      + (real.length ? '<div class="klist">' + real.map(kc).join('') + '</div>' : '<p class="empty">Nog geen echte kinderen met een account. Alleen jouw eigen en testkinderen.</p>')
+      + (own.length ? `<details class="more"><summary>Eigen en testkinderen (${own.length})</summary><div class="klist">${own.map(kc).join('')}</div></details>` : '');
     el.onclick = async e => {
       const b = e.target.closest('button[data-a]'); if (!b) return; const card = b.closest('[data-kid]'), id = card.dataset.kid, a = b.dataset.a;
       const k = l.find(x => x.id === id) || {}, naam = '<b>' + E(k.nickname || 'dit kind') + '</b>'; let n = 0, go = false;
@@ -445,7 +588,7 @@
     const { data: isA } = await sb.rpc('sprong_is_admin');
     $('#out').hidden = false;
     if (!isA) return claim();
-    $('#seg').hidden = false;
+    $('#seg').hidden = false; nav().hidden = false;
     if (window.tkMeldingen) window.tkMeldingen.init(sb);
     // eigen bezoek van de beheerder telt standaard niet mee, tenzij je dat hier zelf aanzet
     try { if (!localStorage.getItem('tk_stat_self')) localStorage.setItem('tk_nostat', '1'); } catch (e) {}
