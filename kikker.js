@@ -355,7 +355,7 @@
         noot: c => `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.6" fill="${c}"/><circle cx="3.5" cy="3.6" r="1" fill="rgba(255,255,255,.35)"/></svg>`
       };
       for (let k = 0; k < n; k++) {
-        const e = document.createElement('i'), c = s.kl[k % s.kl.length], d = 6 + Math.random() * 8, sz = s.deco === 'sneeuw' ? 2.5 + Math.random() * 3 : 4 + Math.random() * 5;
+        const e = document.createElement('i'), c = s.kl[k % s.kl.length], d = 6 + Math.random() * 8, sz = s.deco === 'sneeuw' ? 4 + Math.random() * 4 : 4 + Math.random() * 5;
         e.style.left = (Math.random() * 100).toFixed(1) + '%'; e.style.setProperty('--dx', ((Math.random() - .5) * 60).toFixed(0) + 'px'); e.style.setProperty('--h', h + 'px'); e.style.setProperty('--rot', ((Math.random() - .5) * 360).toFixed(0) + 'deg');
         e.style.animationDuration = d.toFixed(1) + 's'; e.style.animationDelay = (-Math.random() * d).toFixed(1) + 's';
         const t = s.deco;
@@ -364,7 +364,7 @@
         else if (t === 'bel') { e.className = 'up'; e.style.width = e.style.height = (6 + Math.random() * 10) + 'px'; e.style.border = '1.5px solid rgba(255,255,255,.55)'; e.style.background = 'rgba(255,255,255,.12)'; e.style.borderRadius = '50%'; }
         else if (t === 'gloed') { e.className = 'up'; e.style.width = e.style.height = (5 + Math.random() * 6) + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.boxShadow = '0 0 8px 2px ' + c; }
         else if (t === 'stip') { e.style.width = e.style.height = (3 + Math.random() * 4) + 'px'; e.style.background = c; e.style.borderRadius = '50%'; }
-        else { e.style.width = e.style.height = sz + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.opacity = s.deco === 'sneeuw' ? .55 : .85; }
+        else { e.style.width = e.style.height = sz + 'px'; e.style.background = c; e.style.borderRadius = '50%'; e.style.opacity = s.deco === 'sneeuw' ? .5 : .85; if (s.deco === 'sneeuw') e.style.boxShadow = '0 0 ' + Math.round(sz) + 'px ' + Math.round(sz / 3) + 'px rgba(255,255,255,.55)'; }
         L.appendChild(e);
       }
     }
