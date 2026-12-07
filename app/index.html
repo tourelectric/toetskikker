@@ -1474,6 +1474,20 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 @media (prefers-reduced-motion:reduce){#kast .kitem.rare,#kast .kitem.rare::before,#kast .kitem.rare>.fk,#kast .kitem.rare>.kroomth,#kast .kitem.tr2,#kast .thsec.lg,#kast .kdet.kleg .kdp,#kast .kdet.kleg .kdp::after,#kast .ksp2{animation:none}}
 #kast .ktabs:not(.sub)::after{background:linear-gradient(90deg,rgba(11,74,87,0),#0B4A57)}#kast .kdp,#kast .kdp.room{background:#E4F1F5}
 #v-home .tmeer .tile.thema{background:linear-gradient(135deg,color-mix(in srgb,var(--tc,#2B7DE9) 40%,#0B4A57),color-mix(in srgb,var(--tc,#2B7DE9) 20%,#0B4A57));border-color:color-mix(in srgb,var(--tc,#2B7DE9) 70%,#0B4A57);box-shadow:0 4px 0 color-mix(in srgb,var(--tc,#2B7DE9) 45%,#07303A)}#v-home .tmeer .tile.thema b{color:#fff}#v-home .tmeer .tile.thema small{color:#D6EAF0}
+
+/* beginscherm v2: eerst springen, dan wens, dan oefenen, dan pauze */
+#v-home .daily+#homeNote{margin:10px 2px 0;text-align:center}
+#v-home #wishBar{margin:14px 0 4px}
+#v-home .pn-hs2{margin-top:26px}
+#v-home .pn-hero,#v-home .pn-rail button{background:#6FD3B2!important;color:#0E2A33}
+#v-home .pn-hero{box-shadow:0 5px 0 rgba(0,0,0,.2)}#v-home .pn-hero .pn-go{animation:none}
+#v-home .pn-rail button{box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#v-home .pn-doel{margin:12px 2px 10px}
+#v-home #kerstSlot .kcard{margin:22px 0 4px;padding:20px 12px 10px;background:transparent;border:2px dashed rgba(255,255,255,.3);box-shadow:none;gap:10px}
+#v-home #kerstSlot .kcf{width:40px}#v-home #kerstSlot .kcxt b{font-size:16px}#v-home #kerstSlot .kcxt small{font-size:13px}
+#v-home #kerstSlot .kgo{padding:7px 14px;font-size:14px}
+#v-home.nieuw .pn-hs2{display:none}
+#v-home #wishBar:empty,#v-home .daily+#homeNote:empty{display:none}
 </style>
 </head>
 <body>
@@ -1534,8 +1548,8 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
         <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg></div>
         <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="6" aria-pressed="false">Groep 6</button><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
         <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
-        <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div>
-        <div id="kerstSlot"></div><div class="playnow" id="playNow"></div><h3 class="hsec pn-hs">Kies zelf een vak <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3><div class="subjects" id="subjects"></div><div class="playnow" id="playRail"></div><p class="note" id="homeNote"></p><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Meteen te doen: spellen en verhalen"><button type="button" class="lkopen" data-first="spellen"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Spellen</button><button type="button" class="lkopen" data-first="verhaal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v13c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v13c3-2 6-2 9-1z"/></svg>Verhalen</button><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">De proeftoets gaat open na je eerste sprong.</p>
+        <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div><p class="note" id="homeNote"></p><div id="wishBar"></div>
+        <h3 class="hsec pn-hs">Oefenen <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3><div class="subjects" id="subjects"></div><h3 class="hsec pn-hs pn-hs2">Pauze</h3><div class="playnow" id="playNow"></div><div class="playnow" id="playRail"></div><div id="kerstSlot"></div><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Meteen te doen: spellen en verhalen"><button type="button" class="lkopen" data-first="spellen"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Spellen</button><button type="button" class="lkopen" data-first="verhaal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v13c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v13c3-2 6-2 9-1z"/></svg>Verhalen</button><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">De proeftoets gaat open na je eerste sprong.</p>
       </div>
       <aside class="hside" id="progSide"></aside>
     </div>
@@ -1543,7 +1557,6 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
   <div class="wrap wide">
     <div id="pushSlot"></div>
     <div class="homepeek"><span class="fk-peek" id="homePeek" data-kwaak="Kwaak!"></span></div>
-    <div id="wishBar"></div>
     <div class="tiles" id="tiles"></div>
     <details class="meer" id="progMore"><summary><span id="progSum">Jouw voortgang</span><i aria-hidden="true"></i></summary><div id="progSlot" style="margin-top:12px"></div></details>
   </div>
