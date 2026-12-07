@@ -2388,29 +2388,32 @@ async function reviewAsk(){
 }
 function showReviewSheet(d){
   const el=document.createElement('div');el.id='revSheet';let stars=0,busyS=false;
-  const chips=(d.chips||[]).map(c=>`<button type="button" aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  el.innerHTML=`<div class="rs" role="dialog" aria-labelledby="rsT"><div class="rsh">${frog('#17964A',52,'blij','')}<div><h3 id="rsT">${esc(d.titel)}</h3><p class="small" style="margin:4px 0 0">${esc(d.tekst)}</p></div></div>
+  const NEG=c=>/^te /i.test(c)||/lastig|moeilijk/i.test(c);
+  const allChips=d.chips||[];
+  const chipHtml=n=>{const neg=allChips.filter(NEG),pos=allChips.filter(c=>!NEG(c));let l=n>=4?pos:n===3?pos.concat(neg):(neg.length?neg:allChips);return l.map(c=>`<button type="button" aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join('')};
+  el.innerHTML=`<div class="rs" role="dialog" aria-labelledby="rsT"><div class="rsbody"><div class="rsh">${frog('#17964A',40,'blij','')}<div><h3 id="rsT">${esc(d.titel)}</h3><p class="small" style="margin:4px 0 0">${esc(d.tekst)}</p></div></div>
   <div class="starsel" id="rsStars" role="group" aria-label="Aantal sterren">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" aria-label="${n} ${n===1?'ster':'sterren'}">${star(false)}</button>`).join('')}</div>
-  <div id="rsMore" hidden>${chips?`<div class="rchips" id="rsChips" role="group" aria-label="Wat past?">${chips}</div>`:''}
-    <textarea class="fld" id="rsText" rows="3" maxlength="500" aria-label="In je eigen woorden"></textarea>
-    <input class="fld" id="rsName" maxlength="40" aria-label="Naam bij de review" value="${esc(d.naam||'')}" style="margin-top:8px">
-    <p class="small" style="margin:8px 0 0">Met versturen geef je toestemming om je review met deze naam te plaatsen, na controle. Je kunt de naam aanpassen.</p>
-    <button class="btn2 dark" id="rsSend" style="margin-top:12px;width:100%">Versturen</button></div>
-  <div class="rsfoot"><button type="button" class="rslink" id="rsLater">Later</button><button type="button" class="rslink" id="rsNee">Nee, dank je</button></div></div>`;
+  <div id="rsMore" hidden>${allChips.length?`<div class="rchips" id="rsChips" role="group" aria-label="Wat past?"></div>`:''}
+    <textarea class="fld" id="rsText" rows="2" maxlength="500" aria-label="In je eigen woorden"></textarea>
+    <label class="small rsnl" for="rsName">Naam bij je review (aanpasbaar)</label>
+    <input class="fld" id="rsName" maxlength="40" value="${esc(d.naam||'')}"></div></div>
+  <div class="rsbar"><p class="small" id="rsCons" hidden style="margin:0 0 8px">Met versturen geef je toestemming om je review met deze naam te plaatsen, na controle.</p>
+    <button class="btn2 dark" id="rsSend" hidden style="width:100%">Versturen</button>
+  <div class="rsfoot"><button type="button" class="rslink" id="rsLater">Later</button><button type="button" class="rslink" id="rsNee">Nee, dank je</button></div></div></div>`;
   document.body.appendChild(el);
   const close=()=>{document.removeEventListener('keydown',key);el.remove()};
   const answer=async a=>{if(busyS)return;busyS=true;try{await sb.rpc('sprong_review_prompt_set',{p_actie:a})}catch(e){}close()};
   const key=e=>{if(e.key==='Escape')answer('later')};document.addEventListener('keydown',key);
   const ss=$('#rsStars',el);
   ss.onclick=e=>{const b=e.target.closest('button');if(!b)return;stars=+b.dataset.s;ss.querySelectorAll('button').forEach((x,i)=>{x.innerHTML=star(i<stars);x.setAttribute('aria-pressed',i+1===stars)});
-    $('#rsMore',el).hidden=false;$('#rsText',el).placeholder=stars<=3?'Wat kan beter?':'Wat vind je goed? (mag leeg)'};
+    $('#rsMore',el).hidden=false;$('#rsSend',el).hidden=false;$('#rsCons',el).hidden=false;const cx=$('#rsChips',el);if(cx)cx.innerHTML=chipHtml(stars);$('#rsText',el).placeholder=stars<=3?'Wat kan beter?':'Wat vind je goed? (mag leeg)'};
   const cc=$('#rsChips',el);if(cc)cc.onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
   $('#rsLater',el).onclick=()=>answer('later');$('#rsNee',el).onclick=()=>answer('nee');
   $('#rsSend',el).onclick=async()=>{if(busyS)return;if(!stars){toast('Kies eerst een aantal sterren.');return}
     const sel=[...el.querySelectorAll('#rsChips [aria-pressed="true"]')].map(b=>b.dataset.c);busyS=true;const sb2=$('#rsSend',el);sb2.disabled=true;
     const {data,error}=await sb.rpc('sprong_submit_review',{p_stars:stars,p_text:$('#rsText',el).value,p_name:$('#rsName',el).value,p_chips:sel});
     if(error||(data&&data.error)){busyS=false;sb2.disabled=false;toast(data&&data.error==='link'?'Laat links weg uit je review.':errText(error||{}));return}
-    el.querySelector('.rs').innerHTML=`<div class="rsh">${frog('#17964A',52,'blij','')}<div><h3>Dank je wel!</h3><p class="small" style="margin:4px 0 0">We lezen je review eerst door. Daarna kan hij op de site en in de app staan.</p></div></div>`;
+    el.querySelector('.rs').innerHTML=`<div class="rsh" style="padding:16px">${frog('#17964A',52,'blij','')}<div><h3>Dank je wel!</h3><p class="small" style="margin:4px 0 0">We lezen je review eerst door. Daarna kan hij op de site en in de app staan.</p></div></div>`;
     setTimeout(close,3200)};
 }
 function reviewPanel(){return '<div id="pubRevs"></div>'}
