@@ -9,9 +9,9 @@
     q('[data-tk="left"]', function (e) { e.textContent = L.left; });
     q('[data-tk="taken"]', function (e) { e.textContent = L.taken; });
     q('[data-tk="total"]', function (e) { e.textContent = L.total; });
-    // Balk pas tonen vanaf 10 leden. Daaronder alleen de tekst, anders lijkt het alsof niemand meedoet.
-    var showBar = L.taken >= 10;
-    q('.lbar', function (e) { e.hidden = !showBar; });
+    // Teller en balk pas tonen als er minder dan 40 plekken over zijn. Eerder werkt het tegen ("nog 99 van 100").
+    var few = !!L.open && L.left < 40;
+    q('.lbar', function (e) { e.hidden = !few; });
     q('.lcount', function (e) { e.textContent = 'Nog ' + L.left + ' plekken voor ' + eur(L.maand_now); });
     q('[data-tk="maand"]', function (e) { e.textContent = eur(L.maand_now); });
     q('[data-tk="jaar"]', function (e) { e.textContent = eur(L.jaar_now); });
@@ -21,6 +21,7 @@
     q('[data-tk-bar]', function (e) { e.style.width = (L.taken > 0 ? Math.max(3, Math.round(L.taken / L.total * 100)) : 0) + '%'; });
     q('[data-tk-show="open"]', function (e) { e.hidden = !L.open; });
     q('[data-tk-show="closed"]', function (e) { e.hidden = !!L.open; });
+    q('.lcount,.lleft', function (e) { e.hidden = !few; });
   }
   try {
     fetch(URL, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
