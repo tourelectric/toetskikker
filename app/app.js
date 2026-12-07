@@ -331,7 +331,7 @@ function leestekenQ(){
   if(k==='zei'){const zin=pick(['Ga je mee naar buiten?','Ik heb honger.','Waar is mijn tas?','Wat een mooie dag!']);const z2=zin.toLowerCase();return['leestekens','Welke zin is goed?',[`${n} zei: "${zin}"`,`${n} zei "${z2}"`,`${n} zei: ${zin}`,`${n} zei, "${zin.slice(0,-1)}"`],'Na "zei" komt een dubbele punt. Wat iemand zegt, zet je tussen aanhalingstekens en begint met een hoofdletter.']}
   const q=pick([['Hoe laat begint de film','?'],['Wat een spannende wedstrijd','!'],['Morgen gaan we naar opa','.'],['Heb jij mijn gum gezien','?'],['Pas op, de vloer is glad','!']]);const a=q[0]+q[1];const f=['?','!','.'].filter(x=>x!==q[1]).map(x=>q[0]+x);return['leestekens','Welk leesteken hoort aan het eind?',[a,...f,q[0].toLowerCase()+q[1]],q[1]==='?'?'Het is een vraag, dus een vraagteken.':q[1]==='!'?'Het is een uitroep of waarschuwing, dus een uitroepteken.':'Het is een gewone mededeling, dus een punt.']}
 const TGEN={werkwoorden:wwVorm,spelling:()=>Math.random()<.25?vormQ():spellingQ(),woordenschat:()=>{const r=Math.random();return r<.25?synQ():r<.5?tegQ():woordQ()},grammatica:grammaticaQ,leestekens:leestekenQ};
-function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens']);if(TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}const pool=TAAL.filter(x=>!skill||x[0]===skill);const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
+function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens']);const g6=!!(pp&&pp.groep<=6);if(!g6&&TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}let pool=TAAL.filter(x=>!skill||x[0]===skill);if(g6){const q6=pool.filter(x=>x[5]==='g6');if(q6.length)pool=q6}else pool=pool.filter(x=>x[5]!=='g6');const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
 
 const UITLEG=TKC.uitleg;
 for(const k in UITLEG){if(!SKILLNAME[k])SKILLNAME[k]=UITLEG[k].titel;if(!TIPS[k])TIPS[k]=UITLEG[k].ouder}
@@ -507,6 +507,7 @@ const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t
 const wrapAll=o=>{for(const k in o){const f=o[k];if(typeof f!=='function')continue;const kh=hs(k);o[k]=function(...a){if(inPool)return f.apply(this,a);inPool=1;const n=POOLN!==null?POOLN:Math.floor(Math.random()*POOL),r=Math.random;Math.random=rng((LV*1000+n)*7919+kh);try{return f.apply(this,a)}finally{Math.random=r;inPool=0}}}};
 wrapAll(GEN);wrapAll(TGEN);if(location.hash==='#selftest')window.__pool=(tab,k,l,n)=>{const o=tab==='T'?TGEN:GEN;LV=l;POOLN=n;try{return o[k]()}finally{POOLN=null;LV=2}}})();
 function skillQ(k){
+  {const pp=typeof P==='function'?P():null;window.TK_G6=!!(pp&&pp.groep<=6)}
   if(GEN[k]){return{sub:'rekenen',skill:k,...GEN[k]()}}
   if(k==='grammatica'&&Math.random()<.2)return tikWoordQ();
   if(k==='tafels')return{sub:'tafels',skill:'tafels',...XGEN.tafels()};
@@ -522,16 +523,17 @@ function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.ski
 function levelOf(p){const l=(p.log||[]).filter(x=>x.sub==='rekenen').slice(-60);if(l.length<10)return Math.max(1,Math.min(3,(p.groep>=8?2:1)+nivOf(p,'rekenen')));const a=l.filter(x=>x.ok).length/l.length;let lv=a>=.8?3:a>=.6?2:1;if(p.groep<8&&lv===3&&a<.9)lv=2;return Math.max(1,Math.min(3,lv+nivOf(p,'rekenen')))}
 const G6ONLY=['procenten','verhoudingen','kommagetallen','gemiddelde','taartdiagram','lijngrafiek','breuken','hoeken','afronden'];
 const G8ONLY=['negatief','schaal','inhoud','vooraanzicht','breukkomma'];
-function pickReken(p){const fc=focusOf(p,REKEN);if(fc.length)return pick(fc);const k=pickReken0(p);if(p&&p.groep<=7&&levelOf(p)<3&&(G8ONLY.includes(k)||(p.groep<=6&&G6ONLY.includes(k))))return pick(BASIC);return k}
+const G6REKEN=['vermenigvuldigen','vermenigvuldigen','delen','delen','klok','geld','munten','meten','tijd','afronden','breuken','pizza','breukplaatje','oppervlakte','omtrekraster','tabel','spiegel','liniaal','thermometer','getallenlijn','ordenen','blokken','kaart','kommagetallen'].filter(k=>GEN[k]);
+function pickReken(p){const fc=focusOf(p,REKEN);if(fc.length)return pick(fc);if(p&&p.groep<=6){const w=weakSkills(p).filter(x=>G6REKEN.includes(x));if(w.length&&Math.random()<.35)return pick(w);return pick(G6REKEN)}const k=pickReken0(p);if(p&&p.groep<=7&&levelOf(p)<3&&(G8ONLY.includes(k)||(p.groep<=6&&G6ONLY.includes(k))))return pick(BASIC);return k}
 function oudSkills(p){const last={};(p.log||[]).forEach(x=>{if(x.skill&&GEN[x.skill])last[x.skill]=Math.max(last[x.skill]||0,x.t||0)});const grens=Date.now()-21*864e5;return Object.keys(last).filter(k=>last[k]<grens)}
 function pickReken0(p){const w=p?weakSkills(p).filter(x=>GEN[x]):[];if(w.length&&Math.random()<.35)return pick(w);const oud=p?oudSkills(p):[];if(oud.length&&Math.random()<.2)return pick(oud);const lv=p?levelOf(p):2;const adv=REKEN.filter(k=>!BASIC.includes(k));if(lv===1)return Math.random()<.75?pick(BASIC):pick(adv);if(lv===2)return Math.random()<.5?pick(BASIC):pick(adv);return Math.random()<.25?pick(BASIC):pick(adv)}
 const typeable=a=>/^[€\s]*-?[\d.]+(,\d+)?(\s?[a-z°²%]+.*)?$/i.test(a)&&!/:/.test(a);
 const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))};
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
-function rekenQ(p,k){LV=p?skLv(p,k):2;const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
+function rekenQ(p,k){window.TK_G6=!!(p&&p.groep<=6);LV=p?skLv(p,k):2;const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
 function leesLv(p){if(!p)return 2;const l=(p.log||[]).filter(x=>x.sub==='lezen').slice(-30);let lv=p.groep<=7?1:2;if(l.length>=8){const r=l.filter(x=>x.ok).length/l.length;lv=r>=.8?3:r>=.55?2:1}return Math.max(1,Math.min(3,lv+nivOf(p,'lezen')))}
 /* Kies een tekst op het niveau van het kind en liefst een die nog niet gelezen is. */
-function pickTx(p,list){if(!list.length)return null;const lv=leesLv(p);const seen=new Set((p&&p.seenTx)||[]);const nv=x=>x.nv||2;
+function pickTx(p,list){if(!list.length)return null;if(p&&p.groep<=6){const l6=list.filter(x=>(x.nv||2)===1&&!x.lang);if(l6.length>=3)list=l6}const lv=leesLv(p);const seen=new Set((p&&p.seenTx)||[]);const nv=x=>x.nv||2;
   let pool=list.filter(x=>!seen.has(x.t)&&nv(x)===lv);if(!pool.length)pool=list.filter(x=>!seen.has(x.t)&&Math.abs(nv(x)-lv)<=1);if(!pool.length)pool=list.filter(x=>!seen.has(x.t));
   if(!pool.length){if(p)p.seenTx=(p.seenTx||[]).filter(t=>!list.some(x=>x.t===t));pool=list.filter(x=>nv(x)===lv);if(!pool.length)pool=list}
   const tx=pick(pool);if(p){p.seenTx=(p.seenTx||[]).concat(tx.t).slice(-120)}return tx}

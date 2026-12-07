@@ -224,11 +224,12 @@ V.gemiddelde.push(
  ()=>{const a=[R(5,9),R(5,9),R(5,9),R(5,9)];const s=a.reduce((x,y)=>x+y,0);if(s%4)return null;const m=s/4,wil=m+1,need=wil*5-s;if(need<1||need>10)return null;return mc(`Je haalde 4 cijfers: ${a.join(', ')}. Je wilt gemiddeld een ${wil} halen na 5 toetsen. Welk cijfer moet je voor de vijfde toets halen?`,need,[wil,need+1,need-1,m],`Voor 5 toetsen met gemiddeld ${wil} heb je ${wil*5} punten nodig. Je hebt er ${s}. Dus ${wil*5} - ${s} = ${need}.`)}
 );
 /* koppelen */
-const keys=Object.keys(V);
-for(const k of keys){const o=GEN[k];if(!o)continue;
+const V6=window.TK_V6?window.TK_V6(H):{};
+const valid=q=>q&&q.q&&q.a&&Array.isArray(q.o)&&q.o.length===4&&new Set(q.o).size===4&&q.o.includes(q.a)&&!/NaN|undefined|Infinity/.test(JSON.stringify(q));
+for(const k of new Set([...Object.keys(V),...Object.keys(V6)])){const o=GEN[k];if(!o)continue;
   GEN[k]=function(){
-    if(Math.random()<.65){for(let t=0;t<6;t++){let q=null;try{q=P(V[k])()}catch(e){}
-      if(q&&q.q&&q.a&&Array.isArray(q.o)&&q.o.length===4&&new Set(q.o).size===4&&q.o.includes(q.a)&&!/NaN|undefined|Infinity/.test(JSON.stringify(q)))return q}}
+    if(window.TK_G6&&V6[k]&&Math.random()<.9){for(let t=0;t<8;t++){let q=null;try{q=P(V6[k])()}catch(e){}if(valid(q))return q}}
+    if(!window.TK_G6&&V[k]&&Math.random()<.65){for(let t=0;t<6;t++){let q=null;try{q=P(V[k])()}catch(e){}if(valid(q))return q}}
     return o();
   };
 }
