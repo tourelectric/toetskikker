@@ -2080,14 +2080,16 @@ function drawGate(){
   const accFlow=window.__gateTab==='account'&&!ME;
   $('#gT').textContent=pinStage==='enter'?'Ouders en leraren':accFlow?'Eerst een pincode voor ouders':'Kies een pincode';
   $('#gP').textContent=pinStage==='enter'?'Vul je pincode in.':pinStage==='new'?(accFlow?'Dit deel is voor papa of mama. Kies 4 cijfers die je kind niet weet. Zo blijven account, betalen en instellingen dicht voor je kind. Daarna log je in of maak je je account.':'Kies 4 cijfers die je kind niet weet. Hiermee open je dit deel.'):'Vul dezelfde 4 cijfers nog een keer in.';
-  document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
-  $('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}" aria-label="${k==='⌫'?'Wissen':k}">${k}</button>`).join('');
+  document.querySelectorAll('#pinDots i').forEach((d,i)=>{const was=d.classList.contains('f'),on=i<pinBuf.length;d.classList.toggle('f',on);if(on&&!was){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}});
+  if(!$('#pad').children.length)$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}" aria-label="${k==='⌫'?'Wissen':k}">${k}</button>`).join('');
 }
+// direct zien wat je indrukt: knop licht groen op bij aanraken
+$('#pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(b._h);b._h=setTimeout(()=>b.classList.remove('hit'),260);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 $('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();const k=b.dataset.k;$('#gErr').textContent='';
   if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);return drawGate()}
   if(pinBuf.length<4)pinBuf+=k;drawGate();
   if(pinBuf.length===4)setTimeout(()=>{
-    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);pinBuf='';drawGate();{const d=$('#pinDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}}}
+    if(pinStage==='enter'){if(pinBuf===S.settings.pin){$('#pinDots').classList.add('ok');setTimeout(()=>$('#pinDots').classList.remove('ok'),400);$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Dat klopt niet. Probeer opnieuw.';buzz(60);{const d=$('#pinDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake','bad');setTimeout(()=>{d.classList.remove('bad');pinBuf='';drawGate()},450)}}}
     else if(pinStage==='new'){pinFirst=pinBuf;pinBuf='';pinStage='confirm';drawGate()}
     else{if(pinBuf===pinFirst){S.settings.pin=pinBuf;save();$('#gate').classList.remove('on');aTab=recovery?'account':(window.__gateTab||'ouder');window.__gateTab=null;show('admin')}else{$('#gErr').textContent='Niet hetzelfde. Begin opnieuw.';pinBuf='';pinStage='new';drawGate()}}
   },160)});
