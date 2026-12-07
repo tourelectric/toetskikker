@@ -81,7 +81,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-print]')) 
     '#toTop:hover .tf,#toTop:focus-visible .tf{transform:translateY(-5px)}#toTop:hover .ta,#toTop:focus-visible .ta{transform:translateY(-2px)}' +
     '#toTop:focus-visible{outline:3px solid #fff;outline-offset:3px}#toTop:active{transform:scale(.94)}' +
     '#toTop.go .tf{transform:translateY(-62px);transition:transform .45s cubic-bezier(.5,-.4,.7,1)}#toTop.go .ta{transform:translateY(-30px);transition:transform .3s}' +
-    '@media print{#toTop{display:none}}@media(prefers-reduced-motion:reduce){#toTop,#toTop *{transition:none!important}}';
+    '@media(max-width:760px){#toTop{width:48px;height:48px}}@media print{#toTop{display:none}}@media(prefers-reduced-motion:reduce){#toTop,#toTop *{transition:none!important}}';
   document.head.appendChild(css);
   const b = document.createElement('button');
   b.id = 'toTop'; b.type = 'button'; b.setAttribute('aria-label', 'Naar boven'); b.title = 'Naar boven';
@@ -91,8 +91,11 @@ document.addEventListener('click', e => { if (e.target.closest('[data-print]')) 
   let tick = false;
   const upd = () => {
     tick = false;
-    b.classList.toggle('on', scrollY > Math.max(600, innerHeight * .9));
-    b.style.setProperty('--ttl', st && st.classList.contains('on') && getComputedStyle(st).display !== 'none' ? (st.offsetHeight + 10) + 'px' : '0px');
+    const stOn = !!(st && st.classList.contains('on') && getComputedStyle(st).display !== 'none');
+    // Op de telefoon niet tegelijk met de vaste balk onderin: dan valt de knop over tekst en knoppen.
+    const hide = stOn && innerWidth < 761;
+    b.classList.toggle('on', !hide && scrollY > Math.max(600, innerHeight * .9));
+    b.style.setProperty('--ttl', stOn ? (st.offsetHeight + 10) + 'px' : '0px');
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
   if (st) new MutationObserver(upd).observe(st, { attributes: true, attributeFilter: ['class'] });
