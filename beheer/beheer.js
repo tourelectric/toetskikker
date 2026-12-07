@@ -215,9 +215,7 @@
         <span class="where" id="where"></span>
         <span class="sp"></span>
         <span class="chip" id="sinceChip" hidden></span>
-        <button type="button" class="tg" id="selfBtn" aria-pressed="false"></button>
       </div>
-      <details class="how"><summary>Hoe tellen we?</summary><p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p></details>
 
       <h2>Van bezoek naar betalen</h2>
       <div class="card"><div class="funnel">${steps.map((x, i) => `<div class="fs${i === leakI ? ' leak' : ''}"><span>${x[0]}</span><div><div class="fb" style="width:${Math.max(.5, x[1] / fm * 100)}%"></div></div><small>${nf(x[1])}${i && steps[i - 1][1] && x[1] <= steps[i - 1][1] ? ' · ' + pct(x[1], steps[i - 1][1]) : ''}${i === leakI ? ' ▼' : ''}</small></div>`).join('')}</div>
@@ -263,9 +261,13 @@
 
       <div class="pane" data-pane="mensen" hidden>
       <h2>Accounts</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mail, naam of kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div id="accList"></div></div>
+      <section id="secRev"><h2>Reviews</h2><div class="card" id="revTop"><div class="sk" aria-label="Laden"></div></div><div class="card" id="revs" style="margin-top:12px"><div class="sk" aria-label="Laden"></div></div></section>
+      <section id="secCodes"><h2>Codes voor gezinnen en klassen</h2>
+      <h3 class="sub" style="margin-top:4px">Meespringpas voor een gezin</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
+      <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas: 14 dagen gratis per gezin, de code werkt 14 dagen. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
+      <h3 class="sub">Gemaakte klaspassen</h3><div class="card" id="kpList"><div class="sk" aria-label="Laden"></div></div></section>
       <section id="secKids"><h2>Kinderen met een account</h2><div class="card" id="kidList"><div class="sk" aria-label="Laden"></div></div></section>
       <section id="secFb"><h2>Wat ouders missen</h2><div class="card" id="fbList"><div class="sk" aria-label="Laden"></div></div></section>
-      <section id="secKp"><h2>Klaspassen</h2><div class="card" id="kpList"><div class="sk" aria-label="Laden"></div></div></section>
       <p class="empty leeg" id="leegLine" hidden></p>
       </div>
 
@@ -275,6 +277,8 @@
         <div class="k"><span>Actieve leden</span><b>${nf(g.actief)}</b><small>${nf(g.opgezegd)} opgezegd · ${nf(g.toetspas)} toetspassen</small></div>
         <div class="k" id="kHerr"><span>Herroepingen</span><b>…</b><small>laden</small></div>
       </div>
+      <h2>Omzet per maand</h2><div class="card" id="omzMaand"><div class="sk" aria-label="Laden"></div></div>
+      <h2>Waarom mensen opzeggen</h2><div class="card" id="opzRed"><div class="sk" aria-label="Laden"></div></div>
       <details class="sec"><summary><h2>Leden en omzet per product</h2></summary>
       <div class="grid2">
         <div class="card"><h3>Leden</h3><div class="bars">
@@ -284,22 +288,23 @@
         <div class="card"><h3>Omzet per product (${lbl})</h3>${bars(g.per_product, r => r.product + ' · ' + r.n + 'x', 'bedrag', eur)}</div>
       </div>
       </details>
-      <details class="sec" ${OPEN}><summary><h2>Reviews ${s.overig.sterren ? '· gemiddeld ' + s.overig.sterren + ' sterren' : ''}</h2></summary><div class="card" id="revCfg"><div class="sk" aria-label="Laden"></div></div><div class="card" id="revs" style="margin-top:14px"><div class="sk" aria-label="Laden"></div></div></details>
-      <details class="sec"><summary><h2>Codes voor gezinnen en klassen</h2></summary>
-      <h3 class="sub">Meespringpas</h3><div class="card"><p style="margin:0 0 10px">Maak een Jaarpas-code voor een gezin dat erom vraagt. De code is niet te onderscheiden van een gekochte cadeaubon. Stuur hem per mail en gooi de aanvraag daarna weg.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
-      <h3 class="sub">Klaspas</h3><div class="card"><p style="margin:0 0 10px">Een gratis klaspas voor een hele klas: 14 dagen gratis per gezin, de code werkt 14 dagen. Eén code, ouders vullen hem zelf in (zelfde plek als een cadeaucode). Maximaal 40 gezinnen per code. Mail de code naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
-      </details>
       <details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><div class="sk" aria-label="Laden"></div></div></details>
       </div>
 
       <div class="pane" data-pane="beheer" hidden>
+      <h2>Lanceeractie</h2><div class="card" id="lnBox"><div class="sk" aria-label="Laden"></div></div>
+      <h2>Downloads voor je boekhouding</h2><div class="card" id="btwBox"></div>
+      <h2>Dit apparaat en meldingen</h2><div class="card"><div class="setrow"><div><b>Telt dit apparaat mee?</b><small>Zet hem op "telt niet mee" op je eigen telefoon en laptop.</small></div><button type="button" class="tg" id="selfBtn" aria-pressed="false"></button></div><div class="setrow"><div><b>Meldingen</b><small>Kies welke meldingen je krijgt en wanneer het stil is.</small></div><button type="button" class="btn2 ghost" id="toBell">Instellen</button></div>
+      <details class="how" style="margin-top:10px"><summary>Hoe tellen we?</summary><p class="empty note">Bots en voorvertoningen tellen niet mee: een bezoek telt pas na een tik, scroll of 15 seconden kijken. Nu online is wie de pagina in de laatste 50 seconden open had.</p></details>
+      </div>
+      <details class="sec"><summary><h2>Reviewvraag instellen</h2></summary><div class="card" id="revCfg"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><div class="sk" aria-label="Laden"></div></div></details>
-      <details class="sec"><summary><h2>Tellen beheren</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
+      <details class="sec"><summary><h2>Cijfers resetten</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
       </div>`;
     setTab(tab, false); badges(); renderTips();
     document.querySelectorAll('[data-n]').forEach(countUp);
-    loadReviewCfg(); loadReviews(); loadHerr(); loadItems(); loadUse(); loadKids(); loadFeedback(); loadKlaspassen(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
+    loadReviewCfg(); loadReviews(); loadHerr(); loadGeldExtra(); btwBox(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadItems(); loadUse(); loadKids(); loadFeedback(); loadKlaspassen(); loadTeachers(); loadFailed(); loadAcc(); loadLog(); loadAdmins(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -311,7 +316,7 @@
     const { data } = await sb.rpc('sprong_admin_reviews'); const el = $('#revs'); if (!el) return;
     const list = Array.isArray(data) ? data : [];
     SIG.rev = list.filter(r => revStatus(r) === 'nieuw').length; badges(); renderTips();
-    if (!list.length) { el.innerHTML = '<p class="empty">Nog geen reviews. Ouders en leraren krijgen na een paar dagen een vraag in de app (instellingen hierboven).</p>'; return; }
+    if (!list.length) { el.innerHTML = '<p class="empty">Nog geen reviews. Ouders en leraren krijgen na een paar dagen een vraag in de app. Instellen doe je onder Beheer.</p>'; return; }
     const who = r => (r.rol === 'leraar' ? 'Leraar' : 'Ouder') + (r.groep ? ' groep ' + r.groep : '');
     const btns = r => {
       const st = revStatus(r), id = ' data-id="' + r.id + '"';
@@ -320,13 +325,15 @@
         : st === 'goedgekeurd' ? b('verborgen', 'Verbergen')
         : b('goedgekeurd', 'Toch goedkeuren')) + b('x', 'Verwijderen');
     };
-    el.innerHTML = '<p class="empty" style="margin:0 0 8px">Keur op inhoud, niet op toon. Weiger spam, scheldwoorden en namen of gegevens van kinderen. Nette kritische reviews horen er ook bij: alleen de leuke tonen kan als misleidend gelden.</p>'
-      + list.map(r => { const st = revStatus(r);
+    const rrow = r => { const st = revStatus(r);
         return `<div class="rev" style="flex-wrap:wrap"><div style="flex:1 1 260px"><span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span> <b>${E(r.display_name || 'Anoniem')}</b> <small class="empty">${E(who(r))} · ${new Date(r.created_at).toLocaleDateString('nl-NL')} · <b>${E(REVST[st] || st)}</b>${r.stars <= 3 ? ' · lage score' : ''}</small>`
         + (r.text ? `<p style="margin:4px 0 0">${E(r.text)}</p>` : '')
         + ((r.chips || []).length ? `<p class="empty" style="margin:4px 0 0">${(r.chips || []).map(E).join(' · ')}</p>` : '')
         + (r.reden ? `<p class="empty" style="margin:4px 0 0">Reden: ${E(r.reden)}</p>` : '')
-        + `<div class="revwhy" hidden style="margin-top:8px"><input class="fld" maxlength="200" placeholder="Reden, alleen voor jou (bijvoorbeeld: naam van kind)" aria-label="Reden van afwijzen" style="width:min(420px,100%)"> <button data-id="${r.id}" data-v="afwijzen-ok">Afwijzen bevestigen</button></div></div><div style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">${btns(r)}</div></div>`; }).join('');
+        + `<div class="revwhy" hidden style="margin-top:8px"><input class="fld" maxlength="200" placeholder="Reden, alleen voor jou (bijvoorbeeld: naam van kind)" aria-label="Reden van afwijzen" style="width:min(420px,100%)"> <button data-id="${r.id}" data-v="afwijzen-ok">Afwijzen bevestigen</button></div></div><div style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">${btns(r)}</div></div>`; };
+    const nw = list.filter(r => revStatus(r) === 'nieuw'), rest = list.filter(r => revStatus(r) !== 'nieuw');
+    el.innerHTML = (nw.length ? `<h3 style="margin:0 0 2px">Wacht op keuring (${nw.length})</h3><p class="empty" style="margin:0 0 6px;font-size:13.5px">Keur op inhoud, niet op toon. Weiger spam, scheldwoorden en namen van kinderen. Kritische reviews horen er ook bij.</p>${nw.map(rrow).join('')}` : '<p class="empty" style="margin:0">Niets te keuren.</p>')
+      + (rest.length ? `<details class="more"${nw.length ? '' : ' open'}><summary>Eerdere reviews (${rest.length})</summary>${rest.map(rrow).join('')}</details>` : '');
     el.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v, id = +b.dataset.id;
       if (v === 'afwijzen') { const w = b.closest('.rev').querySelector('.revwhy'); w.hidden = !w.hidden; if (!w.hidden) w.querySelector('input').focus(); return; }
@@ -346,28 +353,29 @@
     if (!data || data.error || !data.cfg) { el.innerHTML = '<p class="empty">Instellingen ophalen lukte niet. Is de reviewmigratie al uitgevoerd?</p>'; return; }
     const c = data.cfg, st = data.stats || {}, o = c.ouder || {}, l = c.leraar || {}, t = c.teksten || {}, ch = c.chips || {};
     const chk = (id, label, on) => `<label style="display:flex;gap:8px;align-items:center;font-weight:800;margin:6px 0"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="width:20px;height:20px"> ${label}</label>`;
-    const num = (id, label, v, min, max) => `<label style="display:block;font-weight:700;font-size:14px">${label}<br><input class="fld" type="number" id="${id}" min="${min}" max="${max}" value="${+v || min}" style="width:110px;margin-top:4px"></label>`;
+    const num = (id, label, v, min, max) => `<label class="nl"><span>${label}</span><input class="fld" type="number" inputmode="numeric" id="${id}" min="${min}" max="${max}" value="${+v || min}"></label>`;
     const txt = (id, label, v, max) => `<label style="display:block;font-weight:700;font-size:14px;margin-top:8px">${label}<br><input class="fld" id="${id}" maxlength="${max}" value="${E(v)}" style="width:100%;margin-top:4px"></label>`;
     const area = (id, label, arr) => `<label style="display:block;font-weight:700;font-size:14px;margin-top:8px">${label} (één per regel, maximaal 12)<br><textarea class="fld" id="${id}" rows="6" style="width:100%;margin-top:4px">${E((arr || []).join('\n'))}</textarea></label>`;
     const conv = st.gevraagd ? Math.round(st.ingestuurd / st.gevraagd * 100) + '%' : '–';
-    el.innerHTML = `<h3>Reviewvraag in de app</h3>
-      <p class="empty" style="margin:0 0 10px">Gevraagd: <b>${nf(st.gevraagd)}</b> · ingestuurd: <b>${nf(st.ingestuurd)}</b> (${conv}) · later: ${nf(st.later)} · nee: ${nf(st.nee)} · wacht op keuring: <b>${nf(st.nieuw)}</b> · goedgekeurd: ${nf(st.goedgekeurd)} · afgewezen: ${nf(st.afgewezen)}</p>
-      ${chk('rcAan', 'Reviewvraag in de app staat aan', c.aan)}
-      ${chk('rcSite', 'Goedgekeurde reviews tonen op de site en in de app', c.site_tonen)}
-      <div class="grid2" style="margin-top:10px"><div><h3 class="sub">Ouders</h3>${chk('rcOAan', 'Vraag aan ouders', o.aan)}
-        <div style="display:flex;gap:12px;flex-wrap:wrap">${num('rcOd', 'Dagen na aanmelden', o.min_dagen, 1, 60)}${num('rcOg', 'Minstens dagen geoefend', o.min_dagen_geoefend, 1, 30)}${num('rcOa', 'Of antwoorden', o.min_antwoorden, 1, 1000)}</div></div>
+    const top = $('#revTop');
+    if (top) top.innerHTML = `<div class="rtiles"><div><b>${S && S.overig && S.overig.sterren ? S.overig.sterren + ' ★' : '–'}</b><small>gemiddeld</small></div><div><b>${nf(st.ingestuurd)}</b><small>ingestuurd (${conv})</small></div><div class="${st.nieuw ? 'hot' : ''}"><b>${nf(st.nieuw)}</b><small>te keuren</small></div><div><b>${nf(st.goedgekeurd)}</b><small>op de site</small></div></div>
+      <div class="setrow"><div><b>Reviewvraag in de app</b><small>${nf(st.later)} later · ${nf(st.nee)} nee · ${nf(st.afgewezen)} afgewezen</small></div><input type="checkbox" class="sw" id="rcAan" ${c.aan ? 'checked' : ''} aria-label="Reviewvraag aan"></div>
+      <div class="setrow"><div><b>Tonen op site en in app</b><small>pas vanaf ${nf(c.site_min)} goedgekeurde reviews</small></div><input type="checkbox" class="sw" id="rcSite" ${c.site_tonen ? 'checked' : ''} aria-label="Reviews tonen"></div><span id="rcTopMsg" class="empty" role="status" style="font-size:13px"></span>`;
+    el.innerHTML = `<p class="empty" style="margin:0 0 6px">Wanneer en hoe de app om een review vraagt. Aan of uit zet je bij Mensen, onder Reviews.</p>
+      <div class="grid2"><div><h3 class="sub">Ouders</h3>${chk('rcOAan', 'Vraag aan ouders', o.aan)}
+        <div class="ngrid">${num('rcOd', 'Na dagen', o.min_dagen, 1, 60)}${num('rcOg', 'Dagen geoefend', o.min_dagen_geoefend, 1, 30)}${num('rcOa', 'Of antwoorden', o.min_antwoorden, 1, 1000)}</div></div>
         <div><h3 class="sub">Leraren</h3>${chk('rcLAan', 'Vraag aan leraren', l.aan)}
-        <div style="display:flex;gap:12px;flex-wrap:wrap">${num('rcLd', 'Dagen na aanmelden', l.min_dagen, 1, 60)}${num('rcLk', 'Kinderen in de klas', l.min_kinderen, 1, 100)}</div></div></div>
-      <h3 class="sub">Hoe vaak</h3><div style="display:flex;gap:12px;flex-wrap:wrap">${num('rcMax', 'Keer vragen (maximaal)', c.max_vragen, 1, 5)}${num('rcLater', 'Dagen wachten na Later', c.later_dagen, 3, 90)}${num('rcMin', 'Reviews nodig om te tonen', c.site_min, 1, 20)}${num('rcSiteMax', 'Maximaal op de site', c.max_site, 1, 50)}</div>
-      <div class="grid2"><div><h3 class="sub">Tekst voor ouders</h3>${txt('rcOT', 'Kop', (t.ouder || {}).titel, 70)}${txt('rcOX', 'Uitleg', (t.ouder || {}).tekst, 240)}${area('rcOC', 'Keuzewoorden voor ouders', ch.ouder)}</div>
-        <div><h3 class="sub">Tekst voor leraren</h3>${txt('rcLT', 'Kop', (t.leraar || {}).titel, 70)}${txt('rcLX', 'Uitleg', (t.leraar || {}).tekst, 240)}${area('rcLC', 'Keuzewoorden voor leraren', ch.leraar)}</div></div>
+        <div class="ngrid">${num('rcLd', 'Na dagen', l.min_dagen, 1, 60)}${num('rcLk', 'Kinderen in klas', l.min_kinderen, 1, 100)}</div></div></div>
+      <h3 class="sub">Hoe vaak</h3><div class="ngrid">${num('rcMax', 'Max. keer vragen', c.max_vragen, 1, 5)}${num('rcLater', 'Wachten na Later', c.later_dagen, 3, 90)}${num('rcMin', 'Tonen vanaf', c.site_min, 1, 20)}${num('rcSiteMax', 'Max. op site', c.max_site, 1, 50)}</div>
+      <details class="more"><summary>Teksten en keuzewoorden</summary><div class="grid2"><div><h3 class="sub">Tekst voor ouders</h3>${txt('rcOT', 'Kop', (t.ouder || {}).titel, 70)}${txt('rcOX', 'Uitleg', (t.ouder || {}).tekst, 240)}${area('rcOC', 'Keuzewoorden voor ouders', ch.ouder)}</div>
+        <div><h3 class="sub">Tekst voor leraren</h3>${txt('rcLT', 'Kop', (t.leraar || {}).titel, 70)}${txt('rcLX', 'Uitleg', (t.leraar || {}).tekst, 240)}${area('rcLC', 'Keuzewoorden voor leraren', ch.leraar)}</div></div></details>
       <p style="margin-top:14px"><button class="btn2" id="rcSave">Opslaan</button> <span id="rcMsg" class="empty" role="status"></span></p>
-      <p class="empty" style="margin:16px 0 8px">Test met de opgeslagen instellingen. Er wordt niets verstuurd of opgeslagen.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn2" style="text-decoration:none;display:inline-block" href="../app/?reviewtest=ouder" target="_blank" rel="noopener">Test als ouder</a><a class="btn2" style="text-decoration:none;display:inline-block" href="../app/?reviewtest=leraar" target="_blank" rel="noopener">Test als leraar</a></div>`;
+      <p class="empty" style="margin:14px 0 6px;font-size:13.5px">Bekijk hoe de vraag eruitziet. Er wordt niets verstuurd.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn2 ghost" style="text-decoration:none;display:inline-block" href="../app/?reviewtest=ouder" target="_blank" rel="noopener">Test als ouder</a><a class="btn2 ghost" style="text-decoration:none;display:inline-block" href="../app/?reviewtest=leraar" target="_blank" rel="noopener">Test als leraar</a></div>`;
     const lines = id => $('#' + id).value.split('\n').map(x => x.trim()).filter(Boolean);
     const v = id => $('#' + id).value, n = id => +$('#' + id).value, on = id => $('#' + id).checked;
-    $('#rcSave').onclick = async () => {
-      const btn = $('#rcSave'); btn.disabled = true; $('#rcMsg').textContent = 'Bezig...';
+    const save = async (msgEl) => {
+      const btn = $('#rcSave'); btn.disabled = true; msgEl.textContent = 'Bezig...';
       const { data: r, error } = await sb.rpc('sprong_admin_review_cfg_set', { p_cfg: {
         aan: on('rcAan'), site_tonen: on('rcSite'), max_vragen: n('rcMax'), later_dagen: n('rcLater'), site_min: n('rcMin'), max_site: n('rcSiteMax'),
         ouder: { aan: on('rcOAan'), min_dagen: n('rcOd'), min_dagen_geoefend: n('rcOg'), min_antwoorden: n('rcOa') },
@@ -375,8 +383,62 @@
         teksten: { ouder: { titel: v('rcOT'), tekst: v('rcOX') }, leraar: { titel: v('rcLT'), tekst: v('rcLX') } },
         chips: { ouder: lines('rcOC'), leraar: lines('rcLC') } } });
       btn.disabled = false;
-      if (error || !r || r.error) { $('#rcMsg').textContent = 'Opslaan lukte niet.'; return; }
-      $('#rcMsg').textContent = 'Opgeslagen. Geldt meteen voor nieuwe vragen.';
+      if (error || !r || r.error) { msgEl.textContent = 'Opslaan lukte niet.'; return; }
+      msgEl.textContent = 'Opgeslagen.'; setTimeout(() => { msgEl.textContent = ''; }, 2500);
+    };
+    $('#rcSave').onclick = () => save($('#rcMsg'));
+    ['rcAan', 'rcSite'].forEach(id => { const x = $('#' + id); if (x) x.onchange = () => save($('#rcTopMsg')); });
+  }
+
+  // ---------- Geld: omzet per maand en opzegredenen ----------
+  const REDEN = { te_duur: 'Te duur', weinig_gebruikt: 'Wordt weinig gebruikt', toets_voorbij: 'De toets is voorbij', anders: 'Iets anders' };
+  let GX = null;
+  async function loadGeldExtra() {
+    const { data } = await sb.rpc('sprong_admin_geld_extra', { p_days: Math.max(days, 90) }); GX = data && !data.error ? data : null;
+    const om = $('#omzMaand'), op = $('#opzRed');
+    if (!GX) { if (om) om.innerHTML = '<p class="empty">Ophalen lukte niet.</p>'; if (op) op.innerHTML = ''; return; }
+    const ms = GX.maanden || [], mx = Math.max(1, ...ms.map(m => +m.bedrag)), MN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+    const tot = ms.reduce((t, m) => t + (+m.bedrag || 0), 0);
+    if (om) om.innerHTML = tot ? `<div class="mbars">${ms.map(m => { const v = +m.bedrag || 0, mm = MN[+m.m.slice(5) - 1]; return `<div class="mb" title="${mm}: ${eur(v)}"><b>${v ? eur(v).replace(',00', '') : ''}</b><i style="height:${Math.max(v ? 4 : 1, v / mx * 100)}%"></i><span>${mm}</span></div>`; }).join('')}</div><p class="empty note">Laatste 12 maanden, zonder terugbetalingen. Totaal ${eur(tot)}.</p>` : '<p class="empty">Nog geen betalingen. Zodra er betaald wordt, zie je hier per maand of het groeit.</p>';
+    const rd = GX.redenen || [], rn = rd.reduce((t, r) => t + r.n, 0), rx = Math.max(1, ...rd.map(r => r.n));
+    if (op) op.innerHTML = rn ? rd.map(r => `<div class="ubar"><span>${E(REDEN[r.reason] || r.reason)}</span><i style="width:${Math.max(2, r.n / rx * 100)}%"></i><b>${nf(r.n)} <small class="upct">${pct(r.n, rn)}</small></b></div>`).join('') + '<p class="empty note">Laatste 90 dagen. Ouders kiezen dit bij opzeggen, het hoeft niet.</p>' : '<p class="empty">Nog niemand opgezegd. Wie opzegt, kan kort kiezen waarom (hoeft niet).</p>';
+    loadLaunchBox();
+  }
+  async function loadLaunchBox() {
+    const el = $('#lnBox'); if (!el) return;
+    const cfg = (GX && GX.launch) || { total: 100, open: true };
+    const { data: L } = await sb.rpc('sprong_launch'); const taken = L ? L.taken : 0;
+    el.innerHTML = `<div class="setrow"><div><b>Lanceeractie staat ${cfg.open ? 'aan' : 'uit'}</b><small>${cfg.open ? `${nf(taken)} van ${nf(cfg.total)} plekken bezet. Daarna geldt vanzelf de gewone prijs.` : 'Iedereen betaalt de gewone prijs.'} Wie al een lanceerprijs heeft, houdt die.</small></div><input type="checkbox" class="sw" id="lnOpen" ${cfg.open ? 'checked' : ''} aria-label="Lanceeractie aan"></div>
+      <div class="setrow"><div><b>Aantal plekken</b><small>De teller op de site verschijnt pas onder de 40 plekken over.</small></div><input class="fld" type="number" inputmode="numeric" id="lnTotal" min="${taken}" max="10000" value="${cfg.total}" style="width:90px"></div>
+      <p style="margin:10px 0 0"><button class="btn2" id="lnSave">Opslaan</button> <span id="lnMsg" class="empty" role="status"></span></p>`;
+    $('#lnSave').onclick = async e => {
+      const t = +$('#lnTotal').value, o = $('#lnOpen').checked;
+      if (!(t >= 0)) { $('#lnMsg').textContent = 'Vul een aantal in.'; return; }
+      if (!o && cfg.open && !await ask('Lanceeractie stoppen?', 'Nieuwe leden betalen dan meteen de gewone prijs. Wie al lid is, houdt zijn prijs.', 'Ja, stoppen', true)) return;
+      e.target.disabled = true; const { data: r } = await sb.rpc('sprong_admin_launch_set', { p_total: t, p_open: o }); e.target.disabled = false;
+      if (r && r.ok) { $('#lnMsg').textContent = 'Opgeslagen. De site past zich vanzelf aan.'; cfg.total = t; cfg.open = o; GX && (GX.launch = cfg); setTimeout(loadLaunchBox, 1500); loadLog(); } else $('#lnMsg').textContent = 'Opslaan lukte niet.';
+    };
+  }
+  // ---------- btw-overzicht per kwartaal (CSV voor de boekhouding) ----------
+  function btwBox() {
+    const el = $('#btwBox'); if (!el) return;
+    const now = new Date(), qs = []; let y = now.getFullYear(), q = Math.floor(now.getMonth() / 3) + 1;
+    for (let i = 0; i < 6; i++) { qs.push([y, q]); q--; if (!q) { q = 4; y--; } }
+    el.innerHTML = `<div class="setrow"><div><b>Btw-overzicht per kwartaal</b><small>Alle betalingen als CSV, te openen in Excel. Zonder namen of mailadressen.</small></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="fld" id="btwQ" aria-label="Kwartaal">${qs.map(([y, q], i) => `<option value="${y}-${q}"${i === (now.getMonth() % 3 === 2 ? 0 : 1) ? ' selected' : ''}>Q${q} ${y}${i === 0 ? ' (loopt nog)' : ''}</option>`).join('')}</select><button class="btn2" id="btwGo">Download CSV</button> <span id="btwMsg" class="empty" role="status"></span></div>
+      <p class="empty note">Bedragen zijn inclusief 21% btw. Gebruik je de kleineondernemersregeling (KOR)? Dan reken je geen btw: check het met je boekhouder.</p>`;
+    $('#btwGo').onclick = async e => {
+      const [y, q] = $('#btwQ').value.split('-').map(Number), from = `${y}-${String(q * 3 - 2).padStart(2, '0')}-01`, to = new Date(y, q * 3, 0), toS = `${to.getFullYear()}-${String(to.getMonth() + 1).padStart(2, '0')}-${String(to.getDate()).padStart(2, '0')}`;
+      e.target.disabled = true; $('#btwMsg').textContent = 'Bezig...';
+      const { data } = await sb.rpc('sprong_admin_btw', { p_from: from, p_to: toS }); e.target.disabled = false;
+      if (!data || data.error) { $('#btwMsg').textContent = 'Ophalen lukte niet.'; return; }
+      const l = data.lijst || [], f = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+      let ti = 0, tb = 0, rows = [['Datum', 'Product', 'Bedrag incl. btw', 'Btw 21%', 'Bedrag excl. btw', 'Terugbetaald', 'Betaling (Mollie)']];
+      l.forEach(p => { const inc = p.refunded ? 0 : +p.amount, ex = inc / 1.21; ti += inc; tb += inc - ex; rows.push([new Date(p.created_at).toLocaleDateString('nl-NL'), p.product_id || '', f(+p.amount), f(p.refunded ? 0 : +p.amount - +p.amount / 1.21), f(p.refunded ? 0 : +p.amount / 1.21), p.refunded ? 'ja' : 'nee', p.id]); });
+      rows.push([]); rows.push(['Totaal', '', f(ti), f(tb), f(ti - tb), '', '']);
+      const csv = '\ufeff' + rows.map(r => r.map(c => /[;"\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `toetskikker-btw-Q${q}-${y}.csv`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      $('#btwMsg').textContent = l.length ? `${l.length} betalingen, ${eur(ti)} omzet, ${eur(tb)} btw.` : 'Geen betalingen in dit kwartaal.';
     };
   }
 
@@ -406,7 +468,7 @@
   // knoppen onder de tegels: eigen bezoek aan of uit, en opnieuw beginnen met tellen
   function bar() {
     const sb1 = $('#selfBtn'), rb = $('#resetBtn'); if (!sb1) return;
-    const paint = () => { const off = selfOff(); sb1.setAttribute('aria-pressed', off); sb1.textContent = off ? 'Dit apparaat telt niet mee' : 'Dit apparaat telt mee'; };
+    const paint = () => { const off = selfOff(); sb1.setAttribute('aria-pressed', off); sb1.textContent = off ? 'Telt niet mee' : 'Telt mee'; };
     paint();
     sb1.onclick = () => { try { if (selfOff()) { localStorage.removeItem('tk_nostat'); localStorage.setItem('tk_stat_self', '1'); } else { localStorage.setItem('tk_nostat', '1'); localStorage.removeItem('tk_stat_self'); } } catch (e) {} paint(); };
     let t = null;
@@ -486,7 +548,7 @@
   const LEEG = {};
   function leeg(id, txt) {
     const sec = $('#' + id); if (!sec) return; sec.hidden = !!txt; if (txt) LEEG[id] = txt; else delete LEEG[id];
-    const l = $('#leegLine'), v = ['secKids', 'secFb', 'secKp'].filter(k => LEEG[k]).map(k => LEEG[k]);
+    const l = $('#leegLine'), v = ['secKids', 'secFb'].filter(k => LEEG[k]).map(k => LEEG[k]);
     if (l) { l.hidden = !v.length; l.textContent = v.length ? 'Nog leeg: ' + v.join(', ') + '.' : ''; }
   }
   async function loadFeedback() {
@@ -505,7 +567,7 @@
     const { data } = await sb.rpc('sprong_admin_klaspassen');
     if (!data || data.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
     const l = data.lijst || [];
-    leeg('secKp', l.length ? '' : 'klaspassen'); if (!l.length) return;
+    if (!l.length) { el.innerHTML = '<p class="empty">Nog geen klaspassen gemaakt.</p>'; return; }
     el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${l.length}</b> klaspassen · ${l.filter(x => x.door_leraar).length} door leraren zelf gemaakt</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0"><b>${E(x.naam)}</b> <small>${E(x.code)}</small><br><small>${x.gebruikt} van ${x.max_gebruik} gezinnen · tot ${dag(x.valid_until)} · ${x.door_leraar ? 'door leraar ' + E(x.leraar || '') : 'door jou'}</small></div>`).join('');
   }
   let TCH = null;
