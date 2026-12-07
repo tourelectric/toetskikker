@@ -42,3 +42,13 @@
 
 @media(max-width:640px){.mp{top:58px;right:12px;left:12px;width:auto}}
 @media(prefers-reduced-motion:reduce){.mp,.mtoast{animation:none}.sw,.sw::after{transition:none}}
+
+.mp-back{display:none;border:0;background:#F4F2EC;width:42px;height:42px;border-radius:14px;color:var(--ink,#0E2A33);cursor:pointer;place-items:center;flex:none}
+.mp-row .ic{color:#0B4A57}.mp-row.off .ic{color:#9AA9AD}
+.mtoast .e svg{width:22px;height:22px}
+@media (max-width:700px){
+  .mp{inset:0;top:0;right:0;left:0;width:100%;max-height:none;height:100dvh;border-radius:0;border:0;box-shadow:none;padding:max(8px,env(safe-area-inset-top)) 4px max(20px,env(safe-area-inset-bottom));animation:mpslide .2s ease-out;z-index:60}
+  @keyframes mpslide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+  .mp-h{justify-content:flex-start;gap:12px;padding:8px 12px 6px}.mp-back{display:grid}.mp-x{display:none}
+  body.mp-open{overflow:hidden}
+}

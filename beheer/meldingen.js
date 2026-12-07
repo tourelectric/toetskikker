@@ -5,13 +5,14 @@
   const $ = s => document.querySelector(s);
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const secure = location.protocol === 'https:' || location.hostname === 'localhost';
+  const IC = {"signup": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"4\"/><path d=\"M3 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4M19 7v6M16 10h6\"/></svg>", "pay_start": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 4h2l2.4 11h11l2-8H6.3\"/><circle cx=\"9\" cy=\"19.5\" r=\"1.4\"/><circle cx=\"17\" cy=\"19.5\" r=\"1.4\"/></svg>", "pay_done": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.8 2.8L16.5 9\"/></svg>", "online": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7\"/></svg>", "trial_end": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M4 10h16M12 14v3l2 1\"/></svg>", "sound": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9z\"/><path d=\"M16.5 8.5a5 5 0 010 7\"/></svg>", "quiet": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z\"/></svg>", "test": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v6M12 16.5v.5\"/></svg>"};
   const ROWS = [
-    ['signup', '🆕', 'Nieuw account', 'Een ouder of leraar meldt zich aan'],
-    ['pay_start', '🛒', 'Iemand gaat betalen', 'Zodra de betaling wordt geopend'],
-    ['pay_done', '💰', 'Betaling gelukt', 'Zodra Mollie "betaald" meldt'],
-    ['online', '🐸', 'Iemand is online', 'Nieuwe bezoeker op de site of in de app'],
+    ['signup', IC.signup, 'Nieuw account', 'Een ouder of leraar meldt zich aan'],
+    ['pay_start', IC.pay_start, 'Iemand gaat betalen', 'Zodra de betaling wordt geopend'],
+    ['pay_done', IC.pay_done, 'Betaling gelukt', 'Zodra Mollie "betaald" meldt'],
+    ['trial_end', IC.trial_end, 'Proefweek eindigt morgen', 'Elke ochtend om 10 uur, als ouders morgen hun laatste proefdag hebben'],
+    ['online', IC.online, 'Iemand is online', 'Nieuwe bezoeker op de site of in de app'],
   ];
-  const EMOJI = { signup: '🆕', pay_start: '🛒', pay_done: '💰', online: '🐸', test: '🐸' };
   let sb = null, prefs = null, devOn = false, perm = supported ? Notification.permission : 'denied', panel = null, bell = null, busy = false, toastEl = null, toastT = 0;
 
   // ---------- geluid ----------
@@ -41,7 +42,7 @@
   function toast(d) {
     if (toastEl) toastEl.remove(); clearTimeout(toastT);
     const t = document.createElement('div'); t.className = 'mtoast'; t.setAttribute('role', 'status');
-    const e = document.createElement('span'); e.className = 'e'; e.textContent = EMOJI[d.kind] || '🐸';
+    const e = document.createElement('span'); e.className = 'e'; e.innerHTML = IC[d.kind] || IC.test;
     const w = document.createElement('div'); const b = document.createElement('b'); const s = document.createElement('small');
     b.textContent = String(d.title || '').replace(/^\S+\s/, ''); s.textContent = d.body || '';
     w.append(b, s); t.append(e, w); document.body.append(t); toastEl = t;
@@ -106,12 +107,13 @@
     if (!panel || !prefs) return;
     const [cls, txt] = devText();
     panel.innerHTML = `
-      <div class="mp-h"><b>Meldingen</b><button class="mp-x" data-act="close" aria-label="Sluiten">×</button></div>
+      <div class="mp-h"><button class="mp-back" data-act="close" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Meldingen</b><button class="mp-x" data-act="close" aria-label="Sluiten">×</button></div>
       <div class="mp-dev ${cls}"><div class="tx"><b>Op dit apparaat</b><small>${txt}</small></div>${sw('dev', devOn, 'Meldingen op dit apparaat', !supported || !secure || perm === 'denied')}</div>
       <div class="mp-sec">Wat wil je horen?</div>
-      ${ROWS.map(([k, ic, t, s]) => `<div class="mp-row ${prefs[k] ? '' : 'off'}"><span class="ic" aria-hidden="true">${ic}</span><div class="tx"><b>${t}</b><small>${s}</small>${k === 'online' ? `<select data-every aria-label="Hoe vaak melden"${prefs.online ? '' : ' disabled'}>${[[0, 'Direct, bij elke nieuwe bezoeker'], [5, 'Hooguit elke 5 minuten'], [15, 'Hooguit elke 15 minuten'], [60, 'Hooguit elk uur']].map(([v, l]) => `<option value="${v}"${+prefs.online_every === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>${sw(k, prefs[k], t)}</div>`).join('')}
+      ${ROWS.map(([k, ic, t, s]) => `<div class="mp-row ${prefs[k] ? '' : 'off'}"><span class="ic" aria-hidden="true">${ic}</span><div class="tx"><b>${t}</b><small>${s}</small>${k === 'online' ? `<select data-every aria-label="Hoe vaak melden"${prefs.online ? '' : ' disabled'}>${[[0, 'Direct'], [5, 'Max 1 per 5 min'], [15, 'Max 1 per kwartier'], [60, 'Max 1 per uur']].map(([v, l]) => `<option value="${v}"${+prefs.online_every === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>${sw(k, prefs[k], t)}</div>`).join('')}
       <div class="mp-sec">Geluid</div>
-      <div class="mp-row ${prefs.sound ? '' : 'off'}"><span class="ic" aria-hidden="true">🔊</span><div class="tx"><b>Kwaak en meldingsgeluid</b><small>In beheer hoor je de kwaak. Op je telefoon bepaalt Android het geluid.</small></div>${sw('sound', prefs.sound, 'Geluid')}</div>
+      <div class="mp-row ${prefs.sound ? '' : 'off'}"><span class="ic" aria-hidden="true">${IC.sound}</span><div class="tx"><b>Kwaak en meldingsgeluid</b><small>In beheer hoor je de kwaak. Op je telefoon bepaalt Android het geluid.</small></div>${sw('sound', prefs.sound, 'Geluid')}</div>
+      <div class="mp-row ${prefs.quiet !== false ? '' : 'off'}"><span class="ic" aria-hidden="true">${IC.quiet}</span><div class="tx"><b>Nachtrust</b><small>Tussen 22.00 en 7.00 alleen meldingen over betalingen.</small></div>${sw('quiet', prefs.quiet !== false, 'Nachtrust')}</div>
       <div class="mp-foot"><button class="mp-test" data-act="test">Stuur een testmelding</button><div class="mp-msg" id="mpmsg" aria-live="polite"></div>
       <div class="mp-note">In een melding staan nooit namen of mailadressen.</div></div>`;
     const b = $('#bell'); if (b) { b.querySelector('.bdot').hidden = !devOn; b.setAttribute('aria-label', devOn ? 'Meldingen, aan op dit apparaat' : 'Meldingen, uit op dit apparaat'); }
@@ -150,10 +152,12 @@
 
   async function open() {
     await syncDevice(); render();
-    panel.hidden = false; bell.setAttribute('aria-expanded', 'true');
+    panel.hidden = false; bell.setAttribute('aria-expanded', 'true'); document.body.classList.add('mp-open');
+    if (matchMedia('(max-width: 700px)').matches && !(history.state && history.state.mp)) { try { history.pushState({ mp: 1 }, ''); } catch (_) {} }
     const f = panel.querySelector('.sw:not(:disabled)'); if (f) f.focus({ preventScroll: true });
   }
-  function close(focusBack) { if (!panel) return; panel.hidden = true; bell.setAttribute('aria-expanded', 'false'); if (focusBack) bell.focus(); }
+  function close(focusBack, fromPop) { if (!panel || panel.hidden) return; panel.hidden = true; bell.setAttribute('aria-expanded', 'false'); document.body.classList.remove('mp-open'); if (!fromPop && history.state && history.state.mp) { try { history.back(); } catch (_) {} } if (focusBack) bell.focus(); }
+  addEventListener('popstate', () => { if (panel && !panel.hidden) close(false, true); });
 
   window.tkMeldingen = {
     async init(client) {
