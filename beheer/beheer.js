@@ -199,7 +199,7 @@
     if (mob && tot > 20 && mob.n / tot > .6) add('info', `${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
     if (s.oefenen && s.oefenen.antwoorden > 50 && s.oefenen.gokken / s.oefenen.antwoorden > .15) add('info', 'Veel snelle antwoorden. Kinderen gokken vaak; misschien zijn de vragen te moeilijk of de beloning te snel.');
     if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) add('info', `Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Goed onderwerp voor een uitlegpagina of filmpje.`);
-    if (days === 1 && s.today && s.today.bezoekers < 10) add('info', `Rustig: ${s.today.bezoekers} ${n1(s.today.bezoekers, 'bezoeker', 'bezoekers')} vandaag.`);
+    if (days === 1 && s.today && s.today.bezoekers < 10 && new Date().getHours() >= 18) add('info', `Rustig: ${s.today.bezoekers} ${n1(s.today.bezoekers, 'bezoeker', 'bezoekers')} vandaag.`);
     if (PREV && days > 1 && PREV.spr != null && s.oefenen && s.oefenen.sprongen > PREV.spr) add('ok', `Sprongen: ${nf(s.oefenen.sprongen - PREV.spr)} meer dan de ${days} dagen ervoor.`);
     if (!L.some(x => x.lv === 'bad' || x.lv === 'warn')) add('ok', 'Niets mislukt en niets dat op jou wacht.');
     const ord = { bad: 0, warn: 1, info: 2, ok: 3 };
@@ -250,16 +250,15 @@
       <div class="kpis small">
         <div class="k live" id="kLive"><span>Nu online</span><b>${nf(s.online)}</b><small>${nf(s.online_app)} in de app</small></div>
         ${days === 1 ? `<div class="k" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small><span class="pv">${nf(s.today.views)} pagina's</span>${trend(s.today.bezoekers, pv('bez'))}</small></div>` : `<div class="k"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app${trend(pv('bezNow'), pv('bez'))}</small></div>`}
-        ${G ? `<div class="k"><span>Actieve kinderen</span><b>${nf(G.kids_actief7)}</b><small>echte kinderen, laatste 7 dagen, van ${nf(G.kids_echt)}</small></div>
+        ${G && !G.kids_echt ? `<div class="k wide"><span>Kinderen</span><small>Nog geen echte kinderen met een account. Zodra er een kind oefent, zie je hier wie actief is en wie terugkomt.</small></div>` : G ? `<div class="k"><span>Actieve kinderen</span><b>${nf(G.kids_actief7)}</b><small>echte kinderen, laatste 7 dagen, van ${nf(G.kids_echt)}</small></div>
         <div class="k"><span>Komt terug</span><b>${G.terug_n >= LOWN ? pct(G.terug, G.terug_n) : G.terug_n ? nf(G.terug) + '/' + nf(G.terug_n) : '–'}</b><small>${G.terug_n ? nf(G.terug) + ' van ' + nf(G.terug_n) + ' echte kinderen oefende op een tweede dag' : 'nog geen echte kinderen'}</small></div>` : `<div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
         <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n >= LOWN ? pct(rt.dag1_terug, rt.dag1_n) : rt && rt.dag1_n ? nf(rt.dag1_terug) + '/' + nf(rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>`}
-        ${omzLeeg ? `<div class="k"><span>Omzet ${lbl}</span><b>€0</b><small>nog geen betalende leden</small></div>` : ''}
       </div>
+      ${days === 1 && new Date().getHours() < 6 && PREV ? `<p class="night">Het is nacht, vandaag is net begonnen. <b>Gisteren:</b> ${nf(PREV.spr)} sprongen${PREV.bez != null ? ' · ' + nf(PREV.bez) + ' bezoekers' : ''}${PREV.acc != null ? ' · +' + nf(PREV.acc) + ' accounts' : ''}${PREV.omz ? ' · ' + eur(PREV.omz) : ''}</p>` : ''}
       <div class="livebar">
         <span class="lv"><i></i><span id="upd">Live</span></span>
         <span class="where" id="where"></span>
         <span class="sp"></span>
-        <span class="chip" id="sinceChip" hidden></span>
       </div>
 
       ${G && G.proef_eindigt.length ? `<h2>Proefweek eindigt binnen 2 dagen</h2><div class="card">${G.proef_eindigt.length ? '<div class="bars">' + G.proef_eindigt.map(x => `<div class="bar"><span class="t">${E(x.name || x.email)}<small style="display:block;color:#5B7178">${E(x.email)} · ${nf(x.kids)} ${x.kids === 1 ? 'kind' : 'kinderen'} · ${nf(x.sprongen7)} sprongen deze week</small></span><b>${new Date(x.trial_until).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>`).join('') + '</div><p class="empty note">Veel sprongen en bijna klaar: die ouders twijfelen. De automatische mail gaat vlak voor het einde.</p>' : '<p class="empty">Nu niemand. Hier zie je ouders van wie de proefweek bijna afloopt.</p>'}</div>` : ''}
@@ -341,7 +340,7 @@
       <details class="sec"><summary><h2>Reviewvraag instellen</h2></summary><div class="card" id="revCfg"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><div class="sk" aria-label="Laden"></div></div></details>
-      <details class="sec"><summary><h2>Cijfers resetten</h2></summary><div class="card"><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
+      <details class="sec"><summary><h2>Cijfers resetten</h2></summary><div class="card"><p class="empty" id="sinceChip" style="margin:0 0 8px" hidden></p><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
       </div>`;
     LZ.clear(); setTab(tab, false); badges(); renderTips();
     document.querySelectorAll('[data-n]').forEach(countUp);
