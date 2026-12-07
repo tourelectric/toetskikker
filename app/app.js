@@ -934,9 +934,9 @@ function cele(title,text,acc,btn){const p=P();let m=$('#cele');if(!m){m=document
   m.innerHTML=`<div class="celeb" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="celef">${frog(p.c,140,'blij',acc||p.outfit||'')}</div><h2>${esc(title)}</h2><p>${text}</p><div class="celeacts">${acc?`<button class="big sun" data-c="wear">Zet hem op!</button><button class="ghost" data-c="x">Later</button>`:`<button class="big sun" data-c="x">${esc(btn||'Top!')}</button>`}</div></div>`;
   m.classList.add('on');party();SFX.level();const f=m.querySelector('.fk');if(f&&window.Kikker)setTimeout(()=>Kikker.hop(f),300);
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='wear'&&acc){const sl=slotOf(acc);p.outfit=[...outfitArr(p).filter(x=>slotOf(x)!==sl),acc].join('+');save()}m.classList.remove('on');if(document.querySelector('#v-home.on,#v-home.active'))R.home()}}
-// 1. slaapblad (reeksbevriezer): 1 per week, maximaal 2. Mis je een dag, dan slaapt je kikker en blijft je reeks staan.
+// 1. slaapblad (reeksbevriezer): 1 per week tot 2, extra bij reeks 7/14/30 tot 3. Mis je een dag, dan slaapt je kikker en blijft je reeks staan.
 function freezeTick(p){
-  const wk=Math.floor(weekStart()/6048e5);if(p.frzWk!==wk){p.freezes=Math.min(2,(p.freezes==null?0:p.freezes)+1);p.frzWk=wk}
+  const wk=Math.floor(weekStart()/6048e5);if(p.frzWk!==wk){{const f0=p.freezes==null?0:p.freezes;p.freezes=f0<2?f0+1:f0}p.frzWk=wk}
   p.frozen=p.frozen||[];const days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),fr=new Set(p.frozen),t=todayKey();
   if(!days.size)return;const last=Math.max(...[...days,...fr].filter(d=>d<t));if(!isFinite(last))return;
   const gap=[];for(let d=last+864e5;d<t;d+=864e5){const dd=dayOf(d+3*36e5);if(!days.has(dd)&&!fr.has(dd))gap.push(dd)}
@@ -1068,7 +1068,7 @@ function afterRound(p){
   {const nwE=earnNew(p);if(nwE.length){const it=nwE[0];setTimeout(()=>cele('Nieuw spulletje verdiend!',`Je hebt <b>${esc(it[1])}</b> verdiend${nwE.length>1?' en nog '+(nwE.length-1)+' andere':''}. Je vindt het in je Kikkerhuis.`,it[0]),2800)}}
   if(!p.startGift&&(p.rounds||[]).length<=1){p.startGift=1;p.bonus=(p.bonus||0)+10;save();setTimeout(()=>cele('Een cadeautje voor jou!','Je ving <b>10 vliegjes</b> bij je eerste sprong. Ruil ze in De Vijver voor iets stoers.'),1500)}
   const s=streakOf(p),firstToday=(p.rounds||[]).filter(r=>isToday(r.t)).length===1;p.unlocked=p.unlocked||[];p.celebrated=p.celebrated||[];
-  if(firstToday&&MIJL.includes(s)&&!p.celebrated.includes(s)){p.celebrated.push(s);const acc=REEKS_PRIJS[s]&&!p.unlocked.includes(REEKS_PRIJS[s])?REEKS_PRIJS[s]:'';if(acc)p.unlocked.push(acc);save();const bon=s>=100?20:s>=50?10:5;setTimeout(()=>streakCele(s,`${s} dagen op rij!`,acc?`Wat een reeks! Je kikker krijgt iets nieuws. Je vindt het ook in je Kikkerhuis.`:`Wat een reeks! Je vangt <b>${bon} extra vliegjes</b>.`,acc),1600);if(!acc){p.bonus=(p.bonus||0)+bon;save()}return}
+  if(firstToday&&MIJL.includes(s)&&!p.celebrated.includes(s)){p.celebrated.push(s);const fzGet=[7,14,30].includes(s)&&(p.freezes||0)<3;if(fzGet)p.freezes=Math.min(3,(p.freezes||0)+1);const acc=REEKS_PRIJS[s]&&!p.unlocked.includes(REEKS_PRIJS[s])?REEKS_PRIJS[s]:'';if(acc)p.unlocked.push(acc);save();const bon=s>=100?20:s>=50?10:5;setTimeout(()=>{if(fzGet)setTimeout(()=>toast('Extra slaapblad verdiend! Je hebt er nu '+p.freezes+'.'),4500)},0);setTimeout(()=>streakCele(s,`${s} dagen op rij!`,acc?`Wat een reeks! Je kikker krijgt iets nieuws. Je vindt het ook in je Kikkerhuis.`:`Wat een reeks! Je vangt <b>${bon} extra vliegjes</b>.`,acc),1600);if(!acc){p.bonus=(p.bonus||0)+bon;save()}return}
   const dn=routeCount(p);
   if(dn>0&&dn%10===0&&!(p.chests||[]).includes(dn)){p.chests=[...(p.chests||[]),dn];const acc=CHEST.find(a=>!p.unlocked.includes(a));if(acc)p.unlocked.push(acc);else p.bonus=(p.bonus||0)+10;save();const ch=HOOFD[(dn/10-1)%HOOFD.length];setTimeout(()=>cele('Schatkist gevonden!',`Je hebt hoofdstuk "${esc(ch)}" uitgespeeld. ${acc?'In de kist zit iets nieuws voor je kikker.':'In de kist zitten <b>10 extra vliegjes</b>.'}`,acc),1600)}
 }
@@ -1078,7 +1078,7 @@ const HELP={
  spring:['Sprong van vandaag','10 vragen over rekenen, taal en lezen, op jouw niveau. Elke sprong brengt je kikker een blad verder.'],
  route:['Je route over de vijver','Elk blad is een sprong. Na 10 sprongen is het hoofdstuk uit en vind je een schatkist met iets nieuws voor je kikker.'],
  reeks:['Dagen op rij','Oefen elke dag en je vlammetje groeit. Mis je een dag? Dan gebruikt je kikker een slaapblad en blijft je reeks staan.'],
- slaap:['Slaapblad','Elke week krijg je een slaapblad, je kunt er 2 bewaren. Oefen je een dag niet, dan doet je kikker een dutje en houd je je reeks.'],
+ slaap:['Slaapblad','Elke maandag krijg je een slaapblad, je bewaart er 2. Bij 7, 14 en 30 dagen op rij krijg je er een extra bij, dan kun je er 3 hebben. Oefen je een dag niet, dan doet je kikker een dutje en houd je je reeks.'],
  sterren:['Vliegjes en De Vijver','Goede sprongen leveren vliegjes op. Tik hier om naar De Vijver te gaan en je vliegjes te ruilen voor spullen.'],
  opdrachten:['Opdrachten van vandaag','Elke dag 3 kleine opdrachten. Haal je ze alle 3, dan vang je 3 extra vliegjes. Morgen staan er nieuwe klaar.'],
  uitdaging:['Weekuitdaging','Eén opdracht voor de hele week. Haal je hem, dan krijg je de badge Uitdager.'],
