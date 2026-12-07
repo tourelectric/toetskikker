@@ -1450,6 +1450,28 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 #kast .kheart{flex:none;width:58px;height:58px;min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #FFC2D4;background:#fff;display:grid;place-items:center}
 #kast .kheart.on{background:#FFE9F0}
 #kast .kjump{grid-column:1/-1;height:46px;border:2px solid #17964A;background:#EAF8F0;color:#0F7438;border-radius:999px;font:800 16px Nunito,sans-serif;cursor:pointer}
+
+/* legendarisch en zeldzaam */
+@keyframes kglow { 0%,100%{box-shadow:inset 0 4px 0 var(--tr),0 0 12px 1px rgba(255,197,49,.45)} 50%{box-shadow:inset 0 4px 0 var(--tr),0 0 26px 6px rgba(255,197,49,.9)} }
+@keyframes kbob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+@keyframes ktw { 0%,100%{opacity:.1;transform:scale(.4)} 50%{opacity:1;transform:scale(1)} }
+@keyframes kpurp { 0%,100%{background-position:0 0} 50%{background-position:100% 100%} }
+@keyframes kshimt { to{background-position:-200% 0} }
+@keyframes kfall { to{transform:translateY(112vh) rotate(320deg);opacity:.85} }
+#kast .kitem.rare{background:linear-gradient(160deg,#FFF6CF,#FFD66B 70%,#F5B700);border:2px solid #E0A300;animation:kglow 2.4s ease-in-out infinite}
+#kast .kitem.rare .ktier{background:#B07800}
+#kast .kitem.rare>.fk,#kast .kitem.rare>.kroomth{animation:kbob 3s ease-in-out infinite}
+#kast .kitem.rare::before{content:"";position:absolute;left:10px;top:12px;width:11px;height:11px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:ktw 2s ease-in-out infinite;z-index:1;pointer-events:none}
+#kast .kitem.tr2:not(.st-mine){background:linear-gradient(135deg,#F8F3FF,#E7DBFF,#F8F3FF);background-size:220% 220%;animation:kpurp 7s ease-in-out infinite}
+#kast .kitem.kpause,#kast .kitem.kpause::before,#kast .kitem.kpause::after,#kast .kitem.kpause>*{animation-play-state:paused!important}
+#kast .thsec.lg{background:linear-gradient(90deg,#FFD66B,#FFF3C4 35%,#FFD66B 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:kshimt 3.4s linear infinite;width:fit-content}
+#kast .kdet.kleg .kdp{position:relative;background:linear-gradient(160deg,#FFF6CF,#FFD66B);animation:kglow 2.4s ease-in-out infinite}
+#kast .kdet.kleg .kdp::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:kswp 3s ease-in-out infinite;pointer-events:none}
+@keyframes kswp { 0%{left:-60%} 55%,100%{left:140%} }
+#kast .ksp2{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:ktw 2s ease-in-out infinite;z-index:2}
+.kstars{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.kstars i{position:absolute;top:-30px;width:var(--s);height:var(--s);background:#FFD66B;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:kfall var(--d) var(--dl) ease-in forwards}
+@media (prefers-reduced-motion:reduce){#kast .kitem.rare,#kast .kitem.rare::before,#kast .kitem.rare>.fk,#kast .kitem.rare>.kroomth,#kast .kitem.tr2,#kast .thsec.lg,#kast .kdet.kleg .kdp,#kast .kdet.kleg .kdp::after,#kast .ksp2{animation:none}}
 #kast .ktabs:not(.sub)::after{background:linear-gradient(90deg,rgba(11,74,87,0),#0B4A57)}#kast .kdp,#kast .kdp.room{background:#E4F1F5}
 #v-home .tmeer .tile.thema{background:linear-gradient(135deg,color-mix(in srgb,var(--tc,#2B7DE9) 40%,#0B4A57),color-mix(in srgb,var(--tc,#2B7DE9) 20%,#0B4A57));border-color:color-mix(in srgb,var(--tc,#2B7DE9) 70%,#0B4A57);box-shadow:0 4px 0 color-mix(in srgb,var(--tc,#2B7DE9) 45%,#07303A)}#v-home .tmeer .tile.thema b{color:#fff}#v-home .tmeer .tile.thema small{color:#D6EAF0}
 </style>
