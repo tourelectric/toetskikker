@@ -473,8 +473,12 @@ const focusOf=(p,list)=>((p&&p.focus)||[]).filter(k=>list.includes(k));
 const TAALSK=['werkwoorden','spelling','woordenschat','grammatica','leestekens'];
 function skLv(p,k){const s=(p&&p.sk||{})[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep<=6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
 function skUpdate(p,it,ok,fast){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};
-  if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
+  s.hh=((s.hh||[]).concat(0)).slice(-6);if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
   else if(!ok){s.st=0;s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1)s.lv--;return'down'}}
+  return null}
+function skHelped(p,it,ok,hl){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};hl=hl||[];s.hh=((s.hh||[]).concat(1)).slice(-6);s.st=0;
+  const heavy=!ok||hl.includes('weet')||hl.includes('film');if(heavy){s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1){s.lv--;s.hh=[];return'down'}}}
+  else if(s.hh.length>=6&&s.hh.filter(x=>x).length>=5&&s.lv>1){s.lv--;s.hh=[];s.mi=0;return'down'}
   return null}
 const ALT={breuken:'pizza',kommagetallen:'getallenlijn',breukkomma:'getallenlijn',afronden:'ordenen',negatief:'getallenlijn'};
 function altQ(p,it){const prev=LV;LV=1;let q=null;
@@ -519,8 +523,8 @@ function skillQ(k){
   return null;
 }
 function findBank(qa){const [q,a]=String(qa).split('\u0001');const m=x=>x[1]===q&&(!a||x[2][0]===a);const t=TAAL.find(m);if(t)return{sub:'taal',...bankQ(t)};for(const tx of LEZEN){const it=tx.q.find(m);if(it)return{sub:'lezen',passage:tx,...bankQ(it)}}const pl=TKC.plannen.find(m);if(pl)return{sub:'brugklas',...bankQ(pl)};return null}
-function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.no>0).sort((a,b)=>b[1].no/b[1].n-a[1].no/a[1].n).slice(0,3).map(x=>x[0])}
-function levelOf(p){const l=(p.log||[]).filter(x=>x.sub==='rekenen').slice(-60);if(l.length<10)return Math.max(1,Math.min(3,(p.groep>=8?2:1)+nivOf(p,'rekenen')));const a=l.filter(x=>x.ok).length/l.length;let lv=a>=.8?3:a>=.6?2:1;if(p.groep<8&&lv===3&&a<.9)lv=2;return Math.max(1,Math.min(3,lv+nivOf(p,'rekenen')))}
+function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok||x.h)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.no>0).sort((a,b)=>b[1].no/b[1].n-a[1].no/a[1].n).slice(0,3).map(x=>x[0])}
+function levelOf(p){const l=(p.log||[]).filter(x=>x.sub==='rekenen').slice(-60);if(l.length<10)return Math.max(1,Math.min(3,(p.groep>=8?2:1)+nivOf(p,'rekenen')));const a=l.filter(x=>x.ok&&!x.h).length/l.length;let lv=a>=.8?3:a>=.6?2:1;if(p.groep<8&&lv===3&&a<.9)lv=2;return Math.max(1,Math.min(3,lv+nivOf(p,'rekenen')))}
 const G6ONLY=['procenten','verhoudingen','kommagetallen','gemiddelde','taartdiagram','lijngrafiek','breuken','hoeken','afronden'];
 const G8ONLY=['negatief','schaal','inhoud','vooraanzicht','breukkomma'];
 const G6REKEN=['vermenigvuldigen','vermenigvuldigen','delen','delen','klok','geld','munten','meten','tijd','afronden','breuken','pizza','breukplaatje','oppervlakte','omtrekraster','tabel','spiegel','liniaal','thermometer','getallenlijn','ordenen','blokken','kaart','kommagetallen'].filter(k=>GEN[k]);
@@ -1851,6 +1855,8 @@ function openFilm(k,fromQuiz){const u=UITLEG[k];if(!u)return;const p=P();let o=d
     else if(f==='voice'){voice=!voice;b.setAttribute('aria-pressed',String(voice));if(voice)speakSegs([sc[i]]);else stopV()}};
   o.classList.add('on');setTimeout(()=>go(0),80);const x=o.querySelector('[data-f="x"]');x&&x.focus({preventScroll:true})}
 function toetsStand(p){const log=p.log||[];return [['rekenen','Rekenen'],['taal','Taal'],['lezen','Lezen']].map(([k,n])=>{const l=log.filter(x=>x.sub===k);if(l.length<10)return null;const a=l.slice(-40),pa=l.slice(-80,-40);const acc=Math.round(a.filter(x=>x.ok).length/a.length*100);const prev=pa.length>=10?Math.round(pa.filter(x=>x.ok).length/pa.length*100):null;return{k,n,acc,d:prev==null?null:acc-prev}}).filter(Boolean)}
+function kikkerHulpPanel(p){const s=helpStats(p,30);if(s.n<5)return'';const sk={};(p.log||[]).filter(x=>Date.now()-x.t<30*864e5&&x.skill).forEach(x=>{const o=sk[x.skill]=sk[x.skill]||{n:0,h:0};o.n++;if(x.h)o.h++});const rows=Object.entries(sk).filter(([k,o])=>o.n>=3).map(([k,o])=>({k,p:Math.round(o.h/o.n*100)})).sort((a,b)=>b.p-a.p).slice(0,5).filter(x=>x.p>0);const lbl={hint:'hint',half:'2 weg',film:'filmpje',weet:'weet ik niet'};const used=Object.entries(s.c).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v}x ${lbl[k]}`).join(', ');const hp=Math.round(s.helped/s.n*100);const hc=v=>v>50?'low':v>30?'mid':'';
+  return `<div class="panel"><h3>Hulp van de kikker</h3><p class="small" style="margin:-6px 0 8px">Laatste 30 dagen. Vragen met hulp tellen niet mee voor het niveau.</p><div class="row"><span>Hulp gebruikt</span><div class="meter"><i class="${hc(hp)}" style="width:${hp}%"></i></div><em class="num">${hp}%</em></div>${s.soloPct==null?'':`<div class="row"><span>Zonder hulp goed</span><div class="meter"><i class="${s.soloPct>=70?'':s.soloPct>=50?'mid':'low'}" style="width:${s.soloPct}%"></i></div><em class="num">${s.soloPct}%</em></div>`}${used?`<p class="small">${used}.</p>`:''}${rows.length?`<h4 style="margin:10px 0 4px">Meeste hulp bij</h4>${rows.map(x=>`<div class="row"><span>${esc(SKILLNAME[x.k]||x.k)}</span><div class="meter"><i class="${hc(x.p)}" style="width:${x.p}%"></i></div><em class="num">${x.p}%</em></div>`).join('')}<div class="tip"><b>Tip:</b> bij ${esc((SKILLNAME[rows[0].k]||rows[0].k).toLowerCase())} is de meeste hulp nodig. Kijk samen het filmpje bij Uitleg en laat daarna 8 vragen oefenen.</div>`:''}</div>`}
 function helpCard(p){const s=helpStats(p,14);if(s.n<10)return'';const sk={};(p.log||[]).filter(x=>Date.now()-x.t<14*864e5&&x.skill).forEach(x=>{const o=sk[x.skill]=sk[x.skill]||{n:0,h:0};o.n++;if(x.h)o.h++});const top=Object.entries(sk).filter(([k,o])=>o.n>=4&&o.h/o.n>=.3&&(typeof SKILLNAME!=='undefined'&&SKILLNAME[k])).sort((a,b)=>b[1].h/b[1].n-a[1].h/a[1].n).slice(0,2).map(([k])=>SKILLNAME[k]);const pct=Math.round(s.helped/s.n*100);const lbl={hint:'hint',half:'2 weg',film:'filmpje',weet:'weet ik niet'};const used=Object.entries(s.c).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]).map(([k,v])=>v+'x '+lbl[k]).join(', ');return `<div class="pcard hcard"><b>Zelfstandig oefenen</b><p class="small">${s.soloPct==null?'Je hebt alles met hulp gedaan.':'Zonder hulp heb je '+s.soloPct+'% goed.'} Hulp bij ${s.helped} van ${s.n} vragen (${pct}%).${used?' '+used+'.':''}${top.length?' Meeste hulp bij: '+top.join(' en ')+'.':''}</p></div>`}
 function toetsCard(p){const st=toetsStand(p);if(!st.length)return'';return `<div class="pcard tsc"><h4>Richting de toets</h4>${st.map(x=>`<div class="tsr"><span class="tsn">${x.n}</span><span class="tsm ${x.acc>=75?'hi':x.acc>=55?'mid':'lo'}"><i style="width:${x.acc}%"></i><u></u></span><b class="num">${x.acc}%</b><em>${x.d>0?'▲ '+x.d:x.d<0?'▼ '+(-x.d):''}</em></div>`).join('')}<small>Streefdoel: 75% goed. Dit zijn je laatste 40 vragen per vak, op jouw niveau.</small></div>`}
 function toetsLine(p){const st=toetsStand(p);if(!st.length)return'';const avg=Math.round(st.reduce((s,x)=>s+x.acc,0)/st.length),ds=st.filter(x=>x.d!=null),d=ds.length?Math.round(ds.reduce((s,x)=>s+x.d,0)/ds.length):0;return `<div class="tkline">Je zit op <b class="num">${avg}%</b> goed op jouw niveau${d>0?`, <b class="num">${d}%</b> beter dan daarvoor`:''}. Streefdoel: 75%.</div>`}
@@ -1899,7 +1905,7 @@ function answer(ok,given,btn){
     p.srs=p.srs||{};const key=it.passage||TAAL.some(t=>t[1]===it.q)||TKC.plannen.some(t=>t[1]===it.q)?'b:'+it.q+'\u0001'+(it.a||''):'g:'+it.skill;
     if(!ok)p.srs[key]={k:key,skill:it.skill,sub:it.sub,q:key[0]==='b'?key.slice(2):null,due:Date.now()+864e5,step:0};
     else if(it.srs&&p.srs[it.srs]){const s=p.srs[it.srs];s.step++;if(s.step>=3)delete p.srs[it.srs];else s.due=Date.now()+[1,3,7][s.step]*864e5}
-    const lvr=Q.exam||it.alt||Q.helped?null:skUpdate(p,it,ok,fast);
+    const lvr=Q.exam||it.alt?null:Q.helped?skHelped(p,it,ok,Q.hl):skUpdate(p,it,ok,fast);
     if(lvr==='up')setTimeout(()=>toast('Dit gaat goed! Het wordt een beetje moeilijker.'),400);
     if(lvr==='down'){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}
     if(Q.wr>=3&&!Q.exam&&!Q.adapt&&Q.sub!=='instap'){Q.calm=1;const nx=Q.items[Q.i+1];if(!it.alt&&!(nx&&nx.alt)){const aq=altQ(p,it);if(aq)Q.items.splice(Q.i+1,0,aq)}}
@@ -2109,12 +2115,12 @@ async function loadMe(role,name){
 }
 async function fetchAll(make,max=10000){let out=[];for(let from=0;from<max;from+=1000){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break}return out}
 function toProfile(k,ans,rnd,afk){return{afk:(afk||[]).filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),kind:a.kind,sub:a.sub,skill:a.skill,done:a.done,tot:a.tot,secs:a.secs})),id:'r_'+k.id,remoteId:k.id,remote:true,name:k.nickname,c:k.color,groep:k.groep,className:k.class_name||null,created:Date.parse(k.created_at),maxRounds:k.max_rounds,weekGoal:k.week_goal_min||60,voorlezen:!!k.voorlezen,toets:k.toets||null,toetsDatum:k.toets_datum||null,remind:!!k.remind,planDays:k.plan_days,reward:k.reward,niv:k.niv||{},focus:k.focus||[],gamesAfter:!!k.games_after,pauseUntil:k.pause_until||null,
-  log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,q:a.q||'',g:a.given||'',a:a.correct||''})),
+  log:ans.filter(a=>a.kid_id===k.id).map(a=>({t:Date.parse(a.t),sub:a.sub,skill:a.skill,ok:a.ok,ms:a.ms,fast:a.fast,h:a.h||undefined,q:a.q||'',g:a.given||'',a:a.correct||''})),
   rounds:rnd.filter(r=>r.kid_id===k.id).map(r=>({t:Date.parse(r.t),sub:r.sub,n:r.n,tot:r.tot,stars:r.stars,secs:r.secs}))}}
 async function loadKidsData(kids,days){
   const ids=kids.map(k=>k.id);if(!ids.length)return[];
   const since=new Date(Date.now()-days*864e5).toISOString();
-  const ans=await fetchAll(()=>sb.from('sprong_answers').select('kid_id,t,sub,skill,ok,ms,fast,q,given,correct').in('kid_id',ids).gte('t',since).order('t',{ascending:true}));
+  const ans=await fetchAll(()=>sb.from('sprong_answers').select('kid_id,t,sub,skill,ok,ms,fast,q,given,correct,h').in('kid_id',ids).gte('t',since).order('t',{ascending:true}));
   const rnd=await fetchAll(()=>sb.from('sprong_rounds').select('kid_id,t,sub,n,tot,stars,secs').in('kid_id',ids).gte('t',since).order('t',{ascending:true}),3000);
   let afk=[];try{afk=await fetchAll(()=>sb.from('sprong_afhaken').select('kid_id,t,kind,sub,skill,done,tot,secs').in('kid_id',ids).gte('t',since).order('t',{ascending:true}),2000)}catch(e){}
   return kids.map(k=>toProfile(k,ans,rnd,afk));
@@ -2387,6 +2393,7 @@ function kidDetail(p,who){
   ${planPanel(p,s,who)}
   ${meterPanel(p,s,who)}
   <div class="panel"><h3>Oefentijd per dag</h3>${s.days14.filter(d=>d.m).length&&s.days14.filter(d=>d.m).length<3?`<p class="small" style="margin:0"><b>${s.days14.filter(d=>d.m).length} van de laatste 14 dagen geoefend.</b> Het diagram komt als er meer dagen zijn.</p>`:''}${s.days14.filter(d=>d.m).length<3?'':''}${s.days14.every(d=>!d.m)?'<div class="empty">Nog niet geoefend in de laatste 14 dagen.</div>':''}<div class="bars sm"${s.days14.filter(d=>d.m).length<3?' hidden':''}>${s.days14.map(d=>`<div title="${Math.round(d.m)} min"><i class="${d.today?'today':''}" style="height:${d.m/mx*100}%"></i></div>`).join('')}</div><div class="blab"${s.days14.filter(d=>d.m).length<3?' hidden':''}>${s.days14.map(d=>`<span>${WD[d.d.getDay()]}</span>`).join('')}</div>${s.days14.filter(d=>d.m).length<3?'':'<p class="small" style="margin:8px 0 0">Laatste 14 dagen, in minuten. Groen is vandaag.</p>'}</div>
+  ${kikkerHulpPanel(p)}
   <details class="panel setd acc"><summary>Vaardigheden, zwakste eerst</summary><div class="accb">${s.skills.length?skillsHtml(s.skills.slice(0,3),who)+(s.skills.length>3?`<details class="more"><summary>Toon alle ${s.skills.length}</summary>${skillsHtml(s.skills.slice(3),who)}</details>`:''):'<div class="empty">Nog geen gegevens. Na een paar sprongen staat hier wat goed gaat en wat lastig is.</div>'}</div></details>
   <details class="panel setd acc"><summary>Wat ${nm} deed</summary><div class="accb">${logHtml(p)}</div></details>
   ${who==='ouder'?helpPanel(p,s):''}`;
