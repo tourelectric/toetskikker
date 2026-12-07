@@ -471,8 +471,8 @@ let LV=2;
 const nivOf=(p,sub)=>Math.max(-1,Math.min(1,+((p&&p.niv||{})[sub])||0));
 const focusOf=(p,list)=>((p&&p.focus)||[]).filter(k=>list.includes(k));
 const TAALSK=['werkwoorden','spelling','woordenschat','grammatica','leestekens'];
-function skLv(p,k){const s=(p&&p.sk||{})[k];const base=s?s.lv:(p&&p.groep==7?1:2);return Math.max(1,Math.min(3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
-function skUpdate(p,it,ok,fast){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep==7?1:2,st:0,mi:0};
+function skLv(p,k){const s=(p&&p.sk||{})[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep<=6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
+function skUpdate(p,it,ok,fast){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};
   if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
   else if(!ok){s.st=0;s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1)s.lv--;return'down'}}
   return null}
@@ -520,15 +520,16 @@ function skillQ(k){
 function findBank(qa){const [q,a]=String(qa).split('\u0001');const m=x=>x[1]===q&&(!a||x[2][0]===a);const t=TAAL.find(m);if(t)return{sub:'taal',...bankQ(t)};for(const tx of LEZEN){const it=tx.q.find(m);if(it)return{sub:'lezen',passage:tx,...bankQ(it)}}const pl=TKC.plannen.find(m);if(pl)return{sub:'brugklas',...bankQ(pl)};return null}
 function weakSkills(p){const sk={};(p.log||[]).slice(-300).forEach(x=>{(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.no>0).sort((a,b)=>b[1].no/b[1].n-a[1].no/a[1].n).slice(0,3).map(x=>x[0])}
 function levelOf(p){const l=(p.log||[]).filter(x=>x.sub==='rekenen').slice(-60);if(l.length<10)return Math.max(1,Math.min(3,(p.groep>=8?2:1)+nivOf(p,'rekenen')));const a=l.filter(x=>x.ok).length/l.length;let lv=a>=.8?3:a>=.6?2:1;if(p.groep<8&&lv===3&&a<.9)lv=2;return Math.max(1,Math.min(3,lv+nivOf(p,'rekenen')))}
+const G6ONLY=['procenten','verhoudingen','kommagetallen','gemiddelde','taartdiagram','lijngrafiek','breuken','hoeken','afronden'];
 const G8ONLY=['negatief','schaal','inhoud','vooraanzicht','breukkomma'];
-function pickReken(p){const fc=focusOf(p,REKEN);if(fc.length)return pick(fc);const k=pickReken0(p);if(p&&p.groep==7&&levelOf(p)<3&&G8ONLY.includes(k))return pick(BASIC);return k}
+function pickReken(p){const fc=focusOf(p,REKEN);if(fc.length)return pick(fc);const k=pickReken0(p);if(p&&p.groep<=7&&levelOf(p)<3&&(G8ONLY.includes(k)||(p.groep<=6&&G6ONLY.includes(k))))return pick(BASIC);return k}
 function oudSkills(p){const last={};(p.log||[]).forEach(x=>{if(x.skill&&GEN[x.skill])last[x.skill]=Math.max(last[x.skill]||0,x.t||0)});const grens=Date.now()-21*864e5;return Object.keys(last).filter(k=>last[k]<grens)}
 function pickReken0(p){const w=p?weakSkills(p).filter(x=>GEN[x]):[];if(w.length&&Math.random()<.35)return pick(w);const oud=p?oudSkills(p):[];if(oud.length&&Math.random()<.2)return pick(oud);const lv=p?levelOf(p):2;const adv=REKEN.filter(k=>!BASIC.includes(k));if(lv===1)return Math.random()<.75?pick(BASIC):pick(adv);if(lv===2)return Math.random()<.5?pick(BASIC):pick(adv);return Math.random()<.25?pick(BASIC):pick(adv)}
 const typeable=a=>/^[€\s]*-?[\d.]+(,\d+)?(\s?[a-z°²%]+.*)?$/i.test(a)&&!/:/.test(a);
 const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))};
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
 function rekenQ(p,k){LV=p?skLv(p,k):2;const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
-function leesLv(p){if(!p)return 2;const l=(p.log||[]).filter(x=>x.sub==='lezen').slice(-30);let lv=p.groep==7?1:2;if(l.length>=8){const r=l.filter(x=>x.ok).length/l.length;lv=r>=.8?3:r>=.55?2:1}return Math.max(1,Math.min(3,lv+nivOf(p,'lezen')))}
+function leesLv(p){if(!p)return 2;const l=(p.log||[]).filter(x=>x.sub==='lezen').slice(-30);let lv=p.groep<=7?1:2;if(l.length>=8){const r=l.filter(x=>x.ok).length/l.length;lv=r>=.8?3:r>=.55?2:1}return Math.max(1,Math.min(3,lv+nivOf(p,'lezen')))}
 /* Kies een tekst op het niveau van het kind en liefst een die nog niet gelezen is. */
 function pickTx(p,list){if(!list.length)return null;const lv=leesLv(p);const seen=new Set((p&&p.seenTx)||[]);const nv=x=>x.nv||2;
   let pool=list.filter(x=>!seen.has(x.t)&&nv(x)===lv);if(!pool.length)pool=list.filter(x=>!seen.has(x.t)&&Math.abs(nv(x)-lv)<=1);if(!pool.length)pool=list.filter(x=>!seen.has(x.t));
