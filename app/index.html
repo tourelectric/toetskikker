@@ -1547,6 +1547,14 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 .bpage .bdg.off::after{content:"";position:absolute;top:34px;right:calc(50% - 31px);width:20px;height:20px;border-radius:50%;background:#0B2229 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C4DADD' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='6' y='11' width='12' height='9' rx='2' fill='%23C4DADD'/%3E%3Cpath d='M9 11V8a3 3 0 0 1 6 0v3'/%3E%3C/svg%3E") center/13px no-repeat;border:1.5px solid #2A6572}
 .bpage .bnear .bdg.off svg{filter:none!important}.bpage .bnear .bdg.off::after{display:none}
 @media(prefers-reduced-motion:reduce){.bpage .bdg.r3:not(.off) svg,.bpage .bdg.r3:not(.off)::after{animation:none}}
+
+/* badges v3: beloning en feest */
+.bsrew{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 16px;border-radius:999px;background:linear-gradient(#FFE08A,#FFC531);color:#5A3B00;font:800 18px Nunito,sans-serif;box-shadow:0 4px 0 #D99A00;animation:bsrw .7s .5s cubic-bezier(.2,1.7,.4,1) both}
+.bsrew b{font:800 22px "Baloo 2",Nunito,sans-serif}.bsri svg{width:26px;height:26px;display:block}
+@keyframes bsrw{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.bsic .bsp1,.bsic .bsp2,.bsic .bsp3,.bsic .bsp4{position:absolute;z-index:2;width:16px;height:16px;background:#FFF3B0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:btw 2s ease-in-out infinite}
+.bsic .bsp1{top:-6px;left:6px}.bsic .bsp2{top:14px;right:-10px;animation-delay:.5s;width:11px;height:11px}.bsic .bsp3{bottom:2px;left:-10px;animation-delay:1s;width:12px;height:12px}.bsic .bsp4{bottom:-4px;right:8px;animation-delay:1.4s}
+@media(prefers-reduced-motion:reduce){.bsrew{animation:none}.bsic .bsp1,.bsic .bsp2,.bsic .bsp3,.bsic .bsp4{animation:none;opacity:1}}
 </style>
 </head>
 <body>
