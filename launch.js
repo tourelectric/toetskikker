@@ -9,7 +9,10 @@
     q('[data-tk="left"]', function (e) { e.textContent = L.left; });
     q('[data-tk="taken"]', function (e) { e.textContent = L.taken; });
     q('[data-tk="total"]', function (e) { e.textContent = L.total; });
-    if (L.taken <= 0) { q('.lcount', function (e) { e.textContent = 'De eerste ' + L.total + ' leden betalen ' + eur(L.maand_now) + ' per maand en houden die prijs.'; }); }
+    // Balk pas tonen vanaf 10 leden. Daaronder alleen de tekst, anders lijkt het alsof niemand meedoet.
+    var showBar = L.taken >= 10;
+    q('.lbar', function (e) { e.hidden = !showBar; });
+    q('.lcount', function (e) { e.textContent = 'Nog ' + L.left + ' plekken voor ' + eur(L.maand_now); });
     q('[data-tk="maand"]', function (e) { e.textContent = eur(L.maand_now); });
     q('[data-tk="jaar"]', function (e) { e.textContent = eur(L.jaar_now); });
     q('[data-tk="maand-normal"]', function (e) { e.textContent = eur(L.maand_normal); });
