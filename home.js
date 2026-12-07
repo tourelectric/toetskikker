@@ -1,32 +1,5 @@
-// Startpagina: probeervraag en aanmelden voor gratis digiborden en werkbladen.
+// Startpagina: aanmelden voor gratis digiborden en werkbladen.
 (function () {
-  var q = document.querySelector('.tqo'), f = document.getElementById('tqF'), n = document.getElementById('tqN');
-  if (q) {
-    var fout = 0;
-    q.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b || b.disabled) return;
-      var all = q.querySelectorAll('button');
-      if (b.dataset.a === '300') {
-        b.classList.add('ok');
-        [].forEach.call(all, function (x) { x.disabled = true; });
-        f.className = 'tqf';
-        f.innerHTML = '<b>Goed!</b> 200 gram voor 4 personen is 50 gram per persoon. Voor 6 personen is dat 6 × 50 = 300 gram.';
-        n.hidden = false;
-      } else {
-        fout++;
-        b.classList.add('no'); b.disabled = true;
-        f.className = 'tqf hint';
-        if (fout === 1) {
-          f.innerHTML = '<b>Bijna.</b> Tip: reken eerst uit hoeveel rijst 1 persoon krijgt.';
-        } else {
-          [].forEach.call(all, function (x) { x.disabled = true; if (x.dataset.a === '300') x.classList.add('ok'); });
-          f.className = 'tqf';
-          f.innerHTML = '<b>Zo doe je het:</b> 200 : 4 = 50 gram per persoon. Voor 6 personen is dat 6 × 50 = 300 gram.';
-          n.hidden = false;
-        }
-      }
-    });
-  }
   var F = document.getElementById('tipsF');
   if (!F) return;
   var URL = 'https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/sprong_mail_tips_aanmelden';
@@ -48,4 +21,19 @@
       })
       .catch(function () { btn.disabled = false; say('Geen verbinding. Probeer het zo nog een keer.', 'err'); });
   });
+})();
+// Schermen-strook: stipjes volgen het swipen op de telefoon.
+(function () {
+  var r = document.getElementById('srow'), d = document.getElementById('sdots');
+  if (!r || !d) return;
+  var dots = d.querySelectorAll('i'), figs = r.querySelectorAll('.sfig'), t = 0;
+  r.addEventListener('scroll', function () {
+    if (t) return;
+    t = requestAnimationFrame(function () {
+      t = 0;
+      var mid = r.scrollLeft + r.clientWidth / 2, best = 0, bd = 1e9;
+      [].forEach.call(figs, function (f, i) { var c = f.offsetLeft + f.offsetWidth / 2, x = Math.abs(c - mid); if (x < bd) { bd = x; best = i; } });
+      [].forEach.call(dots, function (e, i) { e.classList.toggle('on', i === best); });
+    });
+  }, { passive: true });
 })();
