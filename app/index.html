@@ -496,7 +496,7 @@ table.stack.klas td:nth-child(6)::before{display:inline;content:"Laatst geoefend
 #guestCard input{order:1;flex:1 1 140px!important;width:auto!important;padding:10px 12px;font-size:17px}
 #guestCard #gSave{order:2;flex:none;width:auto;padding:0 20px;min-height:46px;font-size:16px;border-radius:14px}
 #guestCard .gseg{order:3;flex:1 1 100%}
-.tile{align-content:center;row-gap:2px}.tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tile b{min-width:0}
+.tile{align-content:center;row-gap:2px}.tile small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0;line-height:1.25}.tile b{min-width:0}
 .tiles .tile:not([data-act=spellen]){min-height:76px}
 #foutBtn{background:none;border:0;color:rgba(255,255,255,.85);font:800 15px Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:6px 10px}#foutBtn:hover{background:none;color:#fff}
 .kl-empty{text-align:center;padding:6px 4px}.kl-empty p{margin:8px 0;font-size:14px;line-height:1.45}.kl-fr{display:grid;place-items:center;margin-bottom:6px}
@@ -1083,7 +1083,7 @@ body.bplock{overflow:hidden}
 .pn-hero:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
 .pn-hero .pn-ic{flex:none;width:72px;height:72px;animation:pnBob 2.6s ease-in-out infinite}.pn-hero .pn-ic svg{width:100%;height:100%}
 .pn-hero .pn-t{flex:1;min-width:0}.pn-hero em{font:800 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;opacity:.75}
-.pn-hero b{display:block;font:800 clamp(24px,4vw,32px)/1.05 "Baloo 2",Nunito,sans-serif}.pn-hero small{display:block;font:700 15px/1.3 Nunito,sans-serif;margin-top:2px;opacity:.85}
+.pn-hero b{display:block;overflow-wrap:anywhere;hyphens:auto;font:800 clamp(21px,6vw,32px)/1.05 "Baloo 2",Nunito,sans-serif}.pn-hero small{display:block;font:700 15px/1.3 Nunito,sans-serif;margin-top:2px;opacity:.85}
 .pn-go{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#0E2A33;animation:pnPulse 1.8s ease-in-out infinite}.pn-go svg{width:26px;height:26px;margin-left:3px}
 .pn-doel{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;color:#fff;font:800 15px Nunito,sans-serif}.pn-doel .fl{display:flex;gap:6px}
 .pn-doel .fl i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
