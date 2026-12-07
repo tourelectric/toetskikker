@@ -1,6 +1,6 @@
 -- Reviews van ouders en leraren: popup na een paar dagen, keuring in beheer, aan/uit en instellingen.
--- Nog NIET uitgevoerd op Supabase kkigybjlqkebbcwziqae: eerst akkoord van Michael.
--- Alles is additief. De oude app blijft werken: sprong_submit_review(3 argumenten) en sprong_public_reviews() bestaan nog.
+-- Uitgevoerd op Supabase kkigybjlqkebbcwziqae op 2026-12-07 (in drie stukken: reviews_popup_1_tabellen, _2_functies, _3_submit_en_publiek).
+-- Alles is additief. De oude aanroep sprong_submit_review met 3 argumenten blijft werken en verwijst naar de nieuwe functie.
 
 -- 1. Reviews: rol, groep, keuzewoorden, status en reden bij keuring
 alter table public.sprong_reviews
@@ -131,9 +131,8 @@ begin
   return json_build_object('ok', true);
 end $$;
 
--- 6. Review versturen. De oude aanroep met 3 argumenten blijft werken (chips krijgt een standaardwaarde).
-drop function if exists public.sprong_submit_review(integer, text, text);
-create or replace function public.sprong_submit_review(p_stars integer, p_text text, p_name text, p_chips text[] default '{}') returns json
+-- 6. Review versturen. De 4-argumenten-versie staat naast de oude 3-argumenten-versie, die er naar doorverwijst (geen drop nodig).
+create or replace function public.sprong_submit_review(p_stars integer, p_text text, p_name text, p_chips text[]) returns json
 language plpgsql security definer set search_path to '' as $$
 declare me public.sprong_accounts; c jsonb := public.sprong_review_cfg_get(); v_chips text[]; v_groep int; v_text text; v_name text;
 begin
@@ -156,6 +155,11 @@ begin
     on conflict (account_id) do update set state = 'klaar', updated_at = now();
   return json_build_object('ok', true);
 end $$;
+
+create or replace function public.sprong_submit_review(p_stars integer, p_text text, p_name text) returns json
+language sql security definer set search_path to '' as $$
+  select public.sprong_submit_review(p_stars, p_text, p_name, '{}'::text[])
+$$;
 
 -- 7. Publiek: alleen goedgekeurd, en alleen als beheer het op de site aan heeft staan
 create or replace function public.sprong_public_reviews() returns json
