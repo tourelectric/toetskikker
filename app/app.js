@@ -2577,7 +2577,7 @@ $('#aBody').addEventListener('click',async e=>{const t=e.target.closest('[data-t
 async function renderAdmin(){
   const B=$('#aBody');const my=++busy;
   if(sb&&ME===null){try{await loadMe()}catch(e){}}
-  if(sb&&ME&&ADMU!==ME.user.id){ADMU=ME.user.id;ADM=false;try{const {data}=await sb.rpc('sprong_is_admin');ADM=data===true}catch(e){}}
+  if(sb&&ME&&ADMU!==ME.user.id){ADMU=ME.user.id;ADM=false;try{const {data}=await sb.rpc('sprong_is_admin_member');ADM=data===true}catch(e){}}
   if(!ME){ADMU=null;ADM=false}
   if(ME&&ME.role==='leraar'&&!ADM&&aTab==='ouder')aTab='leraar';
   document.querySelectorAll('#aTabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===aTab);if(b.dataset.t==='leraar')b.hidden=!!(ME&&ME.role==='ouder'&&!ADM);if(b.dataset.t==='ouder')b.hidden=!!(ME&&ME.role==='leraar'&&!ADM)});
