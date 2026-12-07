@@ -34,3 +34,7 @@ footer .fco{font-size:12.5px!important;line-height:1.55;opacity:.7;margin:6px 0}
 @media(max-width:760px){.wgrid{grid-template-columns:1fr!important;gap:10px!important}.wgrid .wb{display:grid!important;grid-template-columns:1fr auto;column-gap:12px;row-gap:3px;align-items:center;padding:14px 16px!important;border-radius:18px!important}.wgrid .wb>*{grid-column:1}.wgrid .wb .wbi{justify-self:start}.wgrid .wb b{font-size:18px!important;line-height:1.2}.wgrid .wb small{font-size:13.5px!important}.wgrid .wb .wbd{grid-column:2;grid-row:1/span 3;align-self:center;margin:0!important}}
 .wgrid .wb[hidden]{display:none!important}
 html,body{overflow-x:clip}.tks-deco{overflow:hidden}
+.mmenu .glist a{position:relative}
+.mmenu .gdays{position:absolute;top:-10px;right:-4px;background:#FF5A36;color:#fff;font:800 11.5px/1 Nunito,system-ui,sans-serif;padding:5px 8px;border-radius:999px;transform:rotate(5deg);box-shadow:0 3px 8px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
+.mmenu .mcta{margin-top:70px!important}
+.mmenu .mcount{display:none!important}
