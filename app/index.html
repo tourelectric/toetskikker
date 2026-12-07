@@ -1639,6 +1639,11 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 @media (max-width:360px){.hgrid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.hbtn.nudge{animation:none}}
 #v-quiz .qbot{max-height:62vh;overflow-y:auto}
+
+/* quiz: compacter hulpknopje, kleiner plaatje, cue voor meer antwoorden */
+.hbtn{min-height:42px;padding:0 14px 0 6px;gap:6px}.hbtn .hfrog,.hbtn .hfrog svg{width:34px;height:34px}.hbtn b{font-size:15px}.helpbar{margin:2px 0 6px}
+#v-quiz .qfig svg{max-height:30vh;width:100%;height:auto}
+.qmore{position:sticky;bottom:4px;display:block;margin:6px auto 0;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:#0E2A33;color:#fff;font:800 14px Nunito;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;z-index:3}.qmore[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1719,7 +1724,7 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
     <div class="qtop"><button class="icon-btn" style="background:var(--tint)" id="qClose" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="dots"></div><span class="timer num" id="timer" style="display:none">45:00</span></div>
     <div class="qmid">
     <div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="qtag" id="qTag"></span><button class="ghost" id="speakBtn" style="padding:9px 16px;background:#E6F6EB;color:#0E6B32;border:2px solid #BFE5CB;font-weight:800;font-size:16px;border-radius:999px;flex:none" aria-label="Lees de vraag voor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Voorlezen</button></div><div id="qPassage"></div><div class="qtext" id="qText"></div></div>
-    <div class="opts" id="opts"></div>
+    <div class="opts" id="opts"></div><button type="button" class="qmore" id="qMore" hidden>Meer antwoorden ↓</button>
     </div>
     <div class="qbot">
     <div class="helpbar" id="helpBar"></div><div class="fb" id="fb" aria-live="polite"><div id="fbFrog"></div><div><b id="fbT"></b><p id="fbP"></p><ol class="fbsteps" id="fbSteps"></ol></div></div>

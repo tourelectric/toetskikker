@@ -1776,7 +1776,7 @@ function renderQ(){
   }else{
     $('#opts').innerHTML=it.o.map((o,i)=>`<button class="opt${it.oh?' img':''}" data-v="${esc(o)}"><span class="k">${'ABCD'[i]}</span><span>${it.oh?it.oh[i]:esc(o)}</span></button>`).join('');
   }
-  $('#fb').className='fb';$('#nextBtn').style.display='none';$('#uitlegBtn').style.display='none';{const fb=$('#filmBtn');if(fb)fb.style.display='none'}{const fs=$('#fbSteps');if(fs)fs.innerHTML=''}helpBar(it,(Q.wr||0)>=2&&!Q.exam);Q.qt=Date.now();Q.locked=false;
+  $('#fb').className='fb';$('#nextBtn').style.display='none';$('#uitlegBtn').style.display='none';{const fb=$('#filmBtn');if(fb)fb.style.display='none'}{const fs=$('#fbSteps');if(fs)fs.innerHTML=''}helpBar(it,(Q.wr||0)>=2&&!Q.exam);Q.qt=Date.now();Q.locked=false;setTimeout(qMoreChk,150);setTimeout(qMoreChk,700);
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(audEl){audEl.pause();audEl=null}
   if(P()&&(P().voorlezen||it.read))setTimeout(speak,250);
 }
@@ -1862,6 +1862,8 @@ document.addEventListener('click',e=>{const hb=e.target.closest('#helpBar');if(!
   else if(k==='half'){Q.helped=1;const bs=[...document.querySelectorAll('#opts .opt')].filter(x=>x.dataset.v!==it.a&&!x.disabled);bs.sort(()=>Math.random()-.5).slice(0,2).forEach(x=>{x.disabled=true;x.classList.add('dim')});say.textContent='Twee antwoorden zijn weg. Welke past nu?';a.disabled=true}
   else if(k==='film'){Q.helped=1;openFilm(it.skill,true)}
   else if(k==='weet'){Q.helped=1;Q.giveUp=true;answer(false,'weet ik niet',null)}});
+function qMoreChk(){const m=document.querySelector('#v-quiz .qmid'),b=$('#qMore');if(!m||!b)return;b.hidden=!(m.scrollHeight>m.clientHeight+12&&m.scrollTop+m.clientHeight<m.scrollHeight-12)}
+{const m=document.querySelector('#v-quiz .qmid');if(m){m.addEventListener('scroll',qMoreChk,{passive:true});window.addEventListener('resize',qMoreChk)}const b=$('#qMore');if(b)b.onclick=()=>{sTap();m.scrollTo({top:m.scrollHeight,behavior:'smooth'})}}
 const HINT_WAIT=8000;
 function hintFor(it){const u=UITLEG[it.skill];if(u)return u.stappen[0];return (it.u||'').split('. ')[0]+'.'}
 function answer(ok,given,btn){
