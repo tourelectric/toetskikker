@@ -2,24 +2,25 @@
 (function () {
   var F = document.getElementById('tipsF');
   if (!F) return;
-  var URL = 'https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/sprong_mail_tips_aanmelden';
-  var KEY = 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM';
-  var M = document.getElementById('tipsM'), OK = document.getElementById('tipsOk'), msg = document.getElementById('tipsMsg');
+  var URL = 'https://kkigybjlqkebbcwziqae.supabase.co/functions/v1/sprong-mail-tips';
+  var M = document.getElementById('tipsM'), W = document.getElementById('tipsW'), msg = document.getElementById('tipsMsg');
   var say = function (t, c) { msg.textContent = t; msg.className = 'tmsg ' + c; };
   F.addEventListener('submit', function (e) {
     e.preventDefault();
     var m = M.value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)) { say('Vul een geldig e-mailadres in.', 'err'); M.focus(); return; }
-    if (!OK.checked) { say('Zet eerst het vinkje, dan weten we dat je mail wilt.', 'err'); return; }
-    var btn = F.querySelector('button'); btn.disabled = true; say('Even geduld...', '');
-    fetch(URL, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_email: m, p_toestemming: true, p_bron: 'home' }) })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    var btn = F.querySelector('button'); btn.disabled = true; btn.textContent = 'Even geduld...'; say('', '');
+    fetch(URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: m, bron: 'home', website: W ? W.value : '' }) })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
-        if (j && j.ok) { F.reset(); say('Gelukt! Je hoort van ons zodra er iets nieuws is.', 'ok'); }
-        else { btn.disabled = false; say('Dat lukte niet. Probeer het nog een keer.', 'err'); }
+        btn.textContent = 'Stuur me het kerstpakket';
+        if (j && j.ok) {
+          F.reset();
+          say(j.al ? 'Je stond er al op. Het kerstpakket is eerder naar je gemaild.' : 'Gelukt! Het kerstpakket staat in je mail. Niets gezien? Kijk even bij reclame of spam.', 'ok');
+        } else { btn.disabled = false; say(j && j.reden === 'druk' ? 'Het is even druk. Probeer het over een paar minuten.' : 'Dat lukte niet. Probeer het nog een keer.', 'err'); }
       })
-      .catch(function () { btn.disabled = false; say('Geen verbinding. Probeer het zo nog een keer.', 'err'); });
+      .catch(function () { btn.disabled = false; btn.textContent = 'Stuur me het kerstpakket'; say('Geen verbinding. Probeer het zo nog een keer.', 'err'); });
   });
 })();
 // Schermen-strook: stipjes volgen het swipen op de telefoon.

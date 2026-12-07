@@ -162,22 +162,17 @@ table.t2 td:first-child{font-weight:800;width:32%;color:var(--ink)}
 <style>
 @media(max-width:860px){.hgrid{padding-bottom:30px!important}.hero .ctas{gap:6px 22px}.hero .ctas .cta{flex:1 1 100%;text-align:center}.hero .plink{font-size:16px;margin-left:0;padding:6px 0}.hero .trust{margin-top:18px}}
 .hero .tks-deco{z-index:0}.hero .hgrid{position:relative;z-index:1}
-.tbox{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;background:#E9F8EE;border:3px solid #BFE8CD;border-radius:28px;padding:28px}.tbox h2{margin:0 0 8px}.tbox .lead{margin:0}.tdl{margin:12px 0 0;font-weight:700}.tdl a{color:var(--lily)}
-.shots{padding-top:10px}.shots h2{margin-bottom:6px}.srow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:26px}
-.sfig{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center}
-.sph{width:100%;max-width:250px;padding:9px;border-radius:40px;background:linear-gradient(145deg,#2A3B42,#0B161A 60%,#1C2A30);box-shadow:inset 0 0 0 2px #3B4E55,0 30px 50px -28px rgba(14,42,51,.6);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-.sph img{display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:31px;background:#F4F1E8}
-.sfig:nth-child(2) .sph{transform:translateY(-14px)}.sfig:hover .sph{transform:translateY(-8px) rotate(-1deg)}.sfig:nth-child(2):hover .sph{transform:translateY(-22px) rotate(1deg)}
-.sfig figcaption{margin-top:16px;max-width:280px}.sfig b{display:block;font:800 21px/1.15 "Baloo 2",Nunito,sans-serif;color:#0E2A33}.sfig span{display:block;margin-top:4px;font-size:16px;line-height:1.45;color:#3E5A62}
-.sdots{display:none}.snote{margin:22px 0 0;text-align:center;font-size:13px;color:var(--soft)}
-@media(max-width:760px){.srow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:20px calc(-1 * max(5vw,18px)) 0;padding:18px max(5vw,18px) 6px;scrollbar-width:none}.srow::-webkit-scrollbar{display:none}
- .sfig{flex:0 0 68%;scroll-snap-align:center}.sfig:nth-child(2) .sph{transform:none}.sph{max-width:none}
- .sdots{display:flex;justify-content:center;gap:8px;margin-top:14px}.sdots i{width:8px;height:8px;border-radius:99px;background:rgba(14,42,51,.2);transition:width .25s,background .25s}.sdots i.on{width:22px;background:var(--lily)}}
-@media(prefers-reduced-motion:reduce){.sph{transition:none}}
-#tipsF label{display:block;font-weight:800;margin-bottom:6px}#tipsF input[type=email]{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:17px;background:#fff}#tipsF input[type=email]:focus{outline:3px solid #FFC531;border-color:#0B4A57}
-#tipsF .tchk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;line-height:1.45;margin:12px 0 14px}#tipsF .tchk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#17964A}#tipsF .cta{width:100%;border:0;cursor:pointer}
-.tmsg{margin:10px 0 0;font-weight:800;min-height:1em}.tmsg.err{color:#C24A2C}.tmsg.ok{color:#17964A}
-@media(max-width:760px){.tbox{grid-template-columns:1fr;padding:20px;gap:18px}}
+.tbox{display:grid;grid-template-columns:330px 1fr;gap:30px;align-items:center;background:#E9F8EE;border:3px solid #BFE8CD;border-radius:28px;padding:30px 34px;overflow:hidden}.tbox h2{margin:0 0 8px}.tbox .lead{margin:0;color:#24434B}
+.tpix{position:relative;height:250px}.tpix img{position:absolute;top:14px;left:50%;width:132px;height:auto;border-radius:10px;background:#fff;box-shadow:0 12px 26px -10px rgba(14,42,51,.45);border:4px solid #fff;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.tpix img:nth-child(1){transform:translateX(-105%) rotate(-12deg)}.tpix img:nth-child(2){transform:translateX(-50%) translateY(-6px);z-index:2}.tpix img:nth-child(3){transform:translateX(5%) rotate(11deg)}
+.tbox:hover .tpix img:nth-child(1){transform:translateX(-115%) rotate(-16deg)}.tbox:hover .tpix img:nth-child(3){transform:translateX(15%) rotate(15deg)}.tbox:hover .tpix img:nth-child(2){transform:translateX(-50%) translateY(-14px)}
+.tstk{position:absolute;z-index:3;right:0;top:0;background:#FF5A36;color:#fff;font:800 14px/1 Nunito,sans-serif;padding:8px 12px;border-radius:999px;transform:rotate(8deg);box-shadow:0 4px 10px rgba(255,90,54,.35)}
+#tipsF{margin-top:18px}.trow{display:flex;gap:10px}#tipsF input[type=email]{flex:1;min-width:0;min-height:56px;border:2px solid #BFE8CD;border-radius:16px;padding:0 16px;font:inherit;font-size:17px;background:#fff;color:#0E2A33}#tipsF input[type=email]:focus{outline:3px solid #FFC531;border-color:#0B4A57}
+#tipsF .cta{border:0;cursor:pointer;white-space:nowrap}.tfine{margin:10px 0 0;font-size:14px;color:#24434B}.tfine a{color:#0E6B32;font-weight:700}
+.thp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tmsg{margin:10px 0 0;font-weight:800;min-height:0}.tmsg:empty{display:none}.tmsg.err{color:#C24A2C}.tmsg.ok{color:#0E6B32;background:#fff;border-radius:14px;padding:12px 14px}
+@media(max-width:760px){.tbox{grid-template-columns:1fr;padding:22px 20px;gap:10px}.tpix{height:170px}.tpix img{width:104px}.trow{flex-direction:column}#tipsF .cta{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){.tpix img{transition:none}}
 </style>
 <main>
 <section class="hero">
@@ -296,10 +291,11 @@ footer details ul{list-style:none;padding:0!important;margin:8px 0 0}footer deta
 </div></section>
 
 <section class="band tips" id="tips"><div class="wrap"><div class="tbox reveal">
-  <div><h2>Gratis digiborden en werkbladen in je mail</h2><p class="lead">Nog niet klaar om te kiezen? Laat je e-mail achter. Dan krijg je een seintje als er een nieuw gratis digibord of werkblad is, zoals het kerstpakket. Geen account nodig.</p><p class="tdl">Alvast iets? <a href="kerstpakket/">Kerstpakket</a> · <a href="werkbladen/">Werkbladen</a> · <a href="gratis/">Alles gratis</a></p></div>
-  <form id="tipsF" novalidate><label for="tipsM">Je e-mailadres</label><input id="tipsM" type="email" autocomplete="email" inputmode="email" placeholder="naam@voorbeeld.nl" required>
-  <label class="tchk"><input type="checkbox" id="tipsOk"> <span>Ja, mail me als er nieuwe gratis digiborden en werkbladen zijn. Afmelden kan altijd. Zie de <a href="privacy.html">privacyverklaring</a>.</span></label>
-  <button class="cta" type="submit">Hou me op de hoogte</button><p class="tmsg" id="tipsMsg" role="status" aria-live="polite"></p></form>
+  <div class="tpix" aria-hidden="true"><img src="kerstpakket/thumbs/kerstkaarten-en-cadeaulabels.jpg" width="397" height="562" loading="lazy" alt=""><img src="kerstpakket/thumbs/kleurplaat-kerstkikker.jpg" width="397" height="562" loading="lazy" alt=""><img src="kerstpakket/thumbs/knutsel-kerstkikker-knippen-plakken.jpg" width="397" height="562" loading="lazy" alt=""><span class="tstk">Gratis</span></div>
+  <div class="ttx"><h2>Het kerstpakket gratis in je mail</h2><p class="lead">Kleurplaten, knutsels, kerstkaarten en een kerstbord voor het digibord. Daarna alleen een mail als er nieuw gratis materiaal is.</p>
+  <form id="tipsF" novalidate><label for="tipsM" class="vh">Je e-mailadres</label><div class="trow"><input id="tipsM" type="email" autocomplete="email" inputmode="email" placeholder="Je e-mailadres" required><button class="cta" type="submit">Stuur me het kerstpakket</button></div>
+  <input type="text" name="website" id="tipsW" tabindex="-1" autocomplete="off" class="thp" aria-hidden="true">
+  <p class="tfine">Alleen mail over gratis materiaal. Afmelden kan altijd met 1 klik. <a href="privacy.html#welke">Privacy</a></p><p class="tmsg" id="tipsMsg" role="status" aria-live="polite"></p></form></div>
 </div></div></section>
 <section class="band school" id="scholen"><div class="wrap sgrid">
   <div><h2>Gratis klasoverzicht voor leraren</h2>
