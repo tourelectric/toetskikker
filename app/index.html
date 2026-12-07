@@ -1347,6 +1347,15 @@ details.refd summary::after{content:"";width:9px;height:9px;border-right:2.5px s
 #v-quiz.kerst::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 4Q30 22 60 4Q90 22 120 4' fill='none' stroke='%231d5a3a' stroke-width='2.2'/%3E%3Ccircle cx='30' cy='13' r='4.5' fill='%23D8433A'/%3E%3Ccircle cx='90' cy='13' r='4.5' fill='%233B82D6'/%3E%3C/svg%3E")}
 #v-quiz.kerst::after{animation-delay:.8s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Ccircle cx='15' cy='10.7' r='4.5' fill='%23FFC531'/%3E%3Ccircle cx='45' cy='10.7' r='4.5' fill='%232FC468'/%3E%3Ccircle cx='75' cy='10.7' r='4.5' fill='%23FFC531'/%3E%3Ccircle cx='105' cy='10.7' r='4.5' fill='%23D8433A'/%3E%3C/svg%3E")}
 @media(prefers-reduced-motion:reduce){.ktw,.kxsn i,.kxd.today,#v-quiz.kerst::before,#v-quiz.kerst::after{animation:none}}
+
+/* v258: onderste deel van het startscherm donker, gelijk aan de vijver */
+#v-home:not(.nieuw){background:var(--pond)}
+#v-home:not(.nieuw) .wrap.wide:has(#tiles){color-scheme:dark;--card:#10424D;--line:#1D5967;--ink:#EAF6F3;--soft:#A9C9CD;--bg:var(--pond);color:#EAF6F3;padding-top:6px}
+#v-home:not(.nieuw) .wrap.wide:has(#tiles) .tile,#v-home:not(.nieuw) .wrap.wide:has(#tiles) .tmeer,#v-home:not(.nieuw) .wrap.wide:has(#tiles) .meer{box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#v-home:not(.nieuw) .wrap.wide:has(#tiles) .tile b,#v-home:not(.nieuw) .wrap.wide:has(#tiles) .tmeer summary,#v-home:not(.nieuw) .wrap.wide:has(#tiles) .meer summary{color:#EAF6F3}
+#v-home:not(.nieuw) .wrap.wide:has(#tiles) .tile small{color:#A9C9CD}
+.pn-rail+.pn-all{margin-top:12px}
+#v-home:not(.nieuw) .wrap.wide:has(#tiles) #pushSlot:empty,#v-home:not(.nieuw) .wrap.wide:has(#tiles) #wishBar:empty{display:none}#v-home:not(.nieuw) .wrap.wide:has(#tiles){margin-top:-34px}
 </style>
 </head>
 <body>
