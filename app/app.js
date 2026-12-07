@@ -2375,19 +2375,51 @@ $('#aBody').addEventListener('click',async e=>{
     window.TKStat&&TKStat.event('feedback');$('#fbBox').innerHTML='<h3>Bedankt</h3><p class="small" style="margin:0">We lezen alles. Dit helpt om Toetskikker beter te maken.</p>';
   }catch(_){sd.disabled=false;dn.textContent='Versturen lukte niet. Probeer het opnieuw.'}
 });
-function reviewPanel(){
-  if(!(ME&&ME.role==='ouder')||S.settings.reviewed)return '';
-  const age=Date.now()-Date.parse(ME.created_at||Date.now());if(age<7*864e5)return '';
-  return `<div class="panel" id="revPanel"><h3>Hoe bevalt Toetskikker?</h3><p class="small" style="margin:-6px 0 10px">Je review helpt andere ouders kiezen. We plaatsen alleen echte reviews, na controle.</p>
-  <div class="starsel" id="starSel">${[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-label="${n} sterren">${star(false)}</button>`).join('')}</div>
-  <textarea class="fld" id="revText" rows="3" maxlength="500" placeholder="Wat vind je goed, wat kan beter?"></textarea>
-  <input class="fld" id="revName" maxlength="40" placeholder="Naam bij de review, bijv. Moeder van Sem" style="margin-top:8px">
-  <button class="btn2 dark" id="revSend" style="margin-top:10px">Versturen</button></div>`;
+/* ---------- reviews: de server beslist wanneer we vragen (beheer stuurt dat aan), hier alleen tonen en versturen ---------- */
+let REVTRIED=false,REVT=0,REVBUSY=false;
+function reviewAskSoon(){
+  if(REVTRIED||REVT||!sb||!ME)return;if(aTab!=='ouder'&&aTab!=='leraar')return;
+  REVT=setTimeout(()=>{REVT=0;const b=$('#aBody');if(document.hidden||!b||!b.offsetParent)return;REVTRIED=true;reviewAsk()},2500);
 }
-function bindReview(){
-  const ss=$('#starSel');if(!ss)return;let stars=0;
-  ss.onclick=e=>{const b=e.target.closest('button');if(!b)return;stars=+b.dataset.s;ss.querySelectorAll('button').forEach((x,i)=>x.innerHTML=star(i<stars))};
-  $('#revSend').onclick=async()=>{if(!stars){toast('Kies eerst een aantal sterren.');return}const {data,error}=await sb.rpc('sprong_submit_review',{p_stars:stars,p_text:$('#revText').value,p_name:$('#revName').value});if(error||data.error){toast(errText(error||{}));return}S.settings.reviewed=true;save();$('#revPanel').innerHTML='<h3>Dank je wel!</h3><p class="small">Je review is ontvangen.</p>'};
+async function reviewAsk(){
+  if(!sb||!ME||REVBUSY||$('#revSheet'))return;REVBUSY=true;
+  try{const {data,error}=await sb.rpc('sprong_review_prompt_check');if(error||!data||!data.show)return;
+    await sb.rpc('sprong_review_prompt_set',{p_actie:'getoond'});showReviewSheet(data)}catch(e){}finally{REVBUSY=false}
+}
+function showReviewSheet(d){
+  const el=document.createElement('div');el.id='revSheet';let stars=0,busyS=false;
+  const chips=(d.chips||[]).map(c=>`<button type="button" aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  el.innerHTML=`<div class="rs" role="dialog" aria-labelledby="rsT"><div class="rsh">${frog('#17964A',52,'blij','')}<div><h3 id="rsT">${esc(d.titel)}</h3><p class="small" style="margin:4px 0 0">${esc(d.tekst)}</p></div></div>
+  <div class="starsel" id="rsStars" role="group" aria-label="Aantal sterren">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" aria-label="${n} ${n===1?'ster':'sterren'}">${star(false)}</button>`).join('')}</div>
+  <div id="rsMore" hidden>${chips?`<div class="rchips" id="rsChips" role="group" aria-label="Wat past?">${chips}</div>`:''}
+    <textarea class="fld" id="rsText" rows="3" maxlength="500" aria-label="In je eigen woorden"></textarea>
+    <input class="fld" id="rsName" maxlength="40" aria-label="Naam bij de review" value="${esc(d.naam||'')}" style="margin-top:8px">
+    <p class="small" style="margin:8px 0 0">Met versturen geef je toestemming om je review met deze naam te plaatsen, na controle. Je kunt de naam aanpassen.</p>
+    <button class="btn2 dark" id="rsSend" style="margin-top:12px;width:100%">Versturen</button></div>
+  <div class="rsfoot"><button type="button" class="rslink" id="rsLater">Later</button><button type="button" class="rslink" id="rsNee">Nee, dank je</button></div></div>`;
+  document.body.appendChild(el);
+  const close=()=>{document.removeEventListener('keydown',key);el.remove()};
+  const answer=async a=>{if(busyS)return;busyS=true;try{await sb.rpc('sprong_review_prompt_set',{p_actie:a})}catch(e){}close()};
+  const key=e=>{if(e.key==='Escape')answer('later')};document.addEventListener('keydown',key);
+  const ss=$('#rsStars',el);
+  ss.onclick=e=>{const b=e.target.closest('button');if(!b)return;stars=+b.dataset.s;ss.querySelectorAll('button').forEach((x,i)=>{x.innerHTML=star(i<stars);x.setAttribute('aria-pressed',i+1===stars)});
+    $('#rsMore',el).hidden=false;$('#rsText',el).placeholder=stars<=3?'Wat kan beter?':'Wat vind je goed? (mag leeg)'};
+  const cc=$('#rsChips',el);if(cc)cc.onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+  $('#rsLater',el).onclick=()=>answer('later');$('#rsNee',el).onclick=()=>answer('nee');
+  $('#rsSend',el).onclick=async()=>{if(busyS)return;if(!stars){toast('Kies eerst een aantal sterren.');return}
+    const sel=[...el.querySelectorAll('#rsChips [aria-pressed="true"]')].map(b=>b.dataset.c);busyS=true;const sb2=$('#rsSend',el);sb2.disabled=true;
+    const {data,error}=await sb.rpc('sprong_submit_review',{p_stars:stars,p_text:$('#rsText',el).value,p_name:$('#rsName',el).value,p_chips:sel});
+    if(error||(data&&data.error)){busyS=false;sb2.disabled=false;toast(data&&data.error==='link'?'Laat links weg uit je review.':errText(error||{}));return}
+    el.querySelector('.rs').innerHTML=`<div class="rsh">${frog('#17964A',52,'blij','')}<div><h3>Dank je wel!</h3><p class="small" style="margin:4px 0 0">We lezen je review eerst door. Daarna kan hij op de site en in de app staan.</p></div></div>`;
+    setTimeout(close,3200)};
+}
+function reviewPanel(){return '<div id="pubRevs"></div>'}
+function bindReview(){loadPubRevs()}
+async function loadPubRevs(){
+  const el=$('#pubRevs');if(!el||!sb)return;
+  try{const [a,b]=await Promise.all([sb.rpc('sprong_public_review_stats'),sb.rpc('sprong_public_reviews')]);const st=a.data,ls=b.data;
+    if(!st||!st.tonen||!Array.isArray(ls)||!ls.length||st.n<st.min)return;
+    el.innerHTML=`<div class="panel"><h3>Wat ouders en leraren zeggen</h3><p class="small" style="margin:-6px 0 10px">${String(st.avg).replace('.',',')} van 5 uit ${st.n} ${st.n===1?'review':'reviews'}. Gecontroleerd door ons, de tekst past niemand aan.</p>${ls.slice(0,3).map(v=>`<div class="rvw"><div class="rvs" role="img" aria-label="${v.stars} van 5 sterren">${'★'.repeat(v.stars)}${'☆'.repeat(5-v.stars)}</div>${v.text?`<p>${esc(v.text)}</p>`:''}${(v.chips||[]).length?`<div class="rchips ro">${v.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}<small>${esc(v.name||(v.rol==='leraar'?'Leraar':'Ouder'))}</small></div>`).join('')}</div>`}catch(e){}
 }
 function alertsFor(p,s){
   const a=[];const last=s.last;
@@ -2469,6 +2501,7 @@ async function renderAdmin(){
     else if(aTab==='leraar')await renderLeraar(B,my);
     else if(aTab==='account')renderAccount(B);
     else renderInst(B);
+    if(my===busy)reviewAskSoon();
   }catch(e){if(my===busy)B.innerHTML=`<div class="empty">${esc(errText(e))}<br><button class="btn2" style="margin-top:12px" id="retry">Opnieuw</button></div>`;const r=$('#retry');if(r)r.onclick=()=>{RK=null;RC=null;renderAdmin()}}
 }
 async function renderOuder(B,my){

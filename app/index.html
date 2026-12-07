@@ -322,6 +322,17 @@ details.wis{border:0;background:none;padding:0;margin:0 0 6px}details.wis summar
 .shop .prods{display:grid;gap:10px}.prod{display:flex;gap:14px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;flex-wrap:wrap}.prod>div:first-child{flex:1;min-width:200px}
 .prod.main{border:2px solid var(--pond2)}.prod.best{border:2px solid var(--sun);background:color-mix(in srgb,var(--sun) 10%,var(--card))}.pp{display:flex;gap:10px;align-items:center}.pp b{font:800 22px "Baloo 2"}
 .agree.dark{opacity:1}
+#revSheet{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none}
+#revSheet .rs{pointer-events:auto;width:min(520px,100%);max-height:86dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:26px 26px 20px 20px;box-shadow:0 -10px 40px rgba(6,30,36,.28);padding:18px 18px 12px;animation:revup .35s cubic-bezier(.2,.9,.3,1) both}
+@keyframes revup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#revSheet .rs{animation:none}}
+#revSheet h3{font-size:24px}.rsh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.rsh svg{flex:none}
+.rsfoot{display:flex;justify-content:space-between;gap:8px;margin-top:6px}.rslink{min-height:44px;padding:0 10px;font-weight:800;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.rchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.rchips button{border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;min-height:44px;background:var(--bg)}
+.rchips button[aria-pressed=true]{background:var(--pond);border-color:var(--pond);color:#fff}
+.rchips.ro{margin:6px 0 0}.rchips.ro span{background:var(--tint);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.rvw{padding:12px 0;border-top:1px solid var(--line)}.rvw:first-of-type{border-top:0;padding-top:0}.rvw p{margin:4px 0}.rvs{color:#E0A300;letter-spacing:2px;font-size:18px}.rvw small{color:var(--soft);font-weight:700}
+.starsel button[aria-pressed=true]{outline:none}
 .starsel{display:flex;gap:6px;margin-bottom:10px}.starsel button{width:44px;height:44px;color:var(--soft)}.starsel svg{width:36px;height:36px}
 .printable-dip,#printWrap{display:none}
 body.show-diploma .printable-dip{display:block;position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:20px}
