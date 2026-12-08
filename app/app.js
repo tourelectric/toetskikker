@@ -333,9 +333,69 @@ function leestekenQ(){
   if(k==='zei'){const zin=pick(['Ga je mee naar buiten?','Ik heb honger.','Waar is mijn tas?','Wat een mooie dag!']);const z2=zin.toLowerCase();return['leestekens','Welke zin is goed?',[`${n} zei: "${zin}"`,`${n} zei "${z2}"`,`${n} zei: ${zin}`,`${n} zei, "${zin.slice(0,-1)}"`],'Na "zei" komt een dubbele punt. Wat iemand zegt, zet je tussen aanhalingstekens en begint met een hoofdletter.']}
   const q=pick([['Hoe laat begint de film','?'],['Wat een spannende wedstrijd','!'],['Morgen gaan we naar opa','.'],['Heb jij mijn gum gezien','?'],['Pas op, de vloer is glad','!']]);const a=q[0]+q[1];const f=['?','!','.'].filter(x=>x!==q[1]).map(x=>q[0]+x);return['leestekens','Welk leesteken hoort aan het eind?',[a,...f,q[0].toLowerCase()+q[1]],q[1]==='?'?'Het is een vraag, dus een vraagteken.':q[1]==='!'?'Het is een uitroep of waarschuwing, dus een uitroepteken.':'Het is een gewone mededeling, dus een punt.']}
 const TGEN={werkwoorden:wwVorm,spelling:()=>Math.random()<.25?vormQ():spellingQ(),woordenschat:()=>{const r=Math.random();return r<.25?synQ():r<.5?tegQ():woordQ()},grammatica:grammaticaQ,leestekens:leestekenQ};
-function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens']);const g6=!!(pp&&pp.groep<=6);if(!g6&&TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}let pool=TAAL.filter(x=>!skill||x[0]===skill);if(g6){const q6=pool.filter(x=>x[5]==='g6');if(q6.length)pool=q6}else pool=pool.filter(x=>x[5]!=='g6');const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
+/* ---------- extra taalverzorging (dec 2026): d/t-twijfelgevallen, het goede woord kiezen, lastige klanken ---------- */
+// stam eindigt op d: hij/zij krijgt dt, ik en "... jij" niet
+const DTSTAM=[['worden','word','twaalf jaar','later dokter'],['vinden','vind','de film spannend','het boek leuk'],['houden','houd','van pannenkoeken','van voetbal'],['rijden','rijd','naar school','op een paard'],['melden','meld','het aan de meester','de fout bij de juf'],['antwoorden','antwoord','meteen','op de vraag']];
+// voorvoegsel-werkwoorden: [hele werkwoord, hij-vorm nu, voltooid deelwoord, voorwerp]
+const DTPAAR=[['gebeuren','gebeurt','gebeurd',''],['verhuizen','verhuist','verhuisd',''],['verbranden','verbrandt','verbrand','het oude papier'],['beantwoorden','beantwoordt','beantwoord','de vraag'],['vertellen','vertelt','verteld','een verhaal'],['herhalen','herhaalt','herhaald','de som'],['bestellen','bestelt','besteld','een pizza'],['betalen','betaalt','betaald','de rekening'],['verdienen','verdient','verdiend','geld'],['beloven','belooft','beloofd','het'],['verbouwen','verbouwt','verbouwd','de keuken'],['bedenken','bedenkt','bedacht','een plan']];
+function dtQ(){const S=pick(SUBJ);
+  if(Math.random()<.45){const [inf,st,a,b]=pick(DTSTAM);const k=pick(['hij','hij','ik','inv']);
+    if(k==='hij')return['dt',`${S} ... ${pick([a,b])}. (${inf})`,[st+'t',st,st.slice(0,-1)+'t',st+'tt'],`${S} = hij of zij. Stam + t. De stam is ${st}, dus ${st}t. Je hoort het niet, maar je schrijft het wel.`];
+    if(k==='ik')return['dt',`Ik ... ${pick([a,b])}. (${inf})`,[st,st+'t',st.slice(0,-1)+'t',st+'d'],`Bij ik schrijf je alleen de stam: ${st}. Geen t erachter.`];
+    return['dt',`... jij ${pick([a,b])}? (${inf})`,[cap(st),cap(st+'t'),cap(st.slice(0,-1)+'t'),cap(st+'d')],`Staat jij achter het werkwoord? Dan alleen de stam: ${cap(st)} jij.`]}
+  const [inf,nu,vd,lv]=pick(DTPAAR);const stam=nu.replace(/t$/,'');const lvs=lv?' '+lv:'';
+  if(inf==='gebeuren'){if(Math.random()<.5)return['dt','Dat ... bijna nooit. (gebeuren)',[nu,vd,stam,stam+'dt'],'Het gebeurt nu, en "dat" is een hij-vorm: stam + t = gebeurt.'];return['dt','Wat is er gisteren ...? (gebeuren)',[vd,nu,stam,stam+'dt'],'Er staat "is" bij: dat is een voltooid deelwoord. Gebeur-de, dus met een d: gebeurd.']}
+  if(inf==='verhuizen'){if(Math.random()<.5)return['dt',`${S} ... volgende maand. (verhuizen)`,[nu,vd,stam,stam+'dt'],`Het gaat over nu of straks, en ${S} is een hij-vorm: stam + t = verhuist.`];return['dt',`${S} is vorig jaar ... (verhuizen)`,[vd,nu,stam,stam+'dt'],'Er staat "is" bij: voltooid deelwoord. De s van verhuizen klinkt als een z, en die zit niet in \'t kofschip. Dus met een d: verhuisd.']}
+  const dto=(a,b)=>[a,b,stam,stam+'dt',vd.replace(/d$/,'t'),nu+'t'].filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,4);
+  if(Math.random()<.5)return['dt',`${S} ...${lvs} elke week. (${inf})`,dto(nu,vd),`Het gebeurt nu, en ${S} is een hij-vorm. Dus stam + t: ${nu}.`];
+  return['dt',`${S} heeft${lvs} al ... (${inf})`,dto(vd,nu),`Er staat "heeft" bij: dat is een voltooid deelwoord. ${vd==='bedacht'?'Bedenken is een sterk werkwoord: bedacht.':'Maak eerst de verleden tijd en kijk naar \'t kofschip. Zo krijg je '+vd+'.'}`]}
+// het goede woord kiezen: [zin met ..., goed, fout, fout, fout, uitleg]
+const WKS=[
+ ['Ik geef ... een cadeau. (de kinderen)','hun','hen','zij','hem','Hun gebruik je zonder voorzetsel, als je iets aan iemand geeft: ik geef hun een cadeau.'],
+ ['Ik geef het cadeau aan ... (de kinderen)','hen','hun','zij','hem','Na een voorzetsel zoals aan, met of voor schrijf je hen.'],
+ ['Wij gaan morgen met ... mee. (de buren)','hen','hun','zij','hem','Na een voorzetsel zoals met schrijf je hen.'],
+ ['... hebben een nieuwe hond. (de buren)','Zij','Hun','Hen','Hem','Wie hebben een hond? Dat is het onderwerp. Dan schrijf je zij, nooit hun.'],
+ ['Ik heb ... de weg gewezen. (de toeristen)','hun','hen','zij','hem','Je wijst iets aan iemand: dat is hun, zonder voorzetsel.'],
+ ['Tim is groter ... Sem.','dan','als','wie','of','Is het anders? Groter, kleiner, sneller: dan dan. Is het gelijk? Dan als.'],
+ ['Tim is even groot ... Sem.','als','dan','wie','of','Is het gelijk, zoals even groot of net zo snel? Dan gebruik je als.'],
+ ['Mijn zus rent net zo snel ... ik.','als','dan','wie','of','Net zo snel betekent gelijk. Dan gebruik je als.'],
+ ['Een olifant is zwaarder ... een paard.','dan','als','wie','of','Zwaarder betekent: niet gelijk. Dan gebruik je dan.'],
+ ['Deze toets was moeilijker ... de vorige.','dan','als','wie','of','Moeilijker is een vergelijking die niet gelijk is. Dan schrijf je dan.'],
+ ['Het boek ... ik lees, is spannend.','dat','die','wat','wie','Het boek is een het-woord. Bij een het-woord hoort dat.'],
+ ['De fiets ... ik kreeg, is rood.','die','dat','wat','wie','De fiets is een de-woord. Bij een de-woord hoort die.'],
+ ['Het meisje ... daar loopt, is mijn nicht.','dat','die','wat','wie','Het meisje is een het-woord, dus dat.'],
+ ['De film ... we zagen, duurde lang.','die','dat','wat','wie','De film is een de-woord, dus die.'],
+ ['Het huis ... we gaan kopen, heeft een tuin.','dat','die','wat','wie','Het huis is een het-woord, dus dat. Wat is hier fout.'],
+ ['Alles ... je zegt, klopt.','wat','dat','die','wie','Na alles, iets en niets schrijf je wat.'],
+ ['Ik pak ... jas uit de kast.','mijn','me','mij','mijne','Bij iets wat van jou is, schrijf je mijn: mijn jas.'],
+ ['Kun je ... even helpen?','mij','mijn','mijne','ik','Na helpen komt mij. Mijn gebruik je alleen als iets van jou is.'],
+ ['Is dit ... fiets?','jouw','jou','jij','jouwe','Is het van jou? Dan schrijf je jouw met een w.'],
+ ['Ik zie ... morgen op school.','jou','jouw','jij','jouwe','Hier is niets van iemand. Dan schrijf je jou, zonder w.'],
+ ['De kinderen wassen ... handen.','hun','hen','zij','zich','De handen zijn van de kinderen: hun handen.'],
+ ['Ze schamen ... voor de ruzie.','zich','hun','hen','zichzelf','Bij schamen hoort zich: ze schamen zich.'],
+ ['Ik ... mijn huiswerk al gemaakt.','heb','heeft','hebt','hebben','Bij ik hoort heb: ik heb.'],
+ ['... jij ook een broer?','Heb','Hebt','Heeft','Hebben','Staat jij achter het werkwoord? Dan heb jij, zonder t.'],
+ ['Jij ... een mooie tekening gemaakt.','hebt','heb','heeft','hebben','Staat jij vóór het werkwoord? Dan jij hebt.'],
+ ['Wie ... mijn gum gezien?','heeft','hebt','heb','hebben','Bij wie hoort heeft: wie heeft?'],
+ ['Ik ben ... jarig dan mijn broer.','eerder','eerst','vroeg','sneller','Eerder vergelijkt twee momenten: eerder dan.'],
+ ['Er waren ... kinderen dan vorig jaar.','meer','meest','veel','meerdere','Bij een vergelijking met dan hoort meer.']];
+function woordkeusQ(){const w=pick(WKS);return['woordkeus',`Welk woord past op de puntjes? ${w[0]}`,[w[1],w[2],w[3],w[4]],w[5]]}
+// lastige klanken: ei of ij, au of ou, g of ch
+const KLW={ei:['eiland','meisje','geheim','trein','reis','klein','plein','eigenlijk','feit','eind','zeil'],ij:['vrijdag','wijk','tijd','lijst','prijs','wijs','fijn','strijd','ijzer','spijker'],au:['pauze','auto','blauw','pauw','flauw','augustus','paus'],ou:['oud','koud','vrouw','hout','zout','goud','touw','schouder','fout','oudste'],ch:['lucht','nacht','zacht','echt','gracht'],g:['dag','weg','berg','zorg','vlug','oorlog']};
+const KLSWAP={ei:[/ei/,'ij'],ij:[/ij/,'ei'],au:[/au/,'ou'],ou:[/ou/,'au'],ch:[/ch/,'g'],g:[/g$/,'ch']};
+const KLUIT={ei:'Ei en ij klinken hetzelfde. Je moet het woordbeeld onthouden. Hier is het de korte ei.',ij:'Ei en ij klinken hetzelfde. Je moet het woordbeeld onthouden. Hier is het de lange ij.',au:'Au en ou klinken hetzelfde. Onthoud het woordbeeld: hier is het au.',ou:'Au en ou klinken hetzelfde. Onthoud het woordbeeld: hier is het ou.',ch:'Je hoort hetzelfde bij g en ch. Hier schrijf je ch.',g:'Aan het eind van een woord klinkt g als ch. Denk aan het meervoud: dagen, wegen. Dan hoor je de g.'};
+function klankQ(){for(let t=0;t<20;t++){const k=pick(Object.keys(KLW)),w=pick(KLW[k]);const [re,to]=KLSWAP[k];const sw=w.replace(re,to);if(sw===w)continue;
+  const v=[sw];for(const [r2,t2] of shuf(SPRULES)){if(r2.source===re.source)continue;if(r2.test(w)){const x=w.replace(r2,t2);if(x!==w&&!v.includes(x)&&!SPREAL.has(x)&&!SPW.includes(x))v.push(x)}if(v.length>=3)break}
+  if(v.length<3)continue;return['klanken','Welk woord is goed geschreven?',[w,...v.slice(0,3)],`Goed is: ${w}. ${KLUIT[k]}`]}return null}
+TGEN.dt=dtQ;TGEN.woordkeus=woordkeusQ;TGEN.klanken=klankQ;
+const TAALNIEUW=['dt','woordkeus','klanken'];
+function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens','dt','woordkeus','klanken']);const g6=!!(pp&&pp.groep<=6);if(TAALNIEUW.includes(sk)){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}if(!g6&&TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}let pool=TAAL.filter(x=>!skill||x[0]===skill);if(g6){const q6=pool.filter(x=>x[5]==='g6');if(q6.length)pool=q6}else pool=pool.filter(x=>x[5]!=='g6');const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
 
 const UITLEG=TKC.uitleg;
+Object.assign(UITLEG,{
+ dt:{sub:'taal',titel:'d of t: lastige gevallen',kort:'Je hoort het niet, maar je schrijft het wel. Kijk eerst naar wie het doet en wanneer.',stappen:['Zoek de persoonsvorm en kijk wie het doet. Bij hij, zij of het: stam + t. Ook als de stam al op een d eindigt: hij wordt, zij vindt.','Staat jij achter het werkwoord? Dan geen t: word jij, vind jij.','Staat er heeft, hebben, is of zijn bij? Dan is het een voltooid deelwoord. Maak de verleden tijd en kijk naar \'t kofschip: betaalde, dus betaald.'],voorbeeld:{q:'Mijn moeder heeft de rekening al ... (betalen)',o:['betaald','betaalt','betaal','betaaldt'],a:'betaald',u:'Er staat heeft bij, dus voltooid deelwoord. Betaal-de, dus met een d: betaald.'},ouder:'Laat je kind het werkwoord vervangen door lopen. Hij loopt? Dan stam + t. Hij heeft gelopen? Dan is het een voltooid deelwoord.'},
+ woordkeus:{sub:'taal',titel:'Het goede woord kiezen',kort:'Hun of hen, als of dan, die of dat. Met een paar vaste regels kies je het goede woord.',stappen:['Zij is het onderwerp. Hen staat na een voorzetsel (aan, met, voor). Hun zonder voorzetsel of als iets van hen is.','Is het gelijk, zoals even groot? Dan als. Is het anders, zoals groter? Dan dan.','Bij een het-woord hoort dat, bij een de-woord die. Na alles, iets en niets schrijf je wat.'],voorbeeld:{q:'Mijn broer is groter ... ik.',o:['dan','als','wie','of'],a:'dan',u:'Groter is niet gelijk. Dus dan.'},ouder:'Zeg de zin samen hardop en vraag: is het gelijk of anders? Bij die en dat helpt het om het woord ervoor met het of de te zeggen.'},
+ klanken:{sub:'taal',titel:'Lastige klanken: ei/ij, au/ou, g/ch',kort:'Sommige klanken schrijf je op twee manieren. Dan moet je het woordbeeld onthouden.',stappen:['Ei en ij klinken hetzelfde, net als au en ou. Er is geen regel: onthoud hoe het woord eruitziet.','Twijfel je over g of ch aan het eind? Maak het meervoud: dag wordt dagen. Hoor je een g? Dan schrijf je g.','Schrijf lastige woorden een paar keer op en kijk er goed naar. Zo blijft het woordbeeld hangen.'],voorbeeld:{q:'Welk woord is goed geschreven?',o:['vrijdag','vreidag','vrijdach','frijdag'],a:'vrijdag',u:'Vrijdag schrijf je met de lange ij.'},ouder:'Maak samen een lijstje met ei-woorden en ij-woorden op de koelkast. Elke dag één woord erbij.'}});
 for(const k in UITLEG){if(!SKILLNAME[k])SKILLNAME[k]=UITLEG[k].titel;if(!TIPS[k])TIPS[k]=UITLEG[k].ouder}
 Object.assign(SUBNAME,{thema:'Maandthema',tafels:'Tafels',brugklas:'Brugklas',zomer:'Zomer',proef:'Proeftoets',instap:'Instaptoets'});
 /* ---------- nieuwe vraagsoorten: plaatjes en doe-vragen ---------- */
@@ -472,7 +532,7 @@ if(window.TK_GENX)window.TK_GENX({GEN,pick,rnd,shuf,nl,eur,uniq4,opts,lv:()=>LV}
 let LV=2;
 const nivOf=(p,sub)=>Math.max(-1,Math.min(1,+((p&&p.niv||{})[sub])||0));
 const focusOf=(p,list)=>((p&&p.focus)||[]).filter(k=>list.includes(k));
-const TAALSK=['werkwoorden','spelling','woordenschat','grammatica','leestekens'];
+const TAALSK=['werkwoorden','spelling','woordenschat','grammatica','leestekens','dt','woordkeus','klanken'];
 function skLv(p,k){const s=(p&&p.sk||{})[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep<=6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
 function skUpdate(p,it,ok,fast){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};
   s.hh=((s.hh||[]).concat(0)).slice(-6);if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
