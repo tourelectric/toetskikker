@@ -2959,7 +2959,7 @@ function renderAccount(B){
     if(reg){try{const nb=$('#fNb');if(nb&&nb.checked)localStorage.setItem('tk-nb-optin','1');else localStorage.removeItem('tk-nb-optin')}catch(_){}}
     const ae=$('#authErr'),showErr=err=>{const t=errText(err);ae.hidden=false;ae.textContent=t;if(/al een account/.test(t)){const l=document.createElement('button');l.type='button';l.className='ghost';l.textContent='Naar inloggen';l.style.cssText='display:block;margin-top:6px';l.onclick=()=>{authMode='login';renderAccount(B)};ae.appendChild(l)}toast(t,6000)};ae.hidden=true;
     b.disabled=true;
-    if(reg){window.TKStat&&TKStat.event('signup');const name=$('#fName').value.trim();const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{data:{app:'sprong',role:authRole,name},emailRedirectTo:location.href.split('#')[0]}});b.disabled=false;
+    if(reg){window.TKStat&&TKStat.event('signup');const name=$('#fName').value.trim();const meta={app:'sprong',role:authRole,name};if(authRole==='leraar'){try{const sl=JSON.parse(localStorage.getItem('tk-sl')||'null');if(sl&&sl.i&&Date.now()-sl.t<30*864e5)meta.school_lead=String(sl.i)}catch(e){}}const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{data:meta,emailRedirectTo:location.href.split('#')[0]}});b.disabled=false;
       if(error){showErr(error);return}
       if(!data.session){B.innerHTML=`<div class="panel form"><h3>Check je mail</h3><p>We stuurden een bevestigingsmail naar <b>${esc(mail)}</b>. Klik op de link en log daarna hier in.</p><button class="btn2" id="toLogin">Naar inloggen</button></div>`;$('#toLogin').onclick=()=>{authMode='login';renderAccount(B)};return}
       await loadMe(authRole,name);if(authRole==='ouder')await autoLink()}
