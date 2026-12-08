@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 URL = os.environ['SUPABASE_URL'].rstrip('/'); KEY = os.environ.get('SUPABASE_SERVICE_KEY', '')
 if not KEY:
     print('FOUT: geen SUPABASE_SERVICE_KEY in de GitHub secrets.'); sys.exit(1)
+print('soort sleutel:', KEY[:10].replace('_', ' '), 'lengte', len(KEY))
 MAP = sys.argv[1] if len(sys.argv) > 1 else 'audio'
 STEM = 'standaard'
 PUB = f'{URL}/storage/v1/object/public/stemmen/{STEM}/'
