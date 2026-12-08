@@ -739,7 +739,7 @@ const R={
   {const nb=balanceOf(p),ob=p.balSeen;$('#starChip').innerHTML=`<span style="width:24px;height:24px;display:inline-block">${fly()}</span><span class="scn">${ob!=null&&nb>ob?ob:nb}</span>`;if(ob!=null&&nb>ob)setTimeout(()=>vliegAnim(ob,nb),450);if(ob!==nb){p.balSeen=nb;save()}}
   {const nul=!(p.log||[]).length&&!(p.rounds||[]).length;const geen=starsOf(p)===0&&streakOf(p)===0;$('#starChip').hidden=false;$('#streakChip').hidden=false;const pm=$('#progMore');if(pm)pm.hidden=nul||!(p.rounds||[]).length}
   soundIcon();
-  $('#path').innerHTML=pathSVG(p);
+  $('#path').innerHTML=pathSVG(p);{const onder=routeCount(p)%10>=5;$('#path').setAttribute('viewBox',onder?'0 58 760 182':'0 -20 760 262');const pb=$('#path').closest('.pathbox');if(pb)pb.classList.toggle('laag',onder)}
   const acc=s=>{const l=(p.log||[]).filter(x=>x.sub===s).slice(-40);return l.length?Math.round(l.filter(x=>x.ok).length/l.length*100):0};
   const okN=s=>(p.log||[]).filter(x=>x.sub===s&&x.ok).length,STP=s=>s==='lezen'?10:25,lvS=s=>Math.floor(okN(s)/STP(s))+1,inLv=s=>okN(s)%STP(s),stS=s=>{const a=acc(s),n=(p.log||[]).filter(x=>x.sub===s).length;return n<5?0:a>=85?3:a>=70?2:a>=50?1:0};
   const st3=n=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="${i<n?'#FFC531':'#E5E0D4'}"/></svg>`).join('');
