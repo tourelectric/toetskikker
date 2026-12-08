@@ -81,3 +81,4 @@ body.speelt #bar{display:none}
 @media (prefers-reduced-motion:reduce){.frs span,.ovc .fr{animation:none}.arena .tf{transition:none}}
 
 .hw{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:2px solid rgba(255,224,138,.45);border-radius:18px;padding:14px 18px;margin:6px auto 14px;max-width:560px}.hw b{color:#FFE08A;font-size:22px}.hw span{opacity:.9;font-size:17px;line-height:1.4}.hw .start{margin-top:6px;text-decoration:none;display:inline-block}
+.oefb{display:inline-block;margin:6px auto 4px;padding:8px 16px;border-radius:99px;background:#FFE08A;color:#3A2400;font-weight:800;font-size:17px}

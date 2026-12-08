@@ -1,0 +1,5 @@
+-- Huiswerk met de kikker (toegepast via Supabase MCP op 8 dec 2026)
+-- * sprong_parent_tasks(p_kid): taken van de juf voor de ouder van het kind
+-- * sprong_weekly_digest: per kind 'tasks' (open weektaken met voortgang) voor de zondagmail
+-- * sprong_tasks_list: per taak 'lastig' (de 3 vragen die de klas het vaakst fout had)
+-- Zie de live functies in de database voor de volledige definitie.

@@ -4,6 +4,11 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const KEY = 'tk_duel';
   let cfg = { mode: 'touw', groep: '8', ond: 'tafels', tijd: '5', beweeg: '1' }; try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+  // #oefen=skill:breuken of #oefen=sub:rekenen: vragen over de weektaak van de klas
+  const OEFEN = (() => { const m = location.hash.match(/^#oefen=(sub|skill):([a-z0-9_]{2,30})$/); if (!m) return null; return { kind: m[1], key: m[2] }; })();
+  const OEFNM = { procenten: 'procenten', breuken: 'breuken', delen: 'delen', afronden: 'afronden', negatief: 'negatieve getallen', geld: 'rekenen met geld', tijd: 'rekenen met tijd', klok: 'klokkijken', vermenigvuldigen: 'vermenigvuldigen', tafels: 'de tafels', werkwoorden: 'werkwoordspelling', spelling: 'spelling', woordenschat: 'woordenschat', grammatica: 'grammatica', rekenen: 'rekenen', taal: 'taal' };
+  if (OEFEN) { if (OEFEN.kind === 'sub' && (OEFEN.key === 'rekenen' || OEFEN.key === 'taal')) cfg.ond = OEFEN.key; else if (OEFEN.kind === 'skill' && !(V && V.heeftSkill && V.heeftSkill(OEFEN.key))) cfg.ond = 'mix'; }
+  const oefSkill = () => OEFEN && OEFEN.kind === 'skill' && V.heeftSkill && V.heeftSkill(OEFEN.key) ? OEFEN.key : null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } };
   const frog = (c, s, m, acc) => (window.Kikker ? Kikker.svg(c, s, m || 'blij', acc || '') : '');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,7 +37,7 @@
   /* ---------- spelstaat ---------- */
   let st = null;
   const niveau = () => V.niveauVoorGroep(cfg.groep) + (cfg.groep === '8' && st && st.goedTot > 30 ? 1 : 0);
-  const nieuweVraag = () => V.vraag({ niveau: niveau(), onderwerp: cfg.ond, seen: st.seen, alleenGetal: cfg.ond === 'tafels' || cfg.ond === 'rekenen' });
+  const nieuweVraag = () => V.vraag({ niveau: niveau(), onderwerp: cfg.ond, seen: st.seen, skill: oefSkill(), alleenGetal: !oefSkill() && (cfg.ond === 'tafels' || cfg.ond === 'rekenen') });
 
   function panelHTML(cls, titel) { return `<div class="pn ${cls}"><span class="pt">${titel}</span><div class="q"></div><div class="ans"></div><div class="pad"></div><div class="fb"></div></div>`; }
   function maakPanel(el, team) {
@@ -118,4 +123,5 @@
   $('#go').onclick = start;
   $('#bStop').onclick = () => { if (!st) return; if (st.klaar) return naarSet(); st.pauze = true; const ov = $('#ov'); ov.hidden = false; $('#ovc').innerHTML = `<h2>Stoppen?</h2><p>De stand gaat verloren.</p><div class="bt"><button class="start" id="ovJa" type="button">Ja, stoppen</button><button class="start alt" id="ovNee" type="button">Nee, verder</button></div>`; $('#ovJa').onclick = naarSet; $('#ovNee').onclick = () => { ov.hidden = true; st.pauze = false; }; };
   $('#bPauze').onclick = () => { if (!st || st.klaar) return; st.pauze = !st.pauze; $('#bPauze').textContent = st.pauze ? 'Verder' : 'Pauze'; const ov = $('#ov'); if (st.pauze) { ov.hidden = false; $('#ovc').innerHTML = `<div class="fr">${frog('#2FC468', 180, 'blij', 'muts')}</div><h2>Even pauze</h2><div class="bt"><button class="start" id="ovVerder" type="button">Verder</button></div>`; $('#ovVerder').onclick = () => $('#bPauze').click(); } else ov.hidden = true; };
+  if (OEFEN) { const sc = $('#set .sc'), h = sc && sc.querySelector('h1'); if (h) h.insertAdjacentHTML('afterend', `<div class="oefb">Weektaak van de klas: <b>${esc(OEFNM[OEFEN.key] || OEFEN.key)}</b>. ${oefSkill() ? 'Alle vragen gaan hierover.' : 'De vragen gaan over dit vak.'}</div>`); } if (OEFEN && oefSkill()) D.querySelectorAll('#set .ch').forEach(c => { const r = c.closest('.row') || c.parentElement; if (r && /Oefenen/.test(r.textContent.split('\n')[0] || r.textContent) && /Tafels/.test(c.textContent)) r.style.display = 'none'; });
 })();

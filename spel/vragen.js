@@ -60,16 +60,19 @@
     tafels: l => ['tafel', 'delen'],
     taal: l => l < 1 ? ['lid', 'mv', 'vk', 'eij', 'tg', 'dt'] : ['dt', 'dt', 'mv', 'eij', 'tg', 'sy', 'lid', ...(l >= 2 ? ['woordkeus', 'woordkeus'] : [])]
   };
+  // vragen over één onderwerp uit de app (bijv. een weektaak van de juf)
+  const SKG = { procenten: ['procent'], breuken: ['breuk'], delen: ['delen'], afronden: ['afronden'], negatief: ['negatief'], geld: ['geld'], tijd: ['klok'], klok: ['klok'], vermenigvuldigen: ['tafel', 'kwadraat'], tafels: ['tafel', 'delen'], werkwoorden: ['dt'], spelling: ['mv', 'vk', 'eij'], woordenschat: ['tg', 'sy'], grammatica: ['lid', 'woordkeus'] };
+  const heeftSkill = k => !!SKG[k];
   function vraag(o = {}) {
-    const l = Math.max(0, Math.min(3, o.niveau | 0)), ond = o.onderwerp || 'mix', seen = o.seen || new Set(), alleenNum = !!o.alleenGetal;
+    const l = Math.max(0, Math.min(3, o.niveau | 0)), ond = o.onderwerp || 'mix', seen = o.seen || new Set(), alleenNum = !!o.alleenGetal, skp = o.skill && SKG[o.skill];
     for (let tr = 0; tr < 40; tr++) {
       const vak = ond === 'mix' ? (rnd(2) ? 'rekenen' : 'taal') : ond;
-      const pool = POOL[vak] ? POOL[vak](l) : POOL.rekenen(l), t = pick(pool), gen = vak === 'taal' ? TAAL[t] : REK[t];
+      const t = skp ? pick(skp) : pick(POOL[vak] ? POOL[vak](l) : POOL.rekenen(l)), gen = skp ? (REK[t] || TAAL[t]) : (vak === 'taal' ? TAAL[t] : REK[t]);
       let it; try { it = gen(l); } catch (e) { continue; } if (!it || !it.q || !it.o || it.o.length < 2 || !it.o.includes(it.ok)) continue;
       if (alleenNum && !it.num) continue; if (seen.has(it.key) && tr < 36) continue; seen.add(it.key); it.t = t; return it;
     }
     return REK.tafel(l);
   }
   function lees() { for (let i = 0; i < 10; i++) { try { const it = LEES[pick(Object.keys(LEES))](); if (it && it.o.includes(it.ok) && it.o.length >= 2) return it; } catch (e) { } } return LEES.weer(); }
-  window.TKVragen = { vraag, lees, niveauVoorGroep: g => (+g <= 6 ? 0 : +g === 7 ? 1 : 2) };
+  window.TKVragen = { vraag, lees, heeftSkill, niveauVoorGroep: g => (+g <= 6 ? 0 : +g === 7 ? 1 : 2) };
 })();
