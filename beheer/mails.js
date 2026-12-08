@@ -1,14 +1,15 @@
 /* Toetskikker beheer: tab Mails.
    Cijfers (verstuurd, geopend, geklikt), de nieuwsbrief (met AI, 1 knop, 3 voorstellen), alle mails aanpassen en aan/uit, en wie wat kreeg.
    Gebruikt de RPC's sprong_admin_mails, sprong_admin_mail_save, sprong_admin_mail_stats, sprong_admin_mail_sent, sprong_admin_newsletters,
-   sprong_admin_newsletter_save, sprong_admin_newsletter_delete en de edge function sprong-nieuwsbrief. */
+   sprong_admin_newsletter_save, sprong_admin_newsletter_delete en de edge function sprong-nieuwsbrief.
+   Scholen: sprong_admin_scholen en sprong_admin_school_save (conceptmails van de AI, ja / nee / aanpassen). */
 (function () {
   const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = n => (+n || 0).toLocaleString('nl-NL');
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
   const dt = d => d ? new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const DOEL = { leden: 'Ouders die lid zijn', gratis: 'Ouders zonder pas', leraren: 'Leraren', aanmelders: 'Aanmelders gratis materiaal' };
-  let sb = null, root = null, T = [], ST = {}, NB = [], BEREIK = {}, open = null, nbOpen = null, busy = false, view = 'overzicht';
+  let sb = null, root = null, T = [], ST = {}, NB = [], BEREIK = {}, open = null, nbOpen = null, busy = false, view = 'overzicht', SC = [], LEER = [], scOpen = null, scFilter = 'concept';
 
   const css = `
 .ml-seg{display:flex;gap:4px;background:#ECE8DE;border-radius:999px;padding:4px;margin:4px 0 14px;}.ml-seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 6px;font:800 14px Nunito,sans-serif;color:var(--soft);cursor:pointer;min-height:40px}.ml-seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,42,51,.15)}
@@ -43,6 +44,10 @@
 .ml-pill{display:inline-block;font:800 11px Nunito,sans-serif;border-radius:999px;padding:3px 8px;margin-right:6px;background:#F4F2EC;color:var(--soft)}.ml-pill.g{background:#E3F4EA;color:#0F7438}.ml-pill.y{background:#FFF3D1;color:#8A5A00}.ml-pill.r{background:#FDE7E0;color:#B93A1B}.ml-pill.b{background:#E2EEF3;color:#0B4A57}
 .ml-sent{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid #EFEBE2}.ml-sent:last-child{border-bottom:0}.ml-sent b{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml-sent small{color:var(--soft);font-weight:700;font-size:12px}.ml-sent .st{text-align:right}
 .ml-filter{display:flex;gap:8px;margin-bottom:8px}.ml-filter input,.ml-filter select{font:15px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;min-height:44px}.ml-filter input{flex:1;min-width:0}.ml-filter select{max-width:46%}
+.sc-f{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.sc-f button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:800 13px Nunito,sans-serif;color:var(--soft);cursor:pointer;min-height:40px}.sc-f button[aria-pressed=true]{background:var(--pond);border-color:var(--pond);color:#fff}
+.sc-haak{background:#FFF6D6;border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.45;margin:0 0 10px;font-weight:700}.sc-meta{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.5;margin:0 0 8px;word-break:break-word}
+.sc-leer{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.sc-leer th,.sc-leer td{text-align:left;padding:6px 8px;border-bottom:1px solid #EFEBE2;font-weight:700}.sc-leer th{color:var(--soft);font-size:12px}
+.ml-btn.nee{color:#B93A1B;border-color:#F2C7B8}
 @media(max-width:480px){.ml-tiles{gap:8px}.ml-tiles b{font-size:22px}.ml-tiles .k{padding:10px 12px}}`;
 
   function style() { if (document.getElementById('mlcss')) return; const s = document.createElement('style'); s.id = 'mlcss'; s.textContent = css; document.head.appendChild(s); }
@@ -69,16 +74,17 @@
   async function load(el, client) {
     sb = client; root = el; style();
     root.innerHTML = '<div class="card"><div class="sk" aria-label="Laden"></div></div>';
-    const [m, st, nb] = await Promise.all([sb.rpc('sprong_admin_mails'), sb.rpc('sprong_admin_mail_stats', { p_days: 30 }), sb.rpc('sprong_admin_newsletters')]);
+    const [m, st, nb, sc] = await Promise.all([sb.rpc('sprong_admin_mails'), sb.rpc('sprong_admin_mail_stats', { p_days: 30 }), sb.rpc('sprong_admin_newsletters'), sb.rpc('sprong_admin_scholen')]);
     if (m.error || m.data?.error) { root.innerHTML = '<p class="empty">Mails laden lukte niet. Ververs de pagina.</p>'; return; }
     T = m.data.lijst || []; ST = st.data || {}; NB = (nb.data && nb.data.lijst) || []; BEREIK = (nb.data && nb.data.bereik) || {};
+    SC = (sc.data && sc.data.lijst) || []; LEER = (sc.data && sc.data.leer) || [];
     draw();
   }
 
   function draw() {
     const tot = ST.totaal || { n: 0, open: 0, klik: 0 }, per = ST.per || {};
     const groepen = [...new Set(T.map(t => t.groep))];
-    const seg = `<div class="ml-seg" role="group" aria-label="Onderdelen">${[['overzicht', 'Nieuwsbrief'], ['mails', 'Alle mails'], ['verstuurd', 'Verstuurd']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
+    const seg = `<div class="ml-seg" role="group" aria-label="Onderdelen">${[['overzicht', 'Nieuwsbrief'], ['scholen', 'Scholen' + (SC.filter(x => x.status === 'concept').length ? ' (' + SC.filter(x => x.status === 'concept').length + ')' : '')], ['mails', 'Alle mails'], ['verstuurd', 'Verstuurd']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
     const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.n)}</b><small>laatste 30 dagen</small></div><div class="k"><span>Geopend</span><b>${pct(tot.open, tot.n)}</b><small>${nf(tot.open)} ${tot.open === 1 ? 'mail' : 'mails'}</small></div><div class="k"><span>Geklikt</span><b>${pct(tot.klik, tot.n)}</b><small>${nf(tot.klik)} ${tot.klik === 1 ? 'mail' : 'mails'}</small></div></div>
       <p class="ml-note">Alleen mails aan ouders, leraren en aanmelders. Geopend is een schatting (iPhones laden plaatjes soms vooraf), geklikt is betrouwbaar.</p>`;
     let body = '';
@@ -89,6 +95,7 @@
         <button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
       <div id="nbList" style="margin-top:10px">${nbList()}</div>
       <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>`;
+    else if (view === 'scholen') body = scholenHtml();
     else if (view === 'mails') body = `<p class="ml-note" style="margin:0 2px 4px">Tik op een mail om de tekst aan te passen, te testen of te kiezen wie hem krijgt.</p>
       ${groepen.map(g => { const ts = T.filter(t => t.groep === g), n = ts.reduce((x, t) => x + ((per[t.key] || {}).n || 0), 0), hasOpen = ts.some(t => t.key === open);
         return `<details class="mlg" ${hasOpen || g === 'Betaling' ? 'open' : ''}><summary class="ml-gsum">${E(g)} <span>${ts.length} ${ts.length === 1 ? 'mail' : 'mails'}${n ? ' · ' + nf(n) + ' verstuurd' : ''}</span></summary>${ts.map(t => row(t, per[t.key])).join('')}</details>`; }).join('')}`;
@@ -166,6 +173,10 @@
     root.onclick = async e => {
       const sv = e.target.closest('.ml-seg button'); if (sv) { view = sv.dataset.v; open = null; nbOpen = null; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       const r = e.target.closest('.ml-row'); if (r) { open = open === r.dataset.k ? null : r.dataset.k; redrawRows(); return; }
+      const sf = e.target.closest('[data-scf]'); if (sf) { scFilter = sf.dataset.scf; scOpen = null; draw(); return; }
+      const sa = e.target.closest('[data-sca]'); if (sa) return scSave(sa.dataset.sca);
+      const sc = e.target.closest('[data-sc]'); if (sc) { scOpen = scOpen === +sc.dataset.sc ? null : +sc.dataset.sc; draw(); return; }
+      if (e.target.closest('.ml-ed')) return;
       const c = e.target.closest('.ml-card'); if (c) { nbOpen = nbOpen === +c.dataset.nb ? null : +c.dataset.nb; redrawNb(); return; }
       if (e.target.id === 'nbMaak') return maak();
       if (e.target.id === 'edSave') return saveTpl(false);
@@ -184,6 +195,56 @@
     };
     root.onchange = e => { if (e.target.id === 'msK') loadSent(); };
     root.onkeydown = e => { const c = e.target.closest('.ml-card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } };
+  }
+
+  // ---------- scholen: conceptmails van de AI, ja / nee / aanpassen ----------
+  const SCST = { concept: ['Nog te beoordelen', 'y'], goedgekeurd: ['Goedgekeurd', 'g'], afgewezen: ['Afgewezen', 'r'], verstuurd: ['Verstuurd', 'b'], afgemeld: ['Afgemeld', 'r'] };
+  const SCANT = { geen: 'Nog geen reactie', reactie: 'Reactie gehad', klaspas: 'Klaspas aangevraagd', kinderen_oefenen: 'Kinderen oefenen', nee: 'Geen interesse' };
+  const scN = st => SC.filter(x => x.status === st).length;
+  function scholenHtml() {
+    const lijst = SC.filter(x => x.status === scFilter);
+    const tabs = [['concept', 'Te beoordelen'], ['goedgekeurd', 'Goedgekeurd'], ['verstuurd', 'Verstuurd'], ['afgewezen', 'Afgewezen']].map(([k, l]) => `<button type="button" data-scf="${k}" aria-pressed="${scFilter === k}">${l} ${scN(k)}</button>`).join('');
+    const kaarten = lijst.length ? lijst.map(scCard).join('') : `<p class="ml-note" style="margin:10px 2px">${scFilter === 'concept' ? 'Niets te beoordelen. De AI zet elke werkdag tot 5 nieuwe scholen klaar.' : 'Hier staat nog niets.'}</p>`;
+    const tot = SC.filter(x => x.status === 'verstuurd'), rea = SC.filter(x => ['reactie', 'klaspas', 'kinderen_oefenen'].includes(x.antwoord)), kp = SC.filter(x => ['klaspas', 'kinderen_oefenen'].includes(x.antwoord)), oef = SC.filter(x => x.antwoord === 'kinderen_oefenen');
+    const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.length)}</b><small>scholen</small></div><div class="k"><span>Reactie</span><b>${nf(rea.length)}</b><small>${pct(rea.length, tot.length)} van verstuurd</small></div><div class="k"><span>Kinderen oefenen</span><b>${nf(oef.length)}</b><small>${nf(kp.length)} klaspas aangevraagd</small></div></div>`;
+    const leer = LEER.filter(r => +r.verstuurd).length ? `<details class="sec" style="margin-top:14px"><summary><h2 style="font-size:16px">Wat werkt (haak en onderwerp)</h2></summary><div class="ml-ed"><table class="sc-leer"><tr><th>Haak</th><th>Onderwerp</th><th>Verstuurd</th><th>Reactie</th><th>Oefenen</th></tr>${LEER.filter(r => +r.verstuurd).map(r => `<tr><td>${E(r.haak_soort)}</td><td>${E(r.variant)}</td><td>${nf(r.verstuurd)}</td><td>${nf(r.reacties)}</td><td>${nf(r.oefenen)}</td></tr>`).join('')}</table><p class="ml-help">De AI kijkt hier elke dag naar en verandert per keer 1 ding.</p></div></details>` : '';
+    return `${tiles}<p class="ml-note" style="margin:6px 2px 12px">De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: bij Ja tik je daarna op "Open in mail" en verstuur je hem zelf.</p><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
+  }
+  function scCard(x) {
+    const [lbl, kl] = SCST[x.status] || ['', ''];
+    const opn = scOpen === x.id;
+    return `<div class="ml-card" data-sc="${x.id}" role="button" tabindex="0" aria-expanded="${opn}"><span class="ml-pill ${kl}">${lbl}</span>${x.status === 'verstuurd' ? `<span class="ml-pill">${SCANT[x.antwoord] || ''}</span>` : ''}<b style="margin-top:6px">${E(x.school)}${x.plaats ? ' · ' + E(x.plaats) : ''}</b><small>${E(x.onderwerp)}</small></div>${opn ? scEditor(x) : ''}`;
+  }
+  function scEditor(x) {
+    const mailto = `mailto:${encodeURIComponent(x.email).replace('%40', '@')}?subject=${encodeURIComponent(x.onderwerp)}&body=${encodeURIComponent(x.tekst)}`;
+    const dec = x.status === 'concept' || x.status === 'afgewezen' || x.status === 'goedgekeurd';
+    return `<div class="ml-ed" data-sced="${x.id}">
+      <p class="sc-meta">Aan: <b>${E(x.email)}</b>${x.email_bron ? ' · adres van <a href="' + E(x.email_bron) + '" target="_blank" rel="noopener">schoolsite</a>' : ''}${x.website ? ' · <a href="' + E(x.website) + '" target="_blank" rel="noopener">website</a>' : ''}${x.provincie ? ' · ' + E(x.provincie) : ''}</p>
+      ${x.haak ? `<div class="sc-haak">Haak: ${E(x.haak)}</div>` : ''}
+      <label for="scOnd">Onderwerp</label><input type="text" id="scOnd" value="${E(x.onderwerp)}" maxlength="200">
+      <label for="scTxt">Tekst</label><textarea id="scTxt" maxlength="4000">${E(x.tekst)}</textarea>
+      <p class="ml-help">De afmeldregel moet erin blijven staan. Het enige aanbod is de gratis klaspas (toetskikker.nl/leraren).</p>
+      ${x.status === 'verstuurd' ? `<label for="scAnt">Reactie van de school</label><select id="scAnt">${Object.keys(SCANT).map(k => `<option value="${k}" ${x.antwoord === k ? 'selected' : ''}>${SCANT[k]}</option>`).join('')}</select>` : ''}
+      <div class="ml-acts">
+        ${dec && x.status !== 'goedgekeurd' ? '<button type="button" class="ml-btn go" data-sca="goedgekeurd">Ja, goedkeuren</button>' : ''}
+        ${x.status !== 'afgewezen' && x.status !== 'verstuurd' ? '<button type="button" class="ml-btn nee" data-sca="afgewezen">Nee</button>' : ''}
+        ${x.status === 'goedgekeurd' ? `<a class="ml-btn pri" href="${E(mailto)}" style="text-decoration:none;display:inline-flex;align-items:center">Open in mail</a><button type="button" class="ml-btn go" data-sca="verstuurd">Ik heb hem verstuurd</button>` : ''}
+        <button type="button" class="ml-btn" data-sca="${x.status}">Opslaan</button>
+        ${x.status === 'verstuurd' ? '<button type="button" class="ml-btn nee" data-sca="afgemeld">School meldt af</button>' : ''}
+      </div><div class="ml-msg" id="scMsg"></div></div>`;
+  }
+  async function scSave(st) {
+    if (busy) return; const x = SC.find(r => r.id === scOpen); if (!x) return; busy = true;
+    const g = id => (document.getElementById(id) || {}).value;
+    const ant = document.getElementById('scAnt') ? g('scAnt') : null;
+    const r = await sb.rpc('sprong_admin_school_save', { p_id: x.id, p_onderwerp: g('scOnd') || x.onderwerp, p_tekst: g('scTxt') || x.tekst, p_status: st, p_antwoord: ant, p_notitie: null });
+    busy = false;
+    const f = r.error ? 'netwerk' : r.data && r.data.error;
+    if (f) { msg('scMsg', { afmeldregel: 'Zet er een afmeldregel in (met het woord afmelden).', optout: 'Deze school heeft zich afgemeld. Niet mailen.', leeg: 'Onderwerp en tekst mogen niet leeg zijn.' }[f] || 'Opslaan lukte niet.', 'bad'); return; }
+    Object.assign(x, { onderwerp: g('scOnd') || x.onderwerp, tekst: g('scTxt') || x.tekst, status: st, antwoord: ant || x.antwoord });
+    if (st === 'verstuurd' && !x.verstuurd_at) x.verstuurd_at = new Date().toISOString();
+    if (st !== scFilter && ['goedgekeurd', 'afgewezen', 'verstuurd', 'afgemeld'].includes(st)) { if (st === 'afgemeld') scFilter = 'verstuurd'; else scFilter = st; }
+    scOpen = st === 'goedgekeurd' ? x.id : null; draw();
   }
   function redrawRows() {
     const per = ST.per || {};
