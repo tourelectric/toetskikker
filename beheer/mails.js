@@ -45,6 +45,7 @@
 .ml-sent{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid #EFEBE2}.ml-sent:last-child{border-bottom:0}.ml-sent b{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml-sent small{color:var(--soft);font-weight:700;font-size:12px}.ml-sent .st{text-align:right}
 .ml-filter{display:flex;gap:8px;margin-bottom:8px}.ml-filter input,.ml-filter select{font:15px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;min-height:44px}.ml-filter input{flex:1;min-width:0}.ml-filter select{max-width:46%}
 .sc-f{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}.sc-f::-webkit-scrollbar{display:none}.sc-f button{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sc-n{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E8590C;color:#fff;font:800 12px/20px Nunito,sans-serif;text-align:center}.sc-f button[aria-pressed=true] .sc-n{background:#fff;color:var(--pond)}.ml-card .sc-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}.sc-uitleg{margin:8px 2px 12px}.sc-uitleg summary{cursor:pointer;font:800 13px Nunito,sans-serif;color:var(--soft);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}.sc-uitleg summary::-webkit-details-marker{display:none}.sc-uitleg summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px}.sc-uitleg[open] summary{color:var(--ink)}.sc-uitleg p{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.45;margin:4px 0 0}.sc-f button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:800 13px Nunito,sans-serif;color:var(--soft);cursor:pointer;min-height:40px}.sc-f button[aria-pressed=true]{background:var(--pond);border-color:var(--pond);color:#fff}
+.sc-prev{margin:12px 0 4px}.sc-prev iframe{width:100%;border:1px solid var(--line);border-radius:14px;background:#F7F5EF;display:block}.sc-prev .ml-help{margin:6px 2px 0}.sc-alt{font-size:12.5px;font-weight:800;color:var(--soft);text-decoration:underline;align-self:center;padding:0 4px}
 .sc-haak{background:#FFF6D6;border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.45;margin:0 0 10px;font-weight:700}.sc-meta{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.5;margin:0 0 8px;word-break:break-word}
 .sc-leer{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.sc-leer th,.sc-leer td{text-align:left;padding:6px 8px;border-bottom:1px solid #EFEBE2;font-weight:700}.sc-leer th{color:var(--soft);font-size:12px}
 .ml-btn.nee{color:#B93A1B;border-color:#F2C7B8}
@@ -175,6 +176,8 @@
       const r = e.target.closest('.ml-row'); if (r) { open = open === r.dataset.k ? null : r.dataset.k; redrawRows(); return; }
       const sf = e.target.closest('[data-scf]'); if (sf) { scFilter = sf.dataset.scf; scOpen = null; draw(); return; }
       const sa = e.target.closest('[data-sca]'); if (sa) return scSave(sa.dataset.sca);
+      if (e.target.closest('[data-scp]')) return scPreview();
+      if (e.target.closest('[data-scs]')) return scSend(e.target.closest('[data-scs]'));
       const sc = e.target.closest('[data-sc]'); if (sc) { scOpen = scOpen === +sc.dataset.sc ? null : +sc.dataset.sc; draw(); return; }
       if (e.target.closest('.ml-ed')) return;
       const c = e.target.closest('.ml-card'); if (c) { nbOpen = nbOpen === +c.dataset.nb ? null : +c.dataset.nb; redrawNb(); return; }
@@ -208,7 +211,7 @@
     const tot = SC.filter(x => x.status === 'verstuurd'), rea = SC.filter(x => ['reactie', 'klaspas', 'kinderen_oefenen'].includes(x.antwoord)), kp = SC.filter(x => ['klaspas', 'kinderen_oefenen'].includes(x.antwoord)), oef = SC.filter(x => x.antwoord === 'kinderen_oefenen');
     const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.length)}</b><small>${tot.length ? (tot.length === 1 ? 'school' : 'scholen') : 'nog niets'}</small></div><div class="k"><span>Reacties</span><b>${nf(rea.length)}</b><small>${tot.length ? pct(rea.length, tot.length) + ' van verstuurd' : 'nog niets'}</small></div><div class="k"><span>Oefenen</span><b>${nf(oef.length)}</b><small>${kp.length ? nf(kp.length) + ' klaspas' : 'nog niets'}</small></div></div>`;
     const leer = LEER.filter(r => +r.verstuurd).length ? `<details class="sec" style="margin-top:14px"><summary><h2 style="font-size:16px">Wat werkt (haak en onderwerp)</h2></summary><div class="ml-ed"><table class="sc-leer"><tr><th>Haak</th><th>Onderwerp</th><th>Verstuurd</th><th>Reactie</th><th>Oefenen</th></tr>${LEER.filter(r => +r.verstuurd).map(r => `<tr><td>${E(r.haak_soort)}</td><td>${E(r.variant)}</td><td>${nf(r.verstuurd)}</td><td>${nf(r.reacties)}</td><td>${nf(r.oefenen)}</td></tr>`).join('')}</table><p class="ml-help">De AI kijkt hier elke dag naar en verandert per keer 1 ding.</p></div></details>` : '';
-    return `${tiles}<details class="sc-uitleg"><summary>Hoe werkt dit?</summary><p>De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: bij Ja tik je daarna op "Open in mail" en verstuur je hem zelf.</p></details><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
+    return `${tiles}<details class="sc-uitleg"><summary>Hoe werkt dit?</summary><p>De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: na Ja verstuur jij hem met 1 knop, opgemaakt in Toetskikker-stijl vanuit je eigen mailbox.</p></details><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
   }
   function scCard(x) {
     const opn = scOpen === x.id;
@@ -222,12 +225,13 @@
       ${x.haak ? `<div class="sc-haak">Haak: ${E(x.haak)}</div>` : ''}
       <label for="scOnd">Onderwerp</label><input type="text" id="scOnd" value="${E(x.onderwerp)}" maxlength="200">
       <label for="scTxt">Tekst</label><textarea id="scTxt" maxlength="4000">${E(x.tekst)}</textarea>
-      <p class="ml-help">De afmeldregel moet erin blijven staan. Het enige aanbod is de gratis klaspas (toetskikker.nl/leraren).</p>
+      <p class="ml-help">Lege regel = nieuwe alinea. Regels die met "- " beginnen worden een lijstje met vinkjes. De groene knop "Ja, stuur mij een klascode" komt vanzelf onder de vraag. De afmeldregel moet erin blijven staan.</p>
+      <div class="sc-prev" id="scPrev"><button type="button" class="ml-btn" data-scp>Bekijk hoe de school hem ziet</button></div>
       ${x.status === 'verstuurd' ? `<label for="scAnt">Reactie van de school</label><select id="scAnt">${Object.keys(SCANT).map(k => `<option value="${k}" ${x.antwoord === k ? 'selected' : ''}>${SCANT[k]}</option>`).join('')}</select>` : ''}
       <div class="ml-acts">
         ${dec && x.status !== 'goedgekeurd' ? '<button type="button" class="ml-btn go" data-sca="goedgekeurd">Ja, goedkeuren</button>' : ''}
         ${x.status !== 'afgewezen' && x.status !== 'verstuurd' ? '<button type="button" class="ml-btn nee" data-sca="afgewezen">Nee</button>' : ''}
-        ${x.status === 'goedgekeurd' ? `<a class="ml-btn pri" href="${E(mailto)}" style="text-decoration:none;display:inline-flex;align-items:center">Open in mail</a><button type="button" class="ml-btn go" data-sca="verstuurd">Ik heb hem verstuurd</button>` : ''}
+        ${x.status === 'goedgekeurd' ? `<button type="button" class="ml-btn pri" data-scs>Verstuur naar ${E(x.school)}</button><a class="sc-alt" href="${E(mailto)}">of open als gewone mail</a><button type="button" class="ml-btn" data-sca="verstuurd">Ik heb hem zelf verstuurd</button>` : ''}
         <button type="button" class="ml-btn" data-sca="${x.status}">Opslaan</button>
         ${x.status === 'verstuurd' ? '<button type="button" class="ml-btn nee" data-sca="afgemeld">School meldt af</button>' : ''}
       </div><div class="ml-msg" id="scMsg"></div></div>`;
@@ -244,6 +248,28 @@
     if (st === 'verstuurd' && !x.verstuurd_at) x.verstuurd_at = new Date().toISOString();
     if (st !== scFilter && ['goedgekeurd', 'afgewezen', 'verstuurd', 'afgemeld'].includes(st)) { if (st === 'afgemeld') scFilter = 'verstuurd'; else scFilter = st; }
     scOpen = st === 'goedgekeurd' ? x.id : null; draw();
+  }
+  async function scPreview() {
+    const el = document.getElementById('scPrev'), x = SC.find(r => r.id === scOpen); if (!el || !x) return;
+    el.innerHTML = '<p class="ml-help">Mail wordt opgemaakt…</p>';
+    const { data, error } = await sb.functions.invoke('sprong-school-mail', { body: { actie: 'preview', id: x.id } });
+    if (error || !data || data.error) { el.innerHTML = '<p class="ml-msg bad">Voorbeeld laden lukte niet.</p>'; return; }
+    el.innerHTML = `<iframe title="Voorbeeld van de mail" sandbox="allow-same-origin" style="height:600px"></iframe><p class="ml-help">Onderwerp: <b>${E(data.subject)}</b> · van ${E(data.van)}${data.klaar ? '' : ' · versturen kan pas als de mailbox in Supabase staat'}. Sla eerst op als je de tekst hebt aangepast.</p>`;
+    const f = el.querySelector('iframe'); f.srcdoc = data.html;
+    f.onload = () => { try { f.style.height = (f.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch (_) {} };
+  }
+  async function scSend(btn) {
+    if (busy) return; const x = SC.find(r => r.id === scOpen); if (!x) return;
+    const ta = document.getElementById('scTxt'), on = document.getElementById('scOnd');
+    if ((ta && ta.value !== x.tekst) || (on && on.value !== x.onderwerp)) { msg('scMsg', 'Je hebt de tekst aangepast. Tik eerst op Opslaan.', 'bad'); return; }
+    if (!confirm(`Mail nu versturen naar ${x.email}?`)) return;
+    busy = true; btn.disabled = true; btn.textContent = 'Versturen…';
+    const { data, error } = await sb.functions.invoke('sprong-school-mail', { body: { actie: 'send', id: x.id } });
+    busy = false;
+    const f = error ? 'netwerk' : data && data.error;
+    if (f) { btn.disabled = false; btn.textContent = 'Verstuur naar ' + x.school; msg('scMsg', { smtp: 'De mailbox staat nog niet in Supabase (SMTP_USER en SMTP_PASS). Gebruik tot die tijd "open als gewone mail".', optout: 'Deze school heeft zich afgemeld. Niet mailen.', afmeldregel: 'Zet er een afmeldregel in.', niet_goedgekeurd: 'Keur hem eerst goed.', versturen: 'Versturen lukte niet: ' + ((data && data.detail) || 'onbekende fout') }[f] || 'Versturen lukte niet.', 'bad'); return; }
+    Object.assign(x, { status: 'verstuurd', verstuurd_at: new Date().toISOString() });
+    scFilter = 'verstuurd'; scOpen = null; draw();
   }
   function redrawRows() {
     const per = ST.per || {};
