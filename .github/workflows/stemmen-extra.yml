@@ -1,0 +1,27 @@
+name: Extra stemmen maken
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tts/manifest.json']
+permissions:
+  contents: read
+jobs:
+  stem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        voice: [nl_BE-nathalie-x_low, nl_BE-rdh-x_low, nl_NL-ronnie-medium, nl_BE-rdh-medium]
+    concurrency: stem-${{ matrix.voice }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q piper-tts
+      - run: python tts/extra.py ${{ matrix.voice }}
+        env:
+          SUPABASE_URL: https://kkigybjlqkebbcwziqae.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
