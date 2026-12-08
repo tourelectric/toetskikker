@@ -186,12 +186,17 @@
   }
 
   let DONE = new Set(); const doneLoad = () => sb.rpc('sprong_admin_done_list').then(r => { DONE = new Set(((r && r.data) || []).map(x => x.kind + ':' + x.ref)); }).catch(() => {});
-  const CODEBODY = 'Hoi,\n\nTop dat je een klas hebt gemaakt in Toetskikker! Er zitten nog geen leerlingen in. Dat komt vanzelf zodra ouders de klascode invullen.\n\nZo doe je dat:\n\n1. Open toetskikker.nl/app en log in.\n2. Ga naar Leraar en open Ouders uitnodigen.\n3. Tik op Kopieer tekst voor ouders en zet die in de nieuwsbrief of klassenapp.\n\nWil je ouders ook 14 dagen gratis alles geven? Maak daar een gratis klaspas aan.\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker';
+  const deelUrl = c => 'https://toetskikker.nl/klas/?c=' + encodeURIComponent(c.code) + '&n=' + encodeURIComponent(c.name || '');
+  const leegKl = kl => { const lg = (kl || []).filter(c => !(c.leerlingen || []).length); return lg.length ? lg : (kl || []); };
+  const codeBody = (naam, kl) => {
+    const vn = String(naam || '').trim().split(/\s+/)[0], ks = leegKl(kl);
+    return `Hoi${vn && !vn.includes('@') ? ' ' + vn : ''},\n\nTop dat ${ks.length === 1 ? 'je klas ' + ks[0].name + ' in Toetskikker staat' : 'je klassen in Toetskikker staan'}! Er zitten nog geen leerlingen in. Die komen erbij zodra ouders meedoen.\n\nIk heb het bericht voor de ouders al voor je klaargezet, met de klascode erin. Tik op de knop hieronder. Daar kopieer je het met één tik, of stuur je het meteen door via WhatsApp of mail.\n\n` + (ks.length > 1 ? ks.map(c => `[Bericht voor ${c.name}](${deelUrl(c)})`).join('\n\n') + '\n\n' : '') + `Wil je dat ouders 14 dagen gratis alles kunnen gebruiken? Antwoord op deze mail, dan maak ik een klaspas voor je.\n\nGroet, Michael`;
+  };
   const TIPBODY = 'Hoi,\n\nLeuk dat je een leraaraccount hebt bij Toetskikker. Een klas maken duurt een minuut:\n\n1. Open toetskikker.nl/app en log in.\n2. Ga naar Account en maak een klas aan.\n3. Deel de klascode met de ouders. Zij koppelen hun kind zelf.\n\nDaarna zie je per leerling wat goed gaat en wat nog lastig is, en krijg je elke zondag een kort overzicht. Het is gratis. Ook handig: de gratis digibordspellen op toetskikker.nl/digibord.\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker';
-  function composeMail(to, subject, body, kind) {
+  function composeMail(to, subject, body, kind, kn) {
     const old = document.getElementById('mcMod'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'mcMod'; d.className = 'mcbg';
-    d.innerHTML = `<div class="mcbox" role="dialog" aria-modal="true" aria-label="Mail versturen"><div class="mchd"><b>Mail versturen</b><button type="button" class="mcx" aria-label="Sluiten">✕</button></div><div class="mcl">Aan</div><div class="mcto">${to.map(e => `<span>${E(e)}</span>`).join('')}</div><label class="mcl" for="mcS">Onderwerp</label><input id="mcS" class="mcin" maxlength="140" value="${E(subject)}"><label class="mcl" for="mcB">Bericht</label><textarea id="mcB" class="mcin" rows="12">${E(body)}</textarea><p class="mcnote">De mail gaat vanaf Toetskikker in onze eigen opmaak. Antwoorden komen binnen op hallo@toetskikker.nl.</p><div class="mcact"><button type="button" class="mcgo">Versturen</button><button type="button" class="mcno">Annuleren</button></div></div>`;
+    d.innerHTML = `<div class="mcbox" role="dialog" aria-modal="true" aria-label="Mail versturen"><div class="mchd"><b>Mail versturen</b><button type="button" class="mcx" aria-label="Sluiten">✕</button></div><div class="mcl">Aan</div><div class="mcto">${to.map(e => `<span>${E(e)}</span>`).join('')}</div><label class="mcl" for="mcS">Onderwerp</label><input id="mcS" class="mcin" maxlength="140" value="${E(subject)}"><label class="mcl" for="mcB">Bericht</label><textarea id="mcB" class="mcin" rows="12">${E(body)}</textarea>${kn ? `<p class="mcknop"><span>Knop in de mail</span><b>${E(kn.knop)}</b><a href="${E(kn.link)}" target="_blank" rel="noopener">Bekijk</a></p>` : ''}<p class="mcnote">De mail gaat vanaf Toetskikker in onze eigen opmaak. Antwoorden komen binnen op hallo@toetskikker.nl.</p><div class="mcact"><button type="button" class="mcgo">Versturen</button><button type="button" class="mcno">Annuleren</button></div></div>`;
     document.body.appendChild(d);
     const close = () => d.remove();
     d.querySelector('.mcx').onclick = close; d.querySelector('.mcno').onclick = close; d.onclick = e => { if (e.target === d) close(); };
@@ -199,7 +204,7 @@
       const b = ev.currentTarget, sj = d.querySelector('#mcS').value.trim(), bd = d.querySelector('#mcB').value.trim();
       if (!sj || !bd) { alertMsg('Vul een onderwerp en een bericht in.'); return; }
       b.disabled = true; b.textContent = 'Versturen...';
-      const { data, error } = await sb.functions.invoke('sprong-admin-mail', { body: { to, subject: sj, body: bd } });
+      const { data, error } = await sb.functions.invoke('sprong-admin-mail', { body: { to, subject: sj, body: bd, ...(kn || {}) } });
       const res = (data && data.res) || {}; const ok = to.filter(e => res[e] === 'verstuurd');
       if (error || !ok.length) { b.disabled = false; b.textContent = 'Versturen'; alertMsg('Versturen lukte niet. Probeer het nog eens.'); return; }
       await Promise.all(ok.map(e => sb.rpc('sprong_admin_done_set', { p_kind: kind, p_ref: e, p_how: 'gemaild' })));
@@ -349,7 +354,7 @@
       </div>
 
       <div class="pane" data-pane="mensen" hidden>
-      <h2>Accounts</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mail, naam of kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div class="accf" id="accF" role="group" aria-label="Filter"><button type="button" data-f="" aria-pressed="true">Alle</button><button type="button" data-f="ouder" aria-pressed="false">Ouders</button><button type="button" data-f="leraar" aria-pressed="false">Leraren</button><button type="button" data-f="actie" aria-pressed="false">Actie nodig</button></div><div id="accList"></div></div>
+      <h2>Accounts</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mail, naam of kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div class="accf" id="accF" role="group" aria-label="Filter"><button type="button" data-f="" aria-pressed="true">Alle</button><button type="button" data-f="ouder" aria-pressed="false">Ouders</button><button type="button" data-f="leraar" aria-pressed="false">Leraren</button><button type="button" data-f="actie" aria-pressed="false">Actie<i id="accFn" hidden></i></button></div><div id="accList"></div></div>
       <section id="secRev"><h2>Reviews</h2><div class="card"><div id="revTop"><div class="sk" aria-label="Laden"></div></div><div id="revs" class="revin"></div></div></section>
       <section id="secCodes"><h2>Codes voor gezinnen en klassen</h2>
       <div class="card codes"><div class="crow"><b>Meespringpas voor een gezin</b><p class="empty" style="margin:2px 0 10px">Gratis Jaarpas voor een gezin dat erom vraagt. Ziet eruit als een gewone cadeaubon.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
@@ -451,7 +456,7 @@
     const area = (id, label, arr) => `<label style="display:block;font-weight:700;font-size:14px;margin-top:8px">${label} (één per regel, maximaal 12)<br><textarea class="fld" id="${id}" rows="6" style="width:100%;margin-top:4px">${E((arr || []).join('\n'))}</textarea></label>`;
     const conv = st.gevraagd ? Math.round(st.ingestuurd / st.gevraagd * 100) + '%' : '–';
     const top = $('#revTop');
-    if (top) top.innerHTML = `<div class="rtiles"><div><b>${S && S.overig && S.overig.sterren ? S.overig.sterren + ' ★' : '–'}</b><small>gemiddeld</small></div><div><b>${nf(st.ingestuurd)}</b><small>ingestuurd${st.gevraagd >= LOWN ? ' (' + conv + ')' : st.gevraagd ? ' van ' + nf(st.gevraagd) : ''}</small></div><div class="${st.nieuw ? 'hot' : ''}"><b>${nf(st.nieuw)}</b><small>te keuren</small></div><div><b>${nf(st.goedgekeurd)}</b><small>op de site</small></div></div>
+    if (top) top.innerHTML = `<div class="rtiles"><div><b>${S && S.overig && S.overig.sterren ? S.overig.sterren + ' ★' : '–'}</b><small>gemiddeld</small></div><div><b>${nf(st.ingestuurd)}${st.gevraagd && st.gevraagd < LOWN ? '<i class="vd">/' + nf(st.gevraagd) + '</i>' : ''}</b><small>ingestuurd${st.gevraagd >= LOWN ? ' (' + conv + ')' : ''}</small></div><div class="${st.nieuw ? 'hot' : ''}"><b>${nf(st.nieuw)}</b><small>te keuren</small></div><div><b>${nf(st.goedgekeurd)}</b><small>op de site</small></div></div>
       <div class="setrow"><div><b>Reviewvraag in de app</b><small>${nf(st.later)} later · ${nf(st.nee)} nee · ${nf(st.afgewezen)} afgewezen</small></div><input type="checkbox" class="sw" id="rcAan" ${c.aan ? 'checked' : ''} aria-label="Reviewvraag aan"></div>
       <div class="setrow"><div><b>Tonen op site en in app</b><small>pas vanaf ${nf(c.site_min)} goedgekeurde reviews</small></div><input type="checkbox" class="sw" id="rcSite" ${c.site_tonen ? 'checked' : ''} aria-label="Reviews tonen"></div><span id="rcTopMsg" class="empty" role="status" style="font-size:13px"></span>`;
     el.innerHTML = `<p class="empty" style="margin:0 0 6px">Wanneer en hoe de app om een review vraagt. Aan of uit zet je bij Mensen, onder Reviews.</p>
@@ -685,7 +690,7 @@
     }).join('');
     el.onclick = e => { const b = e.target.closest('[data-find]'); if (!b) return; const q = $('#accQ'); if (!q) return; q.value = b.dataset.find; q.dispatchEvent(new Event('input')); q.scrollIntoView({ block: 'center' }); };
   }
-  let accT = null;
+  let accT = null; const MD = {};
   async function loadAcc() {
     const q = $('#accQ'); const el = $('#accList'); if (!el) return;
     if (q && !q._b) { q._b = 1; q.addEventListener('input', () => { clearTimeout(accT); accT = setTimeout(loadAcc, 300); }); }
@@ -700,8 +705,9 @@
     const card = a => {
       const extra = a.access_until && new Date(a.access_until) > new Date(), intern = isIntern(a.email), lr = a.role === 'leraar', t = lr ? (TM[String(a.email || '').toLowerCase()] || { klassen: [] }) : null;
       const nk = t ? (t.klassen || []).length : 0, nl = t ? (t.klassen || []).reduce((n, c) => n + (c.leerlingen || []).length, 0) : 0, iets = a.status || a.sub_paid_until || extra || (a.betalingen || []).length;
-      const mk = (k, txt) => { const em = String(a.email || '').toLowerCase(), gd = DONE.has(k + ':' + em); return gd ? `<p class="kgd">Gemaild of afgevinkt</p>` : `<button type="button" class="kmail" data-mailt="${k}" data-em="${E(a.email)}">${txt}</button>`; };
-      const lact = lr && !intern ? (!nk ? mk('leraar_zonder_klas', 'Mail: zo maak je een klas') : !nl ? mk('leraar_zonder_leerlingen', 'Mail: deel de klascode met ouders') : '') : '';
+      if (lr) MD[String(a.email || '').toLowerCase()] = { naam: a.name || (t && t.name) || '', kl: (t && t.klassen) || [] };
+      const mk = (k, txt) => { const em = String(a.email || '').toLowerCase(), gd = DONE.has(k + ':' + em); return gd ? `<p class="kgd">✓ Al gemaild</p>` : `<button type="button" class="kmail" data-mailt="${k}" data-em="${E(a.email)}">${txt}</button>`; };
+      const lact = lr && !intern ? (!nk ? mk('leraar_zonder_klas', 'Stuur uitleg: zo maak je een klas') : !nl ? mk('leraar_zonder_leerlingen', 'Stuur het bericht voor ouders') : '') : '';
       a._actie = !!lact && !/kgd/.test(lact);
       const tegels = lr ? (nk ? klBlok(t) : '<p class="kniets">Nog geen klas gemaakt</p>') + lact
         : iets ? `<div class="kn" style="grid-template-columns:1fr 1fr"><div><b style="font-size:15px">${E(ST[a.status] || 'geen abonnement')}</b><small>${a.maanden ? a.maanden + ' maanden betaald' : a.price ? 'maandpas' : 'los gekocht'}${a.price ? ' · ' + eur(a.price) : ''}</small></div><div><b style="font-size:15px">${a.sub_paid_until ? 'tot ' + dag(a.sub_paid_until) : extra ? 'tot ' + dag(a.access_until) : '-'}</b><small>${a.sub_paid_until ? 'betaald tot' : extra ? 'extra toegang' : 'niet betaald'}${a.pay_failed_at ? ' · mislukt ' + dag(a.pay_failed_at) : ''}${extra && a.sub_paid_until ? ' · extra tot ' + dag(a.access_until) : ''}</small></div></div>`
@@ -715,13 +721,14 @@
     const AF = window.__accF || '';
     const list = x => { const ks = x.filter(a => !AF || (AF === 'leraar' ? a.role === 'leraar' : AF === 'ouder' ? a.role !== 'leraar' : true)); const hs = ks.map(a => [a, card(a)]).filter(([a]) => AF !== 'actie' || a._actie).map(z => z[1]); return '<div class="klist">' + (hs.join('') || '<p class="empty">Niemand in deze lijst.</p>') + '</div>'; };
     { const f = $('#accF'); if (f && !f._b) { f._b = 1; f.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; window.__accF = b.dataset.f; f.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadAcc(); }; } }
+    l.forEach(card); { const n = l.filter(a => a._actie).length, fn = $('#accFn'); if (fn) { fn.hidden = !n; fn.textContent = n; } }
     if (qv) el.innerHTML = list(l);
     else {
       const real = l.filter(a => !isIntern(a.email)), own = l.filter(a => isIntern(a.email));
       const rl = real.filter(a => a.role === 'leraar'), ro = real.filter(a => a.role !== 'leraar');
       el.innerHTML = (real.length ? (ro.length ? `<h3 class="sub">Ouders (${ro.length})</h3>${list(ro)}` : '') + (rl.length ? `<h3 class="sub">Leraren (${rl.length})</h3>${list(rl)}` : '') : '<p class="empty">Nog geen echte accounts. Alleen jouw eigen en testaccounts.</p>') + (own.length ? `<details class="more"><summary>Eigen en testaccounts (${own.length})</summary>${list(own)}</details>` : '');
     }
-    el.onclick = e => { const m = e.target.closest('[data-mailt]'); if (m) { const em = m.dataset.em, k = m.dataset.mailt; composeMail([em], k === 'leraar_zonder_klas' ? 'Je klas in Toetskikker: zo werkt het' : 'Je klas staat klaar: deel de klascode', k === 'leraar_zonder_klas' ? TIPBODY : CODEBODY, k); return; } accClick(e); };
+    el.onclick = e => { const m = e.target.closest('[data-mailt]'); if (m) { const em = m.dataset.em, k = m.dataset.mailt; composeMail([em], k === 'leraar_zonder_klas' ? 'Je klas in Toetskikker: zo werkt het' : 'Het bericht voor de ouders van je klas staat klaar', k === 'leraar_zonder_klas' ? TIPBODY : codeBody((MD[em.toLowerCase()] || {}).naam, (MD[em.toLowerCase()] || {}).kl), k, k === 'leraar_zonder_klas' ? null : (() => { const ks = leegKl((MD[em.toLowerCase()] || {}).kl); return ks.length ? { knop: 'Bericht voor de ouders', link: deelUrl(ks[0]) } : null; })()); return; } accClick(e); };
   }
   const ACT = { vliegjes_zet: 'Vliegjes gezet', vliegjes_nul: 'Vliegjes op 0', reset_cijfers: 'Cijfers gereset', account_toegang: 'Extra toegang gegeven', account_toegang_stop: 'Extra toegang gestopt', account_gewijzigd: 'Account gewijzigd', account_verwijderd: 'Account verwijderd', kind_gewijzigd: 'Kind gewijzigd', kind_verwijderd: 'Kind verwijderd', beheerder_toegevoegd: 'Beheerder toegevoegd', beheerder_verwijderd: 'Beheerder verwijderd' };
   async function loadLog() {
