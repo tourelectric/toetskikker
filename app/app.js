@@ -2773,7 +2773,7 @@ function trialReport(p,tl){const L=(p.log||[]).filter(x=>x.t>=(p.created||0)&&!x
   const sk={};L.forEach((x,i)=>{if(!x.skill)return;const o=sk[x.skill]=sk[x.skill]||{a:[],b:[]};(i<half?o.a:o.b).push(x)});
   const nm=k=>esc(SKILLNAME[k]||(UITLEG[k]&&UITLEG[k].titel)||k);
   const beter=Object.entries(sk).filter(([k,o])=>o.a.length>=3&&o.b.length>=3).map(([k,o])=>({k,d:pc(o.b)-pc(o.a),p:pc(o.b)})).sort((x,y)=>y.d-x.d);
-  const top=beter.find(x=>x.d>=10);const nog=Object.entries(sk).map(([k,o])=>({k,n:o.a.length+o.b.length,p:pc(o.a.concat(o.b))})).filter(x=>x.n>=4&&x.p<70).sort((x,y)=>x.p-y.p).slice(0,2);
+  const top=beter.find(x=>x.d>=10);const nog=Object.entries(sk).map(([k,o])=>({k,n:o.a.length+o.b.length,p:o.b.length>=3?pc(o.b):pc(o.a.concat(o.b))})).filter(x=>x.n>=4&&x.p<70&&(!top||x.k!==top.k)).sort((x,y)=>x.p-y.p).slice(0,2);
   const groei=pc(B)-pc(A);
   return `<div class="panel trep"><div class="trephd">${frog(p.c||'#2FC468',58,'blij',groei>=5?'medaille':'')}<div><b>De proefweek van ${esc(p.name)}</b><small>Nog ${tl} ${tl===1?'dag':'dagen'} alles open</small></div></div>
   <div class="trepk"><div><b>${days}</b><span>${days===1?'dag':'dagen'} geoefend</span></div><div><b>${mins}</b><span>minuten</span></div><div><b>${L.length}</b><span>vragen</span></div></div>
