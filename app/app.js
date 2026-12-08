@@ -645,8 +645,8 @@ const toetsOf=p=>TOETSEN[p&&p.toets]||TOETSEN.cito;
 const R={
  welkom(){
   $('#heroScene').innerHTML=scene();setTimeout(animScene,30);
-  {const none=!S.profiles.length,hd=$('#v-welkom .hero h1'),pp=$('#v-welkom .hero p');if(hd){hd.textContent=none?'Oefen voor de doorstroomtoets, spelend':'Wie oefent er?';$('#v-welkom').classList.toggle('nieuw1',none);if(none)pp.textContent='Voor groep 6, 7 en 8. Gratis, zonder reclame.';else pp.innerHTML='Elke dag een kleine sprong.<br>Geen reclame, geen account nodig.'}const ch=$('#wChips');if(ch)ch.hidden=!none}
-  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>${starsOf(p)||(p.rounds&&p.rounds.length)?`Groep ${esc(p.groep)} · <span class="num">${balanceOf(p)}</span> ${vl(balanceOf(p))}`:`Tik om te beginnen`}</small></button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(window.__wc=(window.__wc||pick(COLORS)),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies je kleur</small><span class="wdots" aria-label="Kies een kleur">${COLORS.map(c=>`<i class="wdot${c===window.__wc?' on':''}" data-c="${c}" style="background:${c}" role="button" aria-label="Kleur ${c}"></i>`).join('')}</span></span><span class="go">Maak mijn kikker</span></button><button class="trybtn" id="tryOpen">Eerst proberen</button>`);
+  {const none=!S.profiles.length,hd=$('#v-welkom .hero h1'),pp=$('#v-welkom .hero p');if(hd){hd.textContent=none?'Oefen voor de doorstroomtoets, spelend':'Wie oefent er?';$('#v-welkom').classList.toggle('nieuw1',none);if(none)pp.textContent='Voor groep 6, 7 en 8. Gratis, zonder reclame.';else pp.innerHTML='Elke dag een kleine sprong.<br>Kies je kikker en spring erin.'}const ch=$('#wChips');if(ch)ch.hidden=!none}
+  $('#profiles').innerHTML=S.profiles.map(p=>`<button class="prof" data-id="${esc(p.id)}">${frog(p.c,84,'blij',p.outfit||'')}<b>${esc(p.name)}</b><small>${starsOf(p)||(p.rounds&&p.rounds.length)?`Groep ${esc(p.groep)} · <span class="num">${balanceOf(p)}</span> ${vl(balanceOf(p))}`:`Tik om te beginnen`}</small>${profToday(p)}</button>`).join('')+(S.profiles.length?`<button class="prof add" id="addProf"><span><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><br>Nieuw kind</span></button>`:`<button class="prof add first" id="addProf"><span class="egg">${frog(window.__wc=(window.__wc||pick(COLORS)),70,'blij','')}</span><span class="ft"><b>Maak je eigen kikker</b><small>Kies je kleur</small><span class="wdots" aria-label="Kies een kleur">${COLORS.map(c=>`<i class="wdot${c===window.__wc?' on':''}" data-c="${c}" style="background:${c}" role="button" aria-label="Kleur ${c}"></i>`).join('')}</span></span><span class="go">Maak mijn kikker</span></button><button class="trybtn" id="tryOpen">Eerst proberen</button>`);
   {let fs=$('#famStreak');if(!fs){fs=document.createElement('p');fs.id='famStreak';fs.className='famstreak';$('#profiles').after(fs)}const ps=S.profiles.filter(x=>(x.rounds||[]).length);if(S.profiles.length<2||ps.length<2){fs.hidden=true}else{const sets=S.profiles.map(x=>new Set((x.rounds||[]).map(r=>dayOf(r.t))));const today=dayOf(Date.now());const all=d=>sets.every(st=>st.has(d));let d=all(today)?today:dayOf(today-432e5),n=0;while(all(d)){n++;d=dayOf(d-432e5)}const todo=S.profiles.filter((x,i)=>!sets[i].has(today)).map(x=>x.name);fs.hidden=false;fs.innerHTML=`<b>Gezinsreeks: <span class="num">${n}</span> ${n===1?'dag':'dagen'}</b> ${todo.length?(n?'Vandaag nog: ':'Start de reeks. Vandaag nog: ')+esc(todo.join(' en '))+'.':'Iedereen heeft vandaag gesprongen.'}`}}
  },
  home(){
@@ -1123,9 +1123,11 @@ function progCard(p){
 
    ${badgeSum(p,got)}</div>`}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
+function profToday(p){try{const rs=p.rounds||[];if(!rs.length)return '';const days=new Set(rs.map(r=>dayOf(r.t))),today=dayOf(Date.now());let d=days.has(today)?today:dayOf(today-432e5),n=0;while(days.has(d)&&n<400){n++;d=dayOf(d-432e5)}
+  const reeks=n>1?`<span class="pst2">${n} dagen op rij</span>`:'';return (days.has(today)?`<span class="pst"><i></i>Vandaag gesprongen</span>`:`<span class="pst todo"><i></i>Nog een sprong vandaag</span>`)+reeks}catch(e){return ''}}
 function scene(){let s='<defs><radialGradient id="glint" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
   PADS.forEach(([x,y,r],i)=>{s+=`<g class="lp" data-i="${i}"><ellipse class="rip" cx="${x}" cy="${y+2}" rx="${r*1.05}" ry="${r*.36}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="${x}" cy="${y+6}" rx="${r}" ry="${r*.32}" fill="rgba(0,0,0,.12)"/><path d="M${x} ${y} m-${r} 0 a${r} ${r*.34} 0 1 0 ${r*2} 0 a${r} ${r*.34} 0 0 0 -${r*.9} -${r*.3} L${x} ${y} Z" fill="${i%2?'#2FC468':'#17964A'}"/></g>`});
-  s+='<g class="fly" opacity="0"><ellipse cx="0" cy="0" rx="3.2" ry="2.6" fill="#0E2A33"/><ellipse class="wg" cx="-2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/><ellipse class="wg" cx="2" cy="-3.5" rx="3" ry="1.8" fill="#fff" opacity=".8"/></g>';
+  s+='<line class="tong" x1="0" y1="0" x2="0" y2="0" stroke="#F0648C" stroke-width="3.4" stroke-linecap="round" opacity="0"/><g class="fly" opacity="0"><g class="flyb"><ellipse class="wg" cx="-3" cy="-5" rx="4.6" ry="2.6" fill="#fff" opacity=".85"/><ellipse class="wg" cx="3" cy="-5" rx="4.6" ry="2.6" fill="#fff" opacity=".85"/><ellipse cx="0" cy="0" rx="5" ry="4" fill="#0E2A33"/><circle cx="-1.8" cy="-1" r="1" fill="#fff"/><circle cx="1.8" cy="-1" r="1" fill="#fff"/></g></g>';
   const cs=S.profiles.length?S.profiles.map(p=>[p.c,p.outfit||'']):[['#17964A',''],['#FF5A36',''],['#FFC531','']];
   const spots=[0,1,3,4];
   cs.slice(0,4).forEach(([c,o],i)=>{const pi=spots[i],[x,y]=PADS[pi];s+=`<g class="hf" data-pad="${pi}" transform="translate(${x-23},${y-44})"><g class="hfa">${frog(c,46,'blij',o).replace('<svg class="fk"','<svg class="fk" data-kwaak="'+(S.profiles[i]?esc(S.profiles[i].name)+'!':'Kwaak!')+'"')}</g></g>`});
@@ -1141,8 +1143,26 @@ function animScene(){
   // vlieg
   const fly=sv.querySelector('.fly');G.set(fly,{opacity:1,x:-20,y:30});
   SCN.push(G.to(fly.querySelectorAll('.wg'),{scaleY:.2,transformOrigin:'50% 100%',duration:.05,yoyo:true,repeat:-1}));
-  const flyLoop=()=>{const y0=20+Math.random()*30;SCN.push(G.timeline({onComplete:()=>{SCN.t=setTimeout(flyLoop,3000+Math.random()*5000)}})
-    .set(fly,{x:-20,y:y0}).to(fly,{x:780,duration:7,ease:'none'},0).to(fly,{y:y0+18,duration:.9,yoyo:true,repeat:7,ease:'sine.inOut'},0))};flyLoop();
+  const tong=sv.querySelector('.tong'),flyb=fly.querySelector('.flyb');
+  const mouth=f=>{const fk=f.querySelector('.fk'),m=sv.getScreenCTM();if(!fk||!m)return null;const r=fk.getBoundingClientRect(),pt=sv.createSVGPoint();pt.x=r.left+r.width*.5;pt.y=r.top+r.height*.6;return pt.matrixTransform(m.inverse())};
+  // af en toe vangt een kikker het vliegje met zijn tong
+  const vang=(f,done)=>{const m=mouth(f);if(!m||f._busy){done(false);return}f._busy=1;const fx=+G.getProperty(fly,'x'),fy=+G.getProperty(fly,'y'),a=f.querySelector('.hfa');
+    G.set(tong,{attr:{x1:m.x,y1:m.y,x2:m.x,y2:m.y},opacity:1});
+    SCN.push(G.timeline({onComplete:()=>{f._busy=0;done(true)}})
+      .to(a,{scaleY:1.07,scaleX:.95,transformOrigin:'50% 100%',duration:.1})
+      .to(tong,{attr:{x2:fx,y2:fy},duration:.13,ease:'power2.out'})
+      .to(tong,{attr:{x2:m.x,y2:m.y},duration:.17,ease:'power2.in'})
+      .to(fly,{x:m.x,y:m.y,duration:.17,ease:'power2.in'},'<')
+      .to(flyb,{scale:.5,duration:.17},'<')
+      .set([tong,fly],{opacity:0})
+      .to(a,{scaleY:.9,scaleX:1.08,duration:.09,yoyo:true,repeat:3,ease:'sine.inOut'})
+      .call(()=>{const fk=f.querySelector('.fk');window.Kikker&&Kikker.blink(fk)}))};
+  const flyLoop=()=>{const y0=20+Math.random()*30,next=()=>{SCN.t=setTimeout(flyLoop,3000+Math.random()*5000)};
+    const tl=G.timeline({onComplete:next});SCN.push(tl);
+    tl.set(fly,{x:-20,y:y0,opacity:1}).set(flyb,{scale:1.9,transformOrigin:'50% 50%'}).to(fly,{x:780,duration:7,ease:'none'},0).to(fly,{y:y0+18,duration:.9,yoyo:true,repeat:7,ease:'sine.inOut'},0);
+    const f=frogs.length&&Math.random()<.5?frogs[Math.floor(Math.random()*frogs.length)]:null,m0=f&&mouth(f);
+    if(f&&m0){const t=Math.max(.6,Math.min(6.4,(m0.x+20)/800*7));tl.call(()=>{if(f._busy||document.hidden)return;tl.pause();vang(f,ok=>{if(ok){tl.kill();next()}else tl.resume()})},null,t)}};
+  flyLoop();
   // springen naar een vrij blad
   const hop=f=>{if(f._busy)return;const used=frogs.map(x=>+x.dataset.pad),free=PADS.map((_,i)=>i).filter(i=>!used.includes(i));if(!free.length)return;
     const from=+f.dataset.pad,to=free.sort((x,y)=>Math.abs(x-from)-Math.abs(y-from))[0],dx=PADS[to][0]-PADS[from][0],dy=PADS[to][1]-PADS[from][1];
@@ -1153,7 +1173,7 @@ function animScene(){
      .to(a,{y:cy+dy-55,scaleY:1.12,scaleX:.92,duration:.3,ease:'power2.out'},'<')
      .to(a,{y:cy+dy,scaleY:1,scaleX:1,duration:.3,ease:'power2.in'},'>')
      .to(a,{scaleY:.85,scaleX:1.1,duration:.08,yoyo:true,repeat:1})};
-  sv._hop=hop;sv.onclick=e=>{const f=e.target.closest('.hf');if(f){const ht=$('#heroHint');if(ht)ht.classList.add('weg');hop(f);SFX.whoosh();setTimeout(SFX.plons,620)}};
+  sv._hop=hop;sv.onclick=e=>{const f=e.target.closest('.hf');if(f){hop(f);SFX.whoosh();setTimeout(SFX.plons,620)}};
   const idle=()=>{if(document.hidden||!sv.isConnected||!sv.getBoundingClientRect().width){SCN.t=setTimeout(idle,3000);return}const f=frogs[Math.floor(Math.random()*frogs.length)];if(f){const fk=f.querySelector('.fk');Math.random()<.45?hop(f):window.Kikker&&Kikker.blink(fk)}SCN.t=setTimeout(idle,2600+Math.random()*2400)};
   SCN.t=setTimeout(idle,1400);
   G.from(frogs.map(f=>f.querySelector('.hfa')),{y:-30,opacity:0,duration:.6,stagger:.12,ease:'bounce.out'});
@@ -2720,10 +2740,11 @@ async function renderLeraar(B,my){
       <div class="tklab">Hoe lang hebben ze de tijd?</div><div class="seg tkseg" data-for="tD">${[['3','3 dagen'],['7','1 week'],['14','2 weken']].map(([v,l])=>`<button type="button" aria-pressed="${v==='7'}" data-v="${v}">${l}</button>`).join('')}</div><input type="hidden" id="tD" value="7">
       <button class="btn2 dark" id="tAdd" type="button">Taak klaarzetten</button></div></details></div></div>
     <details class="panel setd acc"><summary>Klasinstellingen</summary><div class="accb">
-    <div class="panel"><label class="srow" style="margin:0"><span><b>Klasrace</b><br><span class="small">Leerlingen zien in de app wie deze week de meeste vragen goed heeft. Alleen bijnamen, alleen deze klas. Je zet het zelf aan of uit.</span></span><input type="checkbox" id="raceOn" ${cl.race?'checked':''} style="width:24px;height:24px"></label></div>
-    <div class="panel"><label class="srow" style="margin:0"><span><b>Klasvijver</b><br><span class="small">Leerlingen met toestemming van hun ouders zien elkaars kikker en huisje en een gezamenlijk weekdoel. Geen chat, geen scores.</span></span><input type="checkbox" id="klasOnT" ${cl.klas_on?'checked':''}></label>
-    <label class="srow" style="margin:10px 0 0"><span><b>Stickers</b><br><span class="small">Vaste plaatjes zonder tekst, max 10 per kind per dag.</span></span><input type="checkbox" id="stkOnT" ${cl.stickers_on!==false?'checked':''}></label>
-    <div class="inrow" style="margin-top:10px;flex-wrap:wrap"><button class="btn2" id="newCodeBtn">Nieuwe klascode</button><select id="kickSel" class="fld" style="flex:1;min-width:150px"><option value="">Leerling uit klas halen...</option></select><button class="btn2 red" id="kickBtn">Haal eruit</button></div></div>
+    <div class="kset"><label class="srow"><span><b>Klasrace</b><span class="small">Leerlingen zien wie deze week de meeste vragen goed heeft. Alleen bijnamen, alleen deze klas.</span></span><input type="checkbox" class="cbt" id="raceOn" ${cl.race?'checked':''}></label>
+    <label class="srow"><span><b>Klasvijver</b><span class="small">Leerlingen zien elkaars kikker en een samen-weekdoel. Alleen met toestemming van ouders, geen chat.</span></span><input type="checkbox" class="cbt" id="klasOnT" ${cl.klas_on?'checked':''}></label>
+    <label class="srow"><span><b>Stickers</b><span class="small">Leerlingen sturen elkaar vaste plaatjes zonder tekst. Hooguit 10 per dag.</span></span><input type="checkbox" class="cbt" id="stkOnT" ${cl.stickers_on!==false?'checked':''}></label></div>
+    <div class="kset"><div class="ksub"><b>Klascode</b><span class="small">Is de code uitgelekt? Maak een nieuwe. De oude code werkt dan niet meer.</span><button class="btn2" id="newCodeBtn">Nieuwe klascode</button></div>
+    <div class="ksub"><b>Leerling uit de klas halen</b><select id="kickSel" class="fld"><option value="">Kies een leerling</option></select><button class="btn2 red" id="kickBtn">Haal uit de klas</button></div></div>
     </div></details>
     <details class="panel setd acc"><summary>Downloads${KSEIZ?' <span class="dlsum">Nieuw: kerst</span>':''}</summary><div class="accb">${downloadsPanel(true)}</div></details><details class="panel setd acc" id="fbAcc"><summary>Mis je iets? Laat het ons weten</summary><div class="accb">${feedbackPanel().replace('class="panel" id="fbBox"','id="fbBox"').replace('<h3>Mis je iets?</h3>','')}</div></details>`:'<div class="empty">Maak je eerste klas om te beginnen.</div>'}`;
   B.querySelector('.kidsel').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){aClass=b.dataset.c;aStudent=null;renderAdmin()}};

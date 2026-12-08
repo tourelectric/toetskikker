@@ -579,8 +579,13 @@
         else if (f.kind === 'magneet') { ctx.beginPath(); ctx.arc(0, -1, 6, Math.PI, 0); ctx.moveTo(-6, -1); ctx.lineTo(-6, 6); ctx.moveTo(6, -1); ctx.lineTo(6, 6); ctx.stroke(); }
         else { ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.moveTo(0, 0); ctx.lineTo(0, -5); ctx.moveTo(0, 0); ctx.lineTo(4, 2); ctx.stroke(); } }
       ctx.restore(); };
-    const drawFly = f => { if (f.kind) return drawSpec(f); const x = scr(f.x), y = gy - f.y - 4 * Math.sin(st.t * 5 + f.ph); if (x < -20 || x > sw + 20) return; ctx.save(); ctx.translate(x, y); const fl = Math.sin(st.t * 40 + f.ph) * .5 + .5; ctx.fillStyle = 'rgba(221,243,255,.92)'; ctx.beginPath(); ctx.ellipse(-5, -5 - fl * 2, 6, 3.5, -.5, 0, 7); ctx.ellipse(5, -5 - fl * 2, 6, 3.5, .5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0E2A33'; ctx.beginPath(); ctx.arc(-2, -1, 1.2, 0, 7); ctx.arc(2, -1, 1.2, 0, 7); ctx.fill(); ctx.restore(); };
+    const flyPos = f => { let x = scr(f.x), y = gy - f.y - 4 * Math.sin(st.t * 5 + f.ph); if (f.lick) { const k = Math.min(1, f.lick / .16), m = mouthKD(); x += (m[0] - x) * k; y += (m[1] - y) * k; } return [x, y]; };
+    const mouthKD = () => [FX + 20, gy - FR - st.yoff + 2];
+    const drawFly = f => { if (f.kind) return drawSpec(f); const [x, y] = flyPos(f); if (x < -20 || x > sw + 20) return; ctx.save(); ctx.translate(x, y); ctx.scale(f.lick ? 1.4 * (1 - Math.min(.7, f.lick * 4)) : 1.4, f.lick ? 1.4 * (1 - Math.min(.7, f.lick * 4)) : 1.4); const fl = Math.sin(st.t * 40 + f.ph) * .5 + .5; ctx.fillStyle = 'rgba(221,243,255,.92)'; ctx.beginPath(); ctx.ellipse(-5, -5 - fl * 2, 6, 3.5, -.5, 0, 7); ctx.ellipse(5, -5 - fl * 2, 6, 3.5, .5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0E2A33'; ctx.beginPath(); ctx.arc(-2, -1, 1.2, 0, 7); ctx.arc(2, -1, 1.2, 0, 7); ctx.fill(); ctx.restore(); };
+    const drawTongue = () => { const f = flies.find(q => q.lick && !q.got); if (!f) return; const m = mouthKD(), k = f.lick < .08 ? f.lick / .08 : 1 - (f.lick - .08) / .08, [x, y] = (() => { const s0 = scr(f.x), y0 = gy - f.y; return [m[0] + (s0 - m[0]) * Math.max(0, k), m[1] + (y0 - m[1]) * Math.max(0, k)]; })();
+      ctx.save(); ctx.strokeStyle = '#F0648C'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#F0648C'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); ctx.restore(); };
     const drawFrog = () => {
+      drawTongue();
       const cy = gy - FR - st.yoff, sz = 74; ctx.save(); ctx.translate(FX, cy);
       // schaduw
       ctx.save(); ctx.translate(0, st.yoff + FR - 2); const ss = Math.max(.35, 1 - st.yoff / 300); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 26 * ss, 5 * ss, 0, 0, 7); ctx.fill(); ctx.restore();
@@ -646,7 +651,7 @@
       const fcy = gy - FR - st.yoff;
       obs.forEach(o => { if (o.hit) return; const x = scr(o.x); if (x > FX + FRH + o.w || x + o.w < FX - FRH) return; const dx = Math.max(x - FX, 0, FX - (x + o.w)), dy = Math.max((gy - o.h) - fcy, 0, fcy - gy); if (dx * dx + dy * dy < 12 * 12 && st.hurt <= 0) { o.hit = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au!', '#FFB09A'); addPart(FX, fcy, 10, ['#C9A66B', '#fff'], { v: 140, up: 90, life: .5, s: 3 }); } });
       // vliegjes
-      st.mag = Math.max(0, st.mag - dt); st.slow = Math.max(0, st.slow - dt);
+      st.mag = Math.max(0, st.mag - dt); st.slow = Math.max(0, st.slow - dt); st.tongueCD = Math.max(0, (st.tongueCD || 0) - dt);
       if (st.mag > 0) flies.forEach(f => { if (f.got || f.kind) return; const x = scr(f.x); if (x > FX - 20 && x < FX + 170) { const k = Math.min(1, dt * 7); f.x += (st.dist - f.x) * k; f.y += ((gy - fcy) - f.y) * k; } });
       flies.forEach(f => { if (f.got) return; const x = scr(f.x), y = gy - f.y;
         if (f.kind === 'wesp') { if (Math.abs(x - FX) < 20 && Math.abs(y - fcy) < 22 && st.hurt <= 0) { f.got = true; st.hurt = 1; st.shake = .2; setMood('oei', .9); st.vy = Math.max(st.vy, 300); st.speed *= .6; T().SFX.struikel(); pop(FX + 30, fcy - 30, 'Au, een wesp!', '#FFB09A'); } return; }
@@ -654,7 +659,9 @@
           if (f.kind === 'vuur') { if (st.lives < 3) { st.lives++; hearts(); pop(FX + 20, fcy - 50, 'Extra hartje!', '#FF8AB8'); } else { st.fl += 3; const e = D.getElementById('gFlN'); if (e) e.textContent = st.fl; pop(FX + 20, fcy - 50, '+3 vliegjes', '#FFE08A'); } }
           else if (f.kind === 'magneet') { st.mag = 7; pop(FX + 20, fcy - 50, 'Magneet!', '#FF9A8A'); }
           else { st.slow = 8; pop(FX + 20, fcy - 50, 'Even rustiger', '#9AD6FF'); } } return; }
-        if (Math.abs(x - FX) < 24 && Math.abs(y - fcy) < 30) { f.got = true; st.fl++; const e = D.getElementById('gFlN'); if (e) e.textContent = st.fl; T().SFX.munt(); addPart(x, y, 6, ['#fff', '#DDF3FF'], { v: 110, life: .4, s: 3, g: 0 }); if (st.fl % 10 === 0 && st.lives < 3) { st.lives++; hearts(); T().SFX.level(); pop(FX + 20, fcy - 50, 'Extra hartje!', '#FF8AB8'); } } });
+        if (!f.lick && (st.tongueCD || 0) <= 0 && x > FX + 26 && x < FX + 92 && Math.abs(y - fcy) < 52) { f.lick = .001; st.tongueCD = 1.1; }
+        if (f.lick) { f.lick += dt; if (f.lick < .16) return; }
+        if (f.lick || (Math.abs(x - FX) < 26 && Math.abs(y - fcy) < 32)) { f.got = true; st.fl++; const e = D.getElementById('gFlN'); if (e) e.textContent = st.fl; T().SFX.munt(); addPart(x, y, 6, ['#fff', '#DDF3FF'], { v: 110, life: .4, s: 3, g: 0 }); if (st.fl % 10 === 0 && st.lives < 3) { st.lives++; hearts(); T().SFX.level(); pop(FX + 20, fcy - 50, 'Extra hartje!', '#FF8AB8'); } } });
       // poort oplossen
       const g = curGate(); if (g && scr(g.x) <= FX) resolve(g);
       if (g && !g.done && scr(g.x) < sw && !g.zoemed) { g.zoemed = 1; T().SFX.klok(); }
