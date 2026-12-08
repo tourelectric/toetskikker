@@ -4,6 +4,15 @@
    Bots en voorvertoningen vallen daardoor af. Alleen op het apparaat van de beheerder staat een
    vlaggetje (tk_nostat) zodat eigen bezoek niet meetelt. */
 (function () {
+  // Kwam je via een schoolmail (?sl=nummer)? Dan onthouden we 30 dagen welke school, alleen op dit apparaat,
+  // zodat een nieuw leraar-account aan die mail gekoppeld kan worden. Geen cookie, niets anders.
+  try {
+    const sl = new URLSearchParams(location.search).get('sl');
+    if (sl && /^\d{1,9}$/.test(sl)) {
+      localStorage.setItem('tk-sl', JSON.stringify({ i: +sl, t: Date.now() }));
+      const u = new URL(location.href); u.searchParams.delete('sl'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) {}
   const API = 'https://kkigybjlqkebbcwziqae.supabase.co/rest/v1/rpc/';
   const KEY = 'sb_publishable_WAt4lMh8TB8kU1tTePtjLg_LMV0SvIM';
   const noop = { event() {}, view() {} };
