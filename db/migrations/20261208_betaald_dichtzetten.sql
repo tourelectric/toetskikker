@@ -1,0 +1,6 @@
+-- 8 dec 2026: betaalde inhoud dichtzetten (al toegepast in Supabase)
+-- 1) bucket 'pakketten' (gratis pakketten, alleen ingelogde ouders)
+-- 2) sprong_mag(feature), sprong_print_stempel(feature): server-check op echte aankopen/abonnement
+-- 3) bucket 'leden' met policy "leden alleen voor betalers" (map = onderdeel)
+-- 4) sprong_owned: beheerders (sprong_admins) hebben altijd alle onderdelen, ook voor hun kinderen
+-- Zie Supabase-migraties: pakketten_bucket_prive, leden_betaalcheck_en_bucket, beheerder_overal_toegang
