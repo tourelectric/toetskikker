@@ -37,8 +37,8 @@ def bestaande():
 
 # eerst één proefupload, zodat een fout meteen zichtbaar is in plaats van duizend keer opnieuw proberen
 try:
-    urllib.request.urlopen(urllib.request.Request(f'{URL}/storage/v1/object/stemmen/{STEM}/proef.txt', data=b'ok', method='POST',
-        headers={**H, 'Content-Type': 'text/plain', 'x-upsert': 'true'}), timeout=30).read()
+    urllib.request.urlopen(urllib.request.Request(f'{URL}/storage/v1/object/stemmen/{STEM}/proef.json', data=b'{}', method='POST',
+        headers={**H, 'Content-Type': 'application/json', 'x-upsert': 'true'}), timeout=30).read()
     print('proefupload gelukt')
 except urllib.error.HTTPError as e:
     print('FOUT bij proefupload:', e.code, e.read()[:300]); sys.exit(1)
