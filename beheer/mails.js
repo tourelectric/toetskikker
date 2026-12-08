@@ -8,9 +8,14 @@
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
   const dt = d => d ? new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const DOEL = { leden: 'Ouders die lid zijn', gratis: 'Ouders zonder pas', leraren: 'Leraren', aanmelders: 'Aanmelders gratis materiaal' };
-  let sb = null, root = null, T = [], ST = {}, NB = [], BEREIK = {}, open = null, nbOpen = null, busy = false;
+  let sb = null, root = null, T = [], ST = {}, NB = [], BEREIK = {}, open = null, nbOpen = null, busy = false, view = 'overzicht';
 
   const css = `
+.ml-seg{display:flex;gap:4px;background:#ECE8DE;border-radius:999px;padding:4px;margin:4px 0 14px;}.ml-seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 6px;font:800 14px Nunito,sans-serif;color:var(--soft);cursor:pointer;min-height:40px}.ml-seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,42,51,.15)}
+.ml-nb-hero input[type=text]{width:100%;font:15px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:0;background:#fff;color:var(--ink);margin-bottom:10px}
+.ml-gsum{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 4px;font:800 13px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.ml-gsum::-webkit-details-marker{display:none}.ml-gsum span{margin-left:auto;font-weight:700;letter-spacing:0;text-transform:none}.ml-gsum::after{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:0 6px 4px 10px;transition:transform .2s}details[open]>.ml-gsum::after{transform:rotate(-135deg);margin-bottom:-2px}
+.ml-row{padding:10px 14px;margin-bottom:6px}.ml-row b{font-size:14.5px}.ml-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-st{flex:none;font:800 11px Nunito,sans-serif;border-radius:999px;padding:4px 9px;background:#F4F2EC;color:var(--soft)}.ml-st.on{background:#E3F4EA;color:#0F7438}.ml-st.off{background:#FDE7E0;color:#B93A1B}
 .ml-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
 .ml-tiles .k{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px}.ml-tiles span{display:block;font:800 12px Nunito,sans-serif;color:var(--soft)}.ml-tiles b{display:block;font:800 26px "Baloo 2",Nunito,sans-serif;line-height:1.1;margin-top:2px}.ml-tiles small{display:block;color:var(--soft);font-weight:700;font-size:12px}
 .ml-note{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.45;margin:6px 2px 0}
@@ -73,35 +78,37 @@
   function draw() {
     const tot = ST.totaal || { n: 0, open: 0, klik: 0 }, per = ST.per || {};
     const groepen = [...new Set(T.map(t => t.groep))];
-    root.innerHTML = `
-      <h2>Mails laatste 30 dagen</h2>
-      <div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.n)}</b><small>alle soorten</small></div><div class="k"><span>Geopend</span><b>${pct(tot.open, tot.n)}</b><small>${nf(tot.open)} mails</small></div><div class="k"><span>Geklikt</span><b>${pct(tot.klik, tot.n)}</b><small>${nf(tot.klik)} mails</small></div></div>
-      <p class="ml-note">Geopend is een schatting: iPhones laden plaatjes soms vooraf. Geklikt is betrouwbaar.</p>
-
-      <h2>Nieuwsbrief</h2>
-      <div class="ml-nb-hero"><b>Maak een nieuwsbrief</b><p>Eén tik: je krijgt 3 voorstellen in jouw toon. Kies er één, pas aan en zet hem aan.</p>
-        <input type="text" id="nbOnd" placeholder="Waar moet hij over gaan? (mag leeg, dan kiest hij zelf)" maxlength="400">
+    const seg = `<div class="ml-seg" role="group" aria-label="Onderdelen">${[['overzicht', 'Nieuwsbrief'], ['mails', 'Alle mails'], ['verstuurd', 'Verstuurd']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
+    const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.n)}</b><small>laatste 30 dagen</small></div><div class="k"><span>Geopend</span><b>${pct(tot.open, tot.n)}</b><small>${nf(tot.open)} ${tot.open === 1 ? 'mail' : 'mails'}</small></div><div class="k"><span>Geklikt</span><b>${pct(tot.klik, tot.n)}</b><small>${nf(tot.klik)} ${tot.klik === 1 ? 'mail' : 'mails'}</small></div></div>
+      <p class="ml-note">Alleen mails aan ouders, leraren en aanmelders. Geopend is een schatting (iPhones laden plaatjes soms vooraf), geklikt is betrouwbaar.</p>`;
+    let body = '';
+    if (view === 'overzicht') body = `${tiles}
+      <div class="ml-nb-hero" style="margin-top:14px"><b>Maak een nieuwsbrief</b><p>Eén tik: je krijgt 3 voorstellen in jouw toon. Kies er één, pas aan en zet hem aan.</p>
+        <input type="text" id="nbOnd" placeholder="Onderwerp (mag leeg, dan kiest hij zelf)" maxlength="400">
         <div class="ml-chips" id="nbDoel">${Object.keys(DOEL).map(k => `<label><input type="checkbox" value="${k}" ${k === 'leden' || k === 'gratis' ? 'checked' : ''}>${DOEL[k]} <small>${nf(BEREIK[k])}</small></label>`).join('')}</div>
         <button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
       <div id="nbList" style="margin-top:10px">${nbList()}</div>
-      <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>
-
-      <h2>Alle mails</h2>
-      <p class="ml-note" style="margin-top:-4px">Tik op een mail om de tekst aan te passen, te testen of te kiezen wie hem krijgt.</p>
-      ${groepen.map(g => `<div class="ml-grp">${E(g)}</div>` + T.filter(t => t.groep === g).map(t => row(t, per[t.key])).join('')).join('')}
-
-      <h2>Wie kreeg wat</h2>
-      <div class="ml-filter"><input type="search" id="msQ" placeholder="Zoek op mailadres"><select id="msK"><option value="">Alle soorten</option>${T.filter(t => !t.extern).map(t => `<option value="${t.key}">${E(t.naam)}</option>`).join('')}<option value="test">Testmails</option></select></div>
+      <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>`;
+    else if (view === 'mails') body = `<p class="ml-note" style="margin:0 2px 4px">Tik op een mail om de tekst aan te passen, te testen of te kiezen wie hem krijgt.</p>
+      ${groepen.map(g => { const ts = T.filter(t => t.groep === g), n = ts.reduce((x, t) => x + ((per[t.key] || {}).n || 0), 0), hasOpen = ts.some(t => t.key === open);
+        return `<details class="mlg" ${hasOpen || g === 'Betaling' ? 'open' : ''}><summary class="ml-gsum">${E(g)} <span>${ts.length} ${ts.length === 1 ? 'mail' : 'mails'}${n ? ' · ' + nf(n) + ' verstuurd' : ''}</span></summary>${ts.map(t => row(t, per[t.key])).join('')}</details>`; }).join('')}`;
+    else body = `<div class="ml-filter"><input type="search" id="msQ" placeholder="Zoek op mailadres"><select id="msK"><option value="">Alle soorten</option>${T.filter(t => !t.extern).map(t => `<option value="${t.key}">${E(t.naam)}</option>`).join('')}<option value="test">Testmails</option></select></div>
       <div class="card" id="msList" style="padding:0"><div class="sk" aria-label="Laden"></div></div>`;
-    bind(); loadSent(); loadIns();
+    root.innerHTML = seg + body;
+    bind(); if (view === 'verstuurd') loadSent(); if (view === 'overzicht') loadIns();
   }
 
+  const voorTekst = t => {
+    if (t.extern) return 'ouders en leraren';
+    if (t.key === 'admin_melding') return 'ons (hallo@toetskikker.nl)';
+    const p = [t.kan_ouder && t.voor_ouder ? 'ouders' : null, t.kan_leraar && t.voor_leraar ? 'leraren' : null, t.kan_aanmelder ? 'aanmelders' : null].filter(Boolean);
+    return p.length ? p.join(', ').replace(/, ([^,]*)$/, ' en $1') : 'niemand';
+  };
   function row(t, s) {
-    const n = s ? s.n : 0;
-    const voor = t.extern ? 'Ouders en leraren' : t.kan_aanmelder ? 'Aanmelders' : [t.kan_ouder && t.voor_ouder ? 'ouders' : null, t.kan_leraar && t.voor_leraar ? 'leraren' : null].filter(Boolean).join(' en ') || 'niemand';
-    const ed = open === t.key ? editor(t) : '';
-    return `<button type="button" class="ml-row ${t.aan || t.verplicht ? '' : 'off'}" data-k="${t.key}" aria-expanded="${open === t.key}"><span class="tx"><b>${E(t.naam)}</b><small>${E(t.wanneer)}</small><small>Voor: ${E(voor.charAt(0).toUpperCase() + voor.slice(1))}${t.updated_at && (t.c.subject || t.c.regels || t.c.kop || t.c.knop) ? ' · eigen tekst' : ''}</small></span>
-      ${t.extern ? '<span class="ml-lock">Supabase</span>' : t.verplicht ? '<span class="ml-lock">Altijd aan</span>' : `<span class="nums"><b>${nf(n)}</b><br>${s && s.n ? pct(s.open, s.n) + ' open' : 'verstuurd'}</span>`}</button>${ed}`;
+    const n = s ? s.n : 0, intern = t.key === 'admin_melding';
+    const info = ['voor ' + voorTekst(t), n ? `${nf(n)} verstuurd` : null, n && !intern ? pct(s.open, n) + ' geopend' : null, t.updated_at && (t.c.subject || t.c.regels || t.c.kop || t.c.knop) ? 'eigen tekst' : null].filter(Boolean).join(' · ');
+    const st = t.extern ? '<span class="ml-st">Supabase</span>' : t.verplicht ? '<span class="ml-st on">Altijd aan</span>' : t.aan ? '<span class="ml-st on">Aan</span>' : '<span class="ml-st off">Uit</span>';
+    return `<button type="button" class="ml-row ${t.aan || t.verplicht ? '' : 'off'}" data-k="${t.key}" aria-expanded="${open === t.key}"><span class="tx"><b>${E(t.naam)}</b><small>${E(t.wanneer)}</small><small>${E(info.charAt(0).toUpperCase() + info.slice(1))}</small></span>${st}</button>${open === t.key ? editor(t) : ''}`;
   }
 
   function editor(t) {
@@ -157,6 +164,7 @@
 
   function bind() {
     root.onclick = async e => {
+      const sv = e.target.closest('.ml-seg button'); if (sv) { view = sv.dataset.v; open = null; nbOpen = null; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       const r = e.target.closest('.ml-row'); if (r) { open = open === r.dataset.k ? null : r.dataset.k; redrawRows(); return; }
       const c = e.target.closest('.ml-card'); if (c) { nbOpen = nbOpen === +c.dataset.nb ? null : +c.dataset.nb; redrawNb(); return; }
       if (e.target.id === 'nbMaak') return maak();
