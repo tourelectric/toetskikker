@@ -295,6 +295,7 @@
       <div class="pane" data-pane="vandaag">
       <div class="tips" id="tipsBox"></div>
       <div id="failWrap"></div>
+      <section id="schoolWrap" hidden></section>
       ${G ? `<div class="goal"><div><span>Jaarpassen deze maand</span><b>${nf(G.jaar_maand)} <small>van ${nf(G.doel)}</small></b></div><div class="gbar" role="img" aria-label="${G.jaar_maand} van ${G.doel} Jaarpassen"><i style="width:${Math.min(100, Math.round(G.jaar_maand / G.doel * 100))}%"></i></div><small>${G.jaar_maand >= G.doel ? 'Doel gehaald!' : 'Nog ' + nf(G.doel - G.jaar_maand) + ' te gaan. Jouw tests tellen niet mee.'}</small></div>` : ''}
       <div class="kpis hero">
         <div class="k"><span>Sprongen ${lbl}</span><b data-n="${+o.sprongen || 0}">${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden${trend(o.sprongen, pv('spr'))}</small></div>
@@ -401,7 +402,7 @@
       <div class="pane" data-pane="mails" hidden><div id="mailsRoot"></div></div>`;
     LZ.clear(); setTab(tab, false); badges(); renderTips();
     document.querySelectorAll('[data-n]').forEach(countUp);
-    loadReviews(); loadHerr(); btwBox(); secRow(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadFeedback(); loadTeachers(); loadFailed(); bar(); live();
+    loadReviews(); loadHerr(); btwBox(); secRow(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadFeedback(); loadTeachers(); loadFailed(); loadScholen(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
     $('#meeBtn').onclick = async e => { e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_gift_create'); e.target.disabled = false; $('#meeCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; $('#meeCopy').hidden = !data; };
     $('#meeCopy').onclick = async e => { try { await navigator.clipboard.writeText($('#meeCode').textContent); e.target.textContent = 'Gekopieerd'; setTimeout(() => e.target.textContent = 'Kopieer', 1500); } catch (x) {} };
@@ -673,6 +674,55 @@
     const l = data.lijst || [];
     if (!l.length) { el.innerHTML = '<p class="empty">Nog geen klaspassen gemaakt.</p>'; return; }
     el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${l.length}</b> klaspassen · ${l.filter(x => x.door_leraar).length} door leraren zelf gemaakt</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0"><b>${E(x.naam)}</b> <small>${E(x.code)}</small><br><small>${x.gebruikt} van ${x.max_gebruik} gezinnen · tot ${dag(x.valid_until)} · ${x.door_leraar ? 'door leraar ' + E(x.leraar || '') : 'door jou'}</small></div>`).join('');
+  }
+
+  // Scholen benaderen: elke dag zet een taak 5 Limburgse scholen klaar (openbaar mailadres van de schoolsite).
+  // Jij verstuurt vanuit je eigen mail. De klaspas wordt pas gemaakt als je de mail opent.
+  const SCH_SLOT = '\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker · toetskikker.nl\n\nLiever geen mail meer van ons? Antwoord met "stop", dan sturen we niets meer.';
+  const SCH_STAPPEN = 'Zo werkt het (2 minuten):\n1. Maak een gratis leraaraccount: toetskikker.nl/leraren\n2. Maak een klas. U krijgt meteen een kant-en-klaar bericht voor de ouders.\n3. Geef de ouders de klaspas. Ze vullen hem in bij Account, onder Cadeaubon.';
+  const SCH_TXT = {
+    1: { naam: 'Kort en direct', su: 'Gratis klaspas voor groep 6, 7 en 8 van {school}', body: 'Beste collega\'s van {school},\n\nWilt u deze mail doorsturen naar de leerkrachten van groep 6, 7 en 8? Dank u wel!\n\nVoor uw school staat een gratis klaspas klaar:\n\nKLASPAS: {code}\n14 dagen alles gratis, voor 40 gezinnen. Geldig tot {tot}.\n\nWat is Toetskikker?\n• Oefenen voor de doorstroomtoets, een paar minuten per dag\n• Rekenen, taal en begrijpend lezen\n• Reclamevrij en veilig\n• De leerkracht ziet per kind wat nog lastig is\n\n' + SCH_STAPPEN },
+    2: { naam: 'Probleem en oplossing', su: 'Doorstroomtoets oefenen zonder extra werk voor de leerkracht', body: 'Beste collega\'s van {school},\n\nWilt u deze mail doorsturen naar de leerkrachten van groep 6, 7 en 8?\n\nVeel kinderen oefenen thuis niet, of met apps vol reclame. Toetskikker lost dat op:\n\n• Kinderen oefenen thuis een paar minuten per dag, het voelt als een spel\n• U ziet per kind wat lastig is, zonder nakijkwerk\n• Ouders krijgen een kant-en-klaar bericht van u, met de klascode erin\n\nProbeer het gratis met uw klas:\n\nKLASPAS: {code}\n14 dagen alles gratis, voor 40 gezinnen. Geldig tot {tot}.\n\n' + SCH_STAPPEN },
+    3: { naam: 'Digibord als haakje', su: 'Gratis voor de klas: digibordspellen en 14 dagen oefenen thuis', body: 'Beste collega\'s van {school},\n\nWilt u deze mail doorsturen naar de leerkrachten van groep 6, 7 en 8?\n\nTwee dingen die gratis zijn voor uw klas:\n\n1. Digibordspellen voor de klas, zonder account\n   toetskikker.nl/digibord\n\n2. Oefenen thuis voor de doorstroomtoets, 14 dagen alles gratis\n   KLASPAS: {code}\n   Voor 40 gezinnen. Geldig tot {tot}.\n\nWaarom leerkrachten het fijn vinden:\n• Een paar minuten per dag is genoeg\n• Reclamevrij en veilig\n• U ziet per kind wat lastig is\n\n' + SCH_STAPPEN },
+    4: { naam: 'Persoonlijk en kort', su: 'Mag ik groep 8 van {school} iets gratis geven?', body: 'Beste collega\'s van {school},\n\nIk ben Michael en ik maak Toetskikker: een app waarmee kinderen thuis oefenen voor de doorstroomtoets. Kort, leuk en zonder reclame.\n\nIk wil groep 6, 7 en 8 van {school} graag 14 dagen gratis laten oefenen. Hier is de code:\n\nKLASPAS: {code}\nVoor 40 gezinnen. Geldig tot {tot}.\n\nWilt u deze mail doorsturen naar de leerkrachten? Dan kunnen zij meteen beginnen.\n\n' + SCH_STAPPEN },
+  };
+  const schFill = (t, x, code) => { const tot = new Date(Date.now() + 30 * 864e5).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }); return t.replace(/\{school\}/g, x.naam).replace(/\{code\}/g, code || 'KLAS-....-....').replace(/\{tot\}/g, tot); };
+  let SCH = null;
+  async function loadScholen() {
+    const w = $('#schoolWrap'); if (!w) return;
+    const { data } = await sb.rpc('sprong_admin_scholen');
+    if (!data || data.error) { w.hidden = true; return; }
+    SCH = data; const k = data.klaar || [];
+    const pv = (data.per_variant || []).map(v => `<span><b>${SCH_TXT[v.variant] ? String.fromCharCode(64 + v.variant) : v.variant}</b> ${v.gemaild} gemaild · ${v.leraar} leraar · ${v.pas_gebruikt} pas</span>`).join('');
+    w.hidden = !k.length && !(data.gemaild > 0);
+    w.innerHTML = `<div class="sch"><div class="schh"><div><span class="schk">Scholen benaderen</span><b>${k.length ? k.length + ' ' + (k.length === 1 ? 'school staat' : 'scholen staan') + ' klaar' : 'Alles verstuurd voor vandaag'}</b></div><small>${nf(data.gemaild || 0)} gemaild</small></div>
+      ${k.map(x => `<div class="schr" data-sid="${x.id}"><div class="scht"><b>${E(x.naam)}</b><small>${E(x.plaats || '')}${x.plaats ? ' · ' : ''}${E(x.email)}</small></div><span class="schv" title="${E((SCH_TXT[x.variant] || {}).naam || '')}">Tekst ${String.fromCharCode(64 + x.variant)}</span>
+        <div class="scha"><button type="button" class="schgo" data-open="${x.id}">Open mail</button><button type="button" class="schsk" data-skip="${x.id}">Overslaan</button></div>
+        <div class="schdone" hidden><span>Verstuurd?</span><button type="button" class="schja" data-ja="${x.id}">Ja, afvinken</button><button type="button" class="schnee" data-nee="${x.id}">Nee</button><a data-gm="${x.id}" target="_blank" rel="noopener">Open in Gmail</a></div>
+        <details class="schp"><summary>Tekst bekijken</summary><pre data-pre="${x.id}"></pre></details></div>`).join('')}
+      ${pv ? `<div class="schst">${pv}</div>` : ''}</div>`;
+    const mk = (x, code) => { const t = SCH_TXT[x.variant] || SCH_TXT[1]; return { su: schFill(t.su, x, code), body: schFill(t.body + SCH_SLOT, x, code) }; };
+    w.querySelectorAll('[data-pre]').forEach(p => { const x = k.find(y => y.id == p.dataset.pre); p.textContent = mk(x, x.klaspas).body; });
+    w.onclick = async e => {
+      const o = e.target.closest('[data-open]'), sk = e.target.closest('[data-skip]'), ja = e.target.closest('[data-ja]'), ne = e.target.closest('[data-nee]');
+      if (o) {
+        const x = k.find(y => y.id == o.dataset.open); o.disabled = true; o.textContent = 'Even...';
+        const { data: code } = await sb.rpc('sprong_admin_school_pas', { p_id: x.id });
+        o.disabled = false; o.textContent = 'Open mail';
+        if (!code) { alertMsg('Klaspas maken lukte niet.'); return; }
+        x.klaspas = code; const m = mk(x, code); const row = o.closest('.schr');
+        row.querySelector('[data-pre]').textContent = m.body;
+        const gm = row.querySelector('[data-gm]'); gm.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(x.email) + '&su=' + encodeURIComponent(m.su) + '&body=' + encodeURIComponent(m.body);
+        row.querySelector('.scha').hidden = true; row.querySelector('.schdone').hidden = false;
+        location.href = 'mailto:' + encodeURIComponent(x.email) + '?subject=' + encodeURIComponent(m.su) + '&body=' + encodeURIComponent(m.body);
+        return;
+      }
+      if (ne) { const row = ne.closest('.schr'); row.querySelector('.scha').hidden = false; row.querySelector('.schdone').hidden = true; return; }
+      const id = ja ? ja.dataset.ja : sk ? sk.dataset.skip : null; if (!id) return;
+      const row = (ja || sk).closest('.schr'); row.classList.add('weg');
+      await sb.rpc('sprong_admin_school_set', { p_id: +id, p_status: ja ? 'gemaild' : 'overgeslagen' });
+      setTimeout(loadScholen, 250);
+    };
   }
   let TCH = null;
   const tchAll = force => { if (force || !TCH) TCH = Promise.all([sb.rpc('sprong_admin_teachers'), doneLoad()]).then(([r]) => { const l = (r.data && r.data.leraren) || [], m = {}; l.forEach(t => { if (t.email) m[String(t.email).toLowerCase()] = t; }); const zk = l.filter(t => !(t.klassen || []).length && !isIntern(t.email)); SIG.teach = zk.length; SIG.teachMail = zk.map(t => t.email).filter(Boolean); renderTips(); return m; }); return TCH; };
