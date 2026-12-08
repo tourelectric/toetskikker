@@ -1965,7 +1965,7 @@ details.meerover .meerb{gap:14px}
 #aBody .set.kidrow{flex-wrap:wrap;gap:8px 12px}
 #aBody .set.kidrow>div:first-child{flex:1 1 200px;min-width:0}
 #aBody .set.kidrow b{font-size:18px}
-#aBody .set.kidrow .kmdel{flex:none;margin-left:auto;border:2px solid #F3C9BC;border-radius:99px;padding:7px 14px;font:800 14px Nunito,sans-serif;color:#B2401C;text-decoration:none;background:#fff}
+#aBody .set.kidrow .kmdel{margin-left:auto}
 #aBody details.geluidd{margin:4px 0 6px}
 #aBody details.geluidd>summary{font:800 15px Nunito,sans-serif!important}
 #aBody details.geluidd[open]{padding-bottom:4px}
@@ -1974,7 +1974,16 @@ details.meerover .meerb{gap:14px}
 #aBody .refrow .code-big{font-size:22px!important;letter-spacing:.12em;margin:0}
 #aBody .refrow .btn2{margin:0}
 #aBody .refstat{font-size:13px}
-#aBody .kmdel{flex:none;border:2px solid #F3C9BC!important;border-radius:99px;padding:7px 14px!important;font:800 14px Nunito,sans-serif!important;color:#B2401C!important;text-decoration:none!important;background:#fff!important;cursor:pointer}
+
+/* één stijl voor alle knoppen in het ouderdeel */
+#aBody .btn2,#aBody .kmdel{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px!important;border-radius:14px!important;font:800 15px Nunito,sans-serif!important;line-height:1.2;text-decoration:none!important;white-space:nowrap;cursor:pointer}
+#aBody .btn2.red,#aBody .kmdel,#aBody .ghostred{background:#fff!important;color:#C2410C!important;border:2px solid #F5C6B4!important}
+#aBody .btn2.red:active,#aBody .kmdel:active{background:#FFF1EB!important}
+#aBody .set.stackrow{flex-direction:row;align-items:center;flex-wrap:wrap}
+#aBody .set.stackrow>div:first-child{flex:1 1 200px}
+#aBody .set.stackrow .btn2{align-self:center}
+#aBody .set.stackrow .kmb{display:flex;gap:8px;flex-wrap:wrap}
+#aBody .dangerrow{border-top:0!important;margin-top:6px;padding-top:14px}
 </style>
 </head>
 <body>
