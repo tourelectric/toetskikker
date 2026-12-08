@@ -145,7 +145,7 @@
   const helpBtn = gm.querySelector('#gHelp'); let helpKey = null, helpOpen = false;
   const ov = D.createElement('div'); ov.className = 'gov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Uitleg van de kikker'); gm.appendChild(ov);
   function closeHelp() { if (!helpOpen) return; helpOpen = false; ov.hidden = true; ov.innerHTML = ''; if (run) run.paused = false; try { G() && G().globalTimeline.resume(); } catch (e) { } }
-  const stop = () => { closeHelp(); if (run) { clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
+  const stop = () => { closeHelp(); if (run) { try { run.zk && run.zk.stop(); } catch (e) { } clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
   gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); };
 
   const pad = (fill = '#2FC468') => `<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="64" rx="94" ry="40" fill="rgba(0,0,0,.2)"/><ellipse cx="100" cy="55" rx="94" ry="40" fill="${fill}"/><path d="M100 55 L150 17 A94 40 0 0 1 172 28 Z" fill="#0B4A57"/><ellipse cx="80" cy="44" rx="40" ry="10" fill="#fff" opacity=".18"/></svg>`;
@@ -167,7 +167,7 @@
   /* feestlaag voor alle spellen (behalve Kikkerdash, die zijn eigen effecten heeft): kikker doet mee, reeksen, confetti en geluid */
   const FLYSVG = '<svg viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="9" cy="9" rx="7" ry="4.5" transform="rotate(-25 9 9)" fill="#fff" stroke="#0E2A33" stroke-width="1.4"/><ellipse cx="19" cy="9" rx="7" ry="4.5" transform="rotate(25 19 9)" fill="#fff" stroke="#0E2A33" stroke-width="1.4"/><ellipse cx="14" cy="17" rx="5" ry="7" fill="#0E2A33"/><circle cx="14" cy="10" r="3.4" fill="#0E2A33"/></svg>';
   const funFx = right => {
-    if (gm.querySelector('#kd')) return;
+    if (gm.querySelector('#kd') || gm.querySelector('#zkw')) return;
     const p = prof(); let fr = gm.querySelector('.gfrog');
     if (!fr && window.Kikker) { fr = D.createElement('div'); fr.className = 'gfrog'; gm.appendChild(fr); }
     const mood = m => { if (fr) { fr.innerHTML = T().frog(p ? p.c : '#17964A', innerWidth >= 700 ? 78 : 46, m, p ? p.outfit || '' : ''); } };
@@ -197,7 +197,7 @@
   const DOEL = 3, doelNu = () => doneToday().filter(k => k !== 'vlieg').length;
   function doelCheck() { const p = prof(); if (!p || doelNu() < DOEL || p.goalDay === dayK()) return 0; p.goalDay = dayK(); p.goalN = (p.goalN || 0) + 1; p.bonus = (p.bonus || 0) + 2; T().save(); return 2; }
   const doelBlok = () => { const c = Math.min(DOEL, doelNu()), p = prof(), ok = c >= DOEL; return `<div class="gdoel${ok ? ' ok' : ''}"><b>${ok ? 'Dagdoel gehaald!' : 'Dagdoel: ' + DOEL + ' spellen'}</b><span class="gdd">${Array.from({ length: DOEL }, (_, i) => `<i class="${i < c ? 'on' : ''}">\u2713</i>`).join('')}</span><small>${ok ? 'Super! Elk spel is nu extra oefening voor je records.' : c ? `Nog ${DOEL - c} ${DOEL - c === 1 ? 'spel' : 'spellen'} voor +2 vliegjes.` : 'Speel er 3 verschillende en vang +2 vliegjes.'}</small></div>`; };
-  const volgendTip = key => { const today = doneToday(), order = ['dash', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed']; const k = order.find(x => x !== key && GAMES[x] && !today.includes(x) && !rec(x)) || order.find(x => x !== key && GAMES[x] && !today.includes(x)); return k || null; };
+  const volgendTip = key => { const today = doneToday(), order = ['dash', 'zaklamp', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed']; const k = order.find(x => x !== key && GAMES[x] && !today.includes(x) && !rec(x)) || order.find(x => x !== key && GAMES[x] && !today.includes(x)); return k || null; };
   /* gouden vliegen in spellen zonder timer: +1 \u2605 per gouden vlieg, maximaal 3 per dag */
   function goldAward(g) { const p = prof(); if (!p || !g) return 0; if (p.flyDay !== dayK()) { p.flyDay = dayK(); p.flyGot = 0; } const add = Math.max(0, Math.min(g, 3 - (p.flyGot || 0))); if (add) { p.flyGot += add; p.bonus = (p.bonus || 0) + add; T().save(); } return add; }
   function end(key, name, n, unit) {
@@ -936,7 +936,22 @@
     next();
   }
 
+  /* ---------- Licht in de vijver: zoek met je zaklamp het vliegje en steek de lampjes aan (spel/zaklamp.js) ---------- */
+  function zaklamp_() {
+    stop(); title.textContent = 'Licht in de vijver'; run = { tw: [] }; const R = run, p = prof();
+    stat.innerHTML = '<span id="gScore">0</span>'; body.innerHTML = '<div id="zkw" style="position:absolute;inset:0"></div>';
+    if (!window.TKZaklamp || !window.TKVragen) { body.innerHTML = '<p style="padding:20px">Dit spel laadt niet. Ververs de app even.</p>'; return; }
+    let beweeg = false; try { beweeg = localStorage.getItem('tk-zkbeweeg') === '1'; } catch (e) { }
+    R.zk = TKZaklamp.start(body.querySelector('#zkw'), { mode: 'app', groep: p && +p.groep ? +p.groep : 8, onderwerp: 'mix', beweeg, levens: calm() ? 4 : 3, base: '../',
+      frog: (m, sz) => T().frog(p ? p.c : '#17964A', sz || 120, m, p ? p.outfit || '' : ''), isPaused: () => !!(run && run.paused),
+      sfx: { goed: () => { try { T().SFX.goed(); } catch (e) { } }, fout: () => { try { T().SFX.fout(); } catch (e) { } } },
+      onAnswer: (it, ok, given) => lg(it.sub === 'lezen' ? 'lezen' : it.sub, it.skill, ok, { q: String(it.q).slice(0, 60), g: given, a: it.ok, ms: 8000 }),
+      onScore: n => { const s = D.getElementById('gScore'); if (s) { s.textContent = n; G() && !reduce && G().fromTo(s, { scale: 1.4 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); } },
+      onEnd: n => { if (run === R && !R.dead) end('zaklamp', 'Licht in de vijver', n, n === 1 ? 'lampje aangestoken' : 'lampjes aangestoken'); } });
+  }
+
   const GAMES = {
+    zaklamp: { vak: 'mix', naam: 'Licht in de vijver', sub: 'Zoek met de zaklamp het vliegje in het donker', kleur: '#FFD66B', play: zaklamp_, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#0E2A33"/><circle cx="38" cy="24" r="13" fill="#FFF2A8" opacity=".9"/><circle cx="38" cy="24" r="3.5" fill="#0E2A33"/><ellipse cx="35" cy="21" rx="4" ry="2.2" fill="#fff"/><ellipse cx="41" cy="21" rx="4" ry="2.2" fill="#fff"/><rect x="10" y="36" width="18" height="9" rx="3" transform="rotate(-40 19 40)" fill="#2B7DE9"/><rect x="23" y="29" width="7" height="11" rx="2" transform="rotate(-40 26 34)" fill="#FFC531"/><path d="M8 10q8 6 16 2t16 2 16-2" stroke="#2F6A4C" stroke-width="2" fill="none"/><circle cx="14" cy="14" r="2.6" fill="#FF6B6B"/><circle cx="30" cy="14" r="2.6" fill="#7EE2A3"/><circle cx="46" cy="14" r="2.6" fill="#FFC531"/></svg>' },
     dash: { vak: 'mix', naam: 'Kikkerdash', sub: 'Ren en spring. Rekenen en taal door elkaar', kleur: '#2FC468', play: dash_, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><path d="M8 44h44" stroke="#0E2A33" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/><circle cx="24" cy="30" r="10" fill="#17964A"/><circle cx="20" cy="22" r="4" fill="#fff"/><circle cx="28" cy="22" r="4" fill="#fff"/><path d="M38 24h12M40 30h10M38 36h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>' },
     dictee: { vak: 'taal', naam: 'Dictee', sub: 'Luister en typ het woord', kleur: '#FFB3CF', play: dictee, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><path d="M14 24h8l10-8v28l-10-8h-8z" fill="#0E2A33"/><path d="M38 22a10 10 0 0 1 0 16M43 17a17 17 0 0 1 0 26" stroke="#0E2A33" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
     ontleed: { vak: 'taal', naam: 'Ontleden', sub: 'Zoek de persoonsvorm en het onderwerp', kleur: '#B39DFF', play: ontleden, icon: '<svg class="gi" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#fff" opacity=".5"/><g transform="translate(30 30) scale(0.8) translate(-30 -30)"><rect x="6" y="18" width="20" height="14" rx="4" fill="#fff"/><rect x="30" y="18" width="24" height="14" rx="4" fill="#FFC531"/><rect x="12" y="36" width="30" height="12" rx="4" fill="#fff" opacity=".7"/></g></svg>' },
@@ -955,6 +970,7 @@
 
   /* uitleg van de kikker: per spel kort en duidelijk, met een voorbeeld */
   const GUIDE = {
+    zaklamp: { w: 'Het is donker bij het Kikkerhuis. Jij hebt de zaklamp.', s: ['Schuif met je vinger over het scherm. Waar je vinger is, schijnt de zaklamp.', 'Zoek het gloeiende vliegje. Pas op: een grijze mot is geen vliegje.', 'Houd het licht even op het vliegje. Dan krijg je een vraag. Goed? Dan gaat er een lampje aan.'], vb: 'Acht lampjes aan? Dan is het Kikkerhuis verlicht en begint de volgende nacht, met een kleinere zaklamp.', tip: 'Een fout kost een stukje batterij. In groep 8 moet je soms ook een bord lezen in het donker.' },
     dash: { w: 'Je kikker rent vanzelf. Jij kiest het goede antwoord.', s: ['Houd de joystick vast om te lopen.', 'Lees de vraag bovenin. De antwoorden hangen op drie hoogtes.', 'Op de grond pak je het onderste antwoord. Met één sprong het middelste, met twee sprongen het bovenste.'], vb: 'Bij 6 × 7 hangt 42 bovenaan. Dan spring je twee keer.', tip: 'Vang onderweg vliegjes. Elke vijfde is een gouden vlieg.' },
     dictee: { w: 'Je hoort een woord en typt het.', s: ['Kies eerst wat je wilt oefenen.', 'Tik op Luister en luister goed.', 'Typ het woord en tik op Controleren.'], vb: 'Je hoort "avontuur". Je typt: avontuur.', tip: 'Je kunt ook je eigen woorden van school invullen.' },
     ontleed: { w: 'Je zoekt woorden in een zin en tikt ze aan.', s: ['Lees de opdracht bovenin, bijvoorbeeld: tik de persoonsvorm.', 'Tik het woord of de woorden aan. Per ongeluk verkeerd? Tik nog een keer om het weg te halen.', 'Tik op Klaar. Onder de zin staat een tip.'], vb: 'Lian bouwt een puzzel. Persoonsvorm: bouwt. Onderwerp: Lian.', woorden: [['Persoonsvorm', 'Het werkwoord dat verandert als de persoon verandert. Ik bouw, hij bouwt.'], ['Onderwerp', 'Wie of wat doet het? Vraag: wie of wat + persoonsvorm?'], ['Zelfstandig naamwoord', 'Je kunt er de of het voor zetten: de puzzel.'], ['Werkwoord', 'Wat iemand doet of is: bouwen, zijn.'], ['Bijvoeglijk naamwoord', 'Zegt hoe iets is: een grote puzzel.']] },
@@ -987,14 +1003,15 @@
   helpBtn.onclick = openHelp;
 
   /* korte uitleg voor elk spel, zoals bij Kikkerdash, met record en Start */
-  const RULES = { ontleed: 'Tik de persoonsvorm en het onderwerp aan in de zin.', verhaal: 'Lees het verhaaltje en reken uit. Je krijgt twee kansen per som.', tafel: 'Tik de goede sprong. Een fout kost je 2 seconden.', pizza: 'Tik precies de stukken die de vraag vraagt.', regen: 'Kies de goede spelling voordat het woord het water raakt.', omreken: 'Reken om en tik het goede antwoord. Een fout kost je 2 seconden.', korting: 'Reken uit wat je betaalt. Een fout kost je 2 seconden.', jager: 'Kies bij elk woord wat het betekent. Je krijgt twee kansen.', feit: 'Is de zin een feit of een mening?' };
+  const RULES = { zaklamp: 'Zoek het vliegje met je zaklamp en beantwoord de vraag.', ontleed: 'Tik de persoonsvorm en het onderwerp aan in de zin.', verhaal: 'Lees het verhaaltje en reken uit. Je krijgt twee kansen per som.', tafel: 'Tik de goede sprong. Een fout kost je 2 seconden.', pizza: 'Tik precies de stukken die de vraag vraagt.', regen: 'Kies de goede spelling voordat het woord het water raakt.', omreken: 'Reken om en tik het goede antwoord. Een fout kost je 2 seconden.', korting: 'Reken uit wat je betaalt. Een fout kost je 2 seconden.', jager: 'Kies bij elk woord wat het betekent. Je krijgt twee kansen.', feit: 'Is de zin een feit of een mening?' };
   Object.keys(RULES).forEach(k => {
     const g = GAMES[k], orig = g.play;
     g.play = skip => {
       if (skip === true) return orig();
       stop(); title.textContent = g.naam; stat.innerHTML = ''; hideStreak();
-      body.innerHTML = `<div class="gintroc${GUIDE[k] ? ' hasg' : ''}">${g.icon}<h3>${g.naam.replace('\u00AD', '')}</h3>${GUIDE[k] ? guideHTML(k, false) : `<p>${RULES[k]}</p>`}<div class="gintrob">${rec(k) ? `<span class="grec">Record ${rec(k)}</span><br>` : ''}<button class="gbtn" id="gGo">Start</button><button class="gbtn alt" id="gBk">Terug</button></div></div>`;
+      body.innerHTML = `<div class="gintroc${GUIDE[k] ? ' hasg' : ''}">${g.icon}<h3>${g.naam.replace('\u00AD', '')}</h3>${GUIDE[k] ? guideHTML(k, false) : `<p>${RULES[k]}</p>`}${k === 'zaklamp' ? `<label class="gcalm" style="text-align:left"><span class="gct"><b>Beweegpauzes</b><small>Na twee lampjes even bewegen, net als in de klas</small></span><span class="gsw"><input type="checkbox" id="gZkB" class="gswi"${(() => { try { return localStorage.getItem('tk-zkbeweeg') === '1'; } catch (e) { return false; } })() ? ' checked' : ''}><i></i></span></label>` : ''}<div class="gintrob">${rec(k) ? `<span class="grec">Record ${rec(k)}</span><br>` : ''}<button class="gbtn" id="gGo">Start</button><button class="gbtn alt" id="gBk">Terug</button></div></div>`;
       body.querySelector('#gGo').onclick = () => { T().SFX.whoosh(); orig(); };
+      { const zb = body.querySelector('#gZkB'); if (zb) zb.onchange = e => { try { localStorage.setItem('tk-zkbeweeg', e.target.checked ? '1' : '0'); } catch (x) { } T().SFX.tik(); }; }
       body.querySelector('#gBk').onclick = picker;
     };
   });
@@ -1006,7 +1023,7 @@
   function forYou() {
     let w = []; try { w = T().gameWeak ? T().gameWeak() : []; } catch (e) {}
     for (const x of w) { const g = SK2G[x.k]; if (g && GAMES[g] && x.pct < 85) return { g, why: `${T().skillName(x.k)} gaat nog lastig (${x.pct}% goed). Hier oefen je dat.` }; }
-    const today = doneToday(), order = ['dash', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed'];
+    const today = doneToday(), order = ['dash', 'zaklamp', 'tafel', 'regen', 'verhaal', 'omreken', 'feit', 'pizza', 'jager', 'korting', 'dictee', 'snel', 'ontleed'];
     const g = order.find(k => !today.includes(k) && GAMES[k] && !rec(k)) || order.find(k => !today.includes(k) && GAMES[k]) || 'dash';
     return { g, why: rec(g) ? 'Nog niet gespeeld vandaag.' : 'Een nieuw spel. Probeer het eens!' };
   }

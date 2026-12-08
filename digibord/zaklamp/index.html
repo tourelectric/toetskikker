@@ -1,0 +1,57 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Licht in de vijver: zaklampspel voor het digibord | Toetskikker</title>
+<meta name="description" content="Gratis beweegspel voor het digibord, groep 6, 7 en 8. Zoek met de zaklamp het vliegje, beantwoord de vraag en steek de lampjes aan. Met beweegpauzes.">
+<link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../fonts/fonts.css"><link rel="stylesheet" href="../../kikker.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#06142A;font-family:Nunito,system-ui,sans-serif;color:#fff}
+#spel{position:fixed;inset:0}
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:20;opacity:.15;transition:opacity .3s}body:hover #bar,#bar:focus-within{opacity:1}
+#bar a,#bar button{font:800 14px Nunito,system-ui,sans-serif;color:#fff;background:rgba(10,20,60,.7);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;cursor:pointer;text-decoration:none}
+#bar svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+@media (pointer:coarse){#bar{opacity:.6}#bar a,#bar button{min-height:52px;padding:0 22px;font-size:17px;display:inline-flex;align-items:center}}
+#set{position:fixed;inset:0;z-index:15;display:flex;align-items:flex-start;justify-content:center;padding:20px 20px 90px;background:radial-gradient(120% 90% at 50% 0%,#1A4672 0%,#0A1B3A 60%,#06142A 100%);overflow:auto}
+#set[hidden]{display:none}
+.sc{width:min(980px,100%);text-align:center;margin:auto 0}
+.sc .fr{width:clamp(110px,14vw,180px);margin:0 auto -6px;animation:hop 1.2s ease-in-out infinite alternate}.sc .fr svg{width:100%;height:auto;display:block}
+@keyframes hop{to{transform:translateY(-12px)}}
+.sc h1{font:800 clamp(40px,6.6vw,92px)/1 "Baloo 2",Nunito,sans-serif;margin:6px 0 6px;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.sc h1 span{color:#FFC531}
+.sc .sub{font:700 clamp(17px,2vw,26px)/1.35 Nunito;opacity:.9;margin:0 auto 20px;max-width:760px}
+.rows{display:grid;gap:14px;margin:0 auto 18px;max-width:860px;text-align:left}
+.row{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:22px;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.row b{font:800 clamp(18px,2vw,24px) "Baloo 2",Nunito;min-width:150px}
+.ch{display:flex;gap:8px;flex-wrap:wrap}
+.ch button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:800 clamp(17px,1.9vw,24px) "Baloo 2",Nunito;padding:10px 20px;cursor:pointer;min-height:52px}
+.ch button[aria-pressed="true"]{background:#2FC468;box-shadow:0 4px 0 #17964A}
+.start{border:0;border-radius:999px;background:#FFC531;color:#3A2A00;font:800 clamp(24px,3vw,40px) "Baloo 2",Nunito;padding:14px 56px;box-shadow:0 7px 0 #C99300;cursor:pointer}
+.start:active{transform:translateY(4px);box-shadow:0 3px 0 #C99300}
+.how{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:18px auto 0;max-width:900px}
+.how div{background:rgba(255,255,255,.07);border-radius:18px;padding:10px 14px;font:700 clamp(15px,1.6vw,20px)/1.35 Nunito;flex:1 1 220px;text-align:left}
+.how i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FFC531;color:#3A2A00;font:800 17px "Baloo 2";font-style:normal;margin-right:8px}
+.rec{display:inline-block;margin-top:12px;background:rgba(6,20,42,.6);border-radius:999px;padding:6px 16px;font:800 18px Nunito;color:#FFE08A}
+#eind{position:fixed;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;background:rgba(3,8,20,.88);text-align:center;padding:20px}
+#eind[hidden]{display:none}
+#eind h2{font:800 clamp(40px,7vw,96px)/1 "Baloo 2";margin:10px 0;color:#FFC531;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+#eind p{font:700 clamp(18px,2.4vw,30px) Nunito;margin:4px 0 18px}
+#eind .bt{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#eind .alt{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.25)}
+@media (max-height:860px){.sc .fr{width:84px;margin-top:-6px}.sc h1{font-size:clamp(34px,5vw,60px);margin:2px 0}.sc .sub{margin-bottom:10px;font-size:18px}.rows{gap:8px;margin-bottom:12px}.row{padding:6px 14px}.ch button{min-height:44px;padding:6px 16px}.start{padding:10px 44px}.how{margin-top:10px}.how div{padding:8px 12px;font-size:15px}}
+</style></head><body>
+<div id="spel"></div>
+<div id="set"><div class="sc"><div class="fr" id="sFr"></div><h1>Licht in de <span>vijver</span></h1><p class="sub">Het is donker bij het Kikkerhuis. Zoek met de zaklamp het vliegje, beantwoord de vraag samen en steek alle acht lampjes aan.</p>
+<div class="rows">
+<div class="row"><b>Groep</b><div class="ch" data-k="groep"><button data-v="6">Groep 6</button><button data-v="7">Groep 7</button><button data-v="8">Groep 8</button></div></div>
+<div class="row"><b>Oefenen</b><div class="ch" data-k="ond"><button data-v="mix">Alles door elkaar</button><button data-v="rekenen">Rekenen</button><button data-v="tafels">Tafels</button><button data-v="taal">Taal</button></div></div>
+<div class="row"><b>Bewegen</b><div class="ch" data-k="beweeg"><button data-v="1">Beweegpauzes aan</button><button data-v="0">Uit</button></div></div>
+</div>
+<button class="start" id="go" type="button">Doe het licht uit</button>
+<div class="how"><div><i>1</i>Een leerling schuift de zaklamp over het bord en zoekt het gloeiende vliegje.</div><div><i>2</i>De klas overlegt en kiest het antwoord. Goed? Dan gaat er een lampje aan.</div><div><i>3</i>Na twee lampjes gaat het licht uit en beweegt iedereen mee.</div></div>
+<div id="sRec"></div></div></div>
+<div id="eind" hidden><div><div class="fr" id="eFr" style="width:160px;margin:0 auto"></div><h2 id="eT">Goed gedaan!</h2><p id="eP"></p><div class="bt"><button class="start" id="again" type="button">Nog een keer</button><button class="start alt" id="toSet" type="button">Instellingen</button></div></div></div>
+<div id="bar"><button id="bMus" type="button"></button><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a><a href="../../app/?utm_source=digibord-zaklamp" target="_blank" rel="noopener">Toetskikker-app</a></div>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../../kikker.js"></script>
+<script src="../../spel/vragen.js"></script>
+<script src="../../spel/zaklamp.js"></script>
+<script src="../huis/muziek.js"></script>
+<script src="zaklamp-bord.js"></script>
+</body></html>

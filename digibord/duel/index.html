@@ -1,0 +1,28 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vijverduel: beweegspel voor het digibord | Toetskikker</title>
+<meta name="description" content="Gratis beweegspel voor het digibord, groep 6, 7 en 8. Twee teams trekken aan het touw over de vijver, of de hele klas verjaagt samen de reiger. Met beweegpauzes.">
+<link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../fonts/fonts.css"><link rel="stylesheet" href="../../kikker.css"><link rel="stylesheet" href="duel.css">
+</head><body>
+<div id="set"><div class="sc"><div class="frs"><span id="f1"></span><span id="f2"></span></div><h1>Vijver<span>duel</span></h1><p class="sub">Rekenen en taal op het digibord, met de hele klas in beweging.</p>
+<div class="modes"><button class="mode" data-m="touw"><b>Touwtrekken</b><small>Team Groen tegen Team Geel. Elk goed antwoord trekt het touw naar jouw kant.</small></button><button class="mode" data-m="reiger"><b>Samen tegen de Reiger</b><small>De hele klas plukt samen de veren uit de reiger. Lukt het snel?</small></button></div>
+<div class="rows">
+<div class="row"><b>Groep</b><div class="ch" data-k="groep"><button data-v="6">Groep 6</button><button data-v="7">Groep 7</button><button data-v="8">Groep 8</button></div></div>
+<div class="row"><b>Oefenen</b><div class="ch" data-k="ond"><button data-v="tafels">Tafels</button><button data-v="rekenen">Rekenen</button><button data-v="taal">Taal</button><button data-v="mix">Alles</button></div></div>
+<div class="row" id="rTijd"><b>Tijd</b><div class="ch" data-k="tijd"><button data-v="3">3 minuten</button><button data-v="5">5 minuten</button><button data-v="10">10 minuten</button></div></div>
+<div class="row"><b>Bewegen</b><div class="ch" data-k="beweeg"><button data-v="1">Beweegpauzes aan</button><button data-v="0">Uit</button></div></div>
+</div>
+<button class="start" id="go" type="button">Start het duel</button><div id="sRec"></div></div></div>
+
+<div id="spel" hidden>
+ <div class="top"><b id="tNaam">Touwtrekken</b><span class="tm" id="tTijd">05:00</span><button id="bPauze" type="button">Pauze</button><button id="bStop" type="button">Stoppen</button></div>
+ <div class="arena" id="arena"></div>
+ <div class="panels" id="panels"></div>
+</div>
+
+<div id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<div id="bar"><button id="bMus" type="button"></button><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a><a href="../../app/?utm_source=digibord-duel" target="_blank" rel="noopener">Toetskikker-app</a></div>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../../kikker.js"></script>
+<script src="../../spel/vragen.js"></script>
+<script src="../huis/muziek.js"></script>
+<script src="duel.js"></script>
+</body></html>

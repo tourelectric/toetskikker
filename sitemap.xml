@@ -61,4 +61,6 @@
 <url><loc>https://toetskikker.nl/toegankelijkheid/</loc><lastmod>2026-12-02</lastmod></url>
 <url><loc>https://toetskikker.nl/meespringen/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://toetskikker.nl/veelgestelde-vragen/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://toetskikker.nl/digibord/zaklamp/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://toetskikker.nl/digibord/duel/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
