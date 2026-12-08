@@ -2368,6 +2368,9 @@ let PCKID=null,DICT=null;
 const PCLOGO='<span class="bw" aria-hidden="true">t<svg class="bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g></svg>ets<span>kikker</span></span>';
 const PCITEMS=[
  ['boekje','Persoonlijk oefenboekje','Vragen over de onderwerpen die je kind nu lastig vindt','print'],
+ ['fouten','Foutenblad','De vragen die je kind deze week fout had, in een nieuwe versie','print'],
+ ['kies','Zelf kiezen','Kies een onderwerp en een niveau. Met antwoorden','print'],
+ ['uitlegkaart','Uitlegkaart','Stappen en een voorbeeld op één blad, met 6 oefenvragen','print'],
  ['speur','Speurtocht','Geheim agent, kluis of detective. 8 kaartjes om te verstoppen, in huis of buiten','print'],
  ['proef','Proeftoets op papier','Rekenen, taal en lezen, met nakijkblad en score per onderdeel','print'],
  ['week','Weekpakket','5 dagen, elke dag 8 vragen. Elke week nieuw','print'],
@@ -2380,14 +2383,29 @@ const PCITEMS=[
  ['zomer','Zomerboekje','10 dagen, elke dag 6 vragen, zodat de stof blijft hangen','zomer']];
 const pcQ=k=>{for(let i=0;i<6;i++){const q=skillQ(k);if(q&&Array.isArray(q.o)&&q.o.length>=2&&q.a!=null&&!q.kind&&!q.words)return q}return null};
 const pcSub=s=>s==='rekenen'?pick(Object.keys(GEN)):s==='taal'?pick(TAALSK):pick(['hoofdgedachte','verwijswoord','woordbetekenis','feitmening','tekstdoel','conclusie','volgorde']);
-function pcList(keys,n){const out=[],seen=new Set();let g=0;while(out.length<n&&g++<n*8){const q=pcQ(keys[out.length%keys.length]);if(q&&!seen.has(q.q)){seen.add(q.q);out.push(q)}}return out}
+function pcList(keys,n){const out=[],seen=new Set();let g=0;while(out.length<n&&g++<n*8){const k=keys[out.length%keys.length],q=pcQ(k);if(q&&!seen.has(q.q)){if(!q.skill)q.skill=k;seen.add(q.q);out.push(q)}}return out}
+/* Nakijken met de app: elke vraag die op een betaald blad komt, onthouden we voor de QR-code (onderwerp + goede letter). */
+let PCNKBUF=[],PCNKT='';
+const pcSubOf=k=>GEN[k]?'rekenen':k==='tafels'?'tafels':(k==='engels'||k==='plannen')?'brugklas':(TAALSK.includes(k)||TGEN[k])?'taal':'lezen';
+function pcNkHtml(){if(!PCSTEMPEL||PCFOOT||!PCNKBUF.length||typeof window.qrcode!=='function')return'';
+  const sk=[...new Set(PCNKBUF.map(q=>q.skill||'mix'))].slice(0,36);const id=Math.random().toString(36).slice(2,8);
+  const body=PCNKBUF.slice(0,80).map(q=>{const si=Math.max(0,sk.indexOf(q.skill||'mix'));const ai=Math.max(0,q.o.indexOf(q.a));return si.toString(36)+'ABCD'[ai]+Math.min(4,q.o.length)}).join('');
+  const url=location.origin+'/app/#nk='+encodeURIComponent(['1',id,PCNKT,sk.join(','),body].join('~'));
+  try{const qr=qrcode(0,'L');qr.addData(url);qr.make();return `<div class="pnk">${qr.createSvgTag({cellSize:2,margin:0,scalable:true})}<span>Klaar? Scan en kijk na in de app</span></div>`}catch(e){return''}}
 const pcDate=()=>new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
 const pcHead=(t,name)=>`<div class="ph"><b>${PCLOGO} ${esc(t)}</b><span>Naam: ${esc(name||'..................')} · ${pcDate()}</span></div>`;
-const pcQs=(items,start=1)=>`<ol class="pq" start="${start}">${items.map(q=>`<li>${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(q.passage.p)}</div>`:''}<div>${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div></li>`).join('')}</ol>`;
+const pcQs=(items,start=1)=>{PCNKBUF.push(...items);return pcQs0(items,start)};
+const pcQs0=(items,start=1)=>`<ol class="pq" start="${start}">${items.map(q=>`<li>${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(q.passage.p)}</div>`:''}<div>${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div></li>`).join('')}</ol>`;
 const pcAns=(items,start=1)=>`<ol class="pa" start="${start}">${items.map(q=>`<li><b>${'ABCD'[q.o.indexOf(q.a)]}. ${esc(q.a)}</b> <span>${esc(q.u||'')}</span></li>`).join('')}</ol>`;
 let PCFOOT=false;
 function pcShow(html){$('#printSheet').innerHTML=html;if(PCFOOT)document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>{const h=sh.querySelector('.ph b');if(sh.classList.contains('stcp')||sh.classList.contains('pdip'))return;if(h&&/Antwoorden|Nakijkblad|Uitleg voor/.test(h.textContent))return;sh.insertAdjacentHTML('beforeend','<div class="pfoot">Thuis verder oefenen op je eigen niveau? Kijk op <b>toetskikker.nl</b>, de eerste 7 dagen zijn gratis.</div>')});
-  if(PCSTEMPEL&&!PCFOOT)document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>sh.insertAdjacentHTML('beforeend',`<div class="pwm">Gemaakt voor ${esc(PCSTEMPEL.voor)} · lidcode ${esc(PCSTEMPEL.code)} · ${pcDate()} · alleen voor eigen gebruik</div>`));document.body.classList.add('show-print');window.TKStat&&TKStat.event('print_open')}
+  if(PCSTEMPEL&&!PCFOOT){const voor=(PCKID&&PCKID.name)||PCSTEMPEL.voor;document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>sh.insertAdjacentHTML('beforeend',`<div class="pwm">Speciaal gemaakt voor ${esc(voor)} · toetskikker.nl · lidcode ${esc(PCSTEMPEL.code)}</div>`));
+    const nk=pcNkHtml(),first=document.querySelector('#printSheet .sheet-p .ph');if(nk&&first)first.insertAdjacentHTML('afterend',nk)}
+  PCNKBUF=[];pcOptsApply();document.body.classList.add('show-print');window.TKStat&&TKStat.event('print_open')}
+/* Inktzuinig en grote letters: onthouden per apparaat */
+function pcOpts(){try{return JSON.parse(localStorage.getItem('tk_print_opts')||'{}')}catch(e){return{}}}
+function pcOptsApply(){const o=pcOpts(),s=$('#printSheet');if(!s)return;s.classList.toggle('ink',!!o.ink);s.classList.toggle('groot',!!o.groot);const a=$('#printInk'),b=$('#printBig');if(a)a.setAttribute('aria-pressed',!!o.ink);if(b)b.setAttribute('aria-pressed',!!o.groot)}
+document.addEventListener('click',e=>{const b=e.target.closest('#printInk,#printBig');if(!b)return;const o=pcOpts(),k=b.id==='printInk'?'ink':'groot';o[k]=!o[k];try{localStorage.setItem('tk_print_opts',JSON.stringify(o))}catch(x){}pcOptsApply()});
 function pcDiploma(name,what,sub){return `<div class="sheet-p pdip"><div class="pdin">${frog('#2FC468',120,'blij','medaille')}<div class="pdk">Diploma</div><div class="pdn">${esc(name)}</div><p>heeft laten zien dat ${esc(name)} dit goed kan:</p><div class="pdw">${esc(what)}</div>${sub?`<p>${sub}</p>`:''}<div class="pdf"><span>${pcDate()}</span><span>${PCLOGO}</span></div></div></div>`}
 function pcWeak(p){const w=p?weakSkills(p).filter(k=>SKILLNAME[k]||TAALSK.includes(k)):[];return w}
 /* ===== Speurtocht: 8 kaartjes verstoppen, raadsels naar de volgende plek, codewoord kraken ===== */
@@ -2430,11 +2448,35 @@ function stBuild(){const T=STTH[STOPT.th],P=STPLEK[STOPT.pl],klas=STOPT.klas,p=k
 document.addEventListener('click',e=>{const o=e.target.closest('[data-stk]');if(o){STOPT[o.dataset.stk]=o.dataset.stv;o.parentElement.querySelectorAll('.stcb').forEach(x=>x.classList.toggle('on',x===o));return}if(e.target.closest('#stGo'))stBuild()});
 window.TKSpeur=(th,pl,klas,foot)=>{PCFOOT=!!foot;PCKID=null;STOPT={th:th||'agent',pl:pl||'huis',klas:!!klas};stBuild()};
 
+/* ===== Zelf kiezen: onderwerp + niveau, en de uitlegkaart ===== */
+const PCLEZ=['hoofdgedachte','verwijswoord','woordbetekenis','feitmening','tekstdoel','conclusie','volgorde'];
+const pcSkillOpts=()=>{const nm=k=>SKILLNAME[k]||(UITLEG[k]&&UITLEG[k].titel)||k;const grp=(t,ks)=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}">${esc(nm(k))}</option>`).join('')}</optgroup>`;
+  const R=Object.keys(GEN).filter(k=>SKILLNAME[k]).sort((a,b)=>nm(a).localeCompare(nm(b),'nl'));return grp('Rekenen',R)+grp('Taal',TAALSK)+grp('Begrijpend lezen',PCLEZ)};
+let PCKIES={k:'breuken',lv:2,n:20};
+function pcKiesChooser(){const b=(v,t,s)=>`<button type="button" class="stcb${PCKIES.lv===v?' on':''}" data-pkl="${v}"><b>${t}</b><small>${s}</small></button>`;
+  pcShow(`<div class="stc"><h2>Zelf een blad kiezen</h2><p>Kies een onderwerp en hoe moeilijk. Je krijgt nieuwe vragen met een antwoordblad.</p><h3>Onderwerp</h3><select id="pkK" class="pksel">${pcSkillOpts()}</select><h3>Niveau</h3><div class="stcg st1">${b(1,'Makkelijk','Rustig beginnen')}${b(2,'Gemiddeld','Zoals op de toets')}${b(3,'Moeilijk','Extra uitdaging')}</div><p class="stsmall">Het niveau werkt bij rekenen. Bij taal en lezen krijg je vragen zoals op de toets.</p><h3>Aantal vragen</h3><div class="stcg">${[10,20].map(n=>`<button type="button" class="stcb${PCKIES.n===n?' on':''}" data-pkn="${n}"><b>${n} vragen</b><small>${n===10?'Ongeveer 10 minuten':'Ongeveer 20 minuten'}</small></button>`).join('')}</div><button type="button" class="big sun" id="pkGo">Maak het blad</button></div>`);
+  const s=$('#pkK');if(s)s.value=PCKIES.k;document.body.classList.add('stch')}
+function pcKiesBuild(){const p=PCKID,name=p?p.name:'';const k=PCKIES.k,lv=PCKIES.lv;const prev=LV;let it;try{LV=lv;it=pcList([k],PCKIES.n)}finally{LV=prev}
+  if(!it.length){toast('Dat lukte even niet. Kies een ander onderwerp.');return}const nm=SKILLNAME[k]||(UITLEG[k]&&UITLEG[k].titel)||k;const lvn=['','makkelijk','gemiddeld','moeilijk'][lv];
+  document.body.classList.remove('stch');pcShow(`<div class="sheet-p">${pcHead(nm+(GEN[k]?' · '+lvn:''),name)}<p class="pint">${it.length} vragen over ${esc(nm.toLowerCase())}. Lees elke vraag goed en kies het beste antwoord.</p>${pcQs(it)}</div><div class="sheet-p pbreak">${pcHead('Antwoorden '+nm,name)}${pcAns(it)}</div>`)}
+function pcUitlegChooser(){const ks=Object.keys(UITLEG).filter(k=>UITLEG[k]&&UITLEG[k].stappen);const w=pcWeak(PCKID).filter(k=>UITLEG[k]);
+  pcShow(`<div class="stc"><h2>Uitlegkaart maken</h2><p>Eén blad met de uitleg in stappen, een voorbeeld, een tip voor ouders en 6 oefenvragen.</p>${w.length?`<h3>Lastig voor ${esc(PCKID.name)}</h3><div class="stcg">${w.slice(0,3).map(k=>`<button type="button" class="stcb" data-puk="${k}"><b>${esc(UITLEG[k].titel)}</b><small>Maak deze kaart</small></button>`).join('')}</div>`:''}<h3>Of kies een onderwerp</h3><select id="puK" class="pksel">${ks.map(k=>`<option value="${k}">${esc(UITLEG[k].titel)}</option>`).join('')}</select><button type="button" class="big sun" id="puGo">Maak de uitlegkaart</button></div>`);document.body.classList.add('stch')}
+function pcUitlegBuild(k){const U=UITLEG[k];if(!U)return;const p=PCKID,name=p?p.name:'';const it=pcList([k],6);const v=U.voorbeeld;
+  const vb=v?`<div class="puvb"><b>Voorbeeld</b><div>${esc(v.q)}</div>${v.o?`<div class="popts">${v.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div>`:''}<div class="puans"><b>Antwoord: ${esc(v.a)}</b> ${esc(v.u||'')}</div></div>`:'';
+  document.body.classList.remove('stch');
+  pcShow(`<div class="sheet-p pukaart">${pcHead('Uitlegkaart: '+U.titel,name)}<p class="pukort">${esc(U.kort||'')}</p><h3 class="psec">Zo pak je het aan</h3><ol class="pustap">${(U.stappen||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${vb}${U.ouder?`<div class="puouder"><b>Tip voor ouders</b> ${esc(U.ouder)}</div>`:''}${it.length?`<h3 class="psec">Nu zelf proberen</h3>${pcQs(it)}`:''}</div>${it.length?`<div class="sheet-p pbreak">${pcHead('Antwoorden '+U.titel,name)}${pcAns(it)}</div>`:''}`)}
+document.addEventListener('click',e=>{let t;
+  if((t=e.target.closest('[data-pkl]'))){PCKIES.lv=+t.dataset.pkl;t.parentElement.querySelectorAll('.stcb').forEach(x=>x.classList.toggle('on',x===t));return}
+  if((t=e.target.closest('[data-pkn]'))){PCKIES.n=+t.dataset.pkn;t.parentElement.querySelectorAll('.stcb').forEach(x=>x.classList.toggle('on',x===t));return}
+  if(e.target.closest('#pkGo')){const s=$('#pkK');if(s)PCKIES.k=s.value;pcKiesBuild();return}
+  if((t=e.target.closest('[data-puk]'))){pcUitlegBuild(t.dataset.puk);return}
+  if(e.target.closest('#puGo')){const s=$('#puK');if(s)pcUitlegBuild(s.value)}});
+
 /* Betaalde printbladen: de server beslist (sprong_print_stempel kijkt naar echte aankopen en abonnement), niet de browser.
    Alleen offline valt de app terug op wat de server eerder liet weten. Elk betaald blad krijgt een stempel met voor wie het is. */
 let PCSTEMPEL=null;
 function pcRun(kind,free){return pcRunAsync(kind,free)}
-async function pcRunAsync(kind,free){const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];PCSTEMPEL=null;
+async function pcRunAsync(kind,free){const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];PCSTEMPEL=null;PCNKBUF=[];PCNKT=kind;
   if(need&&!free){
     if(sb&&navigator.onLine!==false){let r=null;try{r=await sb.rpc('sprong_print_stempel',{p_feature:need})}catch(e){}
       if(r&&!r.error&&r.data&&r.data.ok)PCSTEMPEL=r.data;
@@ -2446,6 +2488,16 @@ function pcRun0(kind,free){PCFOOT=!!free;const p=PCKID,name=p?p.name:'';const ow
   const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];if(need&&!own.has(need)&&!free){toast('Dit hoort bij het lidmaatschap.');return}
   if(kind==='speur'){stChooser(false);return}
   if(kind==='mix'){openPrint('mix',name);return}
+  if(kind==='fouten'){if(!p){toast('Kies eerst een kind.');return}
+    const wk=(p.log||[]).filter(x=>!x.ok&&x.skill&&!x.fast&&Date.now()-(x.t||0)<7*864e5&&(GEN[x.skill]||TAALSK.includes(x.skill)||TGEN[x.skill]||UITLEG[x.skill]));
+    const tel={};wk.forEach(x=>{tel[x.skill]=(tel[x.skill]||0)+1});const sk=Object.keys(tel).sort((a,b)=>tel[b]-tel[a]);
+    let keys=wk.slice(-20).map(x=>x.skill);const weinig=keys.length<8;if(weinig)keys=keys.concat(pcWeak(p),sk,['procenten','breuken','werkwoorden','spelling']).slice(0,15);
+    const it=pcList(keys,Math.max(10,Math.min(20,keys.length)));if(!it.length){toast('Nog geen fouten om te oefenen. Mooi!');return}
+    const nm=k=>SKILLNAME[k]||SUBNAME[k]||k;
+    const intro=wk.length?`Deze week had ${esc(name)} ${wk.length} ${wk.length===1?'vraag':'vragen'} fout, vooral bij: <b>${esc(sk.slice(0,4).map(nm).join(', '))}</b>. Hier zijn nieuwe vragen over dezelfde onderwerpen.${weinig?' Aangevuld met onderwerpen die vaak lastig zijn.':''}`:`${esc(name)} had deze week geen fouten. Daarom vragen over onderwerpen die vaak lastig zijn.`;
+    pcShow(`<div class="sheet-p">${pcHead('Foutenblad: nog een keer',name)}<p class="pint">${intro}</p>${pcQs(it)}</div><div class="sheet-p pbreak">${pcHead('Antwoorden',name)}${pcAns(it)}</div>`);return}
+  if(kind==='kies'){pcKiesChooser();return}
+  if(kind==='uitlegkaart'){pcUitlegChooser();return}
   if(kind==='boekje'){let w=pcWeak(p);const mixed=!w.length;if(mixed)w=['procenten','breuken','werkwoorden','spelling','hoofdgedachte'];
     const it=pcList(w.concat(w),20);const names=[...new Set(w.map(k=>SKILLNAME[k]||SUBNAME[k]||k))].join(', ');
     pcShow(`<div class="sheet-p">${pcHead('Persoonlijk oefenboekje',name)}<p class="pint">${mixed?'Je kind heeft nog niet genoeg geoefend om zwakke plekken te zien. Daarom een mix van veelvoorkomende toetsonderwerpen.':`Deze vragen gaan over wat ${esc(name)} nu nog lastig vindt: <b>${esc(names)}</b>.`}</p>${pcQs(it)}</div><div class="sheet-p pbreak">${pcHead('Antwoorden',name)}${pcAns(it)}</div>`);return}
@@ -2535,10 +2587,9 @@ if(location.hash==='#selftest')window.__dl=downloadsPanel;
 function openPrint(sub,name){
   const items=[];const add=s=>{if(s==='rekenen'){const k=pick(REKEN);items.push({sub:s,skill:k,...GEN[k]()})}if(s==='taal')items.push({sub:s,...bankQ(pick(TAAL))});if(s==='lezen'){const t=pick(LEZEN.filter(x=>!x.lang));items.push({sub:s,passage:t,...bankQ(pick(t.q))})}};
   for(let i=0;i<20;i++)add(sub==='mix'?['rekenen','rekenen','taal','lezen'][i%4]:sub);
-  const date=new Date().toLocaleDateString('nl-NL');
-  $('#printSheet').innerHTML=`<div class="sheet-p"><div class="ph"><b><span class="bw" aria-hidden="true">t<svg class="bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<span>kikker</span></span> oefenblad · ${esc(sub==='mix'?'Alles door elkaar':SUBNAME[sub])}</b><span>Naam: ${esc(name||'..................')} · ${date}</span></div><ol class="pq">${items.map(q=>`<li>${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(q.passage.p)}</div>`:''}<div>${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div></li>`).join('')}</ol></div>
-  <div class="sheet-p pbreak"><div class="ph"><b>Antwoorden</b><span>${date}</span></div><ol class="pa">${items.map(q=>`<li><b>${'ABCD'[q.o.indexOf(q.a)]}. ${esc(q.a)}</b> <span>${esc(q.u)}</span></li>`).join('')}</ol></div>`;
-  document.body.classList.add('show-print');
+  const date=new Date().toLocaleDateString('nl-NL');PCNKBUF=items.map(q=>({...q,skill:q.skill||'mix'}));
+  pcShow(`<div class="sheet-p"><div class="ph"><b><span class="bw" aria-hidden="true">t<svg class="bweye" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#2FC468"/><circle cx="12" cy="12.6" r="7.6" fill="#fff"/><g class="fk-pup"><circle cx="12.6" cy="13.2" r="3.7" fill="#0E2A33"/><circle cx="13.9" cy="11.7" r="1.25" fill="#fff"/></g><g class="fk-lid"><ellipse cx="12" cy="12.6" rx="8.2" ry="8.2" fill="#2FC468" transform="scale(1 0)"/></g></svg>ets<span>kikker</span></span> oefenblad · ${esc(sub==='mix'?'Alles door elkaar':SUBNAME[sub])}</b><span>Naam: ${esc(name||'..................')} · ${date}</span></div><ol class="pq">${items.map(q=>`<li>${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(q.passage.p)}</div>`:''}<div>${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div></li>`).join('')}</ol></div>
+  <div class="sheet-p pbreak"><div class="ph"><b>Antwoorden</b><span>${date}</span></div><ol class="pa">${items.map(q=>`<li><b>${'ABCD'[q.o.indexOf(q.a)]}. ${esc(q.a)}</b> <span>${esc(q.u)}</span></li>`).join('')}</ol></div>`);
 }
 $('#aBody').addEventListener('click',async e=>{
   const g=e.target.closest('#kpGet');
@@ -2849,9 +2900,13 @@ function openTaskPick(cur,done){
   requestAnimationFrame(()=>m.classList.add('on'));
 }
 let KLROWS=[];if(location.hash==="#selftest")window.__kl=r=>{KLROWS=r};
-function klasPrintPanel(){return `<div class="panel pcp"><h3>Printen voor de klas <span class="pcmem free">Gratis</span></h3><p class="small" style="margin:-6px 0 10px">Elke keer nieuw gemaakt, met antwoorden.</p><div class="pcg"><button type="button" class="pcb" data-kprint="set"><b>Werkblad per leerling</b><small>Voor elke leerling een blad op eigen niveau, met naam erop</small></button><button type="button" class="pcb" data-kprint="proef"><b>Proeftoets op papier</b><small>Rekenen, taal en lezen, met nakijkblad</small></button><button type="button" class="pcb" data-kprint="week"><b>Weekpakket</b><small>5 dagen, elke dag 8 vragen</small></button><button type="button" class="pcb" data-kprint="dictee"><b>Dictee met voorleesstem</b><small>De app leest voor, de klas schrijft</small></button><button type="button" class="pcb" data-kprint="speur"><b>Speurtocht</b><small>8 kaartjes op het schoolplein, met codeblad voor groepjes</small></button></div></div>`}
+function klasPrintPanel(){return `<div class="panel pcp"><h3>Printen voor de klas <span class="pcmem free">Gratis</span></h3><p class="small" style="margin:-6px 0 10px">Elke keer nieuw gemaakt, met antwoorden.</p><div class="pcg"><button type="button" class="pcb" data-kprint="set"><b>Werkblad per leerling</b><small>Voor elke leerling een blad op eigen niveau, met naam erop</small></button><button type="button" class="pcb" data-kprint="proef"><b>Proeftoets op papier</b><small>Rekenen, taal en lezen, met nakijkblad</small></button><button type="button" class="pcb" data-kprint="ab"><b>Toets in versie A en B</b><small>Zelfde onderwerpen, andere vragen. Buren kunnen niet overschrijven</small></button><button type="button" class="pcb" data-kprint="week"><b>Weekpakket</b><small>5 dagen, elke dag 8 vragen</small></button><button type="button" class="pcb" data-kprint="dictee"><b>Dictee met voorleesstem</b><small>De app leest voor, de klas schrijft</small></button><button type="button" class="pcb" data-kprint="speur"><b>Speurtocht</b><small>8 kaartjes op het schoolplein, met codeblad voor groepjes</small></button></div></div>`}
 function klasPrint(kind,k){if(window.__demoT){toast('Dit is een voorbeeld.');return}PCKID=null;PCFOOT=true;
   if(kind==='speur'){stChooser(true);return}
+  if(kind==='ab'){const A=pcList(Object.keys(GEN),10).concat(pcList(TAALSK,6),pcList(PCLEZ,4));if(A.length<10){toast('Dat lukte even niet. Probeer het nog een keer.');return}
+    const B=A.map(a=>{for(let i=0;i<10;i++){const q=pcQ(a.skill);if(q&&q.q!==a.q&&(!a.passage||!q.passage||q.passage.t!==a.passage.t||i>6)){if(!q.skill)q.skill=a.skill;return q}}return pcQ(a.skill)||a});
+    const vh=(v,it)=>`<div class="sheet-p pbreak">${pcHead('Toets versie '+v,'')}<div class="pab">${v}</div><p class="pint">${it.length} vragen: rekenen, taal en begrijpend lezen. Werk rustig en alleen.</p>${pcQs(it)}</div>`;
+    pcShow((vh('A',A)+vh('B',B)).replace('sheet-p pbreak','sheet-p')+`<div class="sheet-p pbreak">${pcHead('Antwoorden versie A','')}${pcAns(A)}</div><div class="sheet-p pbreak">${pcHead('Antwoorden versie B','')}${pcAns(B)}</div>`);return}
   if(kind==='skill'){const it=pcList([k],15);const nm=SKILLNAME[k]||k;pcShow(`<div class="sheet-p">${pcHead('Werkblad '+nm,'')}<p class="pint">15 vragen over ${esc(nm.toLowerCase())}.</p>${pcQs(it)}</div><div class="sheet-p pbreak">${pcHead('Antwoorden '+nm,'')}${pcAns(it)}</div>`);return}
   if(kind==='set'){const R=KLROWS.map(r=>({name:r.name,s:r.s||statsFor(r)}));if(!R.length){toast('Nog geen leerlingen.');return}let html='',ans='';
     R.forEach((r,i)=>{let w=(r.s.skills||[]).filter(x=>x.n>=3&&(SKILLNAME[x.k]||TAALSK.includes(x.k))).slice(0,2).map(x=>x.k);if(!w.length)w=['procenten','werkwoorden'];const it=pcList(w.concat(w),12);const nms=w.map(x=>SKILLNAME[x]||x).join(' en ');
@@ -3106,6 +3161,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-csv]');if(
 let _lgT=0;
 function logAns(o){const p=P();if(!p)return;p.log=p.log||[];if(o.ok)p.okTot=(p.okTot==null?okN(p):p.okTot)+1;p.log.push({t:Date.now(),sub:o.sub,skill:o.skill,ok:!!o.ok,ms:Math.max(1500,Math.min(o.ms||5000,20000)),q:String(o.q||'').slice(0,90),g:String(o.g==null?'':o.g).slice(0,40),a:o.a==null?'':o.a,tafel:o.tafel,spel:1});if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}clearTimeout(_lgT);_lgT=setTimeout(save,1500)}
 function gameWeak(){const p=P();if(!p)return[];const sk={};(p.log||[]).slice(-300).forEach(x=>{if(!x.skill)return;(sk[x.skill]=sk[x.skill]||{n:0,no:0});sk[x.skill].n++;if(!x.ok)sk[x.skill].no++});return Object.entries(sk).filter(([k,v])=>v.n>=4&&v.no>0).map(([k,v])=>({k,n:v.n,pct:Math.round((1-v.no/v.n)*100)})).sort((a,b)=>a.pct-b.pct)}
+/* ===== Nakijken met de app: QR-code op een betaald printblad opent dit scherm ===== */
+let NK=null;
+function nkParse(h){try{const [v,id,t,sk,body]=decodeURIComponent(h).split('~');if(v!=='1'||!body)return null;const S_=sk.split(',');const qs=[];for(let i=0;i+2<body.length;i+=3){const s=S_[parseInt(body[i],36)]||'mix',a='ABCD'.indexOf(body[i+1]),n=+body[i+2]||4;if(a<0)break;qs.push({s,a,n:Math.max(2,Math.min(4,n))})}return qs.length?{id,t,qs}:null}catch(e){return null}}
+const NKT={boekje:'Persoonlijk oefenboekje',fouten:'Foutenblad',kies:'Zelf gekozen blad',uitlegkaart:'Uitlegkaart',proef:'Proeftoets op papier',week:'Weekpakket',mix:'Oefenboekje per vak',zomer:'Zomerboekje',brugklas:'Brugklas-starter'};
+function nkDone(){try{return JSON.parse(localStorage.getItem('tk_nk_done')||'[]')}catch(e){return[]}}
+function nkOpen(d){NK={...d,ant:d.qs.map(()=>-1),kid:(P()&&P().id)||(S.profiles.length===1?S.profiles[0].id:null),klaar:false};let w=$('#nkWrap');if(!w){w=document.createElement('div');w.id='nkWrap';w.className='nkw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.appendChild(w)}nkRender()}
+function nkRender(){const w=$('#nkWrap');if(!w||!NK)return;const kid=S.profiles.find(p=>p.id===NK.kid);const al=nkDone().includes(NK.id);
+  const kids=S.profiles.length>1&&!NK.klaar?`<div class="nkkids"><span>Telt mee voor:</span>${S.profiles.map(p=>`<button type="button" class="nkkid${p.id===NK.kid?' on':''}" data-nkkid="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:(kid?`<p class="nksub">Telt mee voor <b>${esc(kid.name)}</b></p>`:'<p class="nksub">Maak eerst een kind aan in de app, dan telt het mee voor de voortgang.</p>');
+  const goed=NK.klaar?NK.qs.filter((q,i)=>NK.ant[i]===q.a).length:0;
+  const rows=NK.qs.map((q,i)=>`<div class="nkr${NK.klaar?(NK.ant[i]===q.a?' ok':' no'):''}"><b>${i+1}</b>${'ABCD'.slice(0,q.n).split('').map((L,j)=>`<button type="button" class="nkb${NK.ant[i]===j?' on':''}${NK.klaar&&j===q.a?' goed':''}" data-nkq="${i}" data-nkl="${j}" ${NK.klaar?'disabled':''} aria-label="Vraag ${i+1}, ${L}">${L}</button>`).join('')}</div>`).join('');
+  const lastig=NK.klaar?[...new Set(NK.qs.filter((q,i)=>NK.ant[i]!==q.a&&q.s!=='mix').map(q=>SKILLNAME[q.s]||(UITLEG[q.s]&&UITLEG[q.s].titel)||q.s))].slice(0,4):[];
+  w.innerHTML=`<div class="nkbox"><div class="nkhd">${frog('#2FC468',54,'blij',NK.klaar&&goed/NK.qs.length>=.7?'medaille':'')}<div><h2>${NK.klaar?`${goed} van de ${NK.qs.length} goed`:'Nakijken'}</h2><p class="nksub">${esc(NKT[NK.t]||'Printblad')} · ${NK.qs.length} vragen</p></div></div>${al&&!NK.klaar?'<p class="nkal">Dit blad is al eens nagekeken. Nog een keer kan, het telt dan niet dubbel mee.</p>':''}${kids}
+  ${NK.klaar?`<p class="nkres">${lastig.length?`Nog even oefenen: <b>${esc(lastig.join(', '))}</b>.`:'Alles goed. Knap gedaan!'}${NK.saved?' Het staat nu in de voortgang.':''}</p>`:'<p class="nksub">Tik bij elke vraag de letter die op het blad is ingevuld.</p>'}
+  <div class="nkg">${rows}</div><div class="nkact">${NK.klaar?'<button type="button" class="big sun" id="nkX">Klaar</button>':`<button type="button" class="big sun" id="nkGo" ${NK.ant.some(a=>a<0)?'disabled':''}>Nakijken</button><button type="button" class="btn2" id="nkX">Later</button>`}</div></div>`;
+  w.classList.add('on')}
+function nkCheck(){const m=location.hash.match(/^#nk=(.+)$/);if(!m)return;const d=nkParse(m[1]);history.replaceState(null,'',location.pathname);if(!d){toast('Deze code kan ik niet lezen.');return}nkOpen(d)}
+document.addEventListener('click',e=>{if(!NK)return;let t;
+  if((t=e.target.closest('[data-nkq]'))){NK.ant[+t.dataset.nkq]=+t.dataset.nkl;nkRender();return}
+  if((t=e.target.closest('[data-nkkid]'))){NK.kid=t.dataset.nkkid;nkRender();return}
+  if(e.target.closest('#nkGo')){NK.klaar=true;const p=S.profiles.find(x=>x.id===NK.kid);const done=nkDone();
+    if(p&&!done.includes(NK.id)){p.log=p.log||[];const t0=Date.now();NK.qs.forEach((q,i)=>{if(q.s==='mix')return;const ok=NK.ant[i]===q.a;if(ok)p.okTot=(p.okTot==null?okN(p):p.okTot)+1;p.log.push({t:t0+i,sub:pcSubOf(q.s),skill:q.s,ok,ms:20000,pap:1})});
+      if(p.log.length>2000){const cut=p.log.length-2000;p.log=p.log.slice(cut);p.sl=Math.max(0,(p.sl||0)-cut)}done.push(NK.id);try{localStorage.setItem('tk_nk_done',JSON.stringify(done.slice(-200)))}catch(x){}save();NK.saved=true;window.TKStat&&TKStat.event('papier_nakijken',{n:NK.qs.length})}
+    nkRender();return}
+  if(e.target.closest('#nkX')){const w=$('#nkWrap');if(w)w.classList.remove('on');NK=null}});
+window.addEventListener('hashchange',nkCheck);setTimeout(nkCheck,600);
 window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 addEventListener('load',()=>{try{if(document.querySelector('#v-home.on'))R.home()}catch(e){}});
