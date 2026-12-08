@@ -3060,7 +3060,7 @@ function renderAccount(B){
     <div class="set"><div><b>Nieuwsbrief</b><div class="small">Tips en nieuws over oefenen, hooguit 2 keer per maand. Los van het weekoverzicht.</div></div><button class="tgl" id="nbMail" role="switch" aria-checked="false" aria-label="Nieuwsbrief" disabled><i></i></button></div>
     <div class="set" id="accPushRow"><div><b>Meldingen op deze telefoon</b><div class="small">${ME.role==='leraar'?'Een seintje als er een leerling bij je klas komt.':'Een seintje als je kind heeft geoefend, 1 keer per dag.'}</div><div class="small" id="accPushTip"></div></div><span id="accPushCtl"></span></div>
     <div class="sgrp">Hulp</div>
-    <div class="set stackrow"><div><b>Hulp nodig?</b><div class="small">Lukt iets niet, of heb je een idee?</div></div><span class="kmb"><a class="btn2" href="../#faq" target="_blank" rel="noopener">Veelgestelde vragen</a><a class="btn2" href="mailto:hallo@toetskikker.nl?subject=Vraag%20over%20Toetskikker">Mail ons</a></span></div>`:''}
+    <div class="set stackrow"><div><b>Hulp nodig?</b><div class="small">Lukt iets niet, of heb je een idee?</div></div><span class="kmb"><a class="btn2" href="../veelgestelde-vragen/">Veelgestelde vragen</a><a class="btn2" href="mailto:hallo@toetskikker.nl?subject=Vraag%20over%20Toetskikker">Mail ons</a></span></div>`:''}
     <div class="sgrp">Privacy</div>
     <div class="set stackrow"><div><b>Mijn gegevens downloaden</b><div class="small">Alles wat we over jou${ME.role==='ouder'?' en je kinderen':''} bewaren, in één bestand.</div></div><button class="btn2" id="expBtn">Download</button></div>
     <div class="sgrp">Volg Toetskikker</div>
@@ -3168,7 +3168,7 @@ function demoClass(){
 $('#pairOpen').onclick=()=>{sTap();{const pi=$('#pIcon');if(pi&&!pi.dataset.d){pi.dataset.d=1;pi.innerHTML=frog('#2FC468',52,'blij','')+'<span class="gl"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></span>'}}if(!sb){toast('Je bent offline. Probeer het later.');return}$('#pairIn').value='';$('#pairErr').textContent='';$('#pairModal').classList.add('on');setTimeout(()=>$('#pairIn').focus(),50)};
 $('#pairCancel').onclick=()=>$('#pairModal').classList.remove('on');
 /* Juridische pagina's in de app: zelfde tekst als de site, zonder de app te verlaten */
-const LEGAL={'privacy.html':['Privacy','privacy.html'],'voorwaarden':['Voorwaarden','voorwaarden/'],'veiligheid':['Over Toetskikker','veiligheid/'],'herroepen':['Aankoop herroepen','herroepen/'],'verwerkersovereenkomst':['Voor scholen','verwerkersovereenkomst/'],'toegankelijkheid':['Toegankelijkheid','toegankelijkheid/']};
+const LEGAL={'privacy.html':['Privacy','privacy.html'],'voorwaarden':['Voorwaarden','voorwaarden/'],'veiligheid':['Over Toetskikker','veiligheid/'],'herroepen':['Aankoop herroepen','herroepen/'],'verwerkersovereenkomst':['Voor scholen','verwerkersovereenkomst/'],'toegankelijkheid':['Toegankelijkheid','toegankelijkheid/'],'veelgestelde-vragen':['Veelgestelde vragen','veelgestelde-vragen/']};
 let legalStack=[];
 function legalKey(href){try{const u=new URL(href,location.href);if(u.origin!==location.origin)return null;const parts=u.pathname.replace(/index\.html$/,'').split('/').filter(Boolean);return parts.length===1&&LEGAL[parts[0]]?{k:parts[0],h:u.hash}:null}catch(e){return null}}
 async function openLegal(k,hash){
