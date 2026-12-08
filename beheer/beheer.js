@@ -185,12 +185,36 @@
     requestAnimationFrame(stepf);
   }
 
+  let DONE = new Set(); const doneLoad = () => sb.rpc('sprong_admin_done_list').then(r => { DONE = new Set(((r && r.data) || []).map(x => x.kind + ':' + x.ref)); }).catch(() => {});
+  const TIPBODY = 'Hoi,\n\nLeuk dat je een leraaraccount hebt bij Toetskikker. Een klas maken duurt een minuut:\n\n1. Open toetskikker.nl/app en log in.\n2. Ga naar Account en maak een klas aan.\n3. Deel de klascode met de ouders. Zij koppelen hun kind zelf.\n\nDaarna zie je per leerling wat goed gaat en wat nog lastig is, en krijg je elke zondag een kort overzicht. Het is gratis. Ook handig: de gratis digibordspellen op toetskikker.nl/digibord.\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker';
+  function composeMail(to, subject, body, kind) {
+    const old = document.getElementById('mcMod'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'mcMod'; d.className = 'mcbg';
+    d.innerHTML = `<div class="mcbox" role="dialog" aria-modal="true" aria-label="Mail versturen"><div class="mchd"><b>Mail versturen</b><button type="button" class="mcx" aria-label="Sluiten">✕</button></div><div class="mcl">Aan</div><div class="mcto">${to.map(e => `<span>${E(e)}</span>`).join('')}</div><label class="mcl" for="mcS">Onderwerp</label><input id="mcS" class="mcin" maxlength="140" value="${E(subject)}"><label class="mcl" for="mcB">Bericht</label><textarea id="mcB" class="mcin" rows="12">${E(body)}</textarea><p class="mcnote">De mail gaat vanaf Toetskikker in onze eigen opmaak. Antwoorden komen binnen op hallo@toetskikker.nl.</p><div class="mcact"><button type="button" class="mcgo">Versturen</button><button type="button" class="mcno">Annuleren</button></div></div>`;
+    document.body.appendChild(d);
+    const close = () => d.remove();
+    d.querySelector('.mcx').onclick = close; d.querySelector('.mcno').onclick = close; d.onclick = e => { if (e.target === d) close(); };
+    d.querySelector('.mcgo').onclick = async ev => {
+      const b = ev.currentTarget, sj = d.querySelector('#mcS').value.trim(), bd = d.querySelector('#mcB').value.trim();
+      if (!sj || !bd) { alertMsg('Vul een onderwerp en een bericht in.'); return; }
+      b.disabled = true; b.textContent = 'Versturen...';
+      const { data, error } = await sb.functions.invoke('sprong-admin-mail', { body: { to, subject: sj, body: bd } });
+      const res = (data && data.res) || {}; const ok = to.filter(e => res[e] === 'verstuurd');
+      if (error || !ok.length) { b.disabled = false; b.textContent = 'Versturen'; alertMsg('Versturen lukte niet. Probeer het nog eens.'); return; }
+      await Promise.all(ok.map(e => sb.rpc('sprong_admin_done_set', { p_kind: kind, p_ref: e, p_how: 'gemaild' })));
+      ok.forEach(e => DONE.add(kind + ':' + e.toLowerCase()));
+      close(); alertMsg(ok.length === to.length ? 'Verstuurd. De taak is afgevinkt.' : `${ok.length} van ${to.length} verstuurd.`); renderTips();
+    };
+    setTimeout(() => { const t = d.querySelector('#mcB'); if (t) t.focus(); }, 60);
+  }
+  const alertMsg = t => { let n = document.getElementById('mcToast'); if (!n) { n = document.createElement('div'); n.id = 'mcToast'; n.className = 'mctoast'; document.body.appendChild(n); } n.textContent = t; n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 3200); };
   const tipMail = () => {
     const to = (SIG.teachMail || []);
     const body = 'Hoi,\n\nLeuk dat je een leraaraccount hebt bij Toetskikker. Een klas maken duurt een minuut:\n\n1. Open toetskikker.nl/app en log in.\n2. Ga naar Account en maak een klas aan.\n3. Deel de klascode met de ouders. Zij koppelen hun kind zelf.\n\nDaarna zie je per leerling wat goed gaat en wat nog lastig is, en krijg je elke zondag een kort overzicht. Het is gratis. Ook handig: de gratis digibordspellen op toetskikker.nl/digibord.\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker';
     return 'mailto:' + (to.length === 1 ? encodeURIComponent(to[0]) : '') + '?' + (to.length > 1 ? 'bcc=' + encodeURIComponent(to.join(',')) + '&' : '') + 'subject=' + encodeURIComponent('Je klas in Toetskikker: zo werkt het') + '&body=' + encodeURIComponent(body);
   };
   // ---------- wat valt op ----------
+  const openTeach = () => (SIG.teachMail || []).filter(e => !DONE.has('leraar_zonder_klas:' + String(e).toLowerCase()));
   function renderTips() {
     const el = $('#tipsBox'); if (!el || !S) return; const s = S, L = [];
     const add = (lv, t) => L.push({ lv, t });
@@ -199,7 +223,7 @@
     if (SIG.herr) add('bad', `${SIG.herr} ${n1(SIG.herr, 'herroeping is', 'herroepingen zijn')} nog niet terugbetaald (tab Geld).`);
     if (SIG.rev) add('warn', `${SIG.rev} ${n1(SIG.rev, 'review wacht', 'reviews wachten')} op goedkeuring (tab Mensen).`);
     if (SIG.fb) add('warn', `${SIG.fb} ${n1(SIG.fb, 'bericht van ouders staat', 'berichten van ouders staan')} open (tab Mensen).`);
-    if (SIG.teach) add('info', `${SIG.teach} ${n1(SIG.teach, 'leraar heeft', 'leraren hebben')} een account maar nog geen klas gemaakt.`);
+    const ot = openTeach(); if (SIG.teach && !ot.length) add('ok', `${SIG.teach === 1 ? 'De leraar zonder klas heeft' : 'De leraren zonder klas hebben'} een mail gehad.`);
     if (ACCALL) { const real = Math.max(0, s.accounts.totaal - ACCALL.filter(a => isIntern(a.email)).length); if (!real) add('info', `Nog geen echte accounts. De ${nf(s.accounts.totaal)} bestaande zijn van jou of van tests.`); }
     const mob = (s.apparaten || []).find(a => a.dev === 'mobiel'), tot = (s.apparaten || []).reduce((a, b) => a + b.n, 0);
     if (mob && tot > 20 && mob.n / tot > .6) add('info', `${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
@@ -215,11 +239,13 @@
       : SIG.herr ? ['Betaal de herroeping terug.', 'geld']
       : SIG.fb ? ['Beantwoord het bericht van een ouder.', 'mensen']
       : SIG.rev ? ['Keur de nieuwe review goed of af.', 'mensen']
-      : SIG.teach ? [`${SIG.teach === 1 ? 'Een leraar heeft' : SIG.teach + ' leraren hebben'} een account maar nog geen klas. Stuur een korte mail met hoe het werkt.`, 'mailto']
+      : openTeach().length ? [`${openTeach().length === 1 ? 'Een leraar heeft' : openTeach().length + ' leraren hebben'} een account maar nog geen klas. Stuur een korte mail met hoe het werkt.`, 'mailto']
       : lz && lz.goed < 50 ? [`Plan een post over ${lz.skill}. Daar worstelen kinderen nu het meest mee.`, null]
       : ['Plan een post voor ouders over rustig oefenen voor de doorstroomtoets.', null];
-    el.innerHTML = `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] === 'mailto' ? `<a href="${tipMail()}" class="todogo">Mail klaarzetten</a><span class="todonote">Je mailprogramma opent met de tekst al ingevuld. Jij drukt zelf op versturen.</span>` : todo[1] ? `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>` : ''}</div><h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
+    el.innerHTML = `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] === 'mailto' ? `<span class="todobtns"><button type="button" class="todogo" data-mc="1">Mail schrijven</button><button type="button" class="todook" data-ok="1">Afvinken</button></span><span class="todonote">De mail gaat hier vanuit het beheer weg. Al zelf gemaild? Vink hem dan af.</span>` : todo[1] ? `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>` : ''}</div><h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
     { const tg = el.querySelector('.todogo'); if (tg && todo[1] !== 'mailto') tg.onclick = e => { e.preventDefault(); setTab(todo[1], true); }; }
+    { const mc = el.querySelector('[data-mc]'); if (mc) mc.onclick = () => composeMail(openTeach(), 'Je klas in Toetskikker: zo werkt het', TIPBODY, 'leraar_zonder_klas'); }
+    { const ok = el.querySelector('[data-ok]'); if (ok) ok.onclick = async () => { const l = openTeach(); ok.disabled = true; await Promise.all(l.map(e => sb.rpc('sprong_admin_done_set', { p_kind: 'leraar_zonder_klas', p_ref: e }))); l.forEach(e => DONE.add('leraar_zonder_klas:' + String(e).toLowerCase())); alertMsg('Afgevinkt.'); renderTips(); }; }
   }
 
   async function load() {
@@ -637,7 +663,7 @@
     el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${l.length}</b> klaspassen · ${l.filter(x => x.door_leraar).length} door leraren zelf gemaakt</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0"><b>${E(x.naam)}</b> <small>${E(x.code)}</small><br><small>${x.gebruikt} van ${x.max_gebruik} gezinnen · tot ${dag(x.valid_until)} · ${x.door_leraar ? 'door leraar ' + E(x.leraar || '') : 'door jou'}</small></div>`).join('');
   }
   let TCH = null;
-  const tchAll = force => { if (force || !TCH) TCH = sb.rpc('sprong_admin_teachers').then(r => { const l = (r.data && r.data.leraren) || [], m = {}; l.forEach(t => { if (t.email) m[String(t.email).toLowerCase()] = t; }); const zk = l.filter(t => !(t.klassen || []).length && !isIntern(t.email)); SIG.teach = zk.length; SIG.teachMail = zk.map(t => t.email).filter(Boolean); renderTips(); return m; }); return TCH; };
+  const tchAll = force => { if (force || !TCH) TCH = Promise.all([sb.rpc('sprong_admin_teachers'), doneLoad()]).then(([r]) => { const l = (r.data && r.data.leraren) || [], m = {}; l.forEach(t => { if (t.email) m[String(t.email).toLowerCase()] = t; }); const zk = l.filter(t => !(t.klassen || []).length && !isIntern(t.email)); SIG.teach = zk.length; SIG.teachMail = zk.map(t => t.email).filter(Boolean); renderTips(); return m; }); return TCH; };
   async function loadTeachers() { await tchAll(true); }
   async function loadTeachersOld() {
     const el = $('#teachList'); if (!el) return;
