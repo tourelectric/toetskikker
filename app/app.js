@@ -1823,7 +1823,9 @@ const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=
 const CHEERS={"goed": ["Lekker bezig!", "Top gedaan!", "Yes, dat is goed!", "Wat een kanjer!", "Zo mag ik het zien!", "Knap hoor!", "Goed zo, nog eentje!"], "reeks": ["Wat een mooie reeks!", "Je bent op dreef!", "Niet te stoppen!"], "hint": ["Goed gedaan, de hint hielp.", "Zie je wel, het lukt je."], "fout": ["Bijna, probeer het nog eens.", "Geen zorgen, daar leer je van.", "Rustig kijken, je kunt het."], "klaar": ["Klaar! Goed gedaan.", "Wat een mooie sprong vandaag!"], "spel": ["Klaar? Daar gaan we!", "Spring maar mee!", "Kwaak! Daar ga je."], "record": ["Een nieuw record! Wauw!", "Dat is je beste ooit!"]};
 let cheerAt=0;
 function cheer(kind,kans=1){if(!S.settings.sound||S.settings.voice===false||Math.random()>kans||Date.now()-cheerAt<5000)return;const l=CHEERS[kind];if(!l)return;const t=l[Math.floor(Math.random()*l.length)],h=fnv(t);if(!AUD.has(h))return;cheerAt=Date.now();try{const a=new Audio('../audio/'+h+'.mp3');a.volume=.9*volF();a.play().catch(()=>{})}catch(e){}}
-let AUD=new Set(),audEl=null;fetch('../audio/index.json').then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a)}).catch(()=>{});
+/* standaardstem: uit Supabase Storage (bucket stemmen/standaard). Lukt dat niet, dan de oude map ../audio, en anders leest de browser voor. */
+const AUDS='https://kkigybjlqkebbcwziqae.supabase.co/storage/v1/object/public/stemmen/standaard/';
+let AUD=new Set(),AUDB='../audio/',audEl=null;fetch(AUDS+'index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{if(!a||!a.length)throw 0;AUD=new Set(a);AUDB=AUDS}).catch(()=>fetch('../audio/index.json').then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a);AUDB='../audio/'})).catch(()=>{});
 /* extra stemmen: staan in Supabase Storage, per kind te kiezen door ouders. Ontbreekt een zin, dan klinkt de standaardstem. */
 const STEMMEN=[['standaard','Standaard'],['nl_BE-nathalie-x_low','Nathalie'],['nl_BE-rdh-x_low','Rdh, licht'],['nl_NL-ronnie-medium','Ronnie'],['nl_BE-rdh-medium','Rdh']];
 const STEMURL=v=>'https://kkigybjlqkebbcwziqae.supabase.co/storage/v1/object/public/stemmen/'+v+'/';
@@ -1832,7 +1834,8 @@ function stemSet(v){if(STEMIDX[v]!==undefined)return STEMIDX[v];STEMIDX[v]=null;
 function speakSegs(segs){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(audEl){audEl.pause();audEl=null}
   const sv=(P()&&P().stem)||'standaard';const xs=sv!=='standaard'&&/^[A-Za-z0-9_-]+$/.test(sv)?stemSet(sv):null;
   let i=0;const nextSeg=()=>{if(i>=segs.length)return;const s=segs[i++];const h=fnv(s);
-    const std=()=>{if(AUD.has(h)){audEl=new Audio('../audio/'+h+'.mp3');audEl.volume=Math.min(1,.9*volF());audEl.onended=nextSeg;audEl.onerror=()=>{tts(s,nextSeg)};audEl.play().catch(()=>tts(s,nextSeg))}else tts(s,nextSeg)};
+    let lk=0;const lok=()=>{if(lk++)return;audEl=new Audio('../audio/'+h+'.mp3');audEl.volume=Math.min(1,.9*volF());audEl.onended=nextSeg;audEl.onerror=()=>{tts(s,nextSeg)};audEl.play().catch(()=>tts(s,nextSeg))};
+    const std=()=>{if(AUD.has(h)){if(AUDB==='../audio/')return lok();audEl=new Audio(AUDB+h+'.mp3');audEl.volume=Math.min(1,.9*volF());audEl.onended=nextSeg;audEl.onerror=lok;audEl.play().catch(lok)}else tts(s,nextSeg)};
     if(xs&&xs.has(h)){audEl=new Audio(STEMURL(sv)+h+'.mp3');audEl.volume=Math.min(1,.9*volF());audEl.onended=nextSeg;audEl.onerror=std;audEl.play().catch(std)}else std()};
   nextSeg()}
 window.TKVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang));if(!vs.length)return null;const sc=v=>(/natural|neural|online|premium|enhanced|verbeterd/i.test(v.name)?8:0)+(/google|siri|microsoft/i.test(v.name)?3:0)+(/nl[-_]NL/i.test(v.lang)?2:0)+(v.localService?0:1);return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}};try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
