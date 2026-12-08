@@ -1,0 +1,20 @@
+name: Stemmen proeven
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  proef:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q piper-tts
+      - run: python tts/proef.py
+      - run: |
+          git config user.name "toetskikker-bot"
+          git config user.email "info@bouwmijnshop.nl"
+          git add tts/proef
+          git diff --cached --quiet || (git commit -q -m "Stemproeven gemaakt" && for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push && break || sleep 10; done)
