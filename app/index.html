@@ -1941,6 +1941,25 @@ details.meerover .meerb{gap:14px}
 #aBody .more2>summary::after{content:"";width:9px;height:9px;border-right:3px solid #6B7C80;border-bottom:3px solid #6B7C80;transform:rotate(45deg);transition:transform .2s;margin-right:4px}
 #aBody .more2[open]>summary::after{transform:rotate(-135deg)}
 #aBody select,.adm select{-webkit-appearance:none;appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E2A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px!important}
+/* ingeklapte blokken in het ouderdeel: binnen een groep platte regels, geen kaart in een kaart */
+#aBody details.meerover>.meerb,#aBody details.winkel>.winkelb{gap:0!important;margin-top:8px}
+#aBody .meerb>.panel,#aBody .winkelb>.panel,#aBody .meerb>details,#aBody .winkelb>details{margin:0!important;border:0!important;border-top:1px solid var(--line,#ECE6D8)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:4px 0!important}
+#aBody .meerb>.panel:first-child,#aBody .winkelb>.panel:first-child{border-top:0!important}
+#aBody .meerb>details>summary,#aBody .winkelb>details>summary{padding:14px 2px!important;min-height:0!important;font:800 16px Nunito,sans-serif!important}
+#aBody .meerb>details>.accb,#aBody .winkelb>details>.accb{padding:0 2px 12px!important}
+#aBody .winkelb>.panel>h3{margin-top:10px}
+#aBody details.meerover>summary,#aBody details.winkel>summary,#aBody details#fbAcc>summary{padding:18px 18px!important}
+#aBody details.meerover[open],#aBody details.winkel[open]{padding-bottom:6px}
+#aBody details.meerover[open]>.meerb,#aBody details.winkel[open]>.winkelb{padding:0 18px 8px}
+#aBody details#fbAcc>summary{font:800 17px Nunito,sans-serif!important}
+#aBody .setd>summary::after{flex:none}
+/* vinkje bij akkoord in onze stijl */
+#aBody .agree input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:8px;border:2px solid #C9B98A;background:#fff;display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+#aBody .agree input[type=checkbox]:checked{background:#1FA35B;border-color:#1FA35B}
+#aBody .agree input[type=checkbox]:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#aBody .shop.heeft{border:2px solid #9EE0B8!important;background:#EFFAF3!important}
+#aBody textarea.fld,#aBody #fbBox textarea{resize:none}
+#aBody details.meerover>summary .wkt,#aBody details.winkel>summary .wkt{flex:1;min-width:0;padding-right:16px}
 </style>
 </head>
 <body>
