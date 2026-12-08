@@ -225,7 +225,7 @@
       ${x.haak ? `<div class="sc-haak">Haak: ${E(x.haak)}</div>` : ''}
       <label for="scOnd">Onderwerp</label><input type="text" id="scOnd" value="${E(x.onderwerp)}" maxlength="200">
       <label for="scTxt">Tekst</label><textarea id="scTxt" maxlength="4000">${E(x.tekst)}</textarea>
-      <p class="ml-help">Lege regel = nieuwe alinea. Regels die met "- " beginnen worden een lijstje met vinkjes. De groene knop "Ja, stuur mij een klascode" komt vanzelf onder de vraag. De afmeldregel moet erin blijven staan.</p>
+      <p class="ml-help">Lege regel = nieuwe alinea. Regels die met "- " beginnen worden vinkjes. Regels "1. Label: tekst" worden keuzekaarten met een eigen knop: met toetskikker.nl/leraren een klas aanmaken, met "antwoord" een klascode vragen, met toetskikker.nl/app de app proberen. De afmeldregel moet erin blijven staan.</p>
       <div class="sc-prev" id="scPrev"><button type="button" class="ml-btn" data-scp>Bekijk hoe de school hem ziet</button></div>
       ${x.status === 'verstuurd' ? `<label for="scAnt">Reactie van de school</label><select id="scAnt">${Object.keys(SCANT).map(k => `<option value="${k}" ${x.antwoord === k ? 'selected' : ''}>${SCANT[k]}</option>`).join('')}</select>` : ''}
       <div class="ml-acts">
