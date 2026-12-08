@@ -47,8 +47,9 @@
 .sc-f{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}.sc-f::-webkit-scrollbar{display:none}.sc-f button{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sc-n{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E8590C;color:#fff;font:800 12px/20px Nunito,sans-serif;text-align:center}.sc-f button[aria-pressed=true] .sc-n{background:#fff;color:var(--pond)}.ml-card .sc-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}.sc-uitleg{margin:8px 2px 12px}.sc-uitleg summary{cursor:pointer;font:800 13px Nunito,sans-serif;color:var(--soft);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}.sc-uitleg summary::-webkit-details-marker{display:none}.sc-uitleg summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px}.sc-uitleg[open] summary{color:var(--ink)}.sc-uitleg p{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.45;margin:4px 0 0}.sc-f button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:800 13px Nunito,sans-serif;color:var(--soft);cursor:pointer;min-height:40px}.sc-f button[aria-pressed=true]{background:var(--pond);border-color:var(--pond);color:#fff}
 .sc-prev{margin:12px 0 4px}.sc-prev iframe{width:100%;border:1px solid var(--line);border-radius:14px;background:#F7F5EF;display:block}.sc-prev .ml-help{margin:6px 2px 0}.sc-alt{font-size:12.5px;font-weight:800;color:var(--soft);text-decoration:underline;align-self:center;padding:0 4px}
 .sc-meet{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.sc-meet span{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F1EEE6;color:var(--soft)}.sc-meet span.on{background:#E3F4E8;color:#11703A}.sc-meet span.uit{background:transparent;border:1px dashed #D8D2C4}.sc-meet span.let{background:#FFF0D6;color:#9A5B00}.sc-meet span.nee{background:#FBE7E1;color:#A23B1E}.sc-scan{display:block;margin-top:5px;font-size:11.5px;color:var(--soft);font-weight:700}
+.sc-zoek{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.sc-zbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}.sc-zbtn[disabled]{opacity:.85}.sc-zoek small{font-size:12.5px;color:var(--soft);font-weight:700}.sc-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:scspin .8s linear infinite}@keyframes scspin{to{transform:rotate(360deg)}}
 .sc-haak{background:#FFF6D6;border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.45;margin:0 0 10px;font-weight:700}.sc-meta{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.5;margin:0 0 8px;word-break:break-word}
-.sc-leer{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.sc-leer th,.sc-leer td{text-align:left;padding:6px 8px;border-bottom:1px solid #EFEBE2;font-weight:700}.sc-leer th{color:var(--soft);font-size:12px}
+.sc-leerw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.sc-leer{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;table-layout:fixed}.sc-leer th:first-child,.sc-leer td:first-child{width:30%}.sc-leer th:not(:first-child),.sc-leer td:not(:first-child){text-align:right}.sc-leer td small{display:block;font-size:11px;color:var(--soft);font-weight:700;margin-top:1px}.sc-leer th,.sc-leer td{text-align:left;padding:7px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid #EFEBE2;font-weight:700}.sc-leer th{color:var(--soft);font-size:12px}
 .ml-btn.nee{color:#B93A1B;border-color:#F2C7B8}
 @media(max-width:480px){.ml-tiles{gap:8px}.ml-tiles b{font-size:22px}.ml-tiles .k{padding:10px 12px}}`;
 
@@ -104,7 +105,7 @@
     else body = `<div class="ml-filter"><input type="search" id="msQ" placeholder="Zoek op mailadres"><select id="msK"><option value="">Alle soorten</option>${T.filter(t => !t.extern).map(t => `<option value="${t.key}">${E(t.naam)}</option>`).join('')}<option value="test">Testmails</option></select></div>
       <div class="card" id="msList" style="padding:0"><div class="sk" aria-label="Laden"></div></div>`;
     root.innerHTML = seg + body;
-    bind(); if (view === 'verstuurd') loadSent(); if (view === 'overzicht') loadIns();
+    bind(); if (view === 'verstuurd') loadSent(); if (view === 'overzicht') loadIns(); if (view === 'scholen' && !zoekTimer) zoekStatus();
   }
 
   const voorTekst = t => {
@@ -177,6 +178,7 @@
       const r = e.target.closest('.ml-row'); if (r) { open = open === r.dataset.k ? null : r.dataset.k; redrawRows(); return; }
       const sf = e.target.closest('[data-scf]'); if (sf) { scFilter = sf.dataset.scf; scOpen = null; draw(); return; }
       const sa = e.target.closest('[data-sca]'); if (sa) return scSave(sa.dataset.sca);
+      if (e.target.closest('[data-sczoek]')) return zoekStart();
       if (e.target.closest('[data-scp]')) return scPreview();
       if (e.target.closest('[data-scs]')) return scSend(e.target.closest('[data-scs]'));
       const sc = e.target.closest('[data-sc]'); if (sc) { scOpen = scOpen === +sc.dataset.sc ? null : +sc.dataset.sc; draw(); return; }
@@ -205,15 +207,34 @@
   const SCST = { concept: ['Nog te beoordelen', 'y'], goedgekeurd: ['Goedgekeurd', 'g'], afgewezen: ['Afgewezen', 'r'], verstuurd: ['Verstuurd', 'b'], afgemeld: ['Afgemeld', 'r'] };
   const SCANT = { geen: 'Nog geen reactie', reactie: 'Reactie gehad', klaspas: 'Klaspas aangevraagd', kinderen_oefenen: 'Kinderen oefenen', nee: 'Geen interesse' };
   const scN = st => SC.filter(x => x.status === st).length;
+  let ZOEK = null, zoekTimer = null;
+  function zoekHtml() {
+    if (ZOEK && ZOEK.status === 'bezig') return `<button type="button" class="ml-btn pri sc-zbtn" disabled><span class="sc-spin" aria-hidden="true"></span>Zoekt in ${E(ZOEK.plaatsen || 'Limburg')}…</button><small>Meestal binnen 2 tot 3 minuten. Je krijgt een melding als ze klaar staan.</small>`;
+    const na = ZOEK && ZOEK.status === 'klaar' && ZOEK.klaar_at && Date.now() - new Date(ZOEK.klaar_at) < 15 * 6e4 ? `<small>${+ZOEK.gevonden ? `${ZOEK.gevonden} nieuwe ${+ZOEK.gevonden === 1 ? 'school' : 'scholen'} gevonden in ${E(ZOEK.plaatsen)}.` : 'Niets nieuws gevonden. Probeer het nog eens.'}</small>` : ZOEK && ZOEK.status === 'fout' ? '<small>Zoeken lukte niet. Probeer het nog eens.</small>' : '';
+    return `<button type="button" class="ml-btn pri sc-zbtn" data-sczoek>Zoek 5 nieuwe scholen</button>${na}`;
+  }
+  async function zoekStatus() {
+    const r = await sb.rpc('sprong_admin_school_zoek_status');
+    const was = ZOEK && ZOEK.status; ZOEK = r.data && r.data.id ? r.data : null;
+    const el = document.getElementById('scZoek'); if (el) el.innerHTML = zoekHtml();
+    if (ZOEK && ZOEK.status === 'bezig') { clearTimeout(zoekTimer); zoekTimer = setTimeout(zoekStatus, 8000); }
+    else if (was === 'bezig') { const sc = await sb.rpc('sprong_admin_scholen'); SC = (sc.data && sc.data.lijst) || SC; LEER = (sc.data && sc.data.leer) || LEER; if (view === 'scholen') { scFilter = 'concept'; draw(); } }
+  }
+  async function zoekStart() {
+    const el = document.getElementById('scZoek'); ZOEK = { status: 'bezig', plaatsen: '' }; if (el) el.innerHTML = zoekHtml();
+    const { data, error } = await sb.functions.invoke('sprong-scholen-zoek', { body: {} });
+    if (error || !data || (data.error && data.error !== 'bezig')) { ZOEK = { status: 'fout' }; if (el) el.innerHTML = zoekHtml(); return; }
+    zoekStatus();
+  }
   function scholenHtml() {
     const lijst = SC.filter(x => x.status === scFilter);
     const tabs = [['concept', 'Te doen'], ['goedgekeurd', 'Ja'], ['verstuurd', 'Verstuurd'], ['afgewezen', 'Nee']].map(([k, l]) => `<button type="button" data-scf="${k}" aria-pressed="${scFilter === k}" aria-label="${l}: ${scN(k)}">${l}${scN(k) ? `<i class="sc-n">${scN(k)}</i>` : ''}</button>`).join('');
-    const kaarten = lijst.length ? lijst.map(scCard).join('') : `<p class="ml-note" style="margin:10px 2px">${scFilter === 'concept' ? 'Niets te beoordelen. De AI zet elke werkdag tot 5 nieuwe scholen klaar.' : 'Hier staat nog niets.'}</p>`;
+    const kaarten = lijst.length ? lijst.map(scCard).join('') : `<p class="ml-note" style="margin:10px 2px">${scFilter === 'concept' ? 'Niets te beoordelen. Tik op Zoek 5 nieuwe scholen, of wacht op de AI: die zet elke werkdag tot 5 scholen klaar.' : 'Hier staat nog niets.'}</p>`;
     const tot = SC.filter(x => x.status === 'verstuurd'), rea = SC.filter(x => ['reactie', 'klaspas', 'kinderen_oefenen'].includes(x.antwoord)), kp = SC.filter(x => ['klaspas', 'kinderen_oefenen'].includes(x.antwoord)), oef = SC.filter(x => x.antwoord === 'kinderen_oefenen');
     const gm = tot.filter(gemeten), kl = gm.filter(x => +x.klik > 0), lr = SC.filter(x => +x.leraren > 0), gez = SC.reduce((a, x) => a + (+x.gezinnen || 0), 0);
     const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.length)}</b><small>${tot.length ? (tot.length === 1 ? 'school' : 'scholen') : 'nog niets'}</small></div><div class="k"><span>Geklikt</span><b>${nf(kl.length)}</b><small>${gm.length ? 'van ' + nf(gm.length) + ' gemeten' : 'meten start bij de volgende'}</small></div><div class="k"><span>Leraren</span><b>${nf(lr.length)}</b><small>${gez ? nf(gez) + ' gezinnen met klaspas' : rea.length ? nf(rea.length) + ' reacties' : 'nog niets'}</small></div></div>`;
-    const leer = LEER.filter(r => +r.verstuurd).length ? `<details class="sec" style="margin-top:14px"><summary><h2 style="font-size:16px">Wat werkt (haak en onderwerp)</h2></summary><div class="ml-ed"><table class="sc-leer"><tr><th>Haak</th><th>Onderwerp</th><th>Verstuurd</th><th>Geklikt</th><th>Leraar</th><th>Reactie</th></tr>${LEER.filter(r => +r.verstuurd).map(r => `<tr><td>${E(r.haak_soort)}</td><td>${E(r.variant)}</td><td>${nf(r.verstuurd)}</td><td>${nf(r.geklikt || 0)}</td><td>${nf(r.leraren || 0)}</td><td>${nf(r.reacties)}</td></tr>`).join('')}</table><p class="ml-help">De AI kijkt hier elke dag naar en verandert per keer 1 ding.</p></div></details>` : '';
-    return `${tiles}<details class="sc-uitleg"><summary>Hoe werkt dit?</summary><p>De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: na Ja verstuur jij hem met 1 knop, opgemaakt in Toetskikker-stijl vanuit je eigen mailbox.</p></details><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
+    const leer = LEER.filter(r => +r.verstuurd).length ? `<details class="sec" style="margin-top:14px"><summary><h2 style="font-size:16px">Wat werkt (haak en onderwerp)</h2></summary><div class="ml-ed"><div class="sc-leerw"><table class="sc-leer"><tr><th>Haak</th><th>Mails</th><th>Klik</th><th>Leraar</th><th>Reactie</th></tr>${LEER.filter(r => +r.verstuurd).map(r => `<tr><td>${E(r.haak_soort)}<small>onderwerp ${E(r.variant)}</small></td><td>${nf(r.verstuurd)}</td><td>${nf(r.geklikt || 0)}</td><td>${nf(r.leraren || 0)}</td><td>${nf(r.reacties)}</td></tr>`).join('')}</table></div><p class="ml-help">De AI kijkt hier elke dag naar en verandert per keer 1 ding.</p></div></details>` : '';
+    return `${tiles}<details class="sc-uitleg"><summary>Hoe werkt dit?</summary><p>De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: na Ja verstuur jij hem met 1 knop, opgemaakt in Toetskikker-stijl vanuit je eigen mailbox.</p></details><div class="sc-zoek" id="scZoek">${zoekHtml()}</div><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
   }
   // trechter per school: verstuurd > geklikt > leraar > klas > klaspas > gezinnen. Scannerklikken tellen niet mee.
   const SCMEET = '2026-12-08T12:05'; // vanaf dit moment lopen knoppen via de klikteller
