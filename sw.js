@@ -1,5 +1,5 @@
 // Toetskikker: werkt ook offline. App-bestanden uit de cache, de pagina zelf eerst via het netwerk (voor updates).
-const C='toetskikker-v371';
+const C='toetskikker-v372';
 const SHELL=['./','./index.html','./app/','./app/index.html','./app/app.js','./app/content.js','./app/genx.js','./app/lezen2.js','./app/taal2.js','./app/lezen4.js','./app/taal6.js','./app/genx6.js','./app/lezen3.js','./app/extra.js','./app/stack.js','./manifest.json','./icon.svg','./icon-192.png','./privacy.html','./meta-pixel.js','./voorwaarden/','./veiligheid/','./supabase.min.js','./launch.js','./home.js','./kikker.js','./kikker.css','./nav.js','./vendor/gsap.min.js','./fonts/fonts.css','./install.js','./frog3d.js','./hero3d.js','./app/games.js','./app/daily.js','./app/verkeer.js','./favicon.ico','./apple-touch-icon.png','./icon-maskable-192.png','./badge-96.png','./404.html','./404.js','./sfx/kwaak.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -26,6 +26,6 @@ async function adminPush(d){
   return self.registration.showNotification(title,{body:d.body||'',icon:'/icon-192.png',badge:'/badge-96.png',tag:d.tag||'tk-'+kind,renotify:!quiet,silent:d.sound===false||quiet,timestamp:Date.now(),requireInteraction:big,vibrate:d.sound===false||quiet?undefined:(big?[140,70,140,70,240]:[140,70,140]),data:{url:d.url||'/beheer/'}})}
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Toetskikker',body:e.data?e.data.text():''}}
   if(d.admin){e.waitUntil(adminPush(d));return}
-  e.waitUntil(self.registration.showNotification(d.title||'Toetskikker',{body:d.body||'',icon:'./icon-192.png',badge:'./badge-96.png',tag:'oefendag',data:{url:d.url||'./app/'}}))});
+  e.waitUntil(self.registration.showNotification(d.title||'Toetskikker',{body:d.body||'',icon:'./icon-192.png',badge:'./badge-96.png',tag:d.tag||'oefendag',data:{url:d.url||'./app/'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./app/',self.registration.scope).href;
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.startsWith(url)&&'focus' in w)return w.focus()}return clients.openWindow(url)}))});
