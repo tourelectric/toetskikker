@@ -102,13 +102,14 @@
   }
 
   // ---------- staat, tabs, meldingen op de tabs ----------
-  const TABS = ['vandaag', 'gebruik', 'mensen', 'geld', 'beheer'];
-  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', geld: 'Geld', beheer: 'Beheer' };
+  const TABS = ['vandaag', 'gebruik', 'mensen', 'geld', 'mails', 'beheer'];
+  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', geld: 'Geld', mails: 'Mails', beheer: 'Beheer' };
   const ICON = {
     vandaag: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     gebruik: '<path d="M5 20v-8M12 20V4M19 20v-6"/>',
     mensen: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
     geld: '<path d="M17.5 6.5a6.5 6.5 0 1 0 0 11M4.5 10h9M4.5 14h9"/>',
+    mails: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     beheer: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
   };
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -125,7 +126,7 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce()], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.load($('#mailsRoot'), sb)], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
@@ -134,7 +135,7 @@
     tab = t; lazy(t); try { history.replaceState(null, '', '#' + t); } catch (e) {}
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
     document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
-    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld');
+    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld' || t === 'mails');
     if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
   const BT = { mensen: ['fb'], geld: ['fail', 'rev', 'herr'] };
@@ -329,6 +330,7 @@
       </div>
       </details>
       <details class="sec"><summary><h2>Herroepingen</h2></summary><div class="card" id="herr"><div class="sk" aria-label="Laden"></div></div></details>
+      <h2>Facturen</h2><div class="card" id="factBox"><div class="sk" aria-label="Laden"></div></div>
       </div>
 
       <div class="pane" data-pane="beheer" hidden>
@@ -341,7 +343,9 @@
       <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Cijfers resetten</h2></summary><div class="card"><p class="empty" id="sinceChip" style="margin:0 0 8px" hidden></p><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
-      </div>`;
+      </div>
+
+      <div class="pane" data-pane="mails" hidden><div id="mailsRoot"></div></div>`;
     LZ.clear(); setTab(tab, false); badges(); renderTips();
     document.querySelectorAll('[data-n]').forEach(countUp);
     loadReviews(); loadHerr(); btwBox(); secRow(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadFeedback(); loadTeachers(); loadFailed(); bar(); live();

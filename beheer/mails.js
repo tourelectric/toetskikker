@@ -1,0 +1,281 @@
+/* Toetskikker beheer: tab Mails.
+   Cijfers (verstuurd, geopend, geklikt), de nieuwsbrief (met AI, 1 knop, 3 voorstellen), alle mails aanpassen en aan/uit, en wie wat kreeg.
+   Gebruikt de RPC's sprong_admin_mails, sprong_admin_mail_save, sprong_admin_mail_stats, sprong_admin_mail_sent, sprong_admin_newsletters,
+   sprong_admin_newsletter_save, sprong_admin_newsletter_delete en de edge function sprong-nieuwsbrief. */
+(function () {
+  const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = n => (+n || 0).toLocaleString('nl-NL');
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  const dt = d => d ? new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const DOEL = { leden: 'Ouders die lid zijn', gratis: 'Ouders zonder pas', leraren: 'Leraren', aanmelders: 'Aanmelders gratis materiaal' };
+  let sb = null, root = null, T = [], ST = {}, NB = [], BEREIK = {}, open = null, nbOpen = null, busy = false;
+
+  const css = `
+.ml-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.ml-tiles .k{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px}.ml-tiles span{display:block;font:800 12px Nunito,sans-serif;color:var(--soft)}.ml-tiles b{display:block;font:800 26px "Baloo 2",Nunito,sans-serif;line-height:1.1;margin-top:2px}.ml-tiles small{display:block;color:var(--soft);font-weight:700;font-size:12px}
+.ml-note{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.45;margin:6px 2px 0}
+.ml-grp{font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:16px 4px 6px}
+.ml-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.ml-row:hover{border-color:#C9C2B2}.ml-row .tx{flex:1;min-width:0}.ml-row b{display:block;font-weight:800;font-size:15px}.ml-row small{display:block;color:var(--soft);font-weight:700;font-size:12.5px;line-height:1.35}
+.ml-row .nums{flex:none;text-align:right;font:800 12px Nunito,sans-serif;color:var(--soft)}.ml-row .nums b{font-size:15px;color:var(--ink)}
+.ml-row.off{opacity:.62}.ml-lock{flex:none;font:800 11px Nunito,sans-serif;color:var(--soft);background:#F4F2EC;border-radius:999px;padding:4px 8px}
+.ml-ed{background:#FBFAF6;border:1px solid var(--line);border-radius:18px;padding:14px;margin:-2px 0 12px}
+.ml-ed label{display:block;font:800 13px Nunito,sans-serif;color:var(--ink);margin:12px 0 4px}.ml-ed label:first-child{margin-top:0}
+.ml-ed input[type=text],.ml-ed input[type=datetime-local],.ml-ed textarea,.ml-ed select{width:100%;font:15px/1.45 Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ml-ed textarea{min-height:170px;resize:vertical}
+.ml-help{font-size:12px;color:var(--soft);font-weight:700;line-height:1.45;margin-top:6px}
+.ml-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ml-chips label{margin:0;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:800 13px Nunito,sans-serif;cursor:pointer}
+.ml-chips input{width:18px;height:18px;margin:0;accent-color:var(--lily)}.ml-chips small{color:var(--soft);font-weight:700}
+.ml-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ml-btn{border:1px solid var(--line);background:#fff;color:var(--ink);font:800 14px Nunito,sans-serif;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.ml-btn.pri{background:var(--pond);border-color:var(--pond);color:#fff}.ml-btn.go{background:var(--lily);border-color:var(--lily);color:#fff}.ml-btn.red{color:#B93A1B;border-color:#F2C7B8}.ml-btn:disabled{opacity:.55;cursor:default}
+.ml-msg{min-height:18px;font-size:13px;font-weight:800;color:var(--soft);margin-top:8px}.ml-msg.ok{color:#0F7438}.ml-msg.bad{color:#B93A1B}
+.ml-swr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}.ml-swr b{font-weight:800}.ml-swr small{display:block;color:var(--soft);font-weight:700;font-size:12px}
+.ml-pv{margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}.ml-pv .h{background:#0B4A57;color:#FFE08A;font:800 16px Nunito,sans-serif;padding:12px 14px}.ml-pv .b{padding:12px 14px;font-size:14.5px;line-height:1.5}.ml-pv .b p{margin:0 0 10px}.ml-pv .fx{background:#F4F1EA;border-radius:10px;padding:8px 12px;margin:0 0 10px}.ml-pv .fx div{margin:2px 0}.ml-pv .fx span{color:var(--soft);font-size:12.5px;display:block}.ml-pv .btn{display:inline-block;background:#17964A;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;margin-top:4px}.ml-pv .sj{font:800 13px Nunito,sans-serif;color:var(--soft);padding:8px 14px;border-bottom:1px solid var(--line)}
+.ml-nb-hero{background:#0B4A57;color:#fff;border-radius:22px;padding:16px}.ml-nb-hero b{font:800 19px "Baloo 2",Nunito,sans-serif;display:block}.ml-nb-hero p{margin:4px 0 12px;color:#CFE6E2;font-weight:700;font-size:13.5px;line-height:1.45}
+.ml-nb-hero input[type=text]{background:#fff}.ml-nb-hero .ml-chips label{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}.ml-nb-hero .ml-chips small{color:#CFE6E2}
+.ml-nb-hero .ml-btn.go{margin-top:12px;width:100%;font-size:16px;min-height:50px}
+.ml-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}.ml-card b{display:block;font-weight:800}.ml-card small{display:block;color:var(--soft);font-weight:700;font-size:12.5px;line-height:1.35}
+.ml-pill{display:inline-block;font:800 11px Nunito,sans-serif;border-radius:999px;padding:3px 8px;margin-right:6px;background:#F4F2EC;color:var(--soft)}.ml-pill.g{background:#E3F4EA;color:#0F7438}.ml-pill.y{background:#FFF3D1;color:#8A5A00}.ml-pill.r{background:#FDE7E0;color:#B93A1B}.ml-pill.b{background:#E2EEF3;color:#0B4A57}
+.ml-sent{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid #EFEBE2}.ml-sent:last-child{border-bottom:0}.ml-sent b{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml-sent small{color:var(--soft);font-weight:700;font-size:12px}.ml-sent .st{text-align:right}
+.ml-filter{display:flex;gap:8px;margin-bottom:8px}.ml-filter input,.ml-filter select{font:15px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;min-height:44px}.ml-filter input{flex:1;min-width:0}.ml-filter select{max-width:46%}
+@media(max-width:480px){.ml-tiles{gap:8px}.ml-tiles b{font-size:22px}.ml-tiles .k{padding:10px 12px}}`;
+
+  function style() { if (document.getElementById('mlcss')) return; const s = document.createElement('style'); s.id = 'mlcss'; s.textContent = css; document.head.appendChild(s); }
+
+  // ---------- voorbeeld van een mail (zelfde opmaakregels als de echte mail) ----------
+  const VB = { naam: 'Sanne', kind: 'Noor', kinderen: 'Noor', bedrag: '€4,95', volgende: '8 januari 2027', dag: 8, nr: 'TK2026-00012', maand: '8 december', van: '8 december 2026', tot: '7 januari 2027', pas: 'Jaarpas', geldig: 'tot en met 7 december 2027', factuur: 'TK2026-00011', bedrag_van: ' van 4,95 euro', datum: '25 januari', weekzin: 'Noor maakte deze week 84 vragen in 52 minuten.', prijs: '4,95 euro', uitslag: 'Noor had 38 van de 50 vragen goed.', klas: 'Groep 8b', geoefend: 21, totaal: 26, minuten: 640, goed: 74, aandacht: 'Daan, Lotte', lastig: 'verhoudingen', nieuw: 'NL91 •••• •••• 4300', wat: 'Maandpas opgezegd', wie: 'ouder@voorbeeld.nl', wanneer: '8 december 2026 om 09:12' };
+  const sub = (s, v) => String(s || '').replace(/\{([a-z_]+)\}/g, (_, k) => v[k] == null ? '' : String(v[k]));
+  const inl = s => E(s).replace(/\[([^\]]{1,120})\]\((https:\/\/[^\s)]+)\)/g, '<u style="color:#17964A;font-weight:800">$1</u>').replace(/\*\*([^*]{1,80})\*\*/g, '<b>$1</b>');
+  function preview(subject, kop, regels, knop, vars) {
+    const lines = String(regels || '').split(/\r?\n/).filter(l => l.trim()).filter(l => !(l.match(/\{([a-z_]+)\}/g) || []).some(m => vars[m.slice(1, -1)] == null || vars[m.slice(1, -1)] === ''));
+    let h = '', fx = [];
+    const flush = () => { if (!fx.length) return; h += '<div class="fx">' + fx.map(f => { const i = f.indexOf(':'); return i > 0 && i < 40 ? `<div><span>${inl(f.slice(0, i))}</span><b>${inl(f.slice(i + 1).trim())}</b></div>` : `<div>${inl(f)}</div>`; }).join('') + '</div>'; fx = []; };
+    lines.forEach(l0 => { const l = sub(l0, vars); if (/^- /.test(l)) fx.push(l.slice(2)); else { flush(); h += `<p>${inl(l)}</p>`; } }); flush();
+    return `<div class="ml-pv"><div class="sj">Onderwerp: ${E(sub(subject, vars))}</div><div class="h">${E(sub(kop, vars))}</div><div class="b">${h}<span class="btn">${E(sub(knop, vars) || 'Open de app')}</span></div></div>`;
+  }
+
+  async function fn(body) {
+    const { data, error } = await sb.functions.invoke('sprong-nieuwsbrief', { body });
+    if (error) { let d = null; try { d = await error.context.json(); } catch (e) {} return d || { error: 'netwerk' }; }
+    return data;
+  }
+
+  // ---------- laden ----------
+  async function load(el, client) {
+    sb = client; root = el; style();
+    root.innerHTML = '<div class="card"><div class="sk" aria-label="Laden"></div></div>';
+    const [m, st, nb] = await Promise.all([sb.rpc('sprong_admin_mails'), sb.rpc('sprong_admin_mail_stats', { p_days: 30 }), sb.rpc('sprong_admin_newsletters')]);
+    if (m.error || m.data?.error) { root.innerHTML = '<p class="empty">Mails laden lukte niet. Ververs de pagina.</p>'; return; }
+    T = m.data.lijst || []; ST = st.data || {}; NB = (nb.data && nb.data.lijst) || []; BEREIK = (nb.data && nb.data.bereik) || {};
+    draw();
+  }
+
+  function draw() {
+    const tot = ST.totaal || { n: 0, open: 0, klik: 0 }, per = ST.per || {};
+    const groepen = [...new Set(T.map(t => t.groep))];
+    root.innerHTML = `
+      <h2>Mails laatste 30 dagen</h2>
+      <div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.n)}</b><small>alle soorten</small></div><div class="k"><span>Geopend</span><b>${pct(tot.open, tot.n)}</b><small>${nf(tot.open)} mails</small></div><div class="k"><span>Geklikt</span><b>${pct(tot.klik, tot.n)}</b><small>${nf(tot.klik)} mails</small></div></div>
+      <p class="ml-note">Geopend is een schatting: iPhones laden plaatjes soms vooraf. Geklikt is betrouwbaar.</p>
+
+      <h2>Nieuwsbrief</h2>
+      <div class="ml-nb-hero"><b>Maak een nieuwsbrief</b><p>Eén tik: je krijgt 3 voorstellen in jouw toon. Kies er één, pas aan en zet hem aan.</p>
+        <input type="text" id="nbOnd" placeholder="Waar moet hij over gaan? (mag leeg, dan kiest hij zelf)" maxlength="400">
+        <div class="ml-chips" id="nbDoel">${Object.keys(DOEL).map(k => `<label><input type="checkbox" value="${k}" ${k === 'leden' || k === 'gratis' ? 'checked' : ''}>${DOEL[k]} <small>${nf(BEREIK[k])}</small></label>`).join('')}</div>
+        <button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
+      <div id="nbList" style="margin-top:10px">${nbList()}</div>
+      <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>
+
+      <h2>Alle mails</h2>
+      <p class="ml-note" style="margin-top:-4px">Tik op een mail om de tekst aan te passen, te testen of te kiezen wie hem krijgt.</p>
+      ${groepen.map(g => `<div class="ml-grp">${E(g)}</div>` + T.filter(t => t.groep === g).map(t => row(t, per[t.key])).join('')).join('')}
+
+      <h2>Wie kreeg wat</h2>
+      <div class="ml-filter"><input type="search" id="msQ" placeholder="Zoek op mailadres"><select id="msK"><option value="">Alle soorten</option>${T.filter(t => !t.extern).map(t => `<option value="${t.key}">${E(t.naam)}</option>`).join('')}<option value="test">Testmails</option></select></div>
+      <div class="card" id="msList" style="padding:0"><div class="sk" aria-label="Laden"></div></div>`;
+    bind(); loadSent(); loadIns();
+  }
+
+  function row(t, s) {
+    const n = s ? s.n : 0;
+    const voor = t.extern ? 'Ouders en leraren' : t.kan_aanmelder ? 'Aanmelders' : [t.kan_ouder && t.voor_ouder ? 'ouders' : null, t.kan_leraar && t.voor_leraar ? 'leraren' : null].filter(Boolean).join(' en ') || 'niemand';
+    const ed = open === t.key ? editor(t) : '';
+    return `<button type="button" class="ml-row ${t.aan || t.verplicht ? '' : 'off'}" data-k="${t.key}" aria-expanded="${open === t.key}"><span class="tx"><b>${E(t.naam)}</b><small>${E(t.wanneer)}</small><small>Voor: ${E(voor.charAt(0).toUpperCase() + voor.slice(1))}${t.updated_at && (t.c.subject || t.c.regels || t.c.kop || t.c.knop) ? ' · eigen tekst' : ''}</small></span>
+      ${t.extern ? '<span class="ml-lock">Supabase</span>' : t.verplicht ? '<span class="ml-lock">Altijd aan</span>' : `<span class="nums"><b>${nf(n)}</b><br>${s && s.n ? pct(s.open, s.n) + ' open' : 'verstuurd'}</span>`}</button>${ed}`;
+  }
+
+  function editor(t) {
+    if (t.extern) return `<div class="ml-ed"><p class="ml-help" style="margin:0">${E(t.d.regels)}</p></div>`;
+    if (t.key === 'nieuwsbrief') return `<div class="ml-ed"><div class="ml-swr"><span><b>Nieuwsbrieven versturen</b><small>Uit = er gaat geen enkele nieuwsbrief meer uit, ook geen ingeplande.</small></span><input type="checkbox" class="sw" id="edAan" ${t.aan ? 'checked' : ''}></div>
+      ${aud(t)}<div class="ml-acts"><button type="button" class="ml-btn pri" id="edSave">Opslaan</button></div><div class="ml-msg" id="edMsg"></div></div>`;
+    const v = k => t.c[k] ?? t.d[k] ?? '';
+    return `<div class="ml-ed">
+      ${t.verplicht ? '<p class="ml-help" style="margin:0 0 4px">Deze mail is wettelijk nodig (bevestiging van een aankoop of opzegging) en staat daarom altijd aan. De tekst kun je wel aanpassen.</p>' : `<div class="ml-swr" style="margin-top:0"><span><b>Deze mail versturen</b><small>Uit = niemand krijgt hem.</small></span><input type="checkbox" class="sw" id="edAan" ${t.aan ? 'checked' : ''}></div>`}
+      ${aud(t)}
+      <label for="edSub">Onderwerp</label><input type="text" id="edSub" value="${E(v('subject'))}" maxlength="200">
+      <label for="edKop">Kop in de mail</label><input type="text" id="edKop" value="${E(v('kop'))}" maxlength="120">
+      <label for="edReg">Tekst</label><textarea id="edReg" maxlength="4000">${E(v('regels'))}</textarea>
+      <p class="ml-help">Eén regel per alinea. ${E(t.vars || '')}</p>
+      <label for="edKnop">Knop</label><input type="text" id="edKnop" value="${E(v('knop'))}" maxlength="60">
+      <div id="edPv">${preview(v('subject'), v('kop'), v('regels'), v('knop'), VB)}</div>
+      <div class="ml-acts"><button type="button" class="ml-btn pri" id="edSave">Opslaan</button><button type="button" class="ml-btn" id="edTest">Stuur test naar mij</button>${t.c.subject || t.c.kop || t.c.regels || t.c.knop ? '<button type="button" class="ml-btn red" id="edReset">Standaardtekst terug</button>' : ''}</div>
+      <div class="ml-msg" id="edMsg"></div></div>`;
+  }
+  function aud(t) {
+    if (!t.kan_ouder && !t.kan_leraar) return '';
+    return `<label>Wie krijgt hem?</label><div class="ml-chips">${t.kan_ouder ? `<label><input type="checkbox" id="edOud" ${t.voor_ouder ? 'checked' : ''}>Ouders</label>` : ''}${t.kan_leraar ? `<label><input type="checkbox" id="edLer" ${t.voor_leraar ? 'checked' : ''}>Leraren</label>` : ''}</div>`;
+  }
+
+  function nbList() {
+    if (!NB.length) return '<p class="ml-note">Nog geen nieuwsbrieven. Tik hierboven op "Maak 3 voorstellen".</p>';
+    return NB.map(n => {
+      const st = n.status === 'verstuurd' ? `<span class="ml-pill g">Verstuurd ${dt(n.sent_at)}</span>` : n.status === 'bezig' ? '<span class="ml-pill b">Wordt verstuurd</span>' : n.aan ? `<span class="ml-pill y">Aan · ${dt(n.gepland_op)}</span>` : '<span class="ml-pill">Concept</span>';
+      const cijfers = n.status === 'verstuurd' || n.status === 'bezig' ? `<small>${nf(n.n_sent)} ontvangers · ${pct(n.open, n.n_sent)} geopend · ${pct(n.klik, n.n_sent)} geklikt</small>` : `<small>${(n.doel || []).map(d => DOEL[d]).join(', ')}</small>`;
+      return `<div class="ml-card" data-nb="${n.id}" role="button" tabindex="0" aria-expanded="${nbOpen === n.id}">${st}<b style="margin-top:6px">${E(n.subject || n.titel)}</b>${cijfers}</div>${nbOpen === n.id ? nbEditor(n) : ''}`;
+    }).join('');
+  }
+  function nbEditor(n) {
+    const klaar = n.status === 'verstuurd' || n.status === 'bezig';
+    const loc = n.gepland_op ? new Date(new Date(n.gepland_op).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+    if (klaar) return `<div class="ml-ed">${preview(n.subject, n.kop, n.regels, n.knop, {})}</div>`;
+    return `<div class="ml-ed">
+      <label for="nbSub">Onderwerp</label><input type="text" id="nbSub" value="${E(n.subject)}" maxlength="200">
+      <label for="nbKop">Kop</label><input type="text" id="nbKop" value="${E(n.kop)}" maxlength="120">
+      <label for="nbReg">Tekst</label><textarea id="nbReg" maxlength="6000">${E(n.regels)}</textarea>
+      <p class="ml-help">Eén regel per alinea. Een regel die met "- " begint komt in het grijze vak. Link: [tekst](https://toetskikker.nl/...).</p>
+      <label for="nbKnop">Knop</label><input type="text" id="nbKnop" value="${E(n.knop || '')}" maxlength="60">
+      <label for="nbLink">Knop gaat naar</label><input type="text" id="nbLink" value="${E(n.link || 'https://toetskikker.nl/app/')}">
+      <label>Voor wie</label><div class="ml-chips" id="nbDoelE">${Object.keys(DOEL).map(k => `<label><input type="checkbox" value="${k}" ${(n.doel || []).includes(k) ? 'checked' : ''}>${DOEL[k]} <small>${nf(BEREIK[k])}</small></label>`).join('')}</div>
+      <label for="nbWhen">Versturen op</label><input type="datetime-local" id="nbWhen" value="${loc}">
+      <div class="ml-swr"><span><b>Aan</b><small>Aan = hij gaat vanzelf op de gekozen tijd. Uit = blijft concept.</small></span><input type="checkbox" class="sw" id="nbAan" ${n.aan ? 'checked' : ''}></div>
+      <div id="nbPv">${preview(n.subject, n.kop, n.regels, n.knop, {})}</div>
+      <div class="ml-acts"><button type="button" class="ml-btn pri" id="nbSave">Opslaan</button><button type="button" class="ml-btn" id="nbTest">Stuur test naar mij</button><button type="button" class="ml-btn go" id="nbNu">Nu versturen</button><button type="button" class="ml-btn red" id="nbDel">Verwijderen</button></div>
+      <div class="ml-msg" id="nbMsgE"></div></div>`;
+  }
+
+  const msg = (id, t, k) => { const m = document.getElementById(id); if (m) { m.textContent = t; m.className = 'ml-msg' + (k ? ' ' + k : ''); } };
+
+  function bind() {
+    root.onclick = async e => {
+      const r = e.target.closest('.ml-row'); if (r) { open = open === r.dataset.k ? null : r.dataset.k; redrawRows(); return; }
+      const c = e.target.closest('.ml-card'); if (c) { nbOpen = nbOpen === +c.dataset.nb ? null : +c.dataset.nb; redrawNb(); return; }
+      if (e.target.id === 'nbMaak') return maak();
+      if (e.target.id === 'edSave') return saveTpl(false);
+      if (e.target.id === 'edReset') return saveTpl(true);
+      if (e.target.id === 'edTest') return testTpl();
+      if (e.target.id === 'nbSave') return saveNb();
+      if (e.target.id === 'nbTest') { if (await saveNb(true)) { msg('nbMsgE', 'Testmail versturen...'); const r2 = await fn({ action: 'test', id: nbOpen }); msg('nbMsgE', r2 && r2.ok ? `Testmail gestuurd naar ${r2.to}.` : 'Testmail lukte niet.', r2 && r2.ok ? 'ok' : 'bad'); } return; }
+      if (e.target.id === 'nbNu') return nu();
+      if (e.target.id === 'nbDel') { if (!confirm('Deze nieuwsbrief verwijderen?')) return; await sb.rpc('sprong_admin_newsletter_delete', { p_id: nbOpen }); NB = NB.filter(x => x.id !== nbOpen); nbOpen = null; redrawNb(); return; }
+      if (e.target.id === 'insSave' || e.target.id === 'insReset') { const v = e.target.id === 'insReset' ? '' : document.getElementById('insTxt').value; const r3 = await fn({ action: 'instructie_set', instructie: v }); msg('insMsg', r3 && r3.ok ? 'Opgeslagen.' : 'Opslaan lukte niet.', r3 && r3.ok ? 'ok' : 'bad'); if (e.target.id === 'insReset') loadIns(); return; }
+    };
+    root.oninput = e => {
+      if (['edSub', 'edKop', 'edReg', 'edKnop'].includes(e.target.id)) { const g = id => (document.getElementById(id) || {}).value || ''; document.getElementById('edPv').innerHTML = preview(g('edSub'), g('edKop'), g('edReg'), g('edKnop'), VB); }
+      if (['nbSub', 'nbKop', 'nbReg', 'nbKnop'].includes(e.target.id)) { const g = id => (document.getElementById(id) || {}).value || ''; document.getElementById('nbPv').innerHTML = preview(g('nbSub'), g('nbKop'), g('nbReg'), g('nbKnop'), {}); }
+      if (e.target.id === 'msQ') { clearTimeout(bind.t); bind.t = setTimeout(loadSent, 300); }
+    };
+    root.onchange = e => { if (e.target.id === 'msK') loadSent(); };
+    root.onkeydown = e => { const c = e.target.closest('.ml-card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } };
+  }
+  function redrawRows() {
+    const per = ST.per || {};
+    root.querySelectorAll('.ml-row').forEach(r => { const nx = r.nextElementSibling; if (nx && nx.classList.contains('ml-ed')) nx.remove(); });
+    root.querySelectorAll('.ml-row').forEach(r => { const t = T.find(x => x.key === r.dataset.k); const tmp = document.createElement('div'); tmp.innerHTML = row(t, per[t.key]); r.replaceWith(...tmp.childNodes); });
+    if (open) { const el = root.querySelector(`.ml-row[data-k="${open}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }
+  function redrawNb() { const l = document.getElementById('nbList'); if (l) l.innerHTML = nbList(); }
+
+  async function saveTpl(reset) {
+    if (busy) return; const t = T.find(x => x.key === open); if (!t) return; busy = true;
+    const g = id => { const el = document.getElementById(id); return el ? el.value : null; }, c = id => { const el = document.getElementById(id); return el ? el.checked : null; };
+    const r = await sb.rpc('sprong_admin_mail_save', { p_key: t.key, p_aan: c('edAan'), p_ouder: c('edOud'), p_leraar: c('edLer'),
+      p_subject: reset ? '' : g('edSub'), p_kop: reset ? '' : g('edKop'), p_regels: reset ? '' : g('edReg'), p_knop: reset ? '' : g('edKnop') });
+    busy = false;
+    if (r.error || r.data?.error) { msg('edMsg', 'Opslaan lukte niet.', 'bad'); return; }
+    const m = await sb.rpc('sprong_admin_mails'); if (m.data && m.data.lijst) T = m.data.lijst;
+    redrawRows(); msg('edMsg', reset ? 'Standaardtekst staat er weer.' : 'Opgeslagen. Vanaf nu gaat de mail zo de deur uit.', 'ok');
+  }
+  async function testTpl() {
+    const t = T.find(x => x.key === open); if (!t) return; msg('edMsg', 'Testmail versturen...');
+    const g = id => (document.getElementById(id) || {}).value;
+    const r = await fn({ action: 'tpl_test', key: t.key, subject: g('edSub'), kop: g('edKop'), regels: g('edReg'), knop: g('edKnop') });
+    msg('edMsg', r && r.ok ? `Testmail met voorbeeldgegevens gestuurd naar ${r.to}.` : 'Testmail lukte niet.', r && r.ok ? 'ok' : 'bad');
+  }
+  async function maak() {
+    if (busy) return; busy = true; const b = document.getElementById('nbMaak'); b.disabled = true; b.textContent = 'Even denken... (ongeveer 20 seconden)'; msg('nbMsg', '');
+    const doel = [...document.querySelectorAll('#nbDoel input:checked')].map(x => x.value);
+    const r = await fn({ action: 'maak', onderwerp: document.getElementById('nbOnd').value, doel });
+    busy = false; b.disabled = false; b.textContent = 'Maak 3 voorstellen';
+    if (!r || !r.ok) { msg('nbMsg', r && r.error === 'geen_ai_sleutel' ? 'De AI-sleutel ontbreekt in Supabase (ANTHROPIC_API_KEY).' : 'Maken lukte niet. Probeer het nog een keer.'); return; }
+    const nb = await sb.rpc('sprong_admin_newsletters'); NB = (nb.data && nb.data.lijst) || NB; nbOpen = null; redrawNb();
+    msg('nbMsg', '3 voorstellen klaar. Tik op een voorstel om te kiezen en aan te passen.');
+    const l = document.getElementById('nbList'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  async function saveNb(stil) {
+    const n = NB.find(x => x.id === nbOpen); if (!n) return false;
+    const g = id => (document.getElementById(id) || {}).value || '';
+    const doel = [...document.querySelectorAll('#nbDoelE input:checked')].map(x => x.value);
+    const aan = document.getElementById('nbAan').checked, w = g('nbWhen');
+    const r = await sb.rpc('sprong_admin_newsletter_save', { p_id: n.id, p_titel: n.titel, p_subject: g('nbSub'), p_kop: g('nbKop'), p_regels: g('nbReg'), p_knop: g('nbKnop'), p_link: g('nbLink'), p_doel: doel, p_aan: aan, p_gepland: w ? new Date(w).toISOString() : null });
+    const fout = r.error ? 'netwerk' : r.data && r.data.error;
+    if (fout) { msg('nbMsgE', { datum: 'Kies eerst een datum en tijd.', leeg: 'Vul onderwerp, tekst en minstens 1 groep in.', link: 'De knop mag alleen naar toetskikker.nl.', al_verstuurd: 'Deze is al verstuurd.' }[fout] || 'Opslaan lukte niet.', 'bad'); return false; }
+    Object.assign(n, { subject: g('nbSub'), kop: g('nbKop'), regels: g('nbReg'), knop: g('nbKnop'), link: g('nbLink'), doel, aan, gepland_op: w ? new Date(w).toISOString() : null, status: aan ? 'gepland' : 'concept' });
+    if (!stil) { redrawNb(); msg('nbMsgE', aan ? `Staat aan. Gaat op ${dt(n.gepland_op)} naar ${doel.map(d => DOEL[d].toLowerCase()).join(', ')}.` : 'Opgeslagen als concept.', 'ok'); }
+    return true;
+  }
+  async function nu() {
+    const n = NB.find(x => x.id === nbOpen); if (!n) return;
+    const doel = [...document.querySelectorAll('#nbDoelE input:checked')].map(x => x.value), aantal = doel.reduce((t, d) => t + (+BEREIK[d] || 0), 0);
+    if (!confirm(`Nu versturen naar ongeveer ${aantal} ${aantal === 1 ? 'persoon' : 'mensen'}? Dit kan niet terug.`)) return;
+    if (!(await saveNb(true))) return;
+    msg('nbMsgE', 'Bezig met versturen...');
+    const r = await fn({ action: 'nu', id: n.id });
+    if (!r || !r.ok) { msg('nbMsgE', 'Versturen lukte niet.', 'bad'); return; }
+    const nb = await sb.rpc('sprong_admin_newsletters'); NB = (nb.data && nb.data.lijst) || NB; redrawNb();
+  }
+  async function loadSent() {
+    const el = document.getElementById('msList'); if (!el) return;
+    const r = await sb.rpc('sprong_admin_mail_sent', { p_key: (document.getElementById('msK') || {}).value || null, p_q: (document.getElementById('msQ') || {}).value || null, p_limit: 150 });
+    const l = (r.data && r.data.lijst) || [];
+    if (!l.length) { el.innerHTML = '<p class="empty" style="padding:12px 14px;margin:0">Nog niets verstuurd.</p>'; return; }
+    const naam = k => (T.find(t => t.key === k) || {}).naam || (k === 'test' ? 'Testmail' : k);
+    el.innerHTML = l.map(s => `<div class="ml-sent"><b>${E(s.email)}</b><span class="st">${!s.ok ? '<span class="ml-pill r">Mislukt</span>' : s.clicked_at ? '<span class="ml-pill g">Geklikt</span>' : s.opened_at ? '<span class="ml-pill b">Geopend</span>' : '<span class="ml-pill">Verstuurd</span>'}</span><small>${E(naam(s.key))}${s.role ? ' · ' + E(s.role) : ''}</small><small class="st">${dt(s.sent_at)}</small></div>`).join('');
+  }
+  async function loadIns() {
+    const el = document.getElementById('nbIns'); if (!el) return;
+    const r = await fn({ action: 'instructie_get' });
+    if (!r || r.error) { el.innerHTML = '<p class="ml-help" style="margin:0">Laden lukte niet.</p>'; return; }
+    el.innerHTML = `<p class="ml-help" style="margin:0 0 8px">Dit leest de AI elke keer voordat hij schrijft. ${r.ai ? '' : '<b style="color:#B93A1B">De AI-sleutel ontbreekt nog in Supabase.</b>'}</p><textarea id="insTxt" style="min-height:260px">${E(r.instructie)}</textarea>
+      <div class="ml-acts"><button type="button" class="ml-btn pri" id="insSave">Opslaan</button>${r.eigen ? '<button type="button" class="ml-btn red" id="insReset">Standaard terug</button>' : ''}</div><div class="ml-msg" id="insMsg"></div>`;
+  }
+
+
+  // ---------- facturen (tab Geld) ----------
+  async function facturen(el, client) {
+    sb = sb || client; style(); if (!el) return;
+    const now = new Date(), q = Math.floor(now.getMonth() / 3);
+    const opts = []; for (let i = 0; i < 6; i++) { const tq = now.getFullYear() * 4 + q - i; opts.push({ y: Math.floor(tq / 4), q: tq % 4 }); }
+    el.innerHTML = `<div class="ml-filter"><select id="fqSel">${opts.map((o, i) => `<option value="${o.y}-${o.q}" ${i === 0 ? 'selected' : ''}>Kwartaal ${o.q + 1} ${o.y}</option>`).join('')}</select><button type="button" class="ml-btn" id="fqCsv">Download CSV</button></div><div id="fqList"><div class="sk" aria-label="Laden"></div></div>`;
+    const FN = 'https://kkigybjlqkebbcwziqae.supabase.co/functions/v1/sprong-factuur?t=';
+    let rows = [];
+    const run = async () => {
+      const [y, qq] = document.getElementById('fqSel').value.split('-').map(Number);
+      const from = new Date(Date.UTC(y, qq * 3, 1)).toISOString().slice(0, 10), to = new Date(Date.UTC(y, qq * 3 + 3, 0)).toISOString().slice(0, 10);
+      const r = await sb.rpc('sprong_admin_invoices', { p_from: from, p_to: to }); rows = (r.data && r.data.lijst) || [];
+      const tot = rows.reduce((t, x) => t + Number(x.amount), 0), btw = rows.reduce((t, x) => t + Number(x.vat), 0);
+      const eur = n => '€' + (+n || 0).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('fqList').innerHTML = rows.length ? `<p class="ml-note" style="margin:0 2px 8px">${rows.length} ${rows.length === 1 ? 'factuur' : 'facturen'} · totaal ${eur(tot)} · waarvan btw ${eur(btw)}</p>` + rows.map(x => `<div class="ml-sent"><b>${E(x.nr)} · ${eur(x.amount)}</b><span class="st"><a class="ml-pill b" href="${FN + x.token}" target="_blank" rel="noopener">Pdf</a></span><small>${E(x.email || 'cadeaubon')} · ${E(x.oms)}${x.kind === 'credit' ? ' · creditnota bij ' + E(x.ref) : ''}</small><small class="st">${dt(x.at)}${x.mail_error ? ' · <span style="color:#B93A1B">' + E(x.mail_error) + '</span>' : x.mailed ? ' · gemaild' : ''}</small></div>`).join('') : '<p class="empty" style="margin:0">Geen facturen in dit kwartaal.</p>';
+    };
+    el.onchange = e => { if (e.target.id === 'fqSel') run(); };
+    el.onclick = e => {
+      if (e.target.id !== 'fqCsv') return;
+      const head = ['Factuurnummer', 'Soort', 'Datum', 'Klant', 'Omschrijving', 'Bedrag excl btw', 'Btw 21%', 'Bedrag incl btw', 'Hoort bij'];
+      const c = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', n = v => Number(v).toFixed(2).replace('.', ',');
+      const csv = [head.map(c).join(';')].concat(rows.slice().reverse().map(x => [x.nr, x.kind === 'credit' ? 'Creditnota' : 'Factuur', new Date(x.at).toLocaleDateString('nl-NL'), x.email || 'cadeaubon', x.oms, n(x.excl), n(x.vat), n(x.amount), x.ref || ''].map(c).join(';'))).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'toetskikker-facturen-' + document.getElementById('fqSel').value + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    run();
+  }
+
+  window.TKMails = { load, facturen };
+})();
