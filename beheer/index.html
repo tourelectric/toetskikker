@@ -143,6 +143,19 @@ details.kkl>summary{cursor:pointer;list-style:none}details.kkl>summary::-webkit-
 .mcnote{font-size:13px;color:#5B7178;margin:8px 0 0}
 .mcact{display:flex;gap:10px;margin-top:14px}.mcgo{flex:1;border:0;border-radius:999px;background:#17964A;color:#fff;font:800 16px Nunito;padding:13px;cursor:pointer;box-shadow:0 4px 0 #0E6B32}.mcgo:disabled{opacity:.6}.mcno{border:2px solid #E5E0D4;background:#fff;border-radius:999px;padding:12px 18px;font:800 15px Nunito;cursor:pointer}
 .mctoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:310;background:#0E2A33;color:#fff;border-radius:99px;padding:10px 18px;font:800 15px Nunito;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center}.mctoast.on{opacity:1;transform:translateX(-50%)}
+/* Vandaag: twee kaartstijlen (groen doel, wit voor cijfers) */
+.kpis.hero .k{background:#fff!important;border:1px solid var(--line,#E5E0D4)!important;color:var(--ink,#0E2A33)!important}
+.kpis.hero .k span,.kpis.hero .k small{color:#5B7178!important}
+.kpis.hero .k b{color:#0E2A33!important}
+.kbez{position:relative}
+.kbez .kon{position:absolute;top:16px;right:18px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.kbez .kon i{position:absolute;left:-14px;top:7px;width:8px;height:8px;border-radius:50%;background:#2FC468;box-shadow:0 0 0 4px rgba(47,196,104,.18)}
+.kbez .kon em{font-style:normal;font:800 15px Nunito,sans-serif;color:#0E2A33}
+.kbez .kon em b{font-size:15px!important;display:inline!important}
+.kbez .kon small{font-size:12px}
+[data-pane="vandaag"] details.sec>summary h2{font:800 17px Nunito,sans-serif;margin:0}
+[data-pane="vandaag"] details.sec>summary{background:#fff;border:1px solid var(--line,#E5E0D4);border-radius:16px;padding:14px 16px}
+.todo.klaar{background:#DDF3E4}
 </style>
 </head>
 <body>
