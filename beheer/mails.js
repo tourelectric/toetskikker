@@ -181,6 +181,7 @@
       if (e.target.closest('[data-sczoek]')) return zoekStart();
       if (e.target.closest('[data-scp]')) return scPreview();
       if (e.target.closest('[data-scs]')) return scSend(e.target.closest('[data-scs]'));
+      { const al = e.target.closest('.sc-alt'); if (al && /\{klaspas\}/.test((SC.find(r => r.id === scOpen) || {}).tekst || '')) { e.preventDefault(); return scGewoon(al); } }
       const sc = e.target.closest('[data-sc]'); if (sc) { scOpen = scOpen === +sc.dataset.sc ? null : +sc.dataset.sc; draw(); return; }
       if (e.target.closest('.ml-ed')) return;
       const c = e.target.closest('.ml-card'); if (c) { nbOpen = nbOpen === +c.dataset.nb ? null : +c.dataset.nb; redrawNb(); return; }
@@ -233,8 +234,8 @@
     const tot = SC.filter(x => x.status === 'verstuurd'), rea = SC.filter(x => ['reactie', 'klaspas', 'kinderen_oefenen'].includes(x.antwoord)), kp = SC.filter(x => ['klaspas', 'kinderen_oefenen'].includes(x.antwoord)), oef = SC.filter(x => x.antwoord === 'kinderen_oefenen');
     const gm = tot.filter(gemeten), kl = gm.filter(x => +x.klik > 0), lr = SC.filter(x => +x.leraren > 0), gez = SC.reduce((a, x) => a + (+x.gezinnen || 0), 0);
     const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.length)}</b><small>${tot.length ? (tot.length === 1 ? 'school' : 'scholen') : 'nog niets'}</small></div><div class="k"><span>Geklikt</span><b>${nf(kl.length)}</b><small>${gm.length ? 'van ' + nf(gm.length) + ' gemeten' : 'meten start bij de volgende'}</small></div><div class="k"><span>Leraren</span><b>${nf(lr.length)}</b><small>${gez ? nf(gez) + ' gezinnen met klaspas' : rea.length ? nf(rea.length) + ' reacties' : 'nog niets'}</small></div></div>`;
-    const leer = LEER.filter(r => +r.verstuurd).length ? `<details class="sec" style="margin-top:14px"><summary><h2 style="font-size:16px">Wat werkt (haak en onderwerp)</h2></summary><div class="ml-ed"><div class="sc-leerw"><table class="sc-leer"><tr><th>Haak</th><th>Mails</th><th>Klik</th><th>Leraar</th><th>Reactie</th></tr>${LEER.filter(r => +r.verstuurd).map(r => `<tr><td>${E(r.haak_soort)}<small>onderwerp ${E(r.variant)}</small></td><td>${nf(r.verstuurd)}</td><td>${nf(r.geklikt || 0)}</td><td>${nf(r.leraren || 0)}</td><td>${nf(r.reacties)}</td></tr>`).join('')}</table></div><p class="ml-help">De AI kijkt hier elke dag naar en verandert per keer 1 ding.</p></div></details>` : '';
-    return `${tiles}<details class="sc-uitleg"><summary>Hoe werkt dit?</summary><p>De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: na Ja verstuur jij hem met 1 knop, opgemaakt in Toetskikker-stijl vanuit je eigen mailbox.</p></details><div class="sc-zoek" id="scZoek">${zoekHtml()}</div><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
+    const leer = LEER.filter(r => +r.verstuurd).length ? `<details class="sec" style="margin-top:14px"><summary><h2 style="font-size:16px">Wat werkt (haak en onderwerp)</h2></summary><div class="ml-ed"><div class="sc-leerw"><table class="sc-leer"><tr><th>Haak</th><th>Mails</th><th>Klik</th><th>Leraar</th><th>Gezin</th><th>Reactie</th></tr>${LEER.filter(r => +r.verstuurd).map(r => `<tr><td>${E(r.haak_soort)}<small>onderwerp ${E(r.variant)}</small></td><td>${nf(r.verstuurd)}</td><td>${nf(r.geklikt || 0)}</td><td>${nf(r.leraren || 0)}</td><td>${nf(r.pas_gebruikt || 0)}</td><td>${nf(r.reacties)}</td></tr>`).join('')}</table></div><p class="ml-help">De AI kijkt hier elke dag naar en verandert per keer 1 ding.</p></div></details>` : '';
+    return `${tiles}<details class="sc-uitleg"><summary>Hoe werkt dit?</summary><p>De AI zoekt scholen, schrijft de mail en zet hem hier klaar. Jij kiest ja, nee of past de tekst aan. Er gaat niets vanzelf weg: na Ja verstuur jij hem met 1 knop, opgemaakt in Toetskikker-stijl vanuit je eigen mailbox. Elke school krijgt dan meteen een eigen klaspas in de mail, zodat leraren direct gratis kunnen starten. Er zijn 3 teksten (C kort, D probleem, E digibord); de AI houdt bij welke het meest oplevert.</p></details><div class="sc-zoek" id="scZoek">${zoekHtml()}</div><div class="sc-f" role="group" aria-label="Filter">${tabs}</div><div id="scList">${kaarten}</div>${leer}`;
   }
   // trechter per school: verstuurd > geklikt > leraar > klas > klaspas > gezinnen. Scannerklikken tellen niet mee.
   const SCMEET = '2026-12-08T12:05'; // vanaf dit moment lopen knoppen via de klikteller
@@ -248,7 +249,7 @@
     else st.push([k ? `Geklikt ${k}×${kl && ka ? ` (klas ${kl}, app ${ka})` : ka ? ' (app)' : ' (klas)'}` : 'Nog niet geklikt', k ? 'on' : '']);
     if (+x.leraren) st.push([+x.leraren === 1 ? 'Leraar aangemeld' : x.leraren + ' leraren', 'on']);
     if (+x.klassen) st.push([x.klassen + (+x.klassen === 1 ? ' klas' : ' klassen'), 'on']);
-    if (+x.gezinnen) st.push([x.gezinnen + ' gezinnen met klaspas', 'on']); else if (+x.klaspas) st.push(['Klaspas gemaakt', 'on']);
+    if (+x.gezinnen) st.push([x.gezinnen + (+x.gezinnen === 1 ? ' gezin' : ' gezinnen') + ' met klaspas', 'on']); else if (+x.klaspas_leraar) st.push(['Klaspas gemaakt', 'on']); else if (x.klaspas) st.push(['Klaspas ' + x.klaspas + ' nog niet gebruikt', '']);
     if (x.antwoord && x.antwoord !== 'geen') st.push([SCANT[x.antwoord], x.antwoord === 'nee' ? 'nee' : 'on']);
     else if (!k && !+x.leraren && x.verstuurd_at && Date.now() - new Date(x.verstuurd_at) > 7 * 864e5) st.push(['Tijd voor een herinnering', 'let']);
     const scan = +x.klik_scan ? `<small class="sc-scan">${x.klik_scan}× geopend door een virusscanner van de school, telt niet mee</small>` : '';
@@ -266,7 +267,7 @@
       ${x.haak ? `<div class="sc-haak">Haak: ${E(x.haak)}</div>` : ''}
       <label for="scOnd">Onderwerp</label><input type="text" id="scOnd" value="${E(x.onderwerp)}" maxlength="200">
       <label for="scTxt">Tekst</label><textarea id="scTxt" maxlength="4000">${E(x.tekst)}</textarea>
-      <p class="ml-help">Lege regel = nieuwe alinea. Regels die met "- " beginnen worden vinkjes. Regels "1. Label: tekst" worden keuzekaarten met een eigen knop: met toetskikker.nl/leraren een klas aanmaken, met "antwoord" een klascode vragen, met toetskikker.nl/app de app proberen. De afmeldregel moet erin blijven staan.</p>
+      <p class="ml-help">Lege regel = nieuwe alinea. Regels die met "- " beginnen worden vinkjes. Regels "1. Label: tekst" worden keuzekaarten met een eigen knop: met toetskikker.nl/leraren een klas aanmaken, met "antwoord" een klascode vragen, met toetskikker.nl/app de app proberen, met toetskikker.nl/digibord de digibordspellen. {klaspas} wordt een vak met een eigen klaspas voor deze school: die wordt pas gemaakt als je verstuurt (30 dagen geldig, elk gezin 14 dagen gratis). De afmeldregel moet erin blijven staan.</p>
       <div class="sc-prev" id="scPrev"><button type="button" class="ml-btn" data-scp>Bekijk hoe de school hem ziet</button></div>
       ${x.status === 'verstuurd' ? `<label for="scAnt">Reactie van de school</label><select id="scAnt">${Object.keys(SCANT).map(k => `<option value="${k}" ${x.antwoord === k ? 'selected' : ''}>${SCANT[k]}</option>`).join('')}</select>` : ''}
       <div class="ml-acts">
@@ -299,6 +300,19 @@
     const f = el.querySelector('iframe'); f.srcdoc = data.html;
     f.onload = () => { try { f.style.height = (f.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch (_) {} };
   }
+  // "open als gewone mail" met {klaspas}: eerst de klaspas maken, dan de mail openen met de code erin
+  async function scGewoon(a) {
+    if (busy) return; const x = SC.find(r => r.id === scOpen); if (!x) return;
+    const ta = document.getElementById('scTxt'), on = document.getElementById('scOnd');
+    if ((ta && ta.value !== x.tekst) || (on && on.value !== x.onderwerp)) { msg('scMsg', 'Je hebt de tekst aangepast. Tik eerst op Opslaan.', 'bad'); return; }
+    busy = true; const was = a.textContent; a.textContent = 'Klaspas maken…';
+    const { data, error } = await sb.functions.invoke('sprong-school-mail', { body: { actie: 'klaspas', id: x.id } });
+    busy = false; a.textContent = was;
+    if (error || !data || data.error) { msg('scMsg', data && data.error === 'optout' ? 'Deze school heeft zich afgemeld. Niet mailen.' : 'Klaspas maken lukte niet.', 'bad'); return; }
+    x.klaspas = data.code || x.klaspas;
+    msg('scMsg', `Klaspas ${data.code} staat in de mail. Tik na versturen op "Ik heb hem zelf verstuurd".`, 'ok');
+    location.href = `mailto:${encodeURIComponent(x.email).replace('%40', '@')}?subject=${encodeURIComponent(data.onderwerp)}&body=${encodeURIComponent(data.tekst)}`;
+  }
   async function scSend(btn) {
     if (busy) return; const x = SC.find(r => r.id === scOpen); if (!x) return;
     const ta = document.getElementById('scTxt'), on = document.getElementById('scOnd');
@@ -308,8 +322,8 @@
     const { data, error } = await sb.functions.invoke('sprong-school-mail', { body: { actie: 'send', id: x.id } });
     busy = false;
     const f = error ? 'netwerk' : data && data.error;
-    if (f) { btn.disabled = false; btn.textContent = 'Verstuur naar ' + x.school; msg('scMsg', { smtp: 'De mailbox staat nog niet in Supabase (SMTP_USER en SMTP_PASS). Gebruik tot die tijd "open als gewone mail".', optout: 'Deze school heeft zich afgemeld. Niet mailen.', afmeldregel: 'Zet er een afmeldregel in.', niet_goedgekeurd: 'Keur hem eerst goed.', versturen: 'Versturen lukte niet: ' + ((data && data.detail) || 'onbekende fout') }[f] || 'Versturen lukte niet.', 'bad'); return; }
-    Object.assign(x, { status: 'verstuurd', verstuurd_at: new Date().toISOString() });
+    if (f) { btn.disabled = false; btn.textContent = 'Verstuur naar ' + x.school; msg('scMsg', { smtp: 'De mailbox staat nog niet in Supabase (SMTP_USER en SMTP_PASS). Gebruik tot die tijd "open als gewone mail".', optout: 'Deze school heeft zich afgemeld. Niet mailen.', afmeldregel: 'Zet er een afmeldregel in.', niet_goedgekeurd: 'Keur hem eerst goed.', klaspas: 'De klaspas maken lukte niet. Probeer het nog eens.', versturen: 'Versturen lukte niet: ' + ((data && data.detail) || 'onbekende fout') }[f] || 'Versturen lukte niet.', 'bad'); return; }
+    Object.assign(x, { status: 'verstuurd', verstuurd_at: new Date().toISOString(), klaspas: (data && data.code) || x.klaspas });
     scFilter = 'verstuurd'; scOpen = null; draw();
   }
   function redrawRows() {
