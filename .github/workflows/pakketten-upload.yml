@@ -1,0 +1,21 @@
+name: Gratis pakketten naar afgeschermde opslag
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tts
+            w
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: python -u tts/pakketten_upload.py w/k7q2m9x4tn8r
+        env:
+          SUPABASE_URL: https://kkigybjlqkebbcwziqae.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
