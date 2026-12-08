@@ -10,7 +10,8 @@ if not KEY:
 MAP = sys.argv[1] if len(sys.argv) > 1 else 'audio'
 STEM = 'standaard'
 PUB = f'{URL}/storage/v1/object/public/stemmen/{STEM}/'
-H = {'Authorization': 'Bearer ' + KEY, 'apikey': KEY}
+# nieuwe sleutels (sb_secret_...) alleen in de apikey-header; oude JWT-sleutels ook als Bearer
+H = {'apikey': KEY} if KEY.startswith('sb_') else {'Authorization': 'Bearer ' + KEY, 'apikey': KEY}
 
 def up(naam, data, ctype):
     r = urllib.request.Request(f'{URL}/storage/v1/object/stemmen/{STEM}/{naam}', data=data, method='POST',
