@@ -185,6 +185,11 @@
     requestAnimationFrame(stepf);
   }
 
+  const tipMail = () => {
+    const to = (SIG.teachMail || []);
+    const body = 'Hoi,\n\nLeuk dat je een leraaraccount hebt bij Toetskikker. Een klas maken duurt een minuut:\n\n1. Open toetskikker.nl/app en log in.\n2. Ga naar Account en maak een klas aan.\n3. Deel de klascode met de ouders. Zij koppelen hun kind zelf.\n\nDaarna zie je per leerling wat goed gaat en wat nog lastig is, en krijg je elke zondag een kort overzicht. Het is gratis. Ook handig: de gratis digibordspellen op toetskikker.nl/digibord.\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker';
+    return 'mailto:' + (to.length === 1 ? encodeURIComponent(to[0]) : '') + '?' + (to.length > 1 ? 'bcc=' + encodeURIComponent(to.join(',')) + '&' : '') + 'subject=' + encodeURIComponent('Je klas in Toetskikker: zo werkt het') + '&body=' + encodeURIComponent(body);
+  };
   // ---------- wat valt op ----------
   function renderTips() {
     const el = $('#tipsBox'); if (!el || !S) return; const s = S, L = [];
@@ -210,11 +215,11 @@
       : SIG.herr ? ['Betaal de herroeping terug.', 'geld']
       : SIG.fb ? ['Beantwoord het bericht van een ouder.', 'mensen']
       : SIG.rev ? ['Keur de nieuwe review goed of af.', 'mensen']
-      : SIG.teach ? [`Stuur ${SIG.teach === 1 ? 'de leraar' : 'de ' + SIG.teach + ' leraren'} zonder klas een tip-mail.`, 'mails']
+      : SIG.teach ? [`${SIG.teach === 1 ? 'Een leraar heeft' : SIG.teach + ' leraren hebben'} een account maar nog geen klas. Stuur een korte mail met hoe het werkt.`, 'mailto']
       : lz && lz.goed < 50 ? [`Plan een post over ${lz.skill}. Daar worstelen kinderen nu het meest mee.`, null]
       : ['Plan een post voor ouders over rustig oefenen voor de doorstroomtoets.', null];
-    el.innerHTML = `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] ? `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>` : ''}</div><h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
-    { const tg = el.querySelector('.todogo'); if (tg) tg.onclick = e => { e.preventDefault(); setTab(todo[1], true); }; }
+    el.innerHTML = `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] === 'mailto' ? `<a href="${tipMail()}" class="todogo">Mail klaarzetten</a><span class="todonote">Je mailprogramma opent met de tekst al ingevuld. Jij drukt zelf op versturen.</span>` : todo[1] ? `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>` : ''}</div><h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
+    { const tg = el.querySelector('.todogo'); if (tg && todo[1] !== 'mailto') tg.onclick = e => { e.preventDefault(); setTab(todo[1], true); }; }
   }
 
   async function load() {
@@ -632,7 +637,7 @@
     el.innerHTML = `<p class="empty" style="margin:0 0 6px"><b>${l.length}</b> klaspassen · ${l.filter(x => x.door_leraar).length} door leraren zelf gemaakt</p>` + l.map(x => `<div style="padding:10px 0;border-top:1px solid #e6e0d0"><b>${E(x.naam)}</b> <small>${E(x.code)}</small><br><small>${x.gebruikt} van ${x.max_gebruik} gezinnen · tot ${dag(x.valid_until)} · ${x.door_leraar ? 'door leraar ' + E(x.leraar || '') : 'door jou'}</small></div>`).join('');
   }
   let TCH = null;
-  const tchAll = force => { if (force || !TCH) TCH = sb.rpc('sprong_admin_teachers').then(r => { const l = (r.data && r.data.leraren) || [], m = {}; l.forEach(t => { if (t.email) m[String(t.email).toLowerCase()] = t; }); SIG.teach = l.filter(t => !(t.klassen || []).length && !isIntern(t.email)).length; renderTips(); return m; }); return TCH; };
+  const tchAll = force => { if (force || !TCH) TCH = sb.rpc('sprong_admin_teachers').then(r => { const l = (r.data && r.data.leraren) || [], m = {}; l.forEach(t => { if (t.email) m[String(t.email).toLowerCase()] = t; }); const zk = l.filter(t => !(t.klassen || []).length && !isIntern(t.email)); SIG.teach = zk.length; SIG.teachMail = zk.map(t => t.email).filter(Boolean); renderTips(); return m; }); return TCH; };
   async function loadTeachers() { await tchAll(true); }
   async function loadTeachersOld() {
     const el = $('#teachList'); if (!el) return;

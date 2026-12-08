@@ -43,7 +43,7 @@
       else { aEl.style.display = 'none'; pad.className = 'mc'; pad.innerHTML = P.q.o.map(o => `<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join(''); }
       if (G() && !reduce) G().fromTo(qEl, { scale: .85, opacity: 0 }, { scale: 1, opacity: 1, duration: .3, ease: 'back.out(2)' }); };
     const toon = (txt, ok) => { fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = txt; void fb.offsetWidth; fb.classList.add('on'); setTimeout(() => fb.classList.remove('on'), ok ? 550 : 1300); };
-    P.check = given => { if (P.lock || !st || st.pauze || st.klaar) return; P.lock = true; const ok = String(given) === String(P.q.ok);
+    P.check = given => { if (P.lock || !st || st.pauze || st.klaar) return; P.lock = true; const ok = String(given) === String(P.q.ok); { const sk = P.q.skill; if (sk) { st.nk[sk] = (st.nk[sk] || 0) + 1; if (!ok) st.fk[sk] = (st.fk[sk] || 0) + 1; } }
       if (ok) { toon(['Goed!', 'Top!', 'Yes!', 'Knap!'][Math.floor(Math.random() * 4)], true); S.goed(team === 1); goed(team); setTimeout(() => { if (st && !st.klaar) P.nieuw(); }, 600); }
       else { toon('Goed was: ' + P.q.ok, false); S.fout(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); pad.querySelectorAll('[data-o]').forEach(b => { if (b.dataset.o === String(P.q.ok)) b.classList.add('goed'); else if (b.dataset.o === String(given)) b.classList.add('fout'); }); setTimeout(() => { if (st && !st.klaar) P.nieuw(); }, 1400); } };
     pad.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || P.lock || !st || st.pauze) return; e.preventDefault(); b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 120);
@@ -59,7 +59,7 @@
   function start() {
     save(); D.body.classList.add('speelt'); $('#set').hidden = true; $('#spel').hidden = false; $('#ov').hidden = true;
     const touw = cfg.mode === 'touw', STEPS = 7, veren = { 6: 20, 7: 25, 8: 30 }[cfg.groep] || 25;
-    st = { touw, pos: 0, sc: [0, 0], goedTot: 0, sinds: 0, tijd: touw ? +cfg.tijd * 60 : 0, pauze: false, klaar: false, seen: new Set(), veren, max: veren, t0: Date.now(), timer: null, beweegs: 0 };
+    st = { touw, pos: 0, sc: [0, 0], goedTot: 0, sinds: 0, tijd: touw ? +cfg.tijd * 60 : 0, pauze: false, klaar: false, seen: new Set(), veren, max: veren, t0: Date.now(), timer: null, beweegs: 0, nk: {}, fk: {} };
     $('#tNaam').textContent = touw ? 'Touwtrekken over de vijver' : 'Samen tegen de Reiger'; $('#tTijd').textContent = tijdS(st.tijd); $('#bPauze').textContent = 'Pauze';
     const ar = $('#arena'), pn = $('#panels');
     if (touw) {
@@ -89,6 +89,14 @@
     S.tik(); const done = () => { clearInterval(t); ov.hidden = true; if (st) st.pauze = false; }; $('#ovGo').onclick = done;
     const t = setInterval(() => { n--; const e = $('#ovN'); if (e) e.textContent = Math.max(0, n); if (n <= 3 && n > 0) tone(600, .08, 'sine', .06); if (n <= 0) { tone(880, .25, 'triangle', .1); clearInterval(t); setTimeout(done, 700); } }, 1000);
   }
+  const SKN = { afronden: 'afronden', breuken: 'breuken', delen: 'delen', geld: 'rekenen met geld', grammatica: 'grammatica', hoofdrekenen: 'hoofdrekenen', negatief: 'negatieve getallen', procenten: 'procenten', spelling: 'spelling', tabel: 'tabellen', tafels: 'de tafels', tijd: 'rekenen met tijd', vermenigvuldigen: 'vermenigvuldigen', werkwoorden: 'werkwoordspelling', woordenschat: 'woordenschat', woordkeus: 'woordkeus' };
+  const TAAK = { hoofdrekenen: 'sub:rekenen', tafels: 'sub:rekenen', woordkeus: 'sub:taal' };
+  function huiswerk() {
+    const l = Object.keys(st.fk).filter(k => st.fk[k] >= 2).sort((a, b) => st.fk[b] / st.nk[b] - st.fk[a] / st.nk[a]);
+    if (!l.length) return '';
+    const k = l[0], key = TAAK[k] || 'skill:' + k;
+    return `<div class="hw"><b>Lastig voor de klas: ${esc(SKN[k] || k)}</b><span>${st.fk[k]} van de ${st.nk[k]} keer fout. Zet het klaar als oefentaak voor thuis. Leerlingen zien de taak bovenaan in de app.</span><a class="start alt" href="../../app/#taak=${encodeURIComponent(key).replace(/%3A/g, ':')}" target="_blank" rel="noopener">Zet klaar als huiswerk</a></div>`;
+  }
   function einde(winTeam) {
     if (!st || st.klaar) return; st.klaar = true; clearInterval(st.timer); S.win();
     let h = '', p = '', fr = frog('#2FC468', 200, 'blij', 'muts');
@@ -103,7 +111,7 @@
       h = 'De reiger is verjaagd!'; p = `Jullie klas deed er ${tijdS(sec)} over, met ${st.goedTot} goede antwoorden.${nieuw ? ' Dat is een nieuw klasrecord!' : ' Het klasrecord staat op ' + tijdS(oud) + '.'}`;
       const rg = $('#rgr'); if (rg && G() && !reduce) G().to(rg, { x: 400, y: -260, rotation: 20, duration: 1.4, ease: 'power2.in' });
     }
-    setTimeout(() => { const ov = $('#ov'); ov.hidden = false; $('#ovc').innerHTML = `<div class="fr">${fr}</div><h2>${h}</h2><p>${p}</p><div class="bt"><button class="start" id="ovAgain" type="button">Nog een keer</button><button class="start alt" id="ovSet" type="button">Instellingen</button></div>`; $('#ovAgain').onclick = start; $('#ovSet').onclick = naarSet;
+    setTimeout(() => { const ov = $('#ov'); ov.hidden = false; $('#ovc').innerHTML = `<div class="fr">${fr}</div><h2>${h}</h2><p>${p}</p>${huiswerk()}<div class="bt"><button class="start" id="ovAgain" type="button">Nog een keer</button><button class="start alt" id="ovSet" type="button">Instellingen</button></div>`; $('#ovAgain').onclick = start; $('#ovSet').onclick = naarSet;
       if (G() && !reduce) G().from('#ovc > *', { y: 30, opacity: 0, stagger: .1, duration: .45, ease: 'back.out(2)' }); }, st.touw ? 900 : 1300);
   }
   function naarSet() { if (st) { clearInterval(st.timer); st.klaar = true; } st = null; $('#ov').hidden = true; $('#spel').hidden = true; $('#set').hidden = false; D.body.classList.remove('speelt'); paint(); }
