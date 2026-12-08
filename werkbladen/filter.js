@@ -20,4 +20,6 @@
       c.hidden = !!want && want.split(' ').join('|').split('|').indexOf(t) === -1 && want.indexOf(t) === -1;
     });
   });
+  var h = location.hash.slice(1).toLowerCase();
+  if (h) { var hb = [].filter.call(bar.querySelectorAll('button'), function (x) { return x.dataset.f.toLowerCase() === h; })[0]; if (hb) hb.click(); }
 })();
