@@ -54,7 +54,7 @@
 }
 
 /* pil bovenaan (8 dec 2026): klein, valt niet over de cijfers, tik = naar de juiste tab, omhoog vegen = weg */
-.mtoast{top:max(10px,calc(env(safe-area-inset-top) + 8px));bottom:auto;border:0;text-align:left;font:inherit;padding:8px 10px 8px 8px;border-radius:999px;gap:10px;max-width:min(460px,calc(100vw - 20px));box-shadow:0 10px 30px rgba(14,42,51,.3);animation:mtin2 .3s cubic-bezier(.2,1.2,.4,1)}
+.mtoast{top:max(10px,calc(env(safe-area-inset-top) + 8px));bottom:auto;width:max-content;border:0;text-align:left;font:inherit;padding:8px 10px 8px 8px;border-radius:999px;gap:10px;max-width:min(460px,calc(100vw - 20px));box-shadow:0 10px 30px rgba(14,42,51,.3);animation:mtin2 .3s cubic-bezier(.2,1.2,.4,1)}
 .mtoast .e{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
 .mtoast .tx{display:block;min-width:0;flex:1}.mtoast b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtoast small{font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtoast .go{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
