@@ -1,7 +1,7 @@
 """Zet de standaard voorleesstem (map audio/) in Supabase Storage: bucket 'stemmen/standaard/<hash>.mp3'.
 Hervat waar het gebleven was en controleert aan het eind of alles er echt staat.
 Draait in GitHub Actions met SUPABASE_URL en SUPABASE_SERVICE_KEY."""
-import json, os, sys, time, urllib.request
+import json, os, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 URL = os.environ['SUPABASE_URL'].rstrip('/'); KEY = os.environ.get('SUPABASE_SERVICE_KEY', '')
@@ -34,6 +34,14 @@ def bestaande():
         have |= {x['name'][:-4] for x in rows if x['name'].endswith('.mp3')}
         if len(rows) < 1000: return have
         off += 1000
+
+# eerst één proefupload, zodat een fout meteen zichtbaar is in plaats van duizend keer opnieuw proberen
+try:
+    urllib.request.urlopen(urllib.request.Request(f'{URL}/storage/v1/object/stemmen/{STEM}/proef.txt', data=b'ok', method='POST',
+        headers={**H, 'Content-Type': 'text/plain', 'x-upsert': 'true'}), timeout=30).read()
+    print('proefupload gelukt')
+except urllib.error.HTTPError as e:
+    print('FOUT bij proefupload:', e.code, e.read()[:300]); sys.exit(1)
 
 lokaal = sorted(f[:-4] for f in os.listdir(MAP) if f.endswith('.mp3'))
 have = bestaande()
