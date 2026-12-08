@@ -92,7 +92,7 @@
       <div class="ml-nb-hero" style="margin-top:14px"><b>Maak een nieuwsbrief</b><p>Eén tik: je krijgt 3 voorstellen in jouw toon. Kies er één, pas aan en zet hem aan.</p>
         <input type="text" id="nbOnd" placeholder="Onderwerp (mag leeg, dan kiest hij zelf)" maxlength="400">
         <div class="ml-chips" id="nbDoel">${Object.keys(DOEL).map(k => `<label><input type="checkbox" value="${k}" ${k === 'leden' || k === 'gratis' ? 'checked' : ''}>${DOEL[k]} <small>${nf(BEREIK[k])}</small></label>`).join('')}</div>
-        <button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
+        <p class="ml-help" style="color:#CFE6E2;margin:8px 2px 0">De getallen zijn wie hem echt krijgt: wie zelf ja zei, plus betalende ouders (die mogen tot ze zich afmelden).</p><button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
       <div id="nbList" style="margin-top:10px">${nbList()}</div>
       <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>`;
     else if (view === 'scholen') body = scholenHtml();
