@@ -2386,7 +2386,8 @@ const pcHead=(t,name)=>`<div class="ph"><b>${PCLOGO} ${esc(t)}</b><span>Naam: ${
 const pcQs=(items,start=1)=>`<ol class="pq" start="${start}">${items.map(q=>`<li>${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(q.passage.p)}</div>`:''}<div>${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span>${'ABCD'[i]}. ${esc(o)}</span>`).join('')}</div></li>`).join('')}</ol>`;
 const pcAns=(items,start=1)=>`<ol class="pa" start="${start}">${items.map(q=>`<li><b>${'ABCD'[q.o.indexOf(q.a)]}. ${esc(q.a)}</b> <span>${esc(q.u||'')}</span></li>`).join('')}</ol>`;
 let PCFOOT=false;
-function pcShow(html){$('#printSheet').innerHTML=html;if(PCFOOT)document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>{const h=sh.querySelector('.ph b');if(sh.classList.contains('stcp')||sh.classList.contains('pdip'))return;if(h&&/Antwoorden|Nakijkblad|Uitleg voor/.test(h.textContent))return;sh.insertAdjacentHTML('beforeend','<div class="pfoot">Thuis verder oefenen op je eigen niveau? Kijk op <b>toetskikker.nl</b>, de eerste 7 dagen zijn gratis.</div>')});document.body.classList.add('show-print');window.TKStat&&TKStat.event('print_open')}
+function pcShow(html){$('#printSheet').innerHTML=html;if(PCFOOT)document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>{const h=sh.querySelector('.ph b');if(sh.classList.contains('stcp')||sh.classList.contains('pdip'))return;if(h&&/Antwoorden|Nakijkblad|Uitleg voor/.test(h.textContent))return;sh.insertAdjacentHTML('beforeend','<div class="pfoot">Thuis verder oefenen op je eigen niveau? Kijk op <b>toetskikker.nl</b>, de eerste 7 dagen zijn gratis.</div>')});
+  if(PCSTEMPEL&&!PCFOOT)document.querySelectorAll('#printSheet .sheet-p').forEach(sh=>sh.insertAdjacentHTML('beforeend',`<div class="pwm">Gemaakt voor ${esc(PCSTEMPEL.voor)} · lidcode ${esc(PCSTEMPEL.code)} · ${pcDate()} · alleen voor eigen gebruik</div>`));document.body.classList.add('show-print');window.TKStat&&TKStat.event('print_open')}
 function pcDiploma(name,what,sub){return `<div class="sheet-p pdip"><div class="pdin">${frog('#2FC468',120,'blij','medaille')}<div class="pdk">Diploma</div><div class="pdn">${esc(name)}</div><p>heeft laten zien dat ${esc(name)} dit goed kan:</p><div class="pdw">${esc(what)}</div>${sub?`<p>${sub}</p>`:''}<div class="pdf"><span>${pcDate()}</span><span>${PCLOGO}</span></div></div></div>`}
 function pcWeak(p){const w=p?weakSkills(p).filter(k=>SKILLNAME[k]||TAALSK.includes(k)):[];return w}
 /* ===== Speurtocht: 8 kaartjes verstoppen, raadsels naar de volgende plek, codewoord kraken ===== */
@@ -2429,7 +2430,18 @@ function stBuild(){const T=STTH[STOPT.th],P=STPLEK[STOPT.pl],klas=STOPT.klas,p=k
 document.addEventListener('click',e=>{const o=e.target.closest('[data-stk]');if(o){STOPT[o.dataset.stk]=o.dataset.stv;o.parentElement.querySelectorAll('.stcb').forEach(x=>x.classList.toggle('on',x===o));return}if(e.target.closest('#stGo'))stBuild()});
 window.TKSpeur=(th,pl,klas,foot)=>{PCFOOT=!!foot;PCKID=null;STOPT={th:th||'agent',pl:pl||'huis',klas:!!klas};stBuild()};
 
-function pcRun(kind,free){PCFOOT=!!free;const p=PCKID,name=p?p.name:'';const own=ownedAll();if(kind!=='dictee'){DICT=null;['#dictGo','#dictRe'].forEach(x=>{const b=$(x);if(b)b.remove()})}
+/* Betaalde printbladen: de server beslist (sprong_print_stempel kijkt naar echte aankopen en abonnement), niet de browser.
+   Alleen offline valt de app terug op wat de server eerder liet weten. Elk betaald blad krijgt een stempel met voor wie het is. */
+let PCSTEMPEL=null;
+async function pcRun(kind,free){const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];PCSTEMPEL=null;
+  if(need&&!free){
+    if(sb&&navigator.onLine!==false){let r=null;try{r=await sb.rpc('sprong_print_stempel',{p_feature:need})}catch(e){}
+      if(r&&!r.error&&r.data&&r.data.ok)PCSTEMPEL=r.data;
+      else{const netwerk=!r||(r.error&&/fetch|network|load failed/i.test(r.error.message||''));
+        if(!netwerk||!(S.settings.owned||[]).includes(need)){toast('Dit hoort bij het lidmaatschap. Kies hier een pas.');pcToShop();return}}}
+    else if(!(S.settings.owned||[]).includes(need)){toast('Dit hoort bij het lidmaatschap.');return}}
+  pcRun0(kind,free)}
+function pcRun0(kind,free){PCFOOT=!!free;const p=PCKID,name=p?p.name:'';const own=ownedAll();if(kind!=='dictee'){DICT=null;['#dictGo','#dictRe'].forEach(x=>{const b=$(x);if(b)b.remove()})}
   const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];if(need&&!own.has(need)&&!free){toast('Dit hoort bij het lidmaatschap.');return}
   if(kind==='speur'){stChooser(false);return}
   if(kind==='mix'){openPrint('mix',name);return}
