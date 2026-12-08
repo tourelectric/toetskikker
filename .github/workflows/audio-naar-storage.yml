@@ -1,0 +1,21 @@
+name: Audio naar Supabase Storage
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tts/naar_storage.py', '.github/workflows/audio-naar-storage.yml']
+permissions:
+  contents: read
+concurrency: audio-naar-storage
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: python tts/naar_storage.py audio
+        env:
+          SUPABASE_URL: https://kkigybjlqkebbcwziqae.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
