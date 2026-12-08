@@ -3180,7 +3180,7 @@ async function openLegal(k,hash){
     const d=new DOMParser().parseFromString(await r.text(),'text/html');
     d.querySelectorAll('script,header.nav,.mmenu,.xbar,.ftop,footer,.jprint,.skip').forEach(x=>x.remove());
     const b=d.createElement('base');b.href=url;d.head.prepend(b);
-    const st=d.createElement('style');st.textContent='html{scroll-padding-top:12px}body{background:transparent!important;overflow-x:hidden}.jw{max-width:none!important;padding:20px 18px 48px!important}.jw h1{font-size:clamp(28px,8vw,38px)!important}.jw h2{scroll-margin-top:12px}';d.head.append(st);
+    const st=d.createElement('style');st.textContent='html{scroll-padding-top:12px}body{background:transparent!important;overflow-x:hidden}.jw{max-width:none!important;padding:20px 18px 48px!important}.jw h1{font-size:clamp(28px,8vw,38px)!important}.jw h1[data-app-hide]{display:none!important}.jw h2{scroll-margin-top:12px}';d.head.append(st);
     f.onload=()=>{const doc=f.contentDocument;if(!doc)return;
       doc.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.getAttribute('href')||'';
         if(h[0]==='#'){e.preventDefault();const t=doc.getElementById(decodeURIComponent(h.slice(1)));t&&t.scrollIntoView({behavior:'smooth'});return}
