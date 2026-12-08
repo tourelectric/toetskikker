@@ -337,7 +337,7 @@ const TGEN={werkwoorden:wwVorm,spelling:()=>Math.random()<.25?vormQ():spellingQ(
 // stam eindigt op d: hij/zij krijgt dt, ik en "... jij" niet
 const DTSTAM=[['worden','word','twaalf jaar','later dokter'],['vinden','vind','de film spannend','het boek leuk'],['houden','houd','van pannenkoeken','van voetbal'],['rijden','rijd','naar school','op een paard'],['melden','meld','het aan de meester','de fout bij de juf'],['antwoorden','antwoord','meteen','op de vraag']];
 // voorvoegsel-werkwoorden: [hele werkwoord, hij-vorm nu, voltooid deelwoord, voorwerp]
-const DTPAAR=[['gebeuren','gebeurt','gebeurd',''],['verhuizen','verhuist','verhuisd',''],['verbranden','verbrandt','verbrand','het oude papier'],['beantwoorden','beantwoordt','beantwoord','de vraag'],['vertellen','vertelt','verteld','een verhaal'],['herhalen','herhaalt','herhaald','de som'],['bestellen','bestelt','besteld','een pizza'],['betalen','betaalt','betaald','de rekening'],['verdienen','verdient','verdiend','geld'],['beloven','belooft','beloofd','het'],['verbouwen','verbouwt','verbouwd','de keuken'],['bedenken','bedenkt','bedacht','een plan']];
+const DTPAAR=[['gebeuren','gebeurt','gebeurd',''],['verhuizen','verhuist','verhuisd',''],['verbranden','verbrandt','verbrand','het oude papier'],['beantwoorden','beantwoordt','beantwoord','de vraag'],['vertellen','vertelt','verteld','een verhaal'],['herhalen','herhaalt','herhaald','de som'],['bestellen','bestelt','besteld','een pizza'],['betalen','betaalt','betaald','de rekening'],['verdienen','verdient','verdiend','geld'],['beloven','belooft','beloofd','beterschap'],['verbouwen','verbouwt','verbouwd','de keuken'],['bedenken','bedenkt','bedacht','een plan']];
 function dtQ(){const S=pick(SUBJ);
   if(Math.random()<.45){const [inf,st,a,b]=pick(DTSTAM);const k=pick(['hij','hij','ik','inv']);
     if(k==='hij')return['dt',`${S} ... ${pick([a,b])}. (${inf})`,[st+'t',st,st.slice(0,-1)+'t',st+'tt'],`${S} = hij of zij. Stam + t. De stam is ${st}, dus ${st}t. Je hoort het niet, maar je schrijft het wel.`];
@@ -347,8 +347,8 @@ function dtQ(){const S=pick(SUBJ);
   if(inf==='gebeuren'){if(Math.random()<.5)return['dt','Dat ... bijna nooit. (gebeuren)',[nu,vd,stam,stam+'dt'],'Het gebeurt nu, en "dat" is een hij-vorm: stam + t = gebeurt.'];return['dt','Wat is er gisteren ...? (gebeuren)',[vd,nu,stam,stam+'dt'],'Er staat "is" bij: dat is een voltooid deelwoord. Gebeur-de, dus met een d: gebeurd.']}
   if(inf==='verhuizen'){if(Math.random()<.5)return['dt',`${S} ... volgende maand. (verhuizen)`,[nu,vd,stam,stam+'dt'],`Het gaat over nu of straks, en ${S} is een hij-vorm: stam + t = verhuist.`];return['dt',`${S} is vorig jaar ... (verhuizen)`,[vd,nu,stam,stam+'dt'],'Er staat "is" bij: voltooid deelwoord. De s van verhuizen klinkt als een z, en die zit niet in \'t kofschip. Dus met een d: verhuisd.']}
   const dto=(a,b)=>[a,b,stam,stam+'dt',vd.replace(/d$/,'t'),nu+'t'].filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,4);
-  if(Math.random()<.5)return['dt',`${S} ...${lvs} elke week. (${inf})`,dto(nu,vd),`Het gebeurt nu, en ${S} is een hij-vorm. Dus stam + t: ${nu}.`];
-  return['dt',`${S} heeft${lvs} al ... (${inf})`,dto(vd,nu),`Er staat "heeft" bij: dat is een voltooid deelwoord. ${vd==='bedacht'?'Bedenken is een sterk werkwoord: bedacht.':'Maak eerst de verleden tijd en kijk naar \'t kofschip. Zo krijg je '+vd+'.'}`]}
+  if(Math.random()<.5)return['dt',`${S} ... vandaag${lvs}. (${inf})`,dto(nu,vd),`Het gebeurt nu, en ${S} is een hij-vorm. Dus stam + t: ${nu}.`];
+  return['dt',`${S} heeft gisteren${lvs} ... (${inf})`,dto(vd,nu),`Er staat "heeft" bij: dat is een voltooid deelwoord. ${vd==='bedacht'?'Bedenken is een sterk werkwoord: bedacht.':'Maak eerst de verleden tijd en kijk naar \'t kofschip. Zo krijg je '+vd+'.'}`]}
 // het goede woord kiezen: [zin met ..., goed, fout, fout, fout, uitleg]
 const WKS=[
  ['Ik geef ... een cadeau. (de kinderen)','hun','hen','zij','hem','Hun gebruik je zonder voorzetsel, als je iets aan iemand geeft: ik geef hun een cadeau.'],
@@ -381,15 +381,15 @@ const WKS=[
  ['Er waren ... kinderen dan vorig jaar.','meer','meest','veel','meerdere','Bij een vergelijking met dan hoort meer.']];
 function woordkeusQ(){const w=pick(WKS);return['woordkeus',`Welk woord past op de puntjes? ${w[0]}`,[w[1],w[2],w[3],w[4]],w[5]]}
 // lastige klanken: ei of ij, au of ou, g of ch
-const KLW={ei:['eiland','meisje','geheim','trein','reis','klein','plein','eigenlijk','feit','eind','zeil'],ij:['vrijdag','wijk','tijd','lijst','prijs','wijs','fijn','strijd','ijzer','spijker'],au:['pauze','auto','blauw','pauw','flauw','augustus','paus'],ou:['oud','koud','vrouw','hout','zout','goud','touw','schouder','fout','oudste'],ch:['lucht','nacht','zacht','echt','gracht'],g:['dag','weg','berg','zorg','vlug','oorlog']};
+const KLW={ei:['eiland','meisje','geheim','trein','reis','klein','plein','eigenlijk','feit','eind','zeil'],ij:['vrijdag','wijk','tijd','lijst','prijs','wijs','fijn','strijd','spijker','rijtjes'],au:['pauze','auto','blauw','flauw','augustus','automaat','kabouter'],ou:['oud','koud','vrouw','hout','zout','goud','touw','schouder','fout','oudste'],ch:['lucht','nacht','zacht','echt','gracht'],g:['dag','weg','berg','zorg','vlug','oorlog']};
 const KLSWAP={ei:[/ei/,'ij'],ij:[/ij/,'ei'],au:[/au/,'ou'],ou:[/ou/,'au'],ch:[/ch/,'g'],g:[/g$/,'ch']};
 const KLUIT={ei:'Ei en ij klinken hetzelfde. Je moet het woordbeeld onthouden. Hier is het de korte ei.',ij:'Ei en ij klinken hetzelfde. Je moet het woordbeeld onthouden. Hier is het de lange ij.',au:'Au en ou klinken hetzelfde. Onthoud het woordbeeld: hier is het au.',ou:'Au en ou klinken hetzelfde. Onthoud het woordbeeld: hier is het ou.',ch:'Je hoort hetzelfde bij g en ch. Hier schrijf je ch.',g:'Aan het eind van een woord klinkt g als ch. Denk aan het meervoud: dagen, wegen. Dan hoor je de g.'};
-function klankQ(){for(let t=0;t<20;t++){const k=pick(Object.keys(KLW)),w=pick(KLW[k]);const [re,to]=KLSWAP[k];const sw=w.replace(re,to);if(sw===w)continue;
+function klankQ(){for(let t=0;t<80;t++){const k=pick(Object.keys(KLW)),w=pick(KLW[k]);const [re,to]=KLSWAP[k];const sw=w.replace(re,to);if(sw===w)continue;
   const v=[sw];for(const [r2,t2] of shuf(SPRULES)){if(r2.source===re.source)continue;if(r2.test(w)){const x=w.replace(r2,t2);if(x!==w&&!v.includes(x)&&!SPREAL.has(x)&&!SPW.includes(x))v.push(x)}if(v.length>=3)break}
   if(v.length<3)continue;return['klanken','Welk woord is goed geschreven?',[w,...v.slice(0,3)],`Goed is: ${w}. ${KLUIT[k]}`]}return null}
 TGEN.dt=dtQ;TGEN.woordkeus=woordkeusQ;TGEN.klanken=klankQ;
 const TAALNIEUW=['dt','woordkeus','klanken'];
-function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens','dt','woordkeus','klanken']);const g6=!!(pp&&pp.groep<=6);if(TAALNIEUW.includes(sk)){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}if(!g6&&TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}let pool=TAAL.filter(x=>!skill||x[0]===skill);if(g6){const q6=pool.filter(x=>x[5]==='g6');if(q6.length)pool=q6}else pool=pool.filter(x=>x[5]!=='g6');const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
+function taalItem(skill){const pp=typeof P==='function'?P():null;if(!skill&&pp){const fc=focusOf(pp,TAALSK);if(fc.length)skill=pick(fc)}const sk=skill||pick(['werkwoorden','werkwoorden','spelling','spelling','woordenschat','grammatica','leestekens','dt','woordkeus','klanken']);const g6=!!(pp&&pp.groep<=6);if(TAALNIEUW.includes(sk)){LV=pp?skLv(pp,sk):2;for(let i=0;i<6;i++){const t=TGEN[sk]();if(t&&new Set(t[2]).size===4){LV=2;return t}}LV=2}if(!g6&&TGEN[sk]&&Math.random()<.7){LV=pp?skLv(pp,sk):2;const t=TGEN[sk]();LV=2;if(t&&new Set(t[2]).size===4)return t}let pool=TAAL.filter(x=>!skill||x[0]===skill);if(g6){const q6=pool.filter(x=>x[5]==='g6');if(q6.length)pool=q6}else pool=pool.filter(x=>x[5]!=='g6');const P0=pool.length?pool:TAAL;return lvPick(P0,lvKeyT,pp?skLv(pp,sk):2)}
 
 const UITLEG=TKC.uitleg;
 Object.assign(UITLEG,{
@@ -2766,12 +2766,26 @@ function helpPanel(p,s){
   return `<details class="panel setd acc helppanel"><summary>Als ${nm} vastzit</summary><div class="accb">${grit}<ol class="helpsteps"><li><b>Eerst even niks.</b> Niet redden en niet praten. Geef een paar seconden.</li><li><b>Dan één vraag.</b> Bijvoorbeeld: "Wat weet je al wel?"</li><li><b>Help bij één stapje.</b> Niet bij het hele antwoord.</li></ol><p class="small" style="margin:10px 0 0">In de app werkt het ook zo: de hint komt pas na een paar seconden en helpt maar met één stap.</p></div></details>`;
 }
 function accWrap(h,t){if(!h)return '';const a=`<div class="panel"><h3>${t}</h3>`;if(!h.startsWith(a))return h;return `<details class="panel setd acc"><summary>${t}</summary><div class="accb">`+h.slice(a.length,h.lastIndexOf('</div>'))+'</div></details>'}
+/* Einde proefweek (laatste 3 dagen): persoonlijk overzicht voor de ouder, met wat beter ging en wat nog moet. Rustige toon, geen druk. */
+function trialReport(p,tl){const L=(p.log||[]).filter(x=>x.t>=(p.created||0)&&!x.pap);if(L.length<12)return'';
+  const days=new Set(L.map(x=>dayKey(x.t))).size,mins=Math.round(L.reduce((a,x)=>a+(x.ms||0),0)/60000);
+  const half=Math.floor(L.length/2),A=L.slice(0,half),B=L.slice(half);const pc=l=>l.length?Math.round(l.filter(x=>x.ok).length/l.length*100):0;
+  const sk={};L.forEach((x,i)=>{if(!x.skill)return;const o=sk[x.skill]=sk[x.skill]||{a:[],b:[]};(i<half?o.a:o.b).push(x)});
+  const nm=k=>esc(SKILLNAME[k]||(UITLEG[k]&&UITLEG[k].titel)||k);
+  const beter=Object.entries(sk).filter(([k,o])=>o.a.length>=3&&o.b.length>=3).map(([k,o])=>({k,d:pc(o.b)-pc(o.a),p:pc(o.b)})).sort((x,y)=>y.d-x.d);
+  const top=beter.find(x=>x.d>=10);const nog=Object.entries(sk).map(([k,o])=>({k,n:o.a.length+o.b.length,p:pc(o.a.concat(o.b))})).filter(x=>x.n>=4&&x.p<70).sort((x,y)=>x.p-y.p).slice(0,2);
+  const groei=pc(B)-pc(A);
+  return `<div class="panel trep"><div class="trephd">${frog(p.c||'#2FC468',58,'blij',groei>=5?'medaille':'')}<div><b>De proefweek van ${esc(p.name)}</b><small>Nog ${tl} ${tl===1?'dag':'dagen'} alles open</small></div></div>
+  <div class="trepk"><div><b>${days}</b><span>${days===1?'dag':'dagen'} geoefend</span></div><div><b>${mins}</b><span>minuten</span></div><div><b>${L.length}</b><span>vragen</span></div></div>
+  <ul class="trepl">${groei>=5?`<li class="up">Van ${pc(A)}% naar ${pc(B)}% goed. Dat is echte groei.</li>`:`<li>${pc(B)}% goed in de laatste sprongen.</li>`}${top?`<li class="up">${nm(top.k)} ging van ${top.p-top.d}% naar ${top.p}% goed.</li>`:''}${nog.length?`<li>Hier nog op oefenen: ${nog.map(x=>nm(x.k)).join(' en ')}.</li>`:''}</ul>
+  <p class="small">Na de proefweek blijft 1 sprong per dag gratis. Als lid oefent ${esc(p.name)} onbeperkt verder, op eigen niveau, met de foutenbladen en het printcentrum erbij.</p>
+  <div class="trepb"><button type="button" class="big sun" data-tab="ouder" data-jump="shop">Lid worden</button><button type="button" class="btn2" data-tab="ouder" data-jump="cmp">Wat blijft gratis?</button></div></div>`}
 function kidDetail(p,who){
   const s=statsFor(p);const weak=s.skills.filter(x=>x.n>=3)[0];const nm=esc(p.name);const mm=n=>n===1?'minuut':'minuten';
   const lead=!s.count?`${nm} heeft deze week nog niet geoefend.`:weak&&weak.p<70?(who==='ouder'?`${nm} ${s.mins>=(p.weekGoal||60)?'haalde het weekdoel':'oefent goed door'}. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. ${esc(SKILLNAME[weak.k])} gaat nog lastig (${weak.p}% goed).`):(s.count<10?`${nm} oefende ${s.mins} ${mm(s.mins)} deze week. Na een paar sprongen zie je hier hoe het gaat.`:`${nm} oefende ${s.mins} ${mm(s.mins)} deze week en doet het goed.`);
   const mx=Math.max(10,...s.days14.map(d=>d.m));
   const tl=Math.ceil((trialEnd(p)-Date.now())/864e5),slim=who==='ouder'&&p.created&&tl>=1&&tl<=3&&!p.paid&&!S.settings.paid&&!owns(p,'toetspas')?`<button class="trialslim" data-tab="ouder" data-jump="cmp"><b>Proefweek: nog ${tl} ${tl===1?'dag':'dagen'}</b><span>Wat blijft gratis?</span></button>`:'';
-  return `<p class="lead">${lead}</p>${slim}${who==='ouder'&&s.count?alertsFor(p,s):''}
+  return `<p class="lead">${lead}</p>${slim?trialReport(p,tl)||slim:''}${who==='ouder'&&s.count?alertsFor(p,s):''}
   ${who==='ouder'?'':`<div class="kpis">
     <div class="kpi"><small>Minuten deze week</small><b class="num">${s.mins}</b></div>
     <div class="kpi"><small>Vragen gemaakt</small><b class="num">${s.count}</b></div>
@@ -3246,6 +3260,18 @@ document.addEventListener('click',e=>{if(!NK)return;let t;
     nkRender();return}
   if(e.target.closest('#nkX')){const w=$('#nkWrap');if(w)w.classList.remove('on');NK=null}});
 window.addEventListener('hashchange',nkCheck);setTimeout(nkCheck,600);
+/* ===== Nakijklijst voor een leerkracht (alleen beheerder): 5 vragen per onderwerp, met antwoord, uitleg en kruisjes ===== */
+async function nlCheck(){if(location.hash!=='#nakijklijst')return;history.replaceState(null,'',location.pathname);
+  let ok=false;try{const r=sb&&await sb.rpc('sprong_admin_me');ok=!!(r&&r.data&&r.data.admin)}catch(e){}
+  if(!ok){toast('Deze lijst is alleen voor de beheerder. Log eerst in.');return}
+  const nm=k=>SKILLNAME[k]||(UITLEG[k]&&UITLEG[k].titel)||k;
+  const grp=[['Rekenen',Object.keys(GEN).filter(k=>SKILLNAME[k]).sort((a,b)=>nm(a).localeCompare(nm(b),'nl'))],['Taal',TAALSK],['Begrijpend lezen',PCLEZ]];
+  let nr=0,html='';const prev=LV;LV=2;
+  try{grp.forEach(([g,ks])=>{html+=`<h2 class="nlg">${g}</h2>`;ks.forEach(k=>{const it=pcList([k],5);if(!it.length)return;html+=`<h3 class="psec">${esc(nm(k))} <small>${esc(k)}</small></h3>`;
+    it.forEach(q=>{nr++;html+=`<div class="nlq">${q.passage?`<div class="ppass"><b>${esc(q.passage.t)}</b> ${esc(String(q.passage.p).slice(0,600))}${String(q.passage.p).length>600?' (...)':''}</div>`:''}<div><b>${nr}.</b> ${esc(q.q)}</div><div class="popts">${q.o.map((o,i)=>`<span${o===q.a?' class="nlok"':''}>${'ABCD'[i]}. ${esc(o)}${o===q.a?' ✓':''}</span>`).join('')}</div>${q.u?`<div class="nlu">Uitleg: ${esc(q.u)}</div>`:''}<div class="nlc"><span>☐ Klopt</span><span>☐ Fout</span><span>☐ Te makkelijk</span><span>☐ Te moeilijk</span><span class="nlo">Opmerking: ..............................................</span></div></div>`})})})}finally{LV=prev}
+  PCFOOT=false;PCSTEMPEL=null;PCKID=null;
+  pcShow(`<div class="sheet-p">${pcHead('Nakijklijst voor een leerkracht','')}<p class="pint">Bedankt voor het nakijken! Hieronder staan ${nr} vragen uit Toetskikker, vijf per onderwerp. Het goede antwoord staat vet met een vinkje. Kijk per vraag of de vraag, het antwoord en de uitleg kloppen, en of het niveau past bij groep 7 en 8. Zet een kruisje en schrijf opmerkingen erbij.</p><p class="small">De app maakt elke keer nieuwe varianten. Een fout in één vraag zit dus vaak ook in andere vragen van hetzelfde onderwerp: noteer het onderwerp als het telt.</p>${html}<div class="nlc" style="margin-top:20px"><span>Naam leerkracht: ...............................</span><span>Datum: ...................</span></div></div>`)}
+window.addEventListener('hashchange',nlCheck);setTimeout(nlCheck,900);
 window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 addEventListener('load',()=>{try{if(document.querySelector('#v-home.on'))R.home()}catch(e){}});

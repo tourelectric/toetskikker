@@ -298,6 +298,7 @@
       </details>
       <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec"><summary><h2>Stof laten nakijken door een leerkracht</h2></summary><div class="card"><p class="empty" style="margin:0 0 8px">Een printbare lijst met vijf vragen per onderwerp, met het goede antwoord en de uitleg. Een leerkracht zet per vraag een kruisje (klopt of fout) en schrijft opmerkingen erbij. Print hem of bewaar hem als pdf.</p><a class="btn" href="/app/#nakijklijst" target="_blank" rel="noopener">Open de nakijklijst</a></div></details>
       </div>
 
       <div class="pane" data-pane="mensen" hidden>
