@@ -199,13 +199,22 @@
     const mob = (s.apparaten || []).find(a => a.dev === 'mobiel'), tot = (s.apparaten || []).reduce((a, b) => a + b.n, 0);
     if (mob && tot > 20 && mob.n / tot > .6) add('info', `${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
     if (s.oefenen && s.oefenen.antwoorden > 50 && s.oefenen.gokken / s.oefenen.antwoorden > .15) add('info', 'Veel snelle antwoorden. Kinderen gokken vaak; misschien zijn de vragen te moeilijk of de beloning te snel.');
-    if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) add('info', `Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Goed onderwerp voor een uitlegpagina of filmpje.`);
+    if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) add('info', `Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Er is uitleg en een filmpje; kijk of de vragen niet te moeilijk zijn.`);
     if (days === 1 && s.today && s.today.bezoekers < 10 && new Date().getHours() >= 18) add('info', `Rustig: ${s.today.bezoekers} ${n1(s.today.bezoekers, 'bezoeker', 'bezoekers')} vandaag.`);
     if (PREV && days > 1 && PREV.spr != null && s.oefenen && s.oefenen.sprongen > PREV.spr) add('ok', `Sprongen: ${nf(s.oefenen.sprongen - PREV.spr)} meer dan de ${days} dagen ervoor.`);
     if (!L.some(x => x.lv === 'bad' || x.lv === 'warn')) add('ok', 'Niets mislukt en niets dat op jou wacht.');
     const ord = { bad: 0, warn: 1, info: 2, ok: 3 };
     L.sort((a, b) => ord[a.lv] - ord[b.lv]);
-    el.innerHTML = `<h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
+    const lz = s.lastig && s.lastig[0];
+    const todo = SIG.fail ? ['Kijk naar de mislukte betaling hieronder.', null]
+      : SIG.herr ? ['Betaal de herroeping terug.', 'geld']
+      : SIG.fb ? ['Beantwoord het bericht van een ouder.', 'mensen']
+      : SIG.rev ? ['Keur de nieuwe review goed of af.', 'mensen']
+      : SIG.teach ? [`Stuur ${SIG.teach === 1 ? 'de leraar' : 'de ' + SIG.teach + ' leraren'} zonder klas een tip-mail.`, 'mails']
+      : lz && lz.goed < 50 ? [`Plan een post over ${lz.skill}. Daar worstelen kinderen nu het meest mee.`, null]
+      : ['Plan een post voor ouders over rustig oefenen voor de doorstroomtoets.', null];
+    el.innerHTML = `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] ? `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>` : ''}</div><h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
+    { const tg = el.querySelector('.todogo'); if (tg) tg.onclick = e => { e.preventDefault(); setTab(todo[1], true); }; }
   }
 
   async function load() {
