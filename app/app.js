@@ -2433,7 +2433,8 @@ window.TKSpeur=(th,pl,klas,foot)=>{PCFOOT=!!foot;PCKID=null;STOPT={th:th||'agent
 /* Betaalde printbladen: de server beslist (sprong_print_stempel kijkt naar echte aankopen en abonnement), niet de browser.
    Alleen offline valt de app terug op wat de server eerder liet weten. Elk betaald blad krijgt een stempel met voor wie het is. */
 let PCSTEMPEL=null;
-async function pcRun(kind,free){const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];PCSTEMPEL=null;
+function pcRun(kind,free){return pcRunAsync(kind,free)}
+async function pcRunAsync(kind,free){const need=(PCITEMS.find(x=>x[0]===kind)||[])[3];PCSTEMPEL=null;
   if(need&&!free){
     if(sb&&navigator.onLine!==false){let r=null;try{r=await sb.rpc('sprong_print_stempel',{p_feature:need})}catch(e){}
       if(r&&!r.error&&r.data&&r.data.ok)PCSTEMPEL=r.data;
