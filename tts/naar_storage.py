@@ -7,7 +7,6 @@ from concurrent.futures import ThreadPoolExecutor
 URL = os.environ['SUPABASE_URL'].rstrip('/'); KEY = os.environ.get('SUPABASE_SERVICE_KEY', '')
 if not KEY:
     print('FOUT: geen SUPABASE_SERVICE_KEY in de GitHub secrets.'); sys.exit(1)
-print('soort sleutel:', KEY[:10].replace('_', ' '), 'lengte', len(KEY))
 MAP = sys.argv[1] if len(sys.argv) > 1 else 'audio'
 STEM = 'standaard'
 PUB = f'{URL}/storage/v1/object/public/stemmen/{STEM}/'
@@ -45,7 +44,7 @@ try:
 except urllib.error.HTTPError as e:
     print('FOUT bij proefupload:', e.code, e.read()[:300]); sys.exit(1)
 
-lokaal = sorted(f[:-4] for f in os.listdir(MAP) if f.endswith('.mp3'))
+lokaal = sorted(f[:-4] for f in os.listdir(MAP) if f.endswith('.mp3')) if os.path.isdir(MAP) else []
 have = bestaande()
 todo = [h for h in lokaal if h not in have]
 print('lokaal:', len(lokaal), 'al in Storage:', len(have), 'nog te doen:', len(todo))
@@ -57,7 +56,7 @@ with ThreadPoolExecutor(16) as pool:
 have = bestaande()
 mist = [h for h in lokaal if h not in have]
 # index.json alleen met wat echt online staat, zodat de app nooit een ontbrekend bestand probeert
-idx = sorted(set(json.load(open(f'{MAP}/index.json'))) & have) if os.path.exists(f'{MAP}/index.json') else sorted(have)
+idx = sorted(have)
 up('index.json', json.dumps(idx).encode(), 'application/json')
 # steekproef: haal 20 bestanden publiek op
 fout = 0

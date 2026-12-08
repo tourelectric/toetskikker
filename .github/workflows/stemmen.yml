@@ -1,24 +1,26 @@
 name: Voorleesstemmen maken
+# Maakt nieuwe voorleeszinnen met Piper en zet ze in Supabase Storage (stemmen/standaard).
+# Niets meer in git: zo blijft de site klein en ver onder de limiet van GitHub Pages.
 on:
   push:
     branches: [main]
     paths: ['tts/manifest.json', 'tts/make.py']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency: stemmen
 jobs:
   stemmen:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -q piper-tts
-      - run: python tts/make.py
-      - run: |
-          git config user.name "toetskikker-bot"
-          git config user.email "info@bouwmijnshop.nl"
-          git add audio
-          git diff --cached --quiet || (git commit -q -m "Voorleesbestanden bijgewerkt" && for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push && break || sleep 10; done)
+      - run: python -u tts/make.py
+      - run: python -u tts/naar_storage.py audio
+        env:
+          SUPABASE_URL: https://kkigybjlqkebbcwziqae.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

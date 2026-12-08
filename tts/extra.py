@@ -12,7 +12,7 @@ HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/'
 PUB = f'{URL}/storage/v1/object/public/stemmen/{VOICE}/'
 def up(path, data, ctype):
     r = urllib.request.Request(f'{URL}/storage/v1/object/stemmen/{VOICE}/{path}', data=data, method='POST',
-        headers={'Authorization': 'Bearer ' + KEY, 'apikey': KEY, 'Content-Type': ctype, 'x-upsert': 'true', 'Cache-Control': 'max-age=31536000'})
+        headers={**({'apikey': KEY} if KEY.startswith('sb_') else {'Authorization': 'Bearer ' + KEY, 'apikey': KEY}), 'Content-Type': ctype, 'x-upsert': 'true', 'Cache-Control': 'max-age=31536000'})
     for i in range(4):
         try:
             urllib.request.urlopen(r, timeout=60).read(); return True

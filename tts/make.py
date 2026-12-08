@@ -2,7 +2,13 @@
 import json, os, subprocess, urllib.request, wave
 MAN = json.load(open('tts/manifest.json', encoding='utf-8'))
 os.makedirs('audio', exist_ok=True)
-have = {f[:-4] for f in os.listdir('audio') if f.endswith('.mp3')}
+# wat al online staat (Supabase Storage, bucket stemmen/standaard); de map audio/ is alleen tijdelijk op de runner
+PUBIDX = 'https://kkigybjlqkebbcwziqae.supabase.co/storage/v1/object/public/stemmen/standaard/index.json'
+try:
+    have = set(json.load(urllib.request.urlopen(PUBIDX + '?t=1', timeout=30)))
+except Exception as e:
+    print('FOUT: kan index uit Storage niet lezen, stop om niet alles opnieuw te maken:', e); raise SystemExit(1)
+have |= {f[:-4] for f in os.listdir('audio') if f.endswith('.mp3')}
 todo = {h: t for h, t in MAN.items() if h not in have}
 print('nieuw:', len(todo), 'al klaar:', len(have))
 VOICES = ['nl/nl_NL/pim/medium/nl_NL-pim-medium', 'nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium', 'nl/nl_NL/mls/medium/nl_NL-mls-medium']
@@ -33,6 +39,4 @@ if todo:
                 voice.synthesize(txt, w)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', 'tmp.wav', '-ac', '1', '-b:a', '40k', f'audio/{h}.mp3'], check=True)
         if i % 100 == 0: print(i, '/', len(todo))
-done = sorted(f[:-4] for f in os.listdir('audio') if f.endswith('.mp3') and f[:-4] in MAN)
-json.dump(done, open('audio/index.json', 'w'))
-print('klaar:', len(done))
+print('nieuw gemaakt:', len(todo), '- naar_storage.py zet ze online')
