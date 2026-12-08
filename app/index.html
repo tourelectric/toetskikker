@@ -1852,6 +1852,10 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
 #kast .krow.sc{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;padding-bottom:14px}
 @media(min-width:640px){#kast .krow.sc{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}}
 #kast .krow.sc>.kitem{flex:0 0 150px;width:150px;scroll-snap-align:start}
+/* startknoppen onder elkaar, volle breedte */
+#v-welkom .startlinks{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;max-width:560px;width:100%}
+#v-welkom .startlinks .slink{width:100%;justify-content:center!important}
+#v-welkom .startlinks .slink b{white-space:nowrap!important}
 </style>
 </head>
 <body>
