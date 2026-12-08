@@ -60,6 +60,7 @@
         else location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
       }
     });
+    if (d.factuur) { const p = document.createElement('p'); p.className = 'bfact'; const a = document.createElement('a'); a.href = 'https://kkigybjlqkebbcwziqae.supabase.co/functions/v1/sprong-factuur?t=' + encodeURIComponent(d.factuur); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Download de factuur (pdf)'; p.appendChild(a); wrap.appendChild(p); }
     if (window.Kikker && Kikker.confetti) Kikker.confetti();
   }
   poll();

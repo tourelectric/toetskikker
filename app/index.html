@@ -1244,6 +1244,24 @@ body.bplock{overflow:hidden}
 #v-welkom.nieuw1 .hero p{font-size:clamp(14px,4vw,17px);line-height:1.35;margin:6px auto 0;max-width:34ch;text-align:center}#v-welkom.nieuw1 .hero h1{text-align:center}
 #v-welkom.nieuw1 .hero svg.scene{margin-top:6px;max-height:clamp(70px,17dvh,150px)}
 #v-welkom.nieuw1 .hhint{display:none}
+.fbank{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F1EA;border-radius:16px;padding:12px 14px;margin-bottom:10px}.fbank b{display:block;font:800 13px Nunito,sans-serif;color:#5B7178}.fbank span{display:block;font:800 16px Nunito,sans-serif;color:var(--ink,#0E2A33)}
+#factBody .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.flist{display:flex;flex-direction:column;border:1px solid var(--line,#E7E3DA);border-radius:16px;overflow:hidden;background:#fff}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #EFEBE2;text-decoration:none;color:inherit;min-height:56px}.frow:last-child{border-bottom:0}.frow:active{background:#FBFAF6}
+.frow b{display:block;font:800 14.5px Nunito,sans-serif}.frow small{display:block;color:#5B7178;font-weight:700;font-size:12.5px}
+.fam{flex:none;display:flex;align-items:center;gap:8px;font:800 15px Nunito,sans-serif}.fam i{font:800 10px Nunito,sans-serif;font-style:normal;background:#E2EEF3;color:#0B4A57;border-radius:6px;padding:3px 6px}
+
+.kset{background:#fff;border:1px solid var(--line,#E7E3DA);border-radius:18px;padding:4px 16px;margin:0 0 12px}
+.kset .srow{margin:0;padding:14px 0;align-items:center;gap:14px;border-bottom:1px solid #EFEBE2}.kset .srow:last-child{border-bottom:0}
+.kset .srow b,.kset .ksub b{display:block;font:800 16px Nunito,sans-serif;color:var(--ink,#0E2A33)}.kset .small{display:block;margin-top:2px;line-height:1.4;font-weight:600}
+.kset .ksub{padding:14px 0;border-bottom:1px solid #EFEBE2;display:flex;flex-direction:column;align-items:flex-start;gap:10px}.kset .ksub:last-child{border-bottom:0}.kset .ksub .small{margin-top:-6px}
+.kset .ksub select{width:100%;min-height:46px}
+.srow input[type=checkbox].cbt{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:999px;background:#D9D2C3;position:relative;cursor:pointer;transition:background .2s}
+.srow input[type=checkbox].cbt::before{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.srow input[type=checkbox].cbt:checked{background:#17964A}.srow input[type=checkbox].cbt:checked::before{transform:translateX(22px)}
+.srow input[type=checkbox].cbt:focus-visible{outline:3px solid #FFC531;outline-offset:2px}
+
+.prof .pst{display:block;margin-top:8px;font:800 13px/1.3 Nunito,sans-serif;color:#17964A;text-align:center}.prof .pst.todo{color:#B26A00}.prof .pst i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin:0 6px 1px 0;vertical-align:middle}.prof .pst2{display:block;margin-top:2px;font:700 12px/1.3 Nunito,sans-serif;color:#5B7178;text-align:center}
 #v-welkom.nieuw1 .profiles{margin-top:clamp(14px,3dvh,28px);margin-bottom:0}
 #v-welkom.nieuw1 .prof.add.first{padding:clamp(10px,2dvh,16px) 16px;gap:12px;flex-wrap:nowrap;align-items:center}
 #v-welkom.nieuw1 .prof.add.first .egg svg{width:clamp(58px,9dvh,84px);height:auto}
@@ -1846,12 +1864,12 @@ body:has(#kast.on) .tkpick #fcDone.leeg{background:#3F8E9D;color:#fff;box-shadow
       <p>Elke dag een kleine sprong.<br>Geen reclame, geen account nodig.</p>
       <ul class="wchecks" id="wChecks"><li>Rekenen, taal en lezen</li><li>Spelletjes en je eigen kikker</li><li>Ouders zien de voortgang</li></ul>
     </div>
-    <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg><p class="hhint" id="heroHint">Tik op een kikker!</p>
+    <svg class="scene" viewBox="0 0 760 150" aria-hidden="true" id="heroScene"></svg>
   </div>
   <div class="wrap">
     <div class="profiles" id="profiles"></div>
     <ul class="wchips" id="wChips"><li>Geen reclame</li><li>Geen achternaam nodig</li><li>Gratis proberen</li></ul>
-    <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Ik heb een code</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Ouders en leraren</b><small>Voortgang, account en klas</small></span></button></div>
+    <div class="startlinks"><button class="slink" id="pairOpen"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Ik heb een code</b><small>Zet je kikker van een ander apparaat hierop</small></span></button><button class="slink" data-go="gate"><span class="sli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Ouder of juf</b><small>Voortgang, account en klas</small></span></button></div>
     <p class="small wfoot"><a href="../veiligheid/">Over Toetskikker</a> · <a href="../privacy.html">Privacy</a> · <a href="../voorwaarden/">Voorwaarden</a></p>
   </div>
 </section>
