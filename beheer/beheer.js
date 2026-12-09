@@ -129,7 +129,7 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl()], mensen: () => [loadAcc(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl()], mensen: () => [loadAcc(), loadPv(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
@@ -345,40 +345,37 @@
       </div>
 
       <div class="pane" data-pane="gebruik" hidden>
-      <h2>Gebruik</h2><div class="card" id="useBox"><div class="sk" aria-label="Laden"></div></div>
-      <h2>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h2><div class="card">${chart(reeks)}</div>
-      <details class="sec" ${OPEN}><summary><h2>Bezoekers</h2></summary>
+      <div class="ghd"><h2>Gebruik</h2><span class="per">${days === 1 ? 'vandaag' : 'laatste ' + days + ' dagen'}</span></div>
+      <div class="dlk" id="useKpi"><div class="sk" aria-label="Laden"></div></div>
+      <div class="card gchart"><div class="ghd sm"><h3>${days === 1 ? 'Laatste 7 dagen' : 'Per dag'}</h3></div>${chart(reeks)}</div>
+      <div id="useLek"></div>
+      <div class="ghd"><h2>Hoever komen mensen</h2><span class="per">${days === 1 ? 'vandaag' : days + ' dagen'}</span></div>
+      <div class="card" id="useBox"><div class="sk" aria-label="Laden"></div></div>
+      <div class="ghd"><h2>In de app</h2><span class="per">${days === 1 ? 'vandaag' : days + ' dagen'}</span></div>
+      <div class="card" id="useApp"><div class="sk" aria-label="Laden"></div></div>
+      <details class="sec"><summary><h2>Waar komen ze vandaan</h2><span class="sum">${E(((s.bronnen || [])[0] || {}).bron ? 'vooral ' + (((s.bronnen || [])[0].bron === 'direct') ? 'direct' : s.bronnen[0].bron) : '')}</span></summary>
       <div class="grid2">
-        <div class="card"><h3>Meest bekeken pagina's</h3>${bars(s.paginas, r => nice(r.name), 'n')}</div>
-        <div class="card"><h3>Waar komen ze vandaan</h3>${bars(s.bronnen, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
-        <div class="card"><h3>Apparaat</h3>${bars(s.apparaten, r => r.dev, 'n')}</div>
-        <div class="card"><h3>Waar wordt op geklikt</h3>${bars(s.klikken, r => r.name, 'n')}</div>
-      </div>
-      </details>
-      <details class="sec" ${OPEN}><summary><h2>In de app</h2></summary>
+        <div class="card"><h3>Bronnen <span class="per">${days === 1 ? 'vandaag' : days + ' dagen'}</span></h3>${bars(s.bronnen, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
+        <div class="card"><h3>Apparaat</h3>${bars(s.apparaten, r => r.dev, 'n')}<h3 style="margin-top:14px">Accounts per bron</h3>${bars(rt && rt.bron, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
+      </div></details>
+      <details class="sec"><summary><h2>Downloads</h2><span class="sum" id="sumDl"></span></summary><div class="card" id="dlBox"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec"><summary><h2>Pagina's en knoppen</h2><span class="sum">${(s.paginas || [])[0] ? E('top: ' + nice(s.paginas[0].name)) : ''}</span></summary>
       <div class="grid2">
-        <div class="card"><h3>Wat doen ze</h3>${bars(s.gebeurtenissen, r => EV[r.name] || r.name, 'n')}</div>
+        <div class="card"><h3>Meest bekeken pagina's <span class="per">${days === 1 ? 'vandaag' : days + ' dagen'}</span></h3>${bars(s.paginas, r => nice(r.name), 'n')}</div>
+        <div class="card"><h3>Waar wordt op geklikt</h3>${klikGroep(s.klikken)}</div>
+      </div></details>
+      <details class="sec"><summary><h2>Bezoeken en routes</h2><span class="sum" id="sumVis"></span></summary><div class="card" id="visList"><div class="sk" aria-label="Laden"></div></div></details>
+      <details class="sec"><summary><h2>Kwaliteit van de vragen</h2><span class="sum">${(s.lastig || []).length ? E((s.lastig || []).length + ' lastige vaardigheden') : ''}</span></summary>
+      <div class="grid2">
         <div class="card"><h3>Oefenen</h3><div class="bars">
           <div class="bar"><span class="t">Antwoorden</span><b>${nf(o.antwoorden)}</b></div><div class="bar"><span class="t">Goed</span><b>${o.goed ?? '–'}%</b></div>
           <div class="bar"><span class="t">Snel gegokt</span><b>${nf(o.gokken)}</b></div><div class="bar"><span class="t">Minuten geoefend</span><b>${nf(o.min)}</b></div></div>
           <h3 style="margin-top:14px">Populairste onderdelen</h3>${bars(s.onderdelen, r => SUB[r.sub] || r.sub, 'n')}</div>
         <div class="card"><h3>Lastigste vaardigheden</h3>${bars(s.lastig, r => r.skill + ' (' + r.n + ' antwoorden)', 'goed', v => v + '% goed', 100)}</div>
-        <div class="card"><h3>Terugkomen</h3><div class="bars">
-          <div class="bar"><span class="t">Terug de dag erna</span><b>${rt && rt.dag1_n ? pct(rt.dag1_terug, rt.dag1_n) + ' (' + nf(rt.dag1_n) + ')' : '–'}</b></div>
-          <div class="bar"><span class="t">Terug na een week</span><b>${rt && rt.dag7_n ? pct(rt.dag7_terug, rt.dag7_n) + ' (' + nf(rt.dag7_n) + ')' : '–'}</b></div></div>
-          <p class="empty" style="margin:10px 0 0">Van kinderen met een account. Tussen haakjes: hoeveel kinderen meetellen.</p>
-          <h3 style="margin-top:14px">Accounts per bron</h3>${bars(rt && rt.bron, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
-        <div class="card"><h3>Kinderen en leraren</h3><div class="bars">
-          <div class="bar"><span class="t">Kinderen gekoppeld aan een account</span><b>${nf(k.totaal)}</b></div><div class="bar"><span class="t">Groep 7 / groep 8</span><b>${nf(k.groep7)} / ${nf(k.groep8)}</b></div>
-          <div class="bar"><span class="t">In een klas</span><b>${nf(k.in_klas)}</b></div><div class="bar"><span class="t">Leraren / klassen</span><b>${nf(a.leraren)} / ${nf(s.overig.klassen)}</b></div>
-          <div class="bar"><span class="t">Meldingen aan</span><b>${nf(s.overig.push)}</b></div><div class="bar"><span class="t">Weekoverzicht per mail</span><b>${nf(s.overig.weekmail)}</b></div></div></div>
-        <div class="card"><h3>Vraag om meldingen (zonder account)</h3><div id="pvBox"><div class="sk" aria-label="Laden"></div></div></div>
       </div>
+      <div class="card" style="margin-top:14px"><div id="herhBox"></div></div>
+      <h3 class="sub" style="margin:18px 4px 8px">Wat de app leert van de antwoorden</h3><div class="card" id="items"><div class="sk" aria-label="Laden"></div></div>
       </details>
-      <details class="sec" open><summary><h2>Downloads</h2></summary><div class="card" id="dlBox"><div class="sk" aria-label="Laden"></div></div></details>
-      <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><div class="sk" aria-label="Laden"></div></div></details>
-      <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><div class="sk" aria-label="Laden"></div></div></details>
-      <details class="sec"><summary><h2>Stof laten nakijken door een leerkracht</h2></summary><div class="card"><p class="empty" style="margin:0 0 8px">Een printbare lijst met vijf vragen per onderwerp, met het goede antwoord en de uitleg. Een leerkracht zet per vraag een kruisje (klopt of fout) en schrijft opmerkingen erbij. Print hem of bewaar hem als pdf.</p><a class="btn" href="/app/#nakijklijst" target="_blank" rel="noopener">Open de nakijklijst</a></div></details>
       </div>
 
       <div class="pane" data-pane="mensen" hidden>
@@ -391,6 +388,12 @@
       <div class="crow"><b>Gemaakte klaspassen</b><div id="kpList" style="margin-top:6px"><div class="sk" aria-label="Laden"></div></div></div></div></section>
       <section id="secKik"><h2>Kikkers</h2><div class="card" id="kikBox"><div class="sk" aria-label="Laden"></div></div></section>
       <section id="secKids"><h2>Kinderen met een ouderaccount</h2><div class="card" id="kidList"><div class="sk" aria-label="Laden"></div></div></section>
+      <section id="secKl"><h2>Kinderen en leraren</h2><div class="grid2"><div class="card"><div class="bars">
+          <div class="bar"><span class="t">Kinderen gekoppeld aan een account</span><b>${nf(k.totaal)}</b></div><div class="bar"><span class="t">Groep 7 / groep 8</span><b>${nf(k.groep7)} / ${nf(k.groep8)}</b></div>
+          <div class="bar"><span class="t">In een klas</span><b>${nf(k.in_klas)}</b></div><div class="bar"><span class="t">Leraren / klassen</span><b>${nf(a.leraren)} / ${nf(s.overig.klassen)}</b></div>
+          <div class="bar"><span class="t">Meldingen aan</span><b>${nf(s.overig.push)}</b></div><div class="bar"><span class="t">Weekoverzicht per mail</span><b>${nf(s.overig.weekmail)}</b></div></div></div>
+        <div class="card"><h3>Vraag om meldingen (zonder account)</h3><div id="pvBox"><div class="sk" aria-label="Laden"></div></div></div></div></section>
+      <section id="secNk"><h2>Stof laten nakijken door een leerkracht</h2><div class="card"><p class="empty" style="margin:0 0 8px">Een printbare lijst met vijf vragen per onderwerp, met het goede antwoord en de uitleg. Een leerkracht zet per vraag een kruisje (klopt of fout) en schrijft opmerkingen erbij. Print hem of bewaar hem als pdf.</p><a class="btn" href="/app/#nakijklijst" target="_blank" rel="noopener">Open de nakijklijst</a></div></section>
       <section id="secFb"><h2>Wat ouders missen</h2><div class="card" id="fbList"><div class="sk" aria-label="Laden"></div></div></section>
       <p class="empty leeg" id="leegLine" hidden></p>
       </div>
@@ -794,46 +797,81 @@
     const pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
     el.innerHTML = d.gezien ? `<div class="bars"><div class="bar"><span class="t">Schermpje gezien</span><b>${nf(d.gezien)}</b></div><div class="bar"><span class="t">Ouder zei ja</span><b>${nf(d.ja)} · ${pc(d.ja, d.gezien)}</b></div><div class="bar"><span class="t">Telefoon toegestaan</span><b>${nf(d.toegestaan)} · ${pc(d.toegestaan, d.gezien)}</b></div><div class="bar"><span class="t">Eerst naar beginscherm (iPhone)</span><b>${nf(d.ios)}</b></div><div class="bar"><span class="t">Telefoon geweigerd</span><b>${nf(d.geweigerd)}</b></div><div class="bar"><span class="t">Apparaten met seintjes nu</span><b>${nf(d.apparaten)}</b></div></div><p class="empty note">Laatste 30 dagen. Het schermpje komt na de eerste sprong, en nog één keer bij een reeks van 3 dagen als er toen "Nu niet" kwam.</p>` : `<p class="empty">Nog niemand heeft het schermpje gezien. Het verschijnt na de eerste sprong van een kind zonder account.${d.apparaten ? ' ' + nf(d.apparaten) + ' apparaten hebben seintjes aan.' : ''}</p>`;
   }
-  async function loadUse() { loadPv();
+  // klikken leesbaar en per pagina gegroepeerd
+  function klikGroep(rows) {
+    if (!rows || !rows.length) return '<p class="empty">Nog geen klikken.</p>';
+    const g = {};
+    rows.forEach(r => { const p = String(r.name).split(' | '); const pg = p.length > 1 ? p[0].trim() : '?'; const lb = (p.length > 1 ? p.slice(1).join(' | ') : p[0]).replace(/^(Gratis|Kerst|Werkblad|Werkbladen|Groep\d) /, '').trim(); (g[pg] = g[pg] || { n: 0, l: [] }).n += r.n; g[pg].l.push({ name: lb, n: r.n }); });
+    const pages = Object.entries(g).sort((x, y) => y[1].n - x[1].n);
+    return pages.map(([pg, v], i) => `<details class="kg" ${i < 2 ? 'open' : ''}><summary><span>${E(pg === '/' ? 'Homepage' : pg === '?' ? 'Overig' : nice(pg))}</span><b>${nf(v.n)}</b></summary>${bars(v.l.sort((x, y) => y.n - x.n).slice(0, 10), r => r.name, 'n')}</details>`).join('');
+  }
+  const pctx = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  async function loadUse() {
     const el = $('#useBox'); if (!el) return; const vl = $('#visList');
     const dd = days === 1 ? 1 : days;
     const [{ data: u }, { data: v }, { data: ah }] = await Promise.all([sb.rpc('sprong_admin_usage', { p_days: dd }), sb.rpc('sprong_admin_visits', { p_days: dd }), sb.rpc('sprong_admin_afhaak', { p_days: dd })]);
     if (!u || u.error) { el.innerHTML = '<p class="empty">Gebruik ophalen lukte niet.</p>'; return; }
-    const T = u.trechter || {}, steps = [['Site bekeken', T.site], ['App geopend', T.app], ['Kikker gemaakt', T.kikker], ['Eerste sprong klaar', T.ronde], ['Drie sprongen klaar', T.ronde3], ['Terug na een dag', T.dag2], ['Account gemaakt', T.account], ['Betaald', T.betaald]];
-    const top = Math.max(1, ...steps.map(x => x[1] || 0));
-    let ul = -1, ur = 2; steps.forEach(([n, c], i) => { if (i && i <= 4 && (steps[i - 1][1] || 0) >= LOWN) { const r = (c || 0) / steps[i - 1][1]; if (r < ur) { ur = r; ul = i; } } }); if (ur >= .5) ul = -1;
-    const tr = steps.map(([n, c], i) => { const pr = steps[i - 1] && steps[i - 1][1]; const sm = i && i <= 4 && pr >= LOWN && (c || 0) <= pr ? ` <small class="upct">${pct(c || 0, pr)}</small>` : ''; return `<div class="ubar"><span>${E(n)}</span><i class="${i === ul ? 'low' : ''}" style="width:${Math.max(2, (c || 0) / top * 100)}%"></i><b>${nf(c || 0)}${sm}</b></div>`; }).join('');
+    const T = u.trechter || {};
     const on = (u.onderdelen || []).filter(x => x.app || String(x.w).includes(':') || VIEW[x.w]);
-    const tmax = Math.max(1, ...on.map(x => x.secs));
-    const trow = x => `<div class="ubar u2"><span>${E(wlabel(x.w))}</span><em>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gemiddeld ${mm(Math.round(x.secs / x.bezoekers))}</em><i style="width:${Math.max(2, x.secs / tmax * 100)}%"></i><b>${mm(x.secs)}</b></div>`;
-    const tl = on.length ? on.slice(0, 5).map(trow).join('') + (on.length > 5 ? `<details class="more"><summary>Meer onderdelen (${Math.min(on.length, 20) - 5})</summary>${on.slice(5, 20).map(trow).join('')}</details>` : '') : '<p class="empty">Nog geen tijd gemeten. Vanaf nu wordt per onderdeel bijgehouden hoe lang kinderen bezig zijn.</p>';
+    const nieuw = (on.find(x => x.w === 'nieuw') || {}).bezoekers || 0;
+    const begon = Math.max(nieuw, T.kikker || 0);
+    const steps = [['Site bekeken', T.site, 'site'], ['App geopend', T.app, 'app'], ['Begon aan een kikker', begon, 'begon'], ['Kikker gemaakt', T.kikker, 'kikker'], ['Eerste sprong klaar', T.ronde, 'ronde'], ['Drie sprongen klaar', T.ronde3, 'ronde3'], ['Terug na een dag', T.dag2, 'dag2'], ['Account gemaakt', T.account, 'account'], ['Betaald', T.betaald, 'betaald']];
+    // grootste lek in de eerste stappen (ook bij kleine aantallen)
+    const ACT = {
+      app: 'De knop naar de app kan beter opvallen op de site.',
+      begon: 'Kinderen openen de app maar beginnen niet. Maak het welkomstscherm korter en duidelijker.',
+      kikker: 'Kinderen haken af bij kikker maken. Maak die stap korter, met minder keuzes.',
+      ronde: 'De eerste sprong wordt niet afgemaakt. Kijk hieronder bij welke vraag ze stoppen.',
+      ronde3: 'Na de eerste sprong stoppen veel kinderen. Maak het einde van een sprong uitnodigender.' };
+    let lk = null;
+    // stap 1 (site naar app) staat al als kerncijfer bovenaan; hier gaat het om het lek in de app. Score = kinderen kwijt × hoe groot het verlies is.
+    for (let i = 2; i <= 5; i++) { const pr = steps[i - 1][1] || 0, c = steps[i][1] || 0; if (pr >= 2 && c < pr) { const lost = pr - c, r = c / pr, sc = lost * (1 - r); if (!lk || sc > lk.sc) lk = { i, r, lost, pr, c, sc }; } }
+    if (!lk && (steps[0][1] || 0) >= 10 && (steps[1][1] || 0) / steps[0][1] < .25) lk = { i: 1, lost: steps[0][1] - (steps[1][1] || 0), pr: steps[0][1], c: steps[1][1] || 0, r: 0, sc: 0 };
+    const LE = $('#useLek');
+    if (LE) LE.innerHTML = lk ? `<div class="tips lek"><h3>Grootste lek ${days === 1 ? 'vandaag' : 'deze periode'}</h3><p><b>${nf(lk.lost)} van de ${nf(lk.pr)}</b> stoppen tussen <b>${E(steps[lk.i - 1][0].toLowerCase())}</b> en <b>${E(steps[lk.i][0].toLowerCase())}</b>.</p><p>${E(ACT[steps[lk.i][2]] || '')}</p>${lk.pr < LOWN ? '<small>Nog weinig data, kijk morgen opnieuw.</small>' : ''}</div>` : '';
+    // kerncijfers
+    const K = $('#useKpi');
+    if (K) K.innerHTML = `<div class="k"><span>Bezoekers</span><b>${nf(T.site)}</b><small>${days === 1 ? 'vandaag' : days + ' dagen'}</small></div>
+      <div class="k"><span>Naar de app</span><b>${pctx(T.app || 0, T.site)}</b><small>${nf(T.app)} van ${nf(T.site)}</small></div>
+      <div class="k ${(T.ronde || 0) === 0 && (T.kikker || 0) > 0 ? 'bad' : 'hl'}"><span>Eerste sprong af</span><b>${nf(T.ronde)}<small class="of"> van ${nf(begon)}</small></b><small>van wie begon aan een kikker</small></div>`;
+    // trechter: % per stap, nul grijs
+    const top = Math.max(1, ...steps.map(x => x[1] || 0));
+    el.innerHTML = steps.map(([n, c, key], i) => {
+      const pr = i ? steps[i - 1][1] || 0 : 0, isLk = lk && lk.i === i, z = !(c || 0);
+      return `<div class="fstep${z ? ' z' : ''}${isLk ? ' lk' : ''}"><span>${E(n)}</span><i style="width:${z ? 0 : Math.max(3, c / top * 100)}%"></i><b>${nf(c)}</b><em>${i && pr ? pctx(c || 0, pr) : ''}</em></div>`;
+    }).join('') + '<p class="empty note" style="margin-top:10px">Percentage = hoeveel van de stap erboven doorging. Je eigen apparaten tellen niet mee (tablet van je kind: open één keer toetskikker.nl/beheer/?eigen).</p>';
+    // In de app: één tabel per onderdeel
     const st = {}; (u.starts || []).forEach(x => { const m = /^(start|klaar|spel)_(.+)$/.exec(x.name); if (!m) return; (st[m[2]] = st[m[2]] || {})[m[1]] = x.n; });
-    const af = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => { const kl = o.klaar || 0, pct = Math.round(kl / o.start * 100); return `<div class="ubar u2"><span>${E(CAP(k))}</span><em>${o.start} gestart · ${kl} af</em><i class="${pct < 60 ? 'low' : ''}" style="width:${Math.max(2, pct)}%"></i><b>${o.start >= LOWN ? pct + '%' : kl + ' van ' + o.start}</b></div>`; }).join('');
-    SIG.use = Object.entries(st).filter(([k, o]) => o.start).map(([k, o]) => ({ name: CAP(k), start: o.start, klaar: o.klaar || 0, pct: Math.round((o.klaar || 0) / o.start * 100) })); renderTips();
-    const sp = Object.entries(st).filter(([k, o]) => o.spel).sort((a, b) => b[1].spel - a[1].spel).slice(0, 8).map(([k, o]) => `<div class="ubar"><span>${E(k)}</span><i style="width:${Math.max(2, o.spel / Math.max(1, ...Object.values(st).map(z => z.spel || 0)) * 100)}%"></i><b>${o.spel}x</b></div>`).join('');
-    const AH = ah && !ah.error ? ah : null, pv2 = (AH && AH.per_vraag) || [], pmx = Math.max(1, ...pv2.map(x => x.n)), topQ = pv2.slice().sort((a, b) => b.n - a.n)[0];
-    const ahHtml = AH && AH.totaal ? pv2.map(x => `<div class="ubar"><span>Gestopt bij vraag ${x.vraag}</span><i class="${topQ && x.vraag === topQ.vraag ? 'low' : ''}" style="width:${Math.max(2, x.n / pmx * 100)}%"></i><b>${nf(x.n)}</b></div>`).join('') + '<p class="empty note">Alleen kinderen met een account (zonder je eigen en testkinderen).</p>' : '<p class="empty">Nog geen afgebroken sprongen van echte kinderen.</p>';
-    const wv = []; { const k = T.kikker || 0, r = T.ronde || 0; if (k >= LOWN && r < k) wv.push(`${nf(k - r)} van de ${nf(k)} kinderen ${k - r === 1 ? 'maakt' : 'maken'} hun eerste sprong niet af${topQ ? `. Meestal stoppen ze bij vraag ${topQ.vraag}` : ''}.`); const a = T.app || 0; if ((T.site || 0) >= LOWN && a / (T.site || 1) < .3) wv.push(`Maar ${pct(a, T.site)} van de bezoekers opent de app. De knop naar de app kan beter opvallen.`); }
-    el.innerHTML = `${wv.length ? `<div class="tips"><h3>Wat valt op</h3><ul class="tpl">${wv.map(t => `<li class="warn"><i></i><span>${E(t)}</span></li>`).join('')}</ul></div>` : ''}
-      <h3 class="sub">Hoever komen mensen</h3>${tr}
-      <h3 class="sub">Tijd per onderdeel</h3>${tl}
-      ${af ? `<h3 class="sub">Afgemaakt of gestopt</h3>${af}` : '<h3 class="sub">Afgemaakt of gestopt</h3><p class="empty">Dit vult zich zodra kinderen sprongen starten.</p>'}
-      <h3 class="sub">Waar stoppen kinderen in een sprong?</h3>${ahHtml}
-      ${sp ? `<h3 class="sub">Spellen gestart</h3>${sp}` : ''}
-      <p class="empty note" style="margin-top:14px">Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Anoniem geteld, 90 dagen bewaard. Je eigen apparaten tellen niet mee (tablet van je kind: open één keer toetskikker.nl/beheer/?eigen).</p>`;
+    const rows = {};
+    on.forEach(x => { if (['nieuw', 'home', 'welkom', 'res', 'admin', 'spel:Spellen'].includes(x.w) || !x.app) return; rows[wlabel(x.w)] = { b: x.bezoekers, s: x.secs }; });
+    Object.entries(st).forEach(([kk, o]) => { const lb = o.spel && !o.start ? 'Spel: ' + kk : 'Oefenen: ' + CAP(kk); const r = rows[lb] = rows[lb] || {}; if (o.start) { r.st = o.start; r.af = o.klaar || 0; } if (o.spel) r.sp = o.spel; });
+    const list = Object.entries(rows).sort((x, y) => (y[1].st || y[1].sp || y[1].b || 0) - (x[1].st || x[1].sp || x[1].b || 0) || (y[1].s || 0) - (x[1].s || 0));
+    const scr = ['welkom', 'nieuw', 'home', 'res'].map(w => on.find(x => x.w === w)).filter(Boolean);
+    const AH = ah && !ah.error ? ah : null, pv2 = (AH && AH.per_vraag) || [], pmx = Math.max(1, ...pv2.map(x => x.n)), topQ = pv2.slice().sort((x, y) => y.n - x.n)[0];
+    const UA = $('#useApp');
+    if (UA) UA.innerHTML = (list.length ? `<div class="atab"><div class="ath"><span>Onderdeel</span><span>Gestart</span><span>Af</span><span>Tijd</span></div>${list.slice(0, 10).map(([n, r]) => {
+        const pct = r.st ? Math.round((r.af || 0) / r.st * 100) : null;
+        return `<div class="atr"><span>${E(n)}</span><span>${r.st ? nf(r.st) : r.sp ? nf(r.sp) + 'x' : r.b ? nf(r.b) : '–'}</span><span class="${pct !== null && pct < 60 ? 'low' : ''}">${r.st ? nf(r.af || 0) + ' <small>' + pct + '%</small>' : '–'}</span><span>${r.s ? mm(Math.round(r.s / Math.max(1, r.b))) : '–'}</span></div>`; }).join('')}</div>` : '<p class="empty">Nog niemand gestart in deze periode.</p>')
+      + (scr.length ? `<h3 class="sub">Schermen voor het oefenen</h3>${scr.map(x => `<div class="ubar u2"><span>${E(wlabel(x.w))}</span><em>${x.bezoekers} ${x.bezoekers === 1 ? 'bezoeker' : 'bezoekers'} · gemiddeld ${mm(Math.round(x.secs / x.bezoekers))}</em><i style="width:${Math.max(2, x.secs / Math.max(1, ...scr.map(y => y.secs)) * 100)}%"></i><b>${mm(x.secs)}</b></div>`).join('')}` : '')
+      + (AH && AH.totaal ? `<h3 class="sub">Waar stoppen kinderen in een sprong?</h3>${pv2.map(x => `<div class="ubar"><span>Gestopt bij vraag ${x.vraag}</span><i class="${topQ && x.vraag === topQ.vraag ? 'low' : ''}" style="width:${Math.max(2, x.n / pmx * 100)}%"></i><b>${nf(x.n)}</b></div>`).join('')}` : '')
+      + `<details class="more"><summary>Alle gebeurtenissen</summary>${bars(S && S.gebeurtenissen, r => EV[r.name] || r.name, 'n')}</details>`
+      + `<p class="empty note" style="margin-top:12px">${!(AH && AH.totaal) ? 'Komt vanzelf zodra er data is: waar kinderen stoppen in een sprong. ' : ''}Totaal ${mm((u.totaal || {}).secs || 0)} bij ${nf((u.totaal || {}).bezoekers || 0)} bezoekers. Anoniem geteld, 90 dagen bewaard.</p>`;
+    SIG.use = Object.entries(st).filter(([kk, o]) => o.start).map(([kk, o]) => ({ name: CAP(kk), start: o.start, klaar: o.klaar || 0, pct: Math.round((o.klaar || 0) / o.start * 100) })); renderTips();
+    // routes
     if (!vl) return; const l = (v && v.lijst) || [];
+    const sv = $('#sumVis'); if (sv) sv.textContent = l.length ? l.length + ' bezoeken' : '';
     if (!l.length) { vl.innerHTML = '<p class="empty">Nog geen bezoeken met route. Dit vult zich vanaf nu.</p>'; return; }
-    vl.innerHTML = '<div class="plist">' + l.map(r => {
+    const vrow = r => {
       const ev = {}; (r.events || []).forEach(n => ev[n] = (ev[n] || 0) + 1);
-      const evs = Object.entries(ev).filter(([n]) => n !== 'spellen').map(([n, c]) => n + (c > 1 ? ' x' + c : '')).slice(0, 6).join(', ');
+      const evs = Object.entries(ev).filter(([n]) => n !== 'spellen' && !/^dl:/.test(n)).map(([n, c]) => (EV[n] || n) + (c > 1 ? ' x' + c : '')).slice(0, 6).join(', ');
       const route = (r.route || []).slice(-10).map(x => `<span class="chip">${E(wlabel(x.w))} <em>${mm(x.s)}</em></span>`).join('');
       return `<div class="vrow"><div class="pt"><b>${r.nick ? E(r.nick) : 'Bezoeker ' + E(String(r.sid).slice(0, 4))}</b><small>${E(plaats(r.place))} · ${r.app ? 'app' : 'site'} · ${mm(r.secs)} · laatst ${new Date(r.laatst).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div><div class="route">${route}</div>${evs ? `<small class="evs">${E(evs)}</small>` : ''}</div>`;
-    }).join('') + '</div>';
+    };
+    vl.innerHTML = '<div class="plist">' + l.slice(0, 10).map(vrow).join('') + '</div>' + (l.length > 10 ? `<details class="more"><summary>Meer bezoeken (${l.length - 10})</summary><div class="plist">${l.slice(10).map(vrow).join('')}</div></details>` : '');
   }
   /* herhalingsmeter: per onderdeel hoeveel vragen een herhaling waren (de app vond geen nieuwe meer). Boven 20% is er te weinig stof. */
   async function loadHerh() {
-    const ub = $('#useBox'); if (!ub) return; let el = $('#herhBox');
-    if (!el) { el = document.createElement('div'); el.id = 'herhBox'; el.style.marginTop = '18px'; ub.insertAdjacentElement('afterend', el); }
+    const el = $('#herhBox'); if (!el) return;
     el.innerHTML = '<h3 class="sub">Herhalingsmeter</h3><p class="empty">Laden...</p>';
     const { data, error } = await sb.rpc('sprong_admin_herh', { p_days: 30 });
     if (error || !Array.isArray(data)) { el.innerHTML = '<h3 class="sub">Herhalingsmeter</h3><p class="empty">Ophalen lukte niet.</p>'; return; }
@@ -899,6 +937,7 @@
     const per = days === 1 ? 7 : days;
     const { data: d } = await sb.rpc('sprong_admin_downloads', { p_days: per });
     if (!d || d.error) { el.innerHTML = '<p class="empty">Downloads ophalen lukte niet.</p>'; return; }
+    const sd = $('#sumDl'); if (sd) sd.textContent = d.totaal ? `${d.totaal} · ${d.naar_app} naar de app` : '';
     if (!d.totaal) { el.innerHTML = `<p class="empty">Nog geen downloads in de laatste ${per} dagen. Elke pdf telt mee, met het bestand erbij.</p>`; return; }
     const tr = d.vorige ? (() => { const df = d.totaal - d.vorige; return `<small class="dlt ${df >= 0 ? 'up' : 'dn'}">${df >= 0 ? '▲' : '▼'} ${Math.abs(df)} t.o.v. de ${per} dagen ervoor</small>`; })() : `<small class="dlt">${per} dagen</small>`;
     const ap = d.bezoekers ? Math.round(d.naar_app / d.bezoekers * 100) : 0;
