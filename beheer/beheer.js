@@ -60,7 +60,7 @@
     $('#mgo').onclick = () => verify(en.id); $('#mc').onkeydown = e => { if (e.key === 'Enter') verify(en.id); };
   }
   function login(msg) {
-    $('#seg').hidden = true; $('#out').hidden = true; const tn = $('#tabs'); if (tn) tn.hidden = true;
+    $('#seg').hidden = true; $('#out').hidden = true; { const cg = $('#cfg'); if (cg) cg.hidden = true; } const tn = $('#tabs'); if (tn) tn.hidden = true;
     main.innerHTML = `<form class="login" id="lf"><h2 style="margin-top:0">Inloggen voor beheer</h2><p class="empty">Gebruik je ouderaccount van Toetskikker.</p>
       <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required><label for="pw">Wachtwoord</label><input id="pw" type="password" autocomplete="current-password" required>
       <button class="btn">Inloggen</button><div class="msg" id="lm">${E(msg || '')}</div></form>`;
@@ -102,20 +102,23 @@
   }
 
   // ---------- staat, tabs, meldingen op de tabs ----------
-  const TABS = ['vandaag', 'gebruik', 'mensen', 'geld', 'mails', 'beheer'];
-  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', geld: 'Geld', mails: 'Mails', beheer: 'Beheer' };
+  const TABS = ['vandaag', 'gebruik', 'mensen', 'scholen', 'geld'];
+  const ALLE = [...TABS, 'mails', 'beheer']; // mails valt onder Mensen, beheer (Instellingen) zit achter het tandwiel
+  const OUDER = { mails: 'mensen' };
+  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', scholen: 'Scholen', geld: 'Geld', mails: 'Mails', beheer: 'Instellingen' };
   const ICON = {
     vandaag: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     gebruik: '<path d="M5 20v-8M12 20V4M19 20v-6"/>',
     mensen: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
     geld: '<path d="M17.5 6.5a6.5 6.5 0 1 0 0 11M4.5 10h9M4.5 14h9"/>',
     mails: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    scholen: '<path d="M3 10.5L12 5l9 5.5"/><path d="M5.5 9.5V19h13V9.5"/><path d="M10 19v-4.5h4V19"/>',
     beheer: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
   };
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-  let tab = TABS.includes((location.hash || '').slice(1)) ? location.hash.slice(1) : 'vandaag';
+  let tab = ALLE.includes((location.hash || '').slice(1)) ? location.hash.slice(1) : 'vandaag';
   let S = null, PREV = null, ACCALL = null, accP = null;
-  const SIG = { fail: 0, fb: 0, rev: 0, herr: 0, teach: 0, use: null };
+  const SIG = { fail: 0, fb: 0, rev: 0, herr: 0, teach: 0, use: null, scTodo: 0, scTerug: 0, scRea: 0, scKlik: 0, scSent: 0 };
 
   function nav() {
     let n = $('#tabs'); if (n) return n;
@@ -126,19 +129,24 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.load($('#mailsRoot'), sb)], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
   function lazy(t) { if (!LAZY[t] || LZ.has(t)) return; LZ.add(t); LAZY[t](); }
   function setTab(t, scroll) {
+    if (!ALLE.includes(t)) t = 'vandaag';
+    // Mails en Scholen delen één module: steeds opnieuw tekenen in het scherm dat je opent
+    if (t === 'mails' || t === 'scholen') LZ.delete(t);
     tab = t; lazy(t); try { history.replaceState(null, '', '#' + t); } catch (e) {}
-    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === (OUDER[t] || t)));
+    document.querySelectorAll('.msub button').forEach(b => b.setAttribute('aria-pressed', b.dataset.st === t));
+    const cg = $('#cfg'); if (cg) cg.setAttribute('aria-pressed', t === 'beheer');
     document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
-    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld' || t === 'mails');
+    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld' || t === 'mails' || t === 'scholen');
     if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
-  const BT = { mensen: ['fb'], geld: ['fail', 'rev', 'herr'] };
+  const BT = { mensen: ['fb'], scholen: ['scTodo', 'scTerug'], geld: ['fail', 'rev', 'herr'] };
   function badges() {
     document.querySelectorAll('#tabs button').forEach(b => {
       const keys = BT[b.dataset.t], i = b.querySelector('.nb'); if (!keys || !i) return;
@@ -219,6 +227,19 @@
     const body = 'Hoi,\n\nLeuk dat je een leraaraccount hebt bij Toetskikker. Een klas maken duurt een minuut:\n\n1. Open toetskikker.nl/app en log in.\n2. Ga naar Account en maak een klas aan.\n3. Deel de klascode met de ouders. Zij koppelen hun kind zelf.\n\nDaarna zie je per leerling wat goed gaat en wat nog lastig is, en krijg je elke zondag een kort overzicht. Het is gratis. Ook handig: de gratis digibordspellen op toetskikker.nl/digibord.\n\nVragen? Antwoord gewoon op deze mail.\n\nGroet,\nMichael\nToetskikker';
     return 'mailto:' + (to.length === 1 ? encodeURIComponent(to[0]) : '') + '?' + (to.length > 1 ? 'bcc=' + encodeURIComponent(to.join(',')) + '&' : '') + 'subject=' + encodeURIComponent('Je klas in Toetskikker: zo werkt het') + '&body=' + encodeURIComponent(body);
   };
+  // ---------- scholen: wat wacht er op jou ----------
+  async function loadScholenSig() {
+    try {
+      const r = await sb.rpc('sprong_admin_scholen'); const L = (r.data && r.data.lijst) || [];
+      const recent = d => d && Date.now() - new Date(d) < 3 * 864e5;
+      SIG.scTodo = L.filter(x => x.status === 'concept').length;
+      SIG.scTerug = L.filter(x => x.status === 'teruggestuurd').length;
+      SIG.scRea = L.filter(x => x.antwoord === 'reactie' && recent(x.bezorging_at)).length;
+      SIG.scSent = L.filter(x => ['verstuurd', 'teruggestuurd'].includes(x.status)).length;
+      SIG.scKlik = L.filter(x => +x.klik > 0).length;
+      badges(); renderTips();
+    } catch (e) { }
+  }
   // ---------- wat valt op ----------
   const openTeach = () => (SIG.teachMail || []).filter(e => !DONE.has('leraar_zonder_klas:' + String(e).toLowerCase()));
   function renderTips() {
@@ -228,6 +249,9 @@
     if (SIG.fail) add('bad', `${SIG.fail} ${n1(SIG.fail, 'betaling is', 'betalingen zijn')} mislukt. Zie de kaart hieronder.`);
     if (SIG.herr) add('bad', `${SIG.herr} ${n1(SIG.herr, 'herroeping is', 'herroepingen zijn')} nog niet terugbetaald (tab Geld).`);
     if (SIG.rev) add('warn', `${SIG.rev} ${n1(SIG.rev, 'review wacht', 'reviews wachten')} op goedkeuring (tab Mensen).`);
+    if (SIG.scTerug) add('warn', `${SIG.scTerug} ${n1(SIG.scTerug, 'schoolmail kwam', 'schoolmails kwamen')} niet aan (tab Scholen).`);
+    if (SIG.scTodo) add('warn', `${SIG.scTodo} ${n1(SIG.scTodo, 'school wacht', 'scholen wachten')} op je ja of nee (tab Scholen).`);
+    if (SIG.scSent >= 5) add(SIG.scKlik ? 'ok' : 'info', SIG.scKlik ? `${SIG.scKlik} van ${SIG.scSent} gemailde scholen klikten door.` : `Nog geen klik van de ${SIG.scSent} gemailde scholen. De versies wisselen vanzelf om te leren wat werkt.`);
     if (SIG.fb) add('warn', `${SIG.fb} ${n1(SIG.fb, 'bericht van ouders staat', 'berichten van ouders staan')} open (tab Mensen).`);
     const ot = openTeach(); if (SIG.teach && !ot.length) add('ok', `${SIG.teach === 1 ? 'De leraar zonder klas heeft' : 'De leraren zonder klas hebben'} een mail gehad.`);
     if (ACCALL) { const real = Math.max(0, s.accounts.totaal - ACCALL.filter(a => isIntern(a.email)).length); if (!real) add('info', `Nog geen echte accounts. De ${nf(s.accounts.totaal)} bestaande zijn van jou of van tests.`); }
@@ -245,6 +269,9 @@
     const C = [];
     if (SIG.fail) C.push(['fail', 'Kijk naar de mislukte betaling hieronder.', null]);
     if (SIG.herr) C.push(['herr', 'Betaal de herroeping terug.', 'geld']);
+    if (SIG.scTerug) C.push(['scterug', `${SIG.scTerug === 1 ? 'Een mail aan een school kwam' : SIG.scTerug + ' mails aan scholen kwamen'} niet aan. Zoek een ander adres.`, 'scholen']);
+    if (SIG.scRea) C.push(['screa', `${SIG.scRea === 1 ? 'Een school heeft' : SIG.scRea + ' scholen hebben'} gereageerd. Antwoord vanuit hallo@toetskikker.nl.`, 'scholen']);
+    if (SIG.scTodo) C.push(['sctodo', `${SIG.scTodo === 1 ? 'Een school wacht' : SIG.scTodo + ' scholen wachten'} op je ja of nee. Daarna gaat de mail weg.`, 'scholen']);
     if (SIG.fb) C.push(['fb', 'Beantwoord het bericht van een ouder.', 'mensen']);
     if (SIG.rev) C.push(['rev', 'Keur de nieuwe review goed of af.', 'mensen']);
     if (openTeach().length) C.push(['teach', `${openTeach().length === 1 ? 'Een leraar heeft' : openTeach().length + ' leraren hebben'} een account maar nog geen klas. Stuur een korte mail met hoe het werkt.`, 'mailto']);
@@ -354,6 +381,7 @@
       </div>
 
       <div class="pane" data-pane="mensen" hidden>
+      <div class="msub" role="group" aria-label="Mensen of mails"><button type="button" data-st="mensen">Mensen</button><button type="button" data-st="mails">Mails</button></div>
       <h2>Accounts</h2><div class="card" id="accBox"><input class="t" id="accQ" type="search" placeholder="Zoek op mail, naam of kind" autocomplete="off" style="width:100%;margin-bottom:10px"><div class="accf" id="accF" role="group" aria-label="Filter"><button type="button" data-f="" aria-pressed="true">Alle</button><button type="button" data-f="ouder" aria-pressed="false">Ouders</button><button type="button" data-f="leraar" aria-pressed="false">Leraren</button><button type="button" data-f="actie" aria-pressed="false">Actie<i id="accFn" hidden></i></button></div><div id="accList"></div></div>
       <section id="secRev"><h2>Reviews</h2><div class="card"><div id="revTop"><div class="sk" aria-label="Laden"></div></div><div id="revs" class="revin"></div></div></section>
       <section id="secCodes"><h2>Codes voor gezinnen en klassen</h2>
@@ -387,6 +415,7 @@
       </div>
 
       <div class="pane" data-pane="beheer" hidden>
+      <h1 class="pgt">Instellingen</h1>
       <h2>Lanceeractie</h2><div class="card" id="lnBox"><div class="sk" aria-label="Laden"></div></div>
       <h2>Downloads voor je boekhouding</h2><div class="card" id="btwBox"></div>
       <h2>Beveiliging, apparaat en meldingen</h2><div class="card"><div class="setrow" id="mfaRow"></div><div class="setrow"><div><b>Telt dit apparaat mee?</b><small>Zet hem op "telt niet mee" op je eigen telefoon en laptop.</small></div><button type="button" class="tg" id="selfBtn" aria-pressed="false"></button></div><div class="setrow"><div><b>Meldingen</b><small>Kies welke meldingen je krijgt en wanneer het stil is.</small></div><button type="button" class="btn2 ghost" id="toBell">Instellen</button></div>
@@ -395,11 +424,16 @@
       <details class="sec"><summary><h2>Reviewvraag instellen</h2></summary><div class="card" id="revCfg"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="admSec"><summary><h2>Beheerders</h2></summary><div class="card" id="admList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec" id="logSec"><summary><h2>Logboek van beheer</h2></summary><div class="card" id="logList"><div class="sk" aria-label="Laden"></div></div></details>
+      <div class="card outrow"><div><b>Uitloggen</b><small>Op dit apparaat. Je meldingen blijven aan.</small></div><button type="button" class="btn2 ghost" id="out2">Uitloggen</button></div>
       <details class="sec"><summary><h2>Cijfers resetten</h2></summary><div class="card"><p class="empty" id="sinceChip" style="margin:0 0 8px" hidden></p><p class="empty" style="margin:0 0 10px">Begin opnieuw met tellen. Alle bezoekcijfers tot nu toe worden dan niet meer getoond. Dit kan niet ongedaan worden.</p><button type="button" class="tg warn" id="resetBtn">Cijfers resetten</button></div></details>
       </div>
 
-      <div class="pane" data-pane="mails" hidden><div id="mailsRoot"></div></div>`;
+      <div class="pane" data-pane="mails" hidden><div class="msub" role="group" aria-label="Mensen of mails"><button type="button" data-st="mensen">Mensen</button><button type="button" data-st="mails">Mails</button></div><div id="mailsRoot"></div></div>
+      <div class="pane" data-pane="scholen" hidden><div id="scholenRoot"></div></div>`;
     LZ.clear(); setTab(tab, false); badges(); renderTips();
+    main.querySelectorAll('.msub').forEach(m => m.onclick = e => { const b = e.target.closest('button[data-st]'); if (b) setTab(b.dataset.st, true); });
+    { const o2 = $('#out2'); if (o2) o2.onclick = () => $('#out').click(); }
+    loadScholenSig();
     document.querySelectorAll('[data-n]').forEach(countUp);
     loadReviews(); loadHerr(); btwBox(); secRow(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadFeedback(); loadTeachers(); loadFailed(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
@@ -872,7 +906,7 @@
     if ((!aal || aal.currentLevel !== 'aal2') && !MFA_SKIP) return mfa();
     const { data: isA } = await sb.rpc('sprong_is_admin');
     if (!isA) return mfa();
-    $('#seg').hidden = false; nav().hidden = false;
+    $('#seg').hidden = false; nav().hidden = false; $('#out').hidden = true; { const cg = $('#cfg'); if (cg) { cg.hidden = false; cg.onclick = () => setTab(tab === 'beheer' ? 'vandaag' : 'beheer', true); } }
     if (window.tkMeldingen) window.tkMeldingen.init(sb);
     // eigen bezoek van de beheerder telt standaard niet mee, tenzij je dat hier zelf aanzet
     try { if (!localStorage.getItem('tk_stat_self')) localStorage.setItem('tk_nostat', '1'); } catch (e) {}

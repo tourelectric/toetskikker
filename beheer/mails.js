@@ -52,6 +52,7 @@
 .sc-fs{min-width:0;background:#fff;border:1px solid #E5E0D4;border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;gap:2px}.sc-fs span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:var(--soft)}.sc-fs b{font:800 22px/1.1 "Baloo 2",Nunito,sans-serif}.sc-fs small{font-size:10.5px;line-height:1.25;color:var(--soft);font-weight:700}
 .sc-fs.zwak{border-color:#E8A33D;background:#FFF8E8}.sc-zwak{margin:0 2px 12px}.sc-ongemeten{margin:6px 2px 4px}
 .sc-terug{background:#FBE7E1;color:#7A2A14;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.45}.sc-terug label{display:block;margin-top:10px}.sc-terug .ml-btn{margin-top:8px}.sc-terug input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1.5px solid #E2B5A6;border-radius:10px;font:600 15px Nunito,sans-serif;background:#fff;color:#0E2A33}.sc-terug input:focus{outline:none;border-color:#17964A}
+.ml-nul{margin:12px 2px 0;color:#FFE08A;font-weight:700;font-size:14px;line-height:1.45}#nbMaak[disabled]{background:#3C6670;color:#A9C4C9;box-shadow:none;cursor:not-allowed}
 .sc-vl{margin:6px 0 8px;padding-left:18px;font-size:13px;line-height:1.5}
 .sc-zoek{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.sc-zbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}.sc-zbtn[disabled]{opacity:.85}.sc-zoek small{font-size:12.5px;color:var(--soft);font-weight:700}.sc-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:scspin .8s linear infinite}@keyframes scspin{to{transform:rotate(360deg)}}
 .sc-haak{background:#FFF6D6;border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.45;margin:0 0 10px;font-weight:700}.sc-meta{font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.5;margin:0 0 8px;word-break:break-word}
@@ -80,8 +81,16 @@
   }
 
   // ---------- laden ----------
+  let mode = 'mails', geladen = 0;
+  // Eén module voor twee schermen: Scholen (eigen knop onderin) en Mails (onder Mensen)
+  function show(el, client, m) {
+    mode = m === 'scholen' ? 'scholen' : 'mails';
+    if (mode === 'scholen') view = 'scholen'; else if (view === 'scholen') view = 'overzicht';
+    if (!geladen || Date.now() - geladen > 60000 || !sb) return load(el, client);
+    root = el; draw();
+  }
   async function load(el, client) {
-    sb = client; root = el; style();
+    sb = client; root = el; style(); geladen = Date.now();
     root.innerHTML = '<div class="card"><div class="sk" aria-label="Laden"></div></div>';
     const [m, st, nb, sc] = await Promise.all([sb.rpc('sprong_admin_mails'), sb.rpc('sprong_admin_mail_stats', { p_days: 30 }), sb.rpc('sprong_admin_newsletters'), sb.rpc('sprong_admin_scholen')]);
     if (m.error || m.data?.error) { root.innerHTML = '<p class="empty">Mails laden lukte niet. Ververs de pagina.</p>'; return; }
@@ -93,7 +102,7 @@
   function draw() {
     const tot = ST.totaal || { n: 0, open: 0, klik: 0 }, per = ST.per || {};
     const groepen = [...new Set(T.map(t => t.groep))];
-    const seg = `<div class="ml-seg" role="group" aria-label="Onderdelen">${[['overzicht', 'Nieuwsbrief'], ['scholen', 'Scholen' + (SC.filter(x => x.status === 'concept').length ? '<i class="ml-n">' + SC.filter(x => x.status === 'concept').length + '</i>' : '')], ['mails', 'Alle'], ['verstuurd', 'Verstuurd']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
+    const seg = mode === 'scholen' ? '' : `<div class="ml-seg" role="group" aria-label="Soort mail">${[['overzicht', 'Nieuwsbrief'], ['mails', 'Automatisch'], ['verstuurd', 'Logboek']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
     const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.n)}</b><small>laatste 30 dagen</small></div><div class="k"><span>Geopend</span><b>${pct(tot.open, tot.n)}</b><small>${nf(tot.open)} ${tot.open === 1 ? 'mail' : 'mails'}</small></div><div class="k"><span>Geklikt</span><b>${pct(tot.klik, tot.n)}</b><small>${nf(tot.klik)} ${tot.klik === 1 ? 'mail' : 'mails'}</small></div></div>
       <p class="ml-note">Alleen mails aan ouders, leraren en aanmelders. Geopend is een schatting (iPhones laden plaatjes soms vooraf), geklikt is betrouwbaar.</p>`;
     let body = '';
@@ -101,7 +110,7 @@
       <div class="ml-nb-hero" style="margin-top:14px"><b>Maak een nieuwsbrief</b><p>Eén tik: je krijgt 3 voorstellen in jouw toon. Kies er één, pas aan en zet hem aan.</p>
         <input type="text" id="nbOnd" placeholder="Onderwerp (mag leeg, dan kiest hij zelf)" maxlength="400">
         <div class="ml-chips" id="nbDoel">${Object.keys(DOEL).map(k => `<label><input type="checkbox" value="${k}" ${k === 'leden' || k === 'gratis' ? 'checked' : ''}>${DOEL[k]} <small>${nf(BEREIK[k])}</small></label>`).join('')}</div>
-        <p class="ml-help" style="color:#CFE6E2;margin:8px 2px 0">De getallen zijn wie hem echt krijgt: wie zelf ja zei, plus betalende ouders (die mogen tot ze zich afmelden).</p><button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
+        <p class="ml-help" style="color:#CFE6E2;margin:8px 2px 0">De getallen zijn wie hem echt krijgt: wie zelf ja zei, plus betalende ouders (die mogen tot ze zich afmelden).</p><p class="ml-nul" id="nbNul" hidden>Nog niemand om te mailen. Zodra ouders of leraren ja zeggen op de nieuwsbrief, kun je hier een mail maken.</p><button type="button" class="ml-btn go" id="nbMaak">Maak 3 voorstellen</button><div class="ml-msg" id="nbMsg" style="color:#CFE6E2"></div></div>
       <div id="nbList" style="margin-top:10px">${nbList()}</div>
       <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>`;
     else if (view === 'scholen') body = scholenHtml();
@@ -111,9 +120,17 @@
     else body = `<div class="ml-filter"><input type="search" id="msQ" placeholder="Zoek op mailadres"><select id="msK"><option value="">Alle soorten</option>${T.filter(t => !t.extern).map(t => `<option value="${t.key}">${E(t.naam)}</option>`).join('')}<option value="test">Testmails</option></select></div>
       <div class="card" id="msList" style="padding:0"><div class="sk" aria-label="Laden"></div></div>`;
     root.innerHTML = seg + body;
-    bind(); if (view === 'verstuurd') loadSent(); if (view === 'overzicht') loadIns(); if (view === 'scholen' && !zoekTimer) zoekStatus();
+    bind(); nbNul(); const dl = document.getElementById('nbDoel'); if (dl) dl.addEventListener('change', nbNul);
+    if (view === 'verstuurd') loadSent(); if (view === 'overzicht') loadIns(); if (view === 'scholen' && !zoekTimer) zoekStatus();
   }
 
+  function nbNul() {
+    const b = document.getElementById('nbMaak'), p = document.getElementById('nbNul'); if (!b || !p) return;
+    const som = [...document.querySelectorAll('#nbDoel input:checked')].reduce((s, i) => s + (+BEREIK[i.value] || 0), 0);
+    const niemand = !Object.keys(DOEL).some(k => +BEREIK[k] > 0);
+    b.disabled = !som; p.hidden = som > 0;
+    p.textContent = niemand ? 'Nog niemand om te mailen. Zodra ouders of leraren ja zeggen op de nieuwsbrief, kun je hier een mail maken.' : 'Met deze keuze krijgt niemand hem. Vink een groep aan met mensen erin.';
+  }
   const voorTekst = t => {
     if (t.extern) return 'ouders en leraren';
     if (t.key === 'admin_melding') return 'ons (hallo@toetskikker.nl)';
@@ -450,5 +467,5 @@
     run();
   }
 
-  window.TKMails = { load, facturen };
+  window.TKMails = { load, show, facturen };
 })();
