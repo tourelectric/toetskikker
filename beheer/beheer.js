@@ -863,15 +863,27 @@
   const LAND = (() => { try { return new Intl.DisplayNames(['nl'], { type: 'region' }); } catch (e) { return null; } })();
   const plaats = p => { if (!p) return 'Plaats onbekend'; if (/^[A-Za-z]{2}$/.test(p)) { try { return (LAND && LAND.of(p.toUpperCase())) || p; } catch (e) { return p; } } return p; };
   const ago = n => n < 5 ? 'nu' : n < 60 ? n + 's geleden' : Math.round(n / 60) + ' min geleden';
+  const dur = (sec, kort) => { sec = Math.max(0, Math.round(sec)); if (sec < 3600) { const m = Math.floor(sec / 60), x = sec % 60; return kort ? (m ? m + ' min' : sec + 's') : m + ':' + String(x).padStart(2, '0'); } const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h + 'u ' + m + 'm'; };
+  let whoT = null;
+  const whoTick = () => { if (whoT) return; whoT = setInterval(() => { const el = $('#whoList'); if (!el || !el.isConnected) { clearInterval(whoT); whoT = null; return; } if (document.hidden) return; el.querySelectorAll('[data-t0]').forEach(n => { n.textContent = dur((Date.now() - +n.dataset.t0) / 1000, n.dataset.k); }); }, 1000); };
   async function loadWho() {
     const { data } = await sb.rpc('sprong_admin_online_list'); const el = $('#whoList'); if (!el || !data || data.error) return;
     const l = data.lijst || [];
     if (!l.length) { el.innerHTML = '<p class="empty wnone">Nu niemand online. Zodra iemand de site of app opent, zie je hier wie en waar.</p>'; return; }
+    const okPath = x => typeof x === 'string' && /^\/[A-Za-z0-9\-_.\/]*$/.test(x) && !x.includes('..');
+    const lbl = x => !x ? '' : x.charAt(0) === '/' ? nice(x) : x;
     el.innerHTML = '<div class="plist">' + l.map(r => {
-      const pg = nice(r.pagina || '/'), where = r.app ? 'In de app' : 'Op de site';
-      const bits = [where]; if (pg && pg !== 'App' && pg !== 'Homepage') bits.push(E(pg)); if (r.place) bits.push(E(plaats(r.place)));
-      return `<div class="prow wrow"><span class="av ${r.nick ? 'named' : 'anon'}" aria-hidden="true">${r.nick ? E(r.nick.charAt(0).toUpperCase()) : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>'}</span><div class="pt"><b class="${r.nick ? '' : 'anon'}">${r.nick ? E(r.nick) : 'Bezoeker'}</b><small>${bits.join(' · ')}</small></div><span class="ago"><i></i>${ago(r.sec)}</span></div>`;
+      const path = r.pagina || (r.app ? '/app/' : '/'), naam = r.app ? (r.scherm || 'App') : lbl(path);
+      const href = okPath(path) ? 'https://toetskikker.nl' + path : '';
+      const now = Date.now(), ps = +r.pagina_sec || 0, bs = Math.max(+r.bezoek_sec || 0, ps);
+      const rt = (r.route || []).map(lbl).filter(Boolean); if (rt.length && rt[rt.length - 1] === naam) rt.pop(); const route = rt.slice(-3);
+      const sub = [r.app ? 'In de app' : 'Op de site']; if (r.place) sub.push(E(plaats(r.place)));
+      return `<div class="prow wrow"><span class="av ${r.nick ? 'named' : 'anon'}" aria-hidden="true">${r.nick ? E(r.nick.charAt(0).toUpperCase()) : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>'}</span><div class="pt"><b class="${r.nick ? '' : 'anon'}">${r.nick ? E(r.nick) : 'Bezoeker'}</b><small>${sub.join(' · ')}</small>`
+        + (href ? `<a class="wpage" href="${E(href)}" target="_blank" rel="noopener" title="${E(path)}"><span>${E(naam)}</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>` : `<span class="wpage nolink"><span>${E(naam)}</span></span>`)
+        + (route.length ? `<span class="wroute"><em>Eerder</em>${route.map(E).join('<i aria-hidden="true">›</i>')}</span>` : '')
+        + `</div><div class="wtime"><b data-t0="${now - ps * 1000}">${dur(ps)}</b><small>op pagina</small><small class="wses">bezoek <span data-t0="${now - bs * 1000}" data-k="1">${dur(bs, 1)}</span></small></div></div>`;
     }).join('') + '</div>';
+    whoTick();
   }
   async function loadKids() {
     const [{ data }] = await Promise.all([sb.rpc('sprong_admin_kids'), accAll()]); const el = $('#kidList'); if (!el) return;

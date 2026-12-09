@@ -48,6 +48,7 @@
     SIG.forEach(t => removeEventListener(t, go, true));
     clearInterval(wait);
     queue.forEach(row => post('sprong_track', row)); queue = [];
+    ping();
     beat = setInterval(ping, 20000);
   };
   SIG.forEach(t => addEventListener(t, go, { capture: true, passive: true }));
