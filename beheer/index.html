@@ -182,6 +182,38 @@ details.kkl>summary{cursor:pointer;list-style:none}details.kkl>summary::-webkit-
 button.kon{border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-align:right;border-radius:12px;padding:4px 6px;margin:-4px -6px;transition:background .2s}button.kon:hover{background:#F1EEE6}.konm{display:block;font-size:12px;font-weight:800;color:#17964A;margin-top:2px}button.kon[aria-expanded="true"] .konm{color:#5B7178}
 .who{flex-basis:100%;margin-top:12px;border-top:1px solid #EFEBE2;padding-top:10px;animation:whoIn .25s ease}@keyframes whoIn{from{opacity:0;transform:translateY(-4px)}}
 .kidnul{grid-column:1/-1;margin:2px 4px 0;font-size:13.5px;color:#5B7178;font-weight:700}
+/* Vandaag 10/10: bezoekerskaart, wie is er, lege staat */
+.kbtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.kbm{min-width:0}
+.k .kbm small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px}
+.k small span.pv{display:inline;font-size:inherit;color:inherit;font-weight:inherit}
+.k small .tr{margin-left:0}
+.kbez .kon{position:static;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin:0;padding:10px 12px;border-radius:16px;background:#EEF7F1;border:1px solid #D3ECDC;text-align:right;transition:background .2s,transform .1s}
+.kbez .kon:active{transform:scale(.97)}
+@media(hover:hover){button.kon:hover{background:#E3F3E9}}
+@media(hover:none){button.kon:hover{background:#EEF7F1}}
+.kbez .kon em{display:flex;align-items:center;gap:7px;font:800 15px/1.2 Nunito,sans-serif;color:#0E2A33;white-space:nowrap}
+.kbez .kon em b{font:800 18px/1 "Baloo 2",Nunito,sans-serif!important;margin:0!important;color:#0F6B38}
+.kbez .kon i{position:static;flex:none;width:8px;height:8px;border-radius:50%;background:#2FC468;box-shadow:0 0 0 0 rgba(47,196,104,.5);animation:ring 2s infinite}
+.kbez .kon small{font-size:12.5px;font-weight:700;color:#5B7178;white-space:nowrap}
+.kbez .kon .konm{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;font-weight:800;color:#17964A;white-space:nowrap}
+.kbez .kon .konm::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 2px;transition:transform .2s}
+.kbez .kon[aria-expanded="true"]{background:#fff}.kbez .kon[aria-expanded="true"] .konm{color:#5B7178}.kbez .kon[aria-expanded="true"] .konm::after{transform:rotate(-135deg);margin-top:3px}
+.kbez .who{margin-top:14px;padding-top:4px}
+.kbez .who .plist{gap:0}
+.k .wrow{padding:12px 0}
+.k .wrow .av{display:grid;width:40px;height:40px;font:800 18px/1 "Baloo 2",Nunito,sans-serif;color:#0F6B38;margin:0}
+.k .wrow .av.anon{color:#7D8F95;background:#EEF1F0}
+.k .wrow .pt b{display:block;font:800 16px/1.2 Nunito,sans-serif;margin:0;color:#0E2A33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:none}
+.k .wrow .pt b.anon{color:#3E5A62}
+.k .wrow .pt small{display:block;font-size:13px;font-weight:600;color:#5B7178;margin-top:2px;line-height:1.35}
+.k .wrow .ago{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#0F6B38;white-space:nowrap;align-self:center}
+.k .wnone{margin:6px 0 2px}
+.kidnul{display:flex;align-items:flex-start;gap:10px;margin:2px 0 0;padding:12px 14px;background:#fff;border:1px dashed #D9D2C2;border-radius:16px;font-size:14px;line-height:1.4;font-weight:600}
+.kidnul i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E6EEF0;color:#0B4A57;font:800 13px/1 Nunito,sans-serif;font-style:normal;margin-top:-1px}
+.gbar i[style="width:0%"]{min-width:0}
+@media(max-width:380px){.kbez .kon{padding:8px 10px}.kbez .kon em{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.kbez .kon i{animation:none}}
 </style>
 </head>
 <body>
