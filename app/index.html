@@ -2005,6 +2005,20 @@ details.meerover .meerb{gap:16px}
 #kast .kheart svg{width:22px;height:22px}
 #kast .kheart.on{background:#FFE9F0;border-color:#FF5A8A}
 #kast .kjump{min-height:48px;height:auto;margin-top:8px}
+
+/* Leesvraag: tekstvak lager zodat de antwoorden passen, "Meer antwoorden" klein rechts en nooit over de tekst van een antwoord */
+.passage,.passage.long{max-height:22vh}
+.qmore{margin:8px 0 0 auto;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center}
+.qmore::before{content:"↓";font:800 22px/1 Nunito,sans-serif;color:#fff}
+.pmore{font-weight:800}
+
+/* Typvraag: eenheid (m, kg, €) binnen het vak, focusrand binnen de rand zodat niets wordt afgesneden */
+.typerow{position:relative}
+.typerow .t{width:100%;padding-left:56px;padding-right:56px}
+.typerow .t::placeholder{font-size:22px}
+.typerow .t:focus{outline:none;border-color:#FFC531;box-shadow:inset 0 0 0 2px #FFC531}
+.typerow .unit{position:absolute;top:50%;right:20px;transform:translateY(-50%);pointer-events:none}
+.typerow .unit:first-child{left:20px;right:auto}
 </style>
 </head>
 <body>

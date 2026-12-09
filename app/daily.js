@@ -98,7 +98,10 @@
 .vd.on{display:flex}
 .vd .vtop{display:flex;align-items:center;gap:8px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
 .vd .vtop h2{font:800 22px/1.1 "Baloo 2";margin:0;flex:1}
-.vd .vx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 22px system-ui;cursor:pointer;display:grid;place-items:center}
+.vd .vx{width:48px;height:48px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.vd .vtop h2{margin-left:8px}
+.vrow.slot .vgo{background:rgba(14,42,51,.18)!important;color:#0E2A33!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:4px}
+.vd .vjump{display:block;width:100%;min-height:56px;margin:0 0 24px;border:0;border-radius:18px;background:#FFC531;color:#3A2400;font:800 20px "Baloo 2";box-shadow:0 5px 0 #C9951A;cursor:pointer}
 .vd .vbody{flex:1;overflow:auto;padding:8px 16px 32px;-webkit-overflow-scrolling:touch}
 .vd .vw{max-width:640px;margin:0 auto}
 .vd .vintro{font-weight:700;color:#d7eef0;margin:0 0 16px}
@@ -107,7 +110,8 @@
 .vd .vrow b{font:800 20px/1.1 "Baloo 2";display:block}.vd .vrow small{font-weight:700;font-size:14px;opacity:.8;display:block;margin-top:2px}
 .vd .vrow .vgo{font:800 14px Nunito;background:#0E2A33;color:#fff;border-radius:999px;padding:8px 12px;white-space:nowrap}
 .vd .vrow.klaar{background:rgba(255,255,255,.12);color:#d7eef0;box-shadow:none;cursor:default}.vd .vrow.klaar .vgo{background:rgba(255,255,255,.2)}
-.vd .vrow.slot{opacity:.7}
+.vd .vrow.slot{opacity:.8}
+.vd .vrow .vgo{display:inline-flex;align-items:center;justify-content:center}
 .vd .vic{width:64px;height:64px;display:grid;place-items:center}
 .vd .vback{border:0;background:rgba(255,255,255,.14);color:#fff;font:800 15px Nunito;border-radius:999px;padding:8px 16px;cursor:pointer;margin:0 0 12px}
 .vd h3{font:800 24px/1.1 "Baloo 2";margin:0 0 8px;text-align:center}
@@ -152,7 +156,7 @@
 `;
   const style = D.createElement('style'); style.textContent = css; D.head.appendChild(style);
   const root = D.createElement('div'); root.className = 'vd'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Vandaag');
-  root.innerHTML = '<div class="vtop"><h2 id="vT">Vandaag</h2><button class="vx" aria-label="Sluiten">×</button></div><div class="vbody"><div class="vw" id="vB"></div></div>';
+  root.innerHTML = '<div class="vtop"><button class="vx" aria-label="Terug"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="vT">Vandaag</h2></div><div class="vbody"><div class="vw" id="vB"></div></div>';
   D.body.appendChild(root);
   const B = () => D.getElementById('vB');
   const sfx = n => { try { const s = T().SFX; s && s[n] && s[n](); } catch (e) { } };
@@ -165,19 +169,20 @@
   const nPlaced = c => CARDS.indexOf(c) + 1;
   function hub() {
     const p = prof(); if (!p) return; const s = st(p), ok = sprongGedaan(p), have = Object.keys(p.kk || {}).length;
-    $T('Vandaag');
+    $T('Vandaag'); cur = 'hub';
     const row = (act, bg, ic, titel, klein, done) => {
       const dis = !ok && !done;
-      return `<button class="vrow${done ? ' klaar' : ''}${dis ? ' slot' : ''}" data-v="${act}" style="${done ? '' : 'background:' + bg}"><span class="vic">${ic}</span><span><b>${titel}</b><small>${klein}</small></span><span class="vgo">${done ? 'Klaar ✓' : (dis ? 'Eerst sprong' : 'Open')}</span></button>`;
+      return `<button class="vrow${done ? ' klaar' : ''}${dis ? ' slot' : ''}" data-v="${act}" style="${done ? '' : 'background:' + bg}"><span class="vic">${ic}</span><span><b>${titel}</b><small>${klein}</small></span><span class="vgo">${done ? 'Klaar ✓' : (dis ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Na je sprong' : 'Open')}</span></button>`;
     };
     const q = qOf(p);
-    B().innerHTML = `<p class="vintro">${ok ? 'Twee dingen voor vandaag. Elke dag nieuw en gratis.' : 'Doe eerst je sprong van vandaag. Daarna gaan deze twee open.'}</p>
+    B().innerHTML = `<p class="vintro">${ok ? 'Twee dingen voor vandaag. Elke dag nieuw en gratis.' : 'Doe eerst je sprong van vandaag. Daarna gaan deze twee open.'}</p>${ok ? '' : '<button class="vjump" data-v="jump">Spring nu</button>'}
       ${row('raad', '#D9C8FF', iconQ, 'Raadsel van de dag', s.rs ? 'Morgen een nieuw raadsel' : q[0] + '. Weet jij het?', s.rs)}
       ${row('kaart', '#BDEFD2', iconCards, 'Kikkerkaartjes', s.kk ? 'Morgen weer 2 nieuwe' : 'Pak 2 gratis kaartjes', s.kk)}
       <button class="vrow" data-v="album" style="background:rgba(255,255,255,.14);color:#fff;box-shadow:none"><span class="vic">${iconAlbum}</span><span><b>Mijn album</b><small>${have} van ${CARDS.length} kaartjes</small></span><span class="vgo" style="background:rgba(255,255,255,.2)">Bekijk</span></button>`;
   }
   function $T(t) { D.getElementById('vT').textContent = t; }
-  const back = () => '<button class="vback" data-v="hub">‹ Terug</button>';
+  let cur = 'hub';
+  const back = () => { cur = 'sub'; return ''; };
   const lockMsg = () => { T().toast('Eerst je sprong van vandaag, dan gaat dit open.'); };
 
   function raadsel() {
@@ -231,15 +236,16 @@
   }
   const close = () => { root.classList.remove('on'); try { window.dispatchEvent(new Event('tk-daily-close')); } catch (e) { } };
   root.addEventListener('click', e => {
-    if (e.target.closest('.vx')) return close();
+    if (e.target.closest('.vx')) return cur === 'hub' ? close() : hub();
     const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v, p = prof(), s = st(p), ok = sprongGedaan(p);
     if (v === 'hub') return hub();
+    if (v === 'jump') { close(); const db = D.getElementById('dailyBtn'); if (db && !db.disabled) setTimeout(() => db.click(), 150); return; }
     if (v === 'album') return album();
     if (['raad', 'kaart'].includes(v)) {
       if (!ok && !({ raad: s.rs, kaart: s.kk }[v])) return lockMsg();
       if (v === 'raad') return raadsel(); return kaartjes();
     }
   });
-  D.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) close(); });
+  D.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) { if (cur === 'hub') close(); else hub(); } });
   window.TKDaily = { open, close, left: () => { const p = prof(); return p && sprongGedaan(p) ? left(p) : 0; }, CARDS };
 })();
