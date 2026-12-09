@@ -2019,6 +2019,21 @@ details.meerover .meerb{gap:16px}
 .typerow .t:focus{outline:none;border-color:#FFC531;box-shadow:inset 0 0 0 2px #FFC531}
 .typerow .unit{position:absolute;top:50%;right:20px;transform:translateY(-50%);pointer-events:none}
 .typerow .unit:first-child{left:20px;right:auto}
+
+/* Verhaal: terugknop en label op één regel */
+.storyb:has(>.stxt){padding-top:16px!important}
+.storyb:has(>.stxt) .sx{position:static;flex:none;align-self:flex-start}
+.storyb:has(>.stxt) .stag{position:absolute;left:80px;top:28px;margin:0}
+/* Uitleg: titel naast de terugknop, filmpje als label, eigen icoon */
+#uxModal .uxtt{position:absolute;left:84px;top:20px;line-height:48px;margin-top:-4px;font:800 24px "Baloo 2";color:var(--ink);z-index:3}
+.uxfilm{width:auto;height:auto;padding:4px 8px;border-radius:999px;font:800 12px Nunito,sans-serif;gap:4px;display:inline-flex;align-items:center}
+.uxic .uxg{font:800 17px/1 "Baloo 2",Nunito,sans-serif;letter-spacing:-.5px;white-space:nowrap}
+/* Klas: korte uitleg in plaats van stappen */
+.kv-how{margin:12px 0;font:700 15px/1.45 Nunito;color:#4B5A5F}
+#klFc::placeholder{letter-spacing:1px}
+/* Proeftoets: stoppen mag */
+.pfn small{display:block;margin-top:8px;font:700 14px/1.4 Nunito;color:#5C6B70}
+.uxtx small{-webkit-line-clamp:3}
 </style>
 </head>
 <body>
@@ -2149,7 +2164,7 @@ details.meerover .meerb{gap:16px}
 <div class="modal" id="legal" role="dialog" aria-modal="true" aria-labelledby="legalT"><div class="box legalbox"><div class="legalhd"><button class="icon-btn dark" id="legalX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="legalT"></h3></div><div class="legalbody"><iframe id="legalF" title="Tekst"></iframe><div class="legalmsg" id="legalM">Even laden...</div></div><div class="legalft"><a id="legalW" target="_blank" rel="noopener">Open op de website</a></div></div></div>
 <div class="modal" id="voordoen" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box" id="vdBody"></div></div>
 <div class="modal" id="proefModal" role="dialog" aria-modal="true" aria-labelledby="prT"><div class="box"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><button class="icon-btn dark" id="proefCancel" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="prT" style="margin:0;flex:1">Proeftoets</h3></div><div class="pfhero" id="proefHero"></div><div id="proefTxt" class="proeflist"></div><button class="big" id="proefGo">Start de proeftoets</button></div></div>
-<div class="modal ux" id="uxModal" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box uxbox"><button class="icon-btn uxx" id="uxX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="uxBody"></div></div></div>
+<div class="modal ux" id="uxModal" role="dialog" aria-modal="true" aria-label="Uitleg"><div class="box uxbox"><button class="icon-btn uxx" id="uxX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="uxtt">Uitleg</b><div id="uxBody"></div></div></div>
 <div id="diploma" class="printable-dip"></div>
 <div id="printWrap"><div class="printbar"><button class="big sun" id="printGo" style="margin:0">Printen</button><button class="btn2 ptg" id="printInk" aria-pressed="false">Inktzuinig</button><button class="btn2 ptg" id="printBig" aria-pressed="false">Grote letters</button><button class="btn2" id="printClose">Sluiten</button></div><div id="printSheet"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
