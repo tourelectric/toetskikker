@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Licht in de vijver: zaklampspel voor het digibord | Toetskikker</title>
-<meta name="description" content="Gratis beweegspel voor het digibord, groep 6, 7 en 8. Zoek met de zaklamp het vliegje, beantwoord de vraag en steek de lampjes aan. Met beweegpauzes.">
+<meta name="description" content="Gratis zaklampspel voor het digibord, groep 6, 7 en 8. Echt donker, acht spelvormen (getallen, letters, sommen, paartjes, schatkaart), twee teams en beweegpauzes.">
 <link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../fonts/fonts.css"><link rel="stylesheet" href="../../kikker.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#06142A;font-family:Nunito,system-ui,sans-serif;color:#fff}
@@ -37,14 +37,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06142A;font-family:Nu
 @media (max-height:860px){.sc .fr{width:84px;margin-top:-6px}.sc h1{font-size:clamp(34px,5vw,60px);margin:2px 0}.sc .sub{margin-bottom:10px;font-size:18px}.rows{gap:8px;margin-bottom:12px}.row{padding:6px 14px}.ch button{min-height:44px;padding:6px 16px}.start{padding:10px 44px}.how{margin-top:10px}.how div{padding:8px 12px;font-size:15px}}
 </style></head><body>
 <div id="spel"></div>
-<div id="set"><div class="sc"><div class="fr" id="sFr"></div><h1>Licht in de <span>vijver</span></h1><p class="sub">Het is donker bij het Kikkerhuis. Zoek met de zaklamp het vliegje, beantwoord de vraag samen en steek alle acht lampjes aan.</p>
+<div id="set"><div class="sc"><div class="fr" id="sFr"></div><h1>Licht in de <span>vijver</span></h1><p class="sub">Het is echt donker. Zoek met de zaklamp in acht spelvormen het goede antwoord en steek alle lampjes aan. Samen of in twee teams.</p>
 <div class="rows">
 <div class="row"><b>Groep</b><div class="ch" data-k="groep"><button data-v="6">Groep 6</button><button data-v="7">Groep 7</button><button data-v="8">Groep 8</button></div></div>
 <div class="row"><b>Oefenen</b><div class="ch" data-k="ond"><button data-v="mix">Alles door elkaar</button><button data-v="rekenen">Rekenen</button><button data-v="tafels">Tafels</button><button data-v="taal">Taal</button></div></div>
+<div class="row"><b>Spelen</b><div class="ch" data-k="teams"><button data-v="0">Samen</button><button data-v="2">Twee teams</button></div></div>
 <div class="row"><b>Bewegen</b><div class="ch" data-k="beweeg"><button data-v="1">Beweegpauzes aan</button><button data-v="0">Uit</button></div></div>
 </div>
 <button class="start" id="go" type="button">Doe het licht uit</button>
-<div class="how"><div><i>1</i>Een leerling schuift de zaklamp over het bord en zoekt het gloeiende vliegje.</div><div><i>2</i>De klas overlegt en kiest het antwoord. Goed? Dan gaat er een lampje aan.</div><div><i>3</i>Na twee lampjes gaat het licht uit en beweegt iedereen mee.</div></div>
+<div class="how"><div><i>1</i>Een leerling schuift de zaklamp over het bord. Een vliegje dat kort oplicht, verraadt waar je moet zoeken.</div><div><i>2</i>De klas leest wat er in het licht staat en zegt welk vliegje goed is. Tik erop. Pas op voor de uil.</div><div><i>3</i>Elke ronde een andere spelvorm. Met twee teams om de beurt, en na twee lampjes bewegen.</div></div>
 <div id="sRec"></div></div></div>
 <div id="eind" hidden><div><div class="fr" id="eFr" style="width:160px;margin:0 auto"></div><h2 id="eT">Goed gedaan!</h2><p id="eP"></p><div class="bt"><button class="start" id="again" type="button">Nog een keer</button><button class="start alt" id="toSet" type="button">Instellingen</button></div></div></div>
 <div id="bar"><button id="bMus" type="button"></button><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a><a href="../../app/?utm_source=digibord-zaklamp" target="_blank" rel="noopener">Toetskikker-app</a></div>
