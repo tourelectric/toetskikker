@@ -557,12 +557,14 @@ let LV=2;
 const nivOf=(p,sub)=>Math.max(-1,Math.min(1,+((p&&p.niv||{})[sub])||0));
 const focusOf=(p,list)=>((p&&p.focus)||[]).filter(k=>list.includes(k));
 const TAALSK=['werkwoorden','spelling','woordenschat','grammatica','leestekens','dt','woordkeus','klanken'];
-function skLv(p,k){const s=(p&&p.sk||{})[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep<=6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
-function skUpdate(p,it,ok,fast){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};
+/* p.sk = niveau per onderdeel. Vroeger werd p.sk ook als teller voor afhaakmomenten gebruikt (nu p.afkN): zet dat recht. */
+function skMap(p){if(!p)return {};if(typeof p.sk==='number'){if(p.afkN==null)p.afkN=p.sk;p.sk={}}else if(!p.sk||typeof p.sk!=='object')p.sk={};return p.sk}
+function skLv(p,k){const s=skMap(p)[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep<=6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
+function skUpdate(p,it,ok,fast){skMap(p);const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};
   s.hh=((s.hh||[]).concat(0)).slice(-6);if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
   else if(!ok){s.st=0;s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1)s.lv--;return'down'}}
   return null}
-function skHelped(p,it,ok,hl){p.sk=p.sk||{};const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};hl=hl||[];s.hh=((s.hh||[]).concat(1)).slice(-6);s.st=0;
+function skHelped(p,it,ok,hl){skMap(p);const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};hl=hl||[];s.hh=((s.hh||[]).concat(1)).slice(-6);s.st=0;
   const heavy=!ok||hl.includes('weet')||hl.includes('film');if(heavy){s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1){s.lv--;s.hh=[];return'down'}}}
   else if(s.hh.length>=6&&s.hh.filter(x=>x).length>=5&&s.lv>1){s.lv--;s.hh=[];s.mi=0;return'down'}
   return null}
@@ -2253,7 +2255,7 @@ function afhaken(){try{
   const p=P();if(!p)return;Q.afkDone=1;
   const cur=Q.items[Q.i]||{};
   (p.afk=p.afk||[]).push({t:Date.now(),kind:Q.exam?'proeftoets':Q.sub==='instap'?'instaptoets':'ronde',sub:(Q.sub&&Q.sub!=='instap'?Q.sub:cur.sub)||'',skill:cur.skill||'',done,tot,secs:Math.round((Date.now()-(Q.t0||Date.now()))/1000)});
-  if(p.afk.length>200){const cut=p.afk.length-200;p.afk=p.afk.slice(cut);p.sk=Math.max(0,(p.sk||0)-cut)}
+  if(p.afk.length>200){const cut=p.afk.length-200;p.afk=p.afk.slice(cut);skMap(p);p.afkN=Math.max(0,(p.afkN||0)-cut)}
   save();syncKid(p);
 }catch(e){}}
 addEventListener('pagehide',()=>{if(Q)afhaken()});
@@ -2483,7 +2485,7 @@ async function syncKid(p){
     if(data){if(a.length<400&&r.length<100)await syncState(p,data.state);p.niv=data.niv||{};p.focus=data.focus||[];p.gamesAfter=!!data.games_after;p.tasks=data.tasks||[];p.pauseUntil=data.pause_until||null;p.race=data.race||null;p.paid=!!data.paid;p.className=data.class_name||null;p.name=data.nickname;p.c=data.color;p.groep=data.groep;p.maxRounds=data.max_rounds;p.weekGoal=data.week_goal_min;p.voorlezen=!!data.voorlezen;p.toets=data.toets||null;p.toetsDatum=data.toets_datum||null;p.remind=!!data.remind;p.memberMonths=data.member_months||0;p.trialSrv=('trial_status' in data);p.trialUntil=data.trial_until||null;p.owned=data.owned||[];p.planDays=data.plan_days;p.reward=data.reward}
     if(data){if(!p.baseC||!p.skin)p.baseC=data.color;if(p.skin)p.c=p.skin}save();if(a.length<400&&r.length<100)break}
     await pullKid(p);
-    {const af=(p.afk||[]).slice(p.sk||0,(p.sk||0)+50);if(af.length){const {error:e3}=await sb.rpc('sprong_kid_afk',{p_key:p.key,p_afk:af});if(!e3){p.sk=(p.sk||0)+af.length;save()}}}}
+    {skMap(p);const af=(p.afk||[]).slice(p.afkN||0,(p.afkN||0)+50);if(af.length){const {error:e3}=await sb.rpc('sprong_kid_afk',{p_key:p.key,p_afk:af});if(!e3){p.afkN=(p.afkN||0)+af.length;save()}}}}
   finally{syncing.delete(p.id)}
 }
 const syncAll=()=>S.profiles.forEach(p=>syncKid(p));
@@ -3460,7 +3462,7 @@ async function nlCheck(){if(location.hash!=='#nakijklijst')return;history.replac
   PCFOOT=false;PCSTEMPEL=null;PCKID=null;
   pcShow(`<div class="sheet-p">${pcHead('Nakijklijst voor een leerkracht','')}<p class="pint">Bedankt voor het nakijken! Hieronder staan ${nr} vragen uit Toetskikker, vijf per onderwerp. Het goede antwoord staat vet met een vinkje. Kijk per vraag of de vraag, het antwoord en de uitleg kloppen, en of het niveau past bij groep 7 en 8. Zet een kruisje en schrijf opmerkingen erbij.</p><p class="small">De app maakt elke keer nieuwe varianten. Een fout in één vraag zit dus vaak ook in andere vragen van hetzelfde onderwerp: noteer het onderwerp als het telt.</p>${html}<div class="nlc" style="margin-top:16px"><span>Naam leerkracht: ...............................</span><span>Datum: ...................</span></div></div>`)}
 window.addEventListener('hashchange',nlCheck);setTimeout(nlCheck,900);
-window.TKG={TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
+window.TKG={skMap,skLv,TGEN,GEN,start,makeRound,P,save,frog,SFX,cheer,toast,openMini,tafelWeak,logAns,gameWeak,toggleSound,soundOn:()=>!!S.settings.sound,skillName:k=>SKILLNAME[k]||k,say:s=>speakSegs([s])};
 try{if(window.TKSeason)document.querySelectorAll('.hero,.pond').forEach(e=>TKSeason.decorate(e))}catch(e){}
 addEventListener('load',()=>{try{if(document.querySelector('#v-home.on'))R.home()}catch(e){}});
 

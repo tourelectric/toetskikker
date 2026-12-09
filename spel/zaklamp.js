@@ -324,7 +324,7 @@
     function banner() {
       if (!round || round.card) { task.hidden = true; return; }
       const m = MODES[round.key];
-      task.innerHTML = `<div class="m">${teams ? `<span style="color:${TEAMS[st.team].c}">${TEAMS[st.team].n}</span> · ` : ''}${m.n}${adaptief && round.key !== 'bord' ? ' · niveau ' + (round.lv + 1) : ''}</div><div class="t">${esc(round.titel)}</div>${round.extra ? round.extra() : ''}${round.pg && round.pg() ? `<div class="pg">${round.pg()}</div>` : ''}`;
+      task.innerHTML = `<div class="m">${teams ? `<span style="color:${TEAMS[st.team].c}">${TEAMS[st.team].n}</span> · ` : ''}${m.n}${adaptief && round.key !== 'bord' ? ' · ' + ((round.lv + (g <= 6 ? 1 : 0)) <= 0 ? 'basis' : 'niveau ' + (round.lv + (g <= 6 ? 1 : 0))) : ''}</div><div class="t">${esc(round.titel)}</div>${round.extra ? round.extra() : ''}${round.pg && round.pg() ? `<div class="pg">${round.pg()}</div>` : ''}`;
       task.hidden = false;
     }
     task.addEventListener('pointerdown', e => e.stopPropagation()); task.addEventListener('pointerup', e => e.stopPropagation());

@@ -137,15 +137,15 @@
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
   const gm = D.createElement('div'); gm.className = 'gm'; gm.setAttribute('role', 'dialog'); gm.setAttribute('aria-modal', 'true'); gm.setAttribute('aria-label', 'Spellen');
-  gm.innerHTML = '<div class="gtop"><button class="gx" id="gX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div><button class="gx ghelp" id="gHelp" type="button" aria-label="Uitleg van de kikker" hidden>?</button></div><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
+  gm.innerHTML = '<div class="gtop"><button class="gx" id="gX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div><button class="gx ghelp" id="gHelp" type="button" aria-label="Uitleg van de kikker" hidden>?</button></div><span class="glv" id="gLv" hidden style="position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:6;font:800 12px Nunito,system-ui,sans-serif;color:#fff;background:rgba(6,20,42,.62);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;white-space:nowrap;pointer-events:none">Niveau 1</span><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
   D.body.appendChild(gm);
-  const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle');
+  const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle'), lvEl = gm.querySelector('#gLv');
   let run = null;
   try { new MutationObserver(() => { const t = (title.textContent || '').trim(); if (t && t !== 'Spellen' && window.TKStat) TKStat.event('spel_' + t); }).observe(title, { childList: true, characterData: true, subtree: true }); } catch (e) {}
   const helpBtn = gm.querySelector('#gHelp'); let helpKey = null, helpOpen = false;
   const ov = D.createElement('div'); ov.className = 'gov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Uitleg van de kikker'); gm.appendChild(ov);
   function closeHelp() { if (!helpOpen) return; helpOpen = false; ov.hidden = true; ov.innerHTML = ''; if (run) run.paused = false; try { G() && G().globalTimeline.resume(); } catch (e) { } }
-  const stop = () => { closeHelp(); if (run) { try { run.zk && run.zk.stop(); } catch (e) { } clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
+  const stop = () => { closeHelp(); lvEl.hidden = true; if (run) { try { run.zk && run.zk.stop(); } catch (e) { } clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
   gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); };
 
   const pad = (fill = '#2FC468') => `<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="64" rx="94" ry="40" fill="rgba(0,0,0,.2)"/><ellipse cx="100" cy="55" rx="94" ry="40" fill="${fill}"/><path d="M100 55 L150 17 A94 40 0 0 1 172 28 Z" fill="#0B4A57"/><ellipse cx="80" cy="44" rx="40" ry="10" fill="#fff" opacity=".18"/></svg>`;
@@ -184,7 +184,47 @@
       body.classList.remove('gshake'); void body.offsetWidth; body.classList.add('gshake'); setTimeout(() => body.classList.remove('gshake'), 450);
     }
   };
-  const lg = (sub, skill, ok, o = {}) => { try { funFx(!!ok); } catch (e) {} try { const now = Date.now(); T().logAns(Object.assign({ sub, skill, ok, ms: now - qT }, o)); qT = now; } catch (e) {} };
+  /* ---------- niveau op maat in alle spellen ----------
+     Start: het niveau van het kind in de app voor de onderdelen van dit spel (met de instelling makkelijker/uitdagender van ouder of leerkracht),
+     gemengd met het niveau waarop het kind dit spel de vorige keer afsloot. Tijdens het spel: 3 goed op rij = een stap moeilijker,
+     2 fout op rij = een stap makkelijker. Antwoorden in spellen tellen ook mee voor het niveau per onderdeel in de app
+     (rustiger dan oefenen: 5 goed op rij omhoog, 3 fout op rij omlaag), zodat de hele app hetzelfde niveau gebruikt. */
+  const GSK = { tafel: [['vermenigvuldigen', 'delen'], 'rekenen'], snel: [['vermenigvuldigen', 'delen'], 'rekenen'], pizza: [['breuken', 'breukkomma'], 'rekenen'], regen: [['werkwoorden', 'spelling'], 'taal'], dictee: [['spelling'], 'taal'], ontleed: [['grammatica'], 'taal'], verhaal: [['verhoudingen', 'procenten', 'meten', 'tijd', 'geld', 'oppervlakte'], 'rekenen'], omreken: [['meten', 'tijd'], 'rekenen'], korting: [['procenten'], 'rekenen'], jager: [['woordenschat', 'woordbetekenis'], 'taal'], feit: [['feitmening'], 'lezen'], dash: [null, 'rekenen'] };
+  const ADSK = { tafels: null, hoofdrekenen: null };
+  let AD = null;
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  const skMapP = p => { try { if (T().skMap) return T().skMap(p); } catch (e) { } return p && p.sk && typeof p.sk === 'object' ? p.sk : {}; };
+  function appNiveau(keys, sub) {
+    const p = prof(); if (!p) return 1; const g = +p.groep || 8, sk = skMapP(p), niv = p.niv || {}, dflt = g <= 7 ? 1 : 2;
+    const ls = (keys || Object.keys(sk)).map(k => sk[k] && +sk[k].lv).filter(x => x > 0), base = ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : dflt;
+    const app = clampN(base + clampN(+niv[sub] || 0, -1, 1), 1, g <= 6 ? 2 : 3); return clampN(Math.round(app) - (g <= 6 ? 1 : 0), 0, 3);
+  }
+  function adStart(key) {
+    const p = prof(), g = p ? +p.groep || 8 : 8, max = g <= 6 ? 2 : 3, m = GSK[key] || [null, 'rekenen'], app = appNiveau(m[0], m[1]);
+    const mem = p && p.gLv && p.gLv[key] != null ? +p.gLv[key] : null, lv = clampN(mem == null ? app : Math.round((2 * mem + app) / 3), 0, max);
+    AD = { key, lv, max, start: lv, gr: 0, fr: 0, onChange: null }; if (p) { p.gLv = p.gLv || {}; p.gLv[key] = lv; }
+    lvEl.textContent = nivTxt(lv); lvEl.hidden = false; return AD;
+  }
+  const adLv = () => AD ? AD.lv : (grp() >= 8 ? 2 : 1);
+  // zelfde nummers als in de app: groep 7 en 8 niveau 1 tot 3 (daaronder basis), groep 6 niveau 1 en 2
+  const nivTxt = lv => { const p = prof(), n = lv + (p && +p.groep <= 6 ? 1 : 0); return n <= 0 ? 'Basis' : 'Niveau ' + n; };
+  function adAns(ok) {
+    if (!AD) return; const old = AD.lv;
+    if (ok) { AD.gr++; AD.fr = 0; if (AD.gr >= 3 && AD.lv < AD.max) { AD.lv++; AD.gr = 0; } } else { AD.fr++; AD.gr = 0; if (AD.fr >= 2 && AD.lv > 0) { AD.lv--; AD.fr = 0; } }
+    if (AD.lv === old) return; const p = prof(); if (p) { p.gLv = p.gLv || {}; p.gLv[AD.key] = AD.lv; try { T().save(); } catch (e) { } }
+    lvEl.textContent = nivTxt(AD.lv);
+    const up = AD.lv > old; setTimeout(() => { if (!gm.classList.contains('on')) return; const pp = D.createElement('div'); pp.className = 'gpop2'; pp.style.top = '210px'; pp.textContent = up ? 'Knap! Een stapje moeilijker' : 'Even een stapje makkelijker'; gm.appendChild(pp); setTimeout(() => pp.remove(), 1600); }, 500);
+    if (!reduce && G()) G().fromTo(lvEl, { scale: 1.5 }, { scale: 1, duration: .45, ease: 'back.out(3)' });
+    try { AD.onChange && AD.onChange(AD.lv, old); } catch (e) { }
+  }
+  function gameSk(skill, ok) {
+    const p = prof(); if (!p || !skill) return; const k = ADSK[skill] !== undefined ? ADSK[skill] : skill; if (!k) return;
+    try { if (!T().skillName || T().skillName(k) === k) return; } catch (e) { return; }
+    const g = +p.groep || 8, sk = skMapP(p); if (sk !== p.sk) return; const st = sk[k] = sk[k] || { lv: g <= 7 ? 1 : 2, st: 0, mi: 0 };
+    if (ok) { st.gs = (st.gs || 0) + 1; st.gm = 0; if (st.gs >= 5 && st.lv < (g <= 6 ? 2 : 3)) { st.lv++; st.gs = 0; } }
+    else { st.gm = (st.gm || 0) + 1; st.gs = 0; if (st.gm >= 3 && st.lv > 1) { st.lv--; st.gm = 0; } }
+  }
+  const lg = (sub, skill, ok, o = {}) => { try { funFx(!!ok); } catch (e) {} try { adAns(!!ok); } catch (e) {} try { gameSk(skill, !!ok); } catch (e) {} try { const now = Date.now(); T().logAns(Object.assign({ sub, skill, ok, ms: now - qT }, o)); qT = now; } catch (e) {} };
   const grp = () => { const p = prof(); return p && +p.groep >= 8 ? 8 : 7; };
   const nl = n => Number(n).toLocaleString('nl-NL', { useGrouping: false, maximumFractionDigits: 3 });
   const dayK = () => new Date().toDateString();
@@ -201,9 +241,10 @@
   /* gouden vliegen in spellen zonder timer: +1 \u2605 per gouden vlieg, maximaal 3 per dag */
   function goldAward(g) { const p = prof(); if (!p || !g) return 0; if (p.flyDay !== dayK()) { p.flyDay = dayK(); p.flyGot = 0; } const add = Math.max(0, Math.min(g, 3 - (p.flyGot || 0))); if (add) { p.flyGot += add; p.bonus = (p.bonus || 0) + add; T().save(); } return add; }
   function end(key, name, n, unit) {
+    const adx = AD && AD.key === key ? AD : null; lvEl.hidden = true;
     const old = rec(key), nw = setRec(key, n); const fl = flyN, gold = goldN; const brBon = bonusRound(key, nw, n), bon = gameBonus(key, nw, n) + brBon, goalBon = doelCheck(), flyBon = goldAward(gold); stop(); stat.innerHTML = ''; hideStreak(); const stars = !n ? 0 : nw ? 3 : n >= old * .7 ? 2 : 1;
     const p = prof();
-    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} ${bon === 1 ? 'vliegje' : 'vliegjes'}</span></p>${brBon ? `<p class="gnote"><b>Bonusronde gehaald!</b> Je verbrak je record. Dat is +3 vliegjes extra.</p>` : ''}<p class="gnote">De drie sterren laten zien hoe goed je het deed. Je vliegjes ruil je in De Vijver.</p>` : n ? `<p class="gnote">Voor dit spel ving je vandaag al een vliegje. Morgen weer!</p>` : ''}${fl ? `<p class="gnote" style="display:flex;gap:8px;align-items:center;justify-content:center">${FLYSVG} ${fl} ${fl === 1 ? 'vliegje' : 'vliegjes'} gevangen${flyBon ? ` en <b>+${flyBon} ${flyBon === 1 ? 'vliegje' : 'vliegjes'}</b> van gouden vliegen` : ''}</p>` : ''}${goalBon ? `<p><span class="gbon">Dagdoel gehaald! +${goalBon} vliegjes extra</span></p>` : ''}${n && !nw && old > n ? `<p class="gnote">Nog ${old - n + 1} erbij voor een nieuw record!</p>` : ''}${doelBlok()}<button class="gbtn" id="gAgain">Nog een keer</button>${(() => { const t = volgendTip(key); return t ? `<button class="gbtn alt gtry" id="gTry" data-g="${t}">Probeer ook: ${GAMES[t].naam.replace('\u00AD', '')}</button>` : ''; })()}<button class="gbtn alt" id="gBack">Ander spel</button></div>`;
+    body.innerHTML = `<div class="gend">${T().frog(p ? p.c : '#17964A', 120, n ? 'blij' : 'oei', p ? p.outfit || '' : '')}<div class="gstars">${[0, 1, 2].map(i => `<svg class="st${i < stars ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2 5.8 20.7l1.4-6.9L2 8.999l7-.8z"/></svg>`).join('')}</div><h3>${nw && n ? 'Nieuw record!' : n ? 'Goed gedaan!' : 'Volgende keer beter'}</h3><p>${n} ${unit}. Je record is ${Math.max(n, rec(key))}.</p>${bon ? `<p><span class="gbon">+${bon} ${bon === 1 ? 'vliegje' : 'vliegjes'}</span></p>${brBon ? `<p class="gnote"><b>Bonusronde gehaald!</b> Je verbrak je record. Dat is +3 vliegjes extra.</p>` : ''}<p class="gnote">De drie sterren laten zien hoe goed je het deed. Je vliegjes ruil je in De Vijver.</p>` : n ? `<p class="gnote">Voor dit spel ving je vandaag al een vliegje. Morgen weer!</p>` : ''}${fl ? `<p class="gnote" style="display:flex;gap:8px;align-items:center;justify-content:center">${FLYSVG} ${fl} ${fl === 1 ? 'vliegje' : 'vliegjes'} gevangen${flyBon ? ` en <b>+${flyBon} ${flyBon === 1 ? 'vliegje' : 'vliegjes'}</b> van gouden vliegen` : ''}</p>` : ''}${adx && adx.lv > adx.start ? `<p class="gnote"><b>Je bent gestegen naar ${nivTxt(adx.lv).toLowerCase()}!</b> Volgende keer begin je hoger.</p>` : adx && adx.lv < adx.start ? `<p class="gnote">We oefenden even op ${nivTxt(adx.lv).toLowerCase()}. Zo word je stap voor stap beter.</p>` : ''}${goalBon ? `<p><span class="gbon">Dagdoel gehaald! +${goalBon} vliegjes extra</span></p>` : ''}${n && !nw && old > n ? `<p class="gnote">Nog ${old - n + 1} erbij voor een nieuw record!</p>` : ''}${doelBlok()}<button class="gbtn" id="gAgain">Nog een keer</button>${(() => { const t = volgendTip(key); return t ? `<button class="gbtn alt gtry" id="gTry" data-g="${t}">Probeer ook: ${GAMES[t].naam.replace('\u00AD', '')}</button>` : ''; })()}<button class="gbtn alt" id="gBack">Ander spel</button></div>`;
     if (goalBon) { try { T().SFX.level(); } catch (e) {} burst(); setTimeout(burst, 250); setTimeout(burst, 500); }
     if (nw && n) T().SFX.level(); else T().SFX.goed();
     if (G() && !reduce) G().from(body.querySelectorAll('.gstars svg.on'), { scale: 0, rotation: -40, duration: .5, stagger: .18, delay: .2, ease: 'back.out(3)', onStart() { try { T().SFX.munt(); } catch (e) {} } });
@@ -215,14 +256,14 @@
 
   /* ---------- tafelrace ---------- */
   function tafel() {
-    stop(); run = { n: 0, tw: [] }; title.textContent = 'Tafelrace'; timerStat(45);
+    stop(); run = { n: 0, tw: [] }; title.textContent = 'Tafelrace'; timerStat(45); adStart('tafel');
     const p = prof();
     body.innerHTML = `<div class="gq" id="tq"></div><div class="gpads" id="tp"></div><div class="gfrog" id="tf">${T().frog(p ? p.c : '#17964A', 70, 'blij', p ? p.outfit || '' : '')}</div>`;
     const weak = (T().tafelWeak && p) ? T().tafelWeak(p) : [];
     const next = () => {
       if (!run) return;
-      const hi = grp() >= 8 ? 12 : 10; const pool = weak.length && Math.random() < .5 ? weak : Array.from({ length: hi - 1 }, (_, i) => i + 2);
-      const a = pool[rnd(pool.length)], b = 2 + rnd(hi - 1), ans = a * b;
+      const L = adLv(), hi = L >= 3 ? 12 : 10, base = L <= 0 ? [2, 3, 4, 5, 10] : L === 1 ? [2, 3, 4, 5, 6, 7, 8, 9, 10] : L === 2 ? [3, 4, 6, 7, 8, 9] : [6, 7, 8, 9, 11, 12]; const pool = weak.length && Math.random() < .5 ? weak : base;
+      const a = pool[rnd(pool.length)], b = L <= 0 ? 1 + rnd(10) : 2 + rnd(hi - 1), ans = a * b;
       const opts = new Set([ans]);
       [ans + a, ans - a, ans + b, ans - b, (a + 1) * b, a * (b + 1), ans + 1, ans - 1].sort(() => Math.random() - .5).forEach(v => { if (opts.size < 4 && v > 0) opts.add(v); });
       body.querySelector('#tq').textContent = `${a} × ${b}`; qs(); let first = true;
@@ -245,11 +286,11 @@
 
   /* ---------- breukenpizza ---------- */
   function pizza() {
-    stop(); run = { n: 0, tw: [] }; title.textContent = 'Breukenpizza'; timerStat(60);
+    stop(); run = { n: 0, tw: [] }; title.textContent = 'Breukenpizza'; timerStat(60); adStart('pizza'); let pzLast = -1;
     const LEVELS = [[1, 2, 2], [1, 4, 4], [3, 4, 4], [1, 2, 4], [2, 3, 6], [1, 3, 6], [3, 8, 8], [3, 4, 8], [2, 5, 10], [1, 2, 8], [5, 6, 6], [2, 3, 9], [4, 5, 10], [1, 4, 8], [5, 8, 8]];
     const next = () => {
       if (!run) return;
-      const [t, n, slices] = LEVELS[Math.min(run.n, LEVELS.length - 1) - (run.n >= LEVELS.length ? rnd(6) : 0)];
+      const band = [[0, 4], [2, 7], [5, 10], [8, 14]][adLv()]; let li; do { li = band[0] + rnd(band[1] - band[0] + 1); } while (li === pzLast && band[1] > band[0]); pzLast = li; const [t, n, slices] = LEVELS[li];
       const need = t * slices / n; const sel = new Set(); let tried = false; qs();
       let paths = '';
       for (let i = 0; i < slices; i++) {
@@ -300,11 +341,11 @@
   const RG_PD = [['speel', 'buiten'], ['leer', 'voor de toets'], ['bel', 'haar oma'], ['woon', 'in Maastricht'], ['hoor', 'een vogel'], ['wandel', 'door het bos'], ['luister', 'naar muziek'], ['deel', 'zijn koek'], ['vul', 'de fles'], ['bouw', 'een hut']];
   const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
   function rgItem() {
-    const g = grp(), r = Math.random();
-    if (r < .2) { const L = rnd(2) ? EIJ : AUOU; const [w, a] = L[rnd(L.length)]; return [w, a, a === 'ei' || a === 'ij' ? ['ei', 'ij'] : ['au', 'ou']]; }
+    const L = adLv(), r = Math.random();
+    if (r < (L <= 0 ? .3 : .2)) { const L = rnd(2) ? EIJ : AUOU; const [w, a] = L[rnd(L.length)]; return [w, a, a === 'ei' || a === 'ij' ? ['ei', 'ij'] : ['au', 'ou']]; }
     if (r < .28) { const w = WOORDEN[rnd(WOORDEN.length)]; return [w[0], w[1], ['d', 't', 'dt']]; }
     const DT = ['d', 't', 'dt'];
-    if (r < (g >= 8 ? .5 : .82)) {
+    if (r < [.9, .82, .6, .45][L]) {
       if (rnd(5) === 0) { const [st, rest] = pick(RG_T); return [`${pick(['Ik', 'Hij', 'Jij', 'Zij'])} ${st}_ ${rest}.`, 't', DT]; }
       const [st, rest] = pick(RG_D);
       if (rnd(4) === 0) return [`${cap(st)}_ jij ${rest}?`, 'd', DT];
@@ -320,7 +361,7 @@
     stop(); run = { n: 0, miss: 0, tw: [] }; title.textContent = 'Woordenregen';
     stat.innerHTML = `<span id="gScore">0</span><span id="gLife">❤❤❤</span>`;
     body.innerHTML = '<div class="rain" id="rn"></div><div class="water"></div><div class="dkeys" id="dk"></div>';
-    const rn = body.querySelector('#rn'), dk = body.querySelector('#dk'); let cur = null; let speed = calm() ? 13 : (grp() >= 8 ? 6.5 : 7.5); const recent = [];
+    const rn = body.querySelector('#rn'), dk = body.querySelector('#dk'); let cur = null; adStart('regen'); const spBase = () => calm() ? 13 : [8.5, 7.5, 6.5, 5.5][adLv()]; let speed = spBase(); AD.onChange = () => { speed = spBase(); }; const recent = [];
     const skOf = a => ['d', 't', 'dt'].includes(a) ? 'werkwoorden' : 'spelling';
     const lose = () => { run.miss++; D.getElementById('gLife').textContent = '❤❤❤'.slice(0, Math.max(0, 3 - run.miss)) || '·'; if (run.miss >= 3) { setTimeout(() => end('regen', 'Woordenregen', run.n, run.n === 1 ? 'woord goed' : 'woorden goed'), 500); return true; } return false; };
     const drop = () => {
@@ -448,7 +489,7 @@
     { top: '#FF8FA3', bot: '#FFE1A8', h1: '#B8688C', h2: '#8E4B73', gr: '#1A8A48', gt: '#33B866', wa: '#2A3F6E', sun: '#FFB347' }];
 
   function dash_() {
-    stop(); title.textContent = 'Kikkerdash'; run = { tw: [] }; const R = run;
+    stop(); title.textContent = 'Kikkerdash'; run = { tw: [] }; const R = run; adStart('dash');
     stat.innerHTML = '<span id="gScore">0</span><span id="gFl" title="Vliegjes"><svg width="18" height="14" viewBox="0 0 40 30" style="vertical-align:-1px"><ellipse cx="13" cy="9" rx="9" ry="6" fill="#DDF3FF"/><ellipse cx="27" cy="9" rx="9" ry="6" fill="#DDF3FF"/><ellipse cx="20" cy="18" rx="9" ry="8" fill="#fff"/></svg> <b id="gFlN">0</b></span><span id="gLives">♥♥♥</span>';
     body.innerHTML = '<div class="kd2" id="kd"><canvas id="kdc" aria-label="Kikkerdash spel"></canvas><div class="kdq2" id="kdq"></div><div class="kdjoy" id="kdjoy" aria-label="Joystick"><i></i></div><button class="kdjump" id="kdjump" aria-label="Spring">Spring</button><div class="kdgo" id="kdgo"><b>Kikkerdash</b><button class="kdstart" id="kdstart" type="button">Start</button><div class="kdhow"><span><i class="hj"></i>Lopen</span><span><i class="hb"></i>Springen</span></div><div class="kdtmp" id="kdtmp"><button data-t="r">Rustig</button><button data-t="n">Normaal</button><button data-t="s">Snel</button></div><details class="kdmore" id="kdmore"><summary>Hoe werkt het?</summary><span>Op de grond: onderste antwoord</span><span>1 sprong: middelste antwoord</span><span>2 sprongen: bovenste antwoord</span><small>Spring over hindernissen en wespen. Vang vliegjes voor een extra hartje. Gouden vuurvlieg: extra hartje, magneet trekt vliegjes aan, klok vertraagt.</small></details></div></div>';
     const kd = body.querySelector('#kd'), cv = body.querySelector('#kdc'), qEl = body.querySelector('#kdq'), goEl = body.querySelector('#kdgo'), ctx = cv.getContext('2d');
@@ -469,7 +510,7 @@
     const zoneBag = n => { if (!bag.length) bag = shuf([0, 1, 2]); let z = bag.pop(); if (z >= n) z = rnd(n); const l = zoneHist.length; if (l >= 2 && zoneHist[l - 1] === z && zoneHist[l - 2] === z) z = (z + 1 + rnd(n - 1)) % n; zoneHist.push(z); return z; };
     // een nieuwe vraag met poort, vooraf wat obstakels
     const newGate = () => {
-      const q = kdQuestion(st.lvl, seen, hist); hist.push(q.t); seen.add(q.key); if (seen.size % 4 === 0) kdSave(seen);
+      const q = kdQuestion(AD ? adLv() : st.lvl, seen, hist); hist.push(q.t); seen.add(q.key); if (seen.size % 4 === 0) kdSave(seen);
       const n = q.o.length, zOk = zoneBag(n); let opts;
       if (q.okSet) { const g = q.o.filter(x => q.okSet.includes(x)), bad = q.o.filter(x => !q.okSet.includes(x)); opts = new Array(n).fill(null); opts[zOk] = g[0]; let bi = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = bad[bi++] || '?'; }
       else { const wr = shuf(q.o.filter(x => x !== q.ok)); opts = new Array(n); opts[zOk] = q.ok; let k = 0; for (let i = 0; i < n; i++) if (i !== zOk) opts[i] = wr[k++]; }
@@ -691,14 +732,16 @@
     const mine = (p && p.myWords) || [];
     body.innerHTML = `<div class="gcat"><p class="gsub">Kies wat je wilt oefenen. Je hoort een woord en typt het.</p><div class="gcats">${Object.keys(DICTEE).map(k => `<button class="gbtn alt" data-c="${k}">${k}</button>`).join('')}<button class="gbtn" data-c="__mijn">${mine.length ? `Mijn woorden (${mine.length})` : 'Mijn eigen woorden'}</button></div><details class="mijnw"><summary>Woorden van school invullen</summary><p class="small">Typ de woorden die je deze week moet leren, met een komma of op een nieuwe regel.</p><textarea id="myW" rows="4" placeholder="bijvoorbeeld: avontuur, onmiddellijk, cadeau">${mine.join(', ')}</textarea><button class="gbtn" id="myWSave">Opslaan</button></details></div>`;
     body.querySelector('#myWSave').onclick = () => { const w = body.querySelector('#myW').value.split(/[,\n;]+/).map(x => x.trim().toLowerCase()).filter(x => x && x.length < 30 && /^[a-zà-ÿ' -]+$/i.test(x)).slice(0, 40); if (p) { p.myWords = [...new Set(w)]; T().save(); } T().toast(w.length ? `${w.length} woorden opgeslagen.` : 'Lijst leeggemaakt.'); dictee(); };
-    body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = b.dataset.c; const list = c === '__mijn' ? mine : DICTEE[c]; if (!list.length) { body.querySelector('.mijnw').open = true; body.querySelector('#myW').focus(); return; } dicteeRun(shuf(list).slice(0, 10), c === '__mijn' ? 'Mijn woorden' : c); });
+    body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = b.dataset.c; const list = c === '__mijn' ? mine : DICTEE[c]; if (!list.length) { body.querySelector('.mijnw').open = true; body.querySelector('#myW').focus(); return; } dicteeRun(list, c === '__mijn' ? 'Mijn woorden' : c); });
   }
   function dicteeRun(words, naam) {
-    stop(); run = { tw: [] }; const R = run; let i = 0, good = 0, tries = 0; title.textContent = 'Dictee: ' + naam;
+    stop(); run = { tw: [] }; const R = run; let i = 0, good = 0, tries = 0; title.textContent = 'Dictee: ' + naam; adStart('dictee');
+    const pool = [...new Set(words)], tot = Math.min(10, pool.length), used = new Set(); words = Array(tot);
+    const kiesW = () => { const rem = pool.filter(w => !used.has(w)).sort((a, b) => a.length - b.length || Math.random() - .5); const f = AD.max ? AD.lv / AD.max : .5, c = Math.round(f * (rem.length - 1)), j = clampN(c + rnd(3) - 1, 0, rem.length - 1); used.add(rem[j]); return rem[j]; };
     stat.innerHTML = `<span id="gScore">0</span><span>${words.length} woorden</span>`;
     const show = () => {
       if (i >= words.length) return end('dictee', 'Dictee', good, `van de ${words.length} woorden in één keer goed`);
-      const w = words[i]; tries = 0; qs();
+      const w = words[i] = words[i] || kiesW(); tries = 0; qs();
       body.innerHTML = `<div class="dct"><div class="gsub">Woord ${i + 1} van ${words.length}</div><button class="dplay" id="dPlay" aria-label="Luister">${canSpeak() ? '🔊' : '👀'}<span>${canSpeak() ? 'Luister' : 'Kijk goed'}</span></button><div class="dflash" id="dFlash"></div><input id="dIn" class="din" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Typ het woord"><div class="dfb" id="dFb"></div><button class="gbtn" id="dGo">Controleren</button></div>`;
       const inp = body.querySelector('#dIn'), fb = body.querySelector('#dFb');
       const play = () => { if (canSpeak() && speak(w)) return; const f = body.querySelector('#dFlash'); f.textContent = w; setTimeout(() => f.textContent = '', 1300); };
@@ -713,13 +756,13 @@
 
   /* ---------- Ontleden: tik de goede woorden aan, en je vijver loopt vol ---------- */
   function ontleden() {
-    stop(); title.textContent = 'Ontleden'; run = { tw: [] }; const R = run; let n = 0, good = 0; const tot = 10; const usedZ = new Set();
+    stop(); title.textContent = 'Ontleden'; run = { tw: [] }; const R = run; let n = 0, good = 0; const tot = 10; const usedZ = new Set(); adStart('ontleed');
     const DIER = ['🐟', '🐠', '🦆', '🐢', '🐸', '🦋', '🐌', '🐞', '🪷', '🦢'];
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} zinnen</span>`;
     const next = () => {
       if (n >= tot) return end('ontleed', 'Ontleden', good, `van de ${tot} zinnen helemaal goed`);
-      const zin = zinKies(usedZ); const opts = [['pv', 'Tik de persoonsvorm', x => x.r === 'pv'], ['ow', 'Tik het hele onderwerp', x => x.r === 'ow'], ['zn', 'Tik alle zelfstandige naamwoorden', x => x.s === 'zn'], ['ww', 'Tik alle werkwoorden', x => x.s === 'ww'], ['bn', 'Tik alle bijvoeglijke naamwoorden', x => x.s === 'bn']].filter(o => zin.some(o[2]));
-      const [k, vraag, is] = opts[rnd(opts.length)]; const sel = new Set(); qs();
+      const L = adLv(); let zin = zinKies(usedZ); for (let k = 0; k < 8 && (L <= 0 ? zin.length > 6 : L >= 3 ? zin.length < 7 : false); k++) zin = zinKies(usedZ); const OK = [['pv', 'zn', 'ww'], ['pv', 'zn', 'ww', 'bn'], ['pv', 'ow', 'zn', 'ww', 'bn'], ['pv', 'ow', 'ow', 'pv', 'bn', 'zn', 'ww']][L]; const opts0 = [['pv', 'Tik de persoonsvorm', x => x.r === 'pv'], ['ow', 'Tik het hele onderwerp', x => x.r === 'ow'], ['zn', 'Tik alle zelfstandige naamwoorden', x => x.s === 'zn'], ['ww', 'Tik alle werkwoorden', x => x.s === 'ww'], ['bn', 'Tik alle bijvoeglijke naamwoorden', x => x.s === 'bn']].filter(o => zin.some(o[2])); const opts = OK.map(x => opts0.find(o => o[0] === x)).filter(Boolean);
+      const [k, vraag, is] = (opts.length ? opts : opts0)[rnd((opts.length ? opts : opts0).length)]; const sel = new Set(); qs();
       const tip = { pv: 'Tip: maak de zin vragend. Het woord dat naar voren gaat, is de persoonsvorm.', ow: 'Tip: vraag "wie of wat + persoonsvorm?"', zn: 'Tip: kun je er "de" of "het" voor zetten?', ww: 'Tip: wat doet iemand in de zin?', bn: 'Tip: welk woord zegt iets over hoe iets is?' }[k];
       body.innerHTML = `<div class="ont"><div class="gsub">Zin ${n + 1} van ${tot}</div><h3>${vraag}</h3><div class="zin">${zin.map((w, i) => `<button class="zw" data-i="${i}">${w.t}</button>`).join(' ')}.</div><div class="dfb" id="oFb">${tip}</div><button class="gbtn" id="oGo">Klaar</button><div class="vijver">${DIER.slice(0, good).map((d, i) => `<span style="left:${8 + i * 9}%;animation-delay:${i * .3}s">${d}</span>`).join('')}</div></div>`;
       body.querySelector('.zin').onclick = e => { const b = e.target.closest('.zw'); if (!b) return; const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('sel'); T().SFX.tik(); };
@@ -765,11 +808,11 @@
   ];
   const VSALL = [].concat(VS.map((f, i) => ({ g: 7, k: VSK[i], f })), VSN);
   function nextVS(R) {
-    if (!R.vs || !R.vs.length) R.vs = shuf(VSALL.filter(x => x.g <= grp()));
+    const L = adLv(); if (!R.vs || !R.vs.length || R.vsL !== L) { R.vsL = L; const pl = L <= 0 ? VSN.filter(x => x.g === 7) : L === 1 ? VSALL.filter(x => x.g === 7) : L === 2 ? VSALL : VSALL.filter(x => x.g === 8 || VS.includes(x.f)); R.vs = shuf(pl.length ? pl : VSALL); }
     const o = R.vs.pop(), s = o.f(); s.k = o.k; return s;
   }
   function verhaaltjes() {
-    stop(); title.textContent = 'Verhaaltjes'; run = { tw: [] }; const R = run; let n = 0, good = 0, tries = 0; const tot = 8;
+    stop(); title.textContent = 'Verhaaltjes'; run = { tw: [] }; const R = run; let n = 0, good = 0, tries = 0; const tot = 8; adStart('verhaal');
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} sommen</span>`;
     const next = () => {
       if (n >= tot) return end('verhaal', 'Verhaaltjessommen', good, `van de ${tot} sommen in één keer goed`);
@@ -797,10 +840,12 @@
     body.querySelectorAll('[data-s]').forEach(b => b.onclick = () => snelRun(b.dataset.s));
   }
   function snelRun(soort) {
-    stop(); run = { tw: [] }; const R = run; let good = 0, tot = 0, q = null, inp = '';
-    const mk = () => { const s = soort === 'mix' ? pick(grp() >= 8 ? ['tafels', 'delen', 'plusmin', 'groot'] : ['tafels', 'delen', 'plusmin']) : soort; const a = 2 + rnd(9), b = 2 + rnd(9);
+    stop(); run = { tw: [] }; const R = run; let good = 0, tot = 0, q = null, inp = ''; adStart('snel');
+    const mk = () => { const L = adLv(), s = soort === 'mix' ? pick(L >= 2 ? ['tafels', 'delen', 'plusmin', 'groot'] : ['tafels', 'delen', 'plusmin']) : soort; const tb = L <= 0 ? [2, 3, 4, 5, 10] : L === 1 ? [2, 3, 4, 5, 6, 7, 8, 9, 10] : L === 2 ? [3, 4, 6, 7, 8, 9] : [6, 7, 8, 9, 11, 12], a = pick(tb), b = L <= 0 ? 1 + rnd(10) : 2 + rnd(L >= 3 ? 11 : 9);
       if (s === 'tafels') return { t: `${a} × ${b}`, a: a * b, k: 'tafels', tf: a }; if (s === 'delen') return { t: `${a * b} : ${a}`, a: b, k: 'delen' };
       if (s === 'groot') { const t = rnd(4); if (t === 0) { const x = 120 + rnd(780), y = 110 + rnd(600); return { t: `${x} + ${y}`, a: x + y, k: 'hoofdrekenen' }; } if (t === 1) { const x = 500 + rnd(480), y = 110 + rnd(380); return { t: `${x} − ${y}`, a: x - y, k: 'hoofdrekenen' }; } const c = 11 + rnd(9), d = 3 + rnd(8); return t === 2 ? { t: `${c} × ${d}`, a: c * d, k: 'vermenigvuldigen' } : { t: `${c * d} : ${d}`, a: c, k: 'delen' }; }
+      if (L <= 0) { const x = 3 + rnd(15), y = 1 + rnd(Math.min(x, 20 - x)); return rnd(2) ? { t: `${x} + ${y}`, a: x + y, k: 'hoofdrekenen' } : { t: `${x} − ${y}`, a: x - y, k: 'hoofdrekenen' }; }
+      if (s === 'plusmin' && L >= 3) { const x = 120 + rnd(780), y = 110 + rnd(600); return rnd(2) ? { t: `${x} + ${y}`, a: x + y, k: 'hoofdrekenen' } : { t: `${x + y} − ${y}`, a: x, k: 'hoofdrekenen' }; }
       const x = 10 + rnd(80), y = 1 + rnd(Math.min(x, 99 - x)); return rnd(2) ? { t: `${x} + ${y}`, a: x + y, k: 'hoofdrekenen' } : { t: `${x} − ${y}`, a: x - y, k: 'hoofdrekenen' }; };
     timerStat(60);
     body.innerHTML = `<div class="snel"><div class="gq" id="sQ"></div><div class="sin num" id="sIn">&nbsp;</div><div class="npad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
@@ -816,7 +861,7 @@
 
   /* ---------- gedeelde snelle antwoordrace (omrekenen en korting) ---------- */
   function padRace(key, naam, sec, gen, unitOne, unitMany) {
-    stop(); run = { n: 0, tw: [] }; title.textContent = naam; timerStat(sec);
+    stop(); run = { n: 0, tw: [] }; title.textContent = naam; timerStat(sec); adStart(key);
     const p = prof();
     body.innerHTML = `<div class="gq gqs" id="tq"></div><div class="gpads" id="tp"></div><div class="gfrog" id="tf">${T().frog(p ? p.c : '#17964A', 70, 'blij', p ? p.outfit || '' : '')}</div>`;
     const next = () => {
@@ -849,10 +894,10 @@
   ];
   const r3 = x => Math.round(x * 1000) / 1000;
   const omGen = () => {
-    const g = grp(), t = pick(OMT);
-    let B = pick(g >= 8 ? [.5, 1.5, 2.5, .25, .75, 3.5, 4.5, 2, 3, 5, 6, 8, 12, .2, .8] : [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, .5, 1.5]);
-    if (t.sk === 'tijd') B = pick(g >= 8 ? [.5, 1.5, 2.5, .25, .75, 3.5, 1, 2, 3, 4] : [.5, 1, 1.5, 2, 3, 4]);
-    if (t.f === 10) B = pick([2, 3, 4, 5, 7, 8, 1.5, 2.5, 6.5]);
+    const L = adLv(), t = pick(L <= 0 ? OMT.filter(x => x.f !== 1000 || x.big === 'kg') : OMT);
+    let B = pick([[1, 2, 3, 4, 5, 10], [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, .5, 1.5], [.5, 1.5, 2.5, 3.5, 4.5, 2, 3, 5, 6, 8, 12], [.25, .75, .2, .8, 1.25, 2.5, 3.5, 4.5, .5, 1.5]][L]);
+    if (t.sk === 'tijd') B = pick([[1, 2, 3], [.5, 1, 1.5, 2, 3, 4], [.5, 1.5, 2.5, 1, 2, 3], [.25, .75, 1.5, 2.5, 3.5, 1.25]][L]);
+    if (t.f === 10) B = pick(L <= 1 ? [2, 3, 4, 5, 7, 8] : [1.5, 2.5, 6.5, 3.5, 4, 8]);
     const S = r3(B * t.f), up = rnd(2) === 0, ok = up ? S : B;
     const c = [ok * 10, ok / 10, ok * 100, ok / 100, up ? B : S, ok + (up ? 50 : .5)]; if (t.sk === 'tijd' && up) c.push(r3(B * 100));
     return { q: up ? `${nl(B)} ${t.big} = ? ${t.small}` : `${nl(S)} ${t.small} = ? ${t.big}`, ok: nl(ok), o: options4(ok, c.map(r3), nl), sk: t.sk };
@@ -861,20 +906,22 @@
 
   /* ---------- Korting-race: procenten in de winkel ---------- */
   const kortGen = () => {
-    const g = grp(), pr = 20 * (2 + rnd(9)), k = pick(g >= 8 ? [10, 20, 25, 30, 50, 75, 15, 5] : [10, 20, 25, 50]), kor = pr * k / 100, nw = pr - kor, eur = x => '€ ' + nl(x);
-    if (rnd(10) < 3) return { q: `${k}% van €${pr} =`, ok: eur(kor), o: options4(kor, [pr - kor, kor * 2, kor / 2, k, kor + 5, kor + 10], eur), sk: 'procenten' };
+    const L = adLv(), pr = 20 * (2 + rnd(L <= 0 ? 4 : 9)), k = pick([[10, 50], [10, 20, 25, 50], [10, 20, 25, 30, 50, 75], [5, 15, 30, 75, 20, 25]][L]), kor = pr * k / 100, nw = pr - kor, eur = x => '€ ' + nl(x);
+    if (rnd(10) < [6, 3, 3, 2][L]) return { q: `${k}% van €${pr} =`, ok: eur(kor), o: options4(kor, [pr - kor, kor * 2, kor / 2, k, kor + 5, kor + 10], eur), sk: 'procenten' };
     return { q: `€${pr}, ${k}% korting. Je betaalt:`, ok: eur(nw), o: options4(nw, [kor, pr - k, pr + kor, nw + 10, nw - 10, nw + 5], eur), sk: 'procenten' };
   };
   function korting() { padRace('korting', 'Korting-race', 60, kortGen, 'prijs goed', 'prijzen goed'); }
 
   /* ---------- Woordjager: wat betekent dit woord? ---------- */
   const WJ = [['gretig', 'heel graag iets willen'], ['nauwkeurig', 'precies en zonder fouten'], ['schaars', 'er is te weinig van'], ['overvloed', 'heel veel, meer dan genoeg'], ['twijfelen', 'niet zeker weten wat je moet kiezen'], ['gewoonte', 'iets wat je steeds op dezelfde manier doet'], ['nieuwsgierig', 'graag nieuwe dingen willen weten'], ['opmerkelijk', 'zo bijzonder dat het opvalt'], ['verdwijnen', 'ergens niet meer te zien zijn'], ['tevreden', 'blij met wat je hebt of krijgt'], ['beschermen', 'zorgen dat iemand of iets geen gevaar loopt'], ['gigantisch', 'enorm groot'], ['vermoeden', 'denken dat iets zo is, maar het niet zeker weten'], ['uitzondering', 'iets dat niet bij de regel past'], ['ontdekken', 'voor het eerst iets vinden of zien'], ['zeldzaam', 'je ziet het bijna nooit'], ['onmiddellijk', 'meteen, zonder te wachten'], ['bezorgd', 'je maakt je zorgen'], ['talent', 'iets waar je van nature goed in bent'], ['verbazing', 'je schrikt omdat je iets niet verwachtte'], ['bewijzen', 'laten zien dat iets waar is'], ['samenwerken', 'met elkaar aan iets werken'], ['streng', 'je let goed op de regels en laat weinig toe'], ['hulpeloos', 'je kunt jezelf niet helpen'], ['verplicht', 'het moet van iemand'], ['uitvinden', 'iets nieuws bedenken en maken'], ['verstandig', 'je denkt goed na en kiest iets slims'], ['zorgeloos', 'zonder zorgen'], ['koppig', 'je wilt niet veranderen, ook al zeggen anderen iets anders'], ['aarzelen', 'even wachten omdat je niet zeker weet of je het durft'], ['beleefd', 'je bent vriendelijk en let op je manieren'], ['sluw', 'slim op een manier waarbij je anderen soms te slim af bent'], ['bescheiden', 'je doet niet alsof je beter bent dan een ander'], ['kostbaar', 'heel veel waard'], ['dreigen', 'laten merken dat er iets vervelends kan gebeuren'], ['ruim', 'met veel plaats']];
+  const WJH = ['schaars', 'overvloed', 'opmerkelijk', 'uitzondering', 'vermoeden', 'sluw', 'bescheiden', 'aarzelen', 'koppig', 'dreigen', 'kostbaar', 'hulpeloos', 'nauwkeurig', 'gretig', 'streng', 'verplicht'];
   function jager() {
-    stop(); run = { tw: [] }; const R = run; title.textContent = 'Woordjager'; let n = 0, good = 0; const tot = 10, deck = shuf(WJ).slice(0, tot);
+    stop(); run = { tw: [] }; const R = run; title.textContent = 'Woordjager'; let n = 0, good = 0; const tot = 10, deck = [], used = new Set(); adStart('jager');
+    const kiesWJ = () => { const L = adLv(), rem = shuf(WJ.filter(x => !used.has(x[0]))), mH = x => WJH.includes(x[0]); const want = L <= 1 ? rem.filter(x => !mH(x)) : L >= 3 ? rem.filter(mH) : rem; const w = (want.length ? want : rem)[0]; used.add(w[0]); return w; };
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} woorden</span>`;
     const next = () => {
       if (n >= tot) return end('jager', 'Woordjager', good, `van de ${tot} woorden in één keer goed`);
-      const [w, m] = deck[n], opts = shuf([m, ...shuf(WJ.filter(x => x[0] !== w)).slice(0, 3).map(x => x[1])]); let tries = 0; qs();
+      const [w, m] = deck[n] = deck[n] || kiesWJ(), opts = shuf([m, ...shuf(WJ.filter(x => x[0] !== w)).slice(0, adLv() <= 0 ? 2 : 3).map(x => x[1])]); let tries = 0; qs();
       body.innerHTML = `<div class="vsom"><div class="gsub">Woord ${n + 1} van ${tot}</div><div class="gq gqs">${w}</div><p class="gsub">Wat betekent dit woord?</p><div class="jopts">${opts.map((o, i) => `<button class="jopt" data-i="${i}">${o}</button>`).join('')}</div><div class="dfb" id="jFb"></div><div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div></div>`;
       const fb = body.querySelector('#jFb');
       body.querySelector('.jopts').onclick = e => {
@@ -903,17 +950,19 @@
     const sup = ['De mooiste kleur is blauw.', 'Het leukste dier is de kikker.', 'Het lekkerste ijsje is vanille.', 'De saaiste les is rekenen.', 'Het gezelligste feest is Sinterklaas.', 'Het spannendste spel is verstoppertje.', 'De mooiste stad is Amsterdam.', 'Vrijdag is de beste dag van de week.', 'Zwemmen is de leukste sport.', 'Spinazie smaakt vies.', 'Een grote hond is eng.', 'Het is stom om vroeg naar bed te moeten.', 'Je moet altijd eerst eten en dan pas spelen.', 'Een film met een draak is altijd goed.'];
     const feit = () => { const t = Math.random() * 5 | 0, d = pk(dieren), z = pk(tijd), v = pk(vorm), pr = pk(prov); return [() => `Een ${d[0]} heeft ${d[1]}.`, () => `Een ${z[0]} is ${z[1]}.`, () => `Een ${v[0]} heeft ${v[1]}.`, () => `${pr[1]} is de hoofdstad van ${pr[0]}.`, () => pk(natuur)][t](); };
     const mening = () => { const t = Math.random() * 4 | 0, pr = pk(paren), a = pk(adj), e = pk(eten); return [() => `${pr[0][0].toUpperCase()}${pr[0].slice(1)} is ${a} dan ${pr[1]}.`, () => `${e[0][0].toUpperCase()}${e[0].slice(1)} smaakt lekkerder dan ${e[1]}.`, () => pk(sup), () => `Ik vind ${pr[0]} ${pk(['mooi', 'leuk', 'fijn', 'saai'])}.`][t](); };
-    return { deck(n, hand) { const out = [], seen = new Set(); const add = (z, k) => { if (!seen.has(z)) { seen.add(z); out.push([z, k]); } }; const h = shuf(hand).slice(0, 4); h.forEach(x => add(x[0], x[1])); let g = 0; while (out.length < n && g++ < 200) add(...(out.filter(x => x[1] === 'f').length <= out.filter(x => x[1] === 'm').length ? [feit(), 'f'] : [mening(), 'm'])); return shuf(out).slice(0, n); } };
+    const feitL = L => L <= 1 ? [() => { const d = pk(dieren); return `Een ${d[0]} heeft ${d[1]}.`; }, () => { const z = pk(tijd); return `Een ${z[0]} is ${z[1]}.`; }, () => { const v = pk(vorm); return `Een ${v[0]} heeft ${v[1]}.`; }][Math.random() * 3 | 0]() : feit();
+    const meningL = L => { const pr = pk(paren), e = pk(eten); if (L <= 1) return [() => `Ik vind ${pr[0]} ${pk(['mooi', 'leuk', 'fijn', 'saai'])}.`, () => `${pr[0][0].toUpperCase()}${pr[0].slice(1)} is ${pk(adj)} dan ${pr[1]}.`, () => `${e[0][0].toUpperCase()}${e[0].slice(1)} smaakt lekkerder dan ${e[1]}.`][Math.random() * 3 | 0](); return L >= 3 ? pk(sup) : mening(); };
+    return { een(L, seen) { for (let i = 0; i < 30; i++) { const isF = Math.random() < .5, z = isF ? feitL(L) : meningL(L); if (!seen.has(z)) { seen.add(z); return [z, isF ? 'f' : 'm']; } } return pk(FM); }, deck(n, hand) { const out = [], seen = new Set(); const add = (z, k) => { if (!seen.has(z)) { seen.add(z); out.push([z, k]); } }; const h = shuf(hand).slice(0, 4); h.forEach(x => add(x[0], x[1])); let g = 0; while (out.length < n && g++ < 200) add(...(out.filter(x => x[1] === 'f').length <= out.filter(x => x[1] === 'm').length ? [feit(), 'f'] : [mening(), 'm'])); return shuf(out).slice(0, n); } };
   })();
 
   /* Feit of mening: na een goed antwoord gaat het vanzelf door, bij een fout lees je kort waarom */
   function feitmening() {
-    stop(); run = { tw: [] }; const R = run; title.textContent = 'Feit of mening'; let n = 0, good = 0, reeks = 0; const tot = 10, deck = FMG.deck(tot, FM);
+    stop(); run = { tw: [] }; const R = run; title.textContent = 'Feit of mening'; let n = 0, good = 0, reeks = 0; const tot = 10, deck = [], fmSeen = new Set(); adStart('feit');
     const DIER = ['🐟', '🐠', '🦆', '🐢', '🐸', '🦋', '🐌', '🐞', '🪷', '🦢'];
     stat.innerHTML = `<span id="gScore">0</span><span>${tot} zinnen</span>`;
     const next = () => {
       if (n >= tot) return end('feit', 'Feit of mening', good, `van de ${tot} zinnen goed`);
-      const [z, k] = deck[n]; qs();
+      const [z, k] = deck[n] = deck[n] || (adLv() >= 2 && Math.random() < .25 ? FM[rnd(FM.length)] : FMG.een(adLv(), fmSeen)); qs();
       body.innerHTML = `<div class="vsom"><div class="gsub">Zin ${n + 1} van ${tot}</div><div class="fmtxt">${z}</div><div class="fmrow"><button class="gbtn" data-k="f">Feit</button><button class="gbtn" data-k="m" style="background:#B39DFF;box-shadow:0 5px 0 #7A63D6">Mening</button></div><div class="dfb" id="fFb">${n ? '' : 'Een feit kun je controleren. Een mening is wat iemand vindt.'}</div><div class="stepsv">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join('')}</div><div class="vijver">${DIER.slice(0, good).map((d, i) => `<span style="left:${4 + i * 9}%;animation-delay:${i * .3}s">${d}</span>`).join('')}</div></div>`;
       const fb = body.querySelector('#fFb'), row = body.querySelector('.fmrow');
       row.onclick = e => {
@@ -944,7 +993,7 @@
     const M = { antwoord: [[...REK, ...TAAL], 'rekenen'], getallen: [['ordenen', 'kommagetallen', 'breuken', 'negatief', 'getallenlijn'], 'rekenen'], letters: [['spelling'], 'taal'], sommen: [['vermenigvuldigen', 'delen', 'procenten', 'breuken'], 'rekenen'], woordsoort: [['grammatica'], 'taal'], paartjes: [['breukkomma', 'procenten', 'meten', 'spelling', 'woordenschat'], 'rekenen'], kaart: [['kaart'], 'rekenen'] };
     return k => { const m = M[k]; if (!m) return null; return Math.max(0, Math.min(3, Math.round(lvOf(m[0], m[1])) - (g <= 6 ? 1 : 0))); }; };
   function zaklamp_() {
-    stop(); title.textContent = 'Licht in de vijver'; run = { tw: [] }; const R = run, p = prof();
+    stop(); AD = null; lvEl.hidden = true; title.textContent = 'Licht in de vijver'; run = { tw: [] }; const R = run, p = prof();
     stat.innerHTML = '<span id="gScore">0</span>'; body.innerHTML = '<div id="zkw" style="position:absolute;inset:0"></div>';
     if (!window.TKZaklamp || !window.TKVragen) { body.innerHTML = '<p style="padding:16px">Dit spel laadt niet. Ververs de app even.</p>'; return; }
     let beweeg = false; try { beweeg = localStorage.getItem('tk-zkbeweeg') === '1'; } catch (e) { }
