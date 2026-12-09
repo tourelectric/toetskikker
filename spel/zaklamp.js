@@ -30,8 +30,8 @@
     if (ond === 'tafels') v = 'tafel'; if (ond === 'taal') v = 'tafel';
     const tussen = (seq, step) => { const s = new Set(), lo = seq[0], hi = seq[seq.length - 1]; for (let i = 0; i < 60 && s.size < 2; i++) { const x = lo + 1 + rnd(hi - lo - 1); if (x % step && !seq.includes(x)) s.add(x); } return [...s].map(String); };
     if (v === 'tafel') { const k = l < 1 ? 2 + rnd(4) : l < 2 ? 6 + rnd(4) : 3 + rnd(7), m = 1 + rnd(l < 1 ? 3 : 6), seq = [0, 1, 2, 3, 4].map(i => k * (m + i)); return { seq: seq.map(String), decoys: tussen(seq, k), titel: 'Zoek op volgorde: de tafel van ' + k, skill: 'tafels', sub: 'rekenen' }; }
-    if (v === 'tel') { const step = pick([25, 50, 20, 15]), a = step * (1 + rnd(4)), seq = [0, 1, 2, 3, 4].map(i => a + i * step); return { seq: seq.map(String), decoys: tussen(seq, 5), titel: 'Tel verder in sprongen van ' + step, skill: 'getallen', sub: 'rekenen' }; }
-    if (v === 'orden') { const base = l < 2 ? 100 * (1 + rnd(8)) : 1000 * (1 + rnd(8)), span = l < 2 ? 100 : 1000, s = new Set(); while (s.size < 5) s.add(base + rnd(span)); const seq = [...s].sort((a, b) => a - b); return { seq: seq.map(String), decoys: [], titel: 'Zoek van klein naar groot', skill: 'getallen', sub: 'rekenen' }; }
+    if (v === 'tel') { const step = pick([25, 50, 20, 15]), a = step * (1 + rnd(4)), seq = [0, 1, 2, 3, 4].map(i => a + i * step); return { seq: seq.map(String), decoys: tussen(seq, 5), titel: 'Tel verder in sprongen van ' + step, skill: 'ordenen', sub: 'rekenen' }; }
+    if (v === 'orden') { const base = l < 2 ? 100 * (1 + rnd(8)) : 1000 * (1 + rnd(8)), span = l < 2 ? 100 : 1000, s = new Set(); while (s.size < 5) s.add(base + rnd(span)); const seq = [...s].sort((a, b) => a - b); return { seq: seq.map(String), decoys: [], titel: 'Zoek van klein naar groot', skill: 'ordenen', sub: 'rekenen' }; }
     const fromList = (list, n) => { const out = [], vals = new Set(); for (const x of shuf(list)) { if (vals.has(x[1])) continue; vals.add(x[1]); out.push(x); if (out.length >= n) break; } return out.sort((a, b) => a[1] - b[1]).map(x => x[0]); };
     if (v === 'komma') return { seq: fromList([0.05, 0.1, 0.25, 0.3, 0.5, 0.55, 0.7, 0.75, 0.8, 1.2, 1.05, 1.5, 2.25].map(x => [nl(x), x]), 5), decoys: [], titel: 'Kommagetallen: zoek van klein naar groot', skill: 'kommagetallen', sub: 'rekenen' };
     if (v === 'breuk') return { seq: fromList([[1, 8], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [5, 6], [3, 8], [5, 8], [2, 5], [3, 5], [1, 5], [7, 8]].map(([a, b]) => [a + '/' + b, a / b]), 5), decoys: [], titel: 'Breuken: zoek van klein naar groot', skill: 'breuken', sub: 'rekenen' };
@@ -110,7 +110,7 @@
       const st = COLS[sc] + (sr + 1), w = (n, a, b) => n ? `${Math.abs(n)} ${Math.abs(n) === 1 ? 'vakje' : 'vakjes'} naar ${n > 0 ? a : b}` : '';
       clue = `Begin in ${st}. Ga ${[w(dx, 'rechts', 'links'), w(dy, 'beneden', 'boven')].filter(Boolean).join(' en ')}.`;
       const tc = sc - dx, tr = sr - dy; if (tc >= 0 && tc < 5 && tr >= 0 && tr < NR && (tc !== c || tr !== r)) trap = [tc, tr]; }
-    return { c, r, clue, trap, skill: 'kaartlezen', sub: 'rekenen' };
+    return { c, r, clue, trap, skill: 'kaart', sub: 'rekenen' };
   }
 
   /* ======================= stijl ======================= */
@@ -178,8 +178,21 @@
     addCss();
     const O = Object.assign({ mode: 'app', groep: 8, onderwerp: 'mix', beweeg: false, levens: 3, base: '../', tijd: true, rustig: false, teams: 0, rondes: 16 }, opts);
     const bord = O.mode === 'bord', V = window.TKVragen, g = +O.groep || 8, teams = O.teams === 2, calm = !!O.rustig, drain = !!O.tijd && !calm && !teams;
-    const st = { dead: false, raf: 0, t: 0, last: 0, score: 0, lamps: 0, rondes: 0, beurten: 0, nacht: 1, plek: 0, phase: 'wacht', dark: 1, lit: 0, seen: new Set(), lx: -999, ly: -999, tx: 0, ty: 0, moved: false, bat: O.levens, reeks: 0, maan: 0, maanNext: 0, team: 0, ts: [0, 0], timers: [], order: [], uil: null, bonus: null };
-    const baseLv = V.niveauVoorGroep(g); const lv = () => Math.min(3, baseLv + Math.floor(st.score / 8) + (st.nacht > 2 ? 1 : 0));
+    const st = { adj: 0, madj: {}, goedRij: 0, foutRij: 0, lvLog: [], dead: false, raf: 0, t: 0, last: 0, score: 0, lamps: 0, rondes: 0, beurten: 0, nacht: 1, plek: 0, phase: 'wacht', dark: 1, lit: 0, seen: new Set(), lx: -999, ly: -999, tx: 0, ty: 0, moved: false, bat: O.levens, reeks: 0, maan: 0, maanNext: 0, team: 0, ts: [0, 0], timers: [], order: [], uil: null, bonus: null };
+    const baseLv = V.niveauVoorGroep(g), maxLv = g <= 6 ? 2 : 3, adaptief = !!O.niveau;
+    const startLv = k => { let v = null; try { v = O.niveau ? O.niveau(k) : null; } catch (e) { } return v == null || isNaN(v) ? baseLv : +v; };
+    // app: start op het niveau van het kind, daarna omhoog bij goed en omlaag bij fout. Digibord: groepsniveau dat langzaam oploopt.
+    const lv = k => adaptief ? Math.max(0, Math.min(maxLv, Math.round(startLv(k) + st.adj + (st.madj[k] || 0)))) : Math.min(3, baseLv + Math.floor(st.score / 8) + (st.nacht > 2 ? 1 : 0));
+    function aanpassen(k, uitkomst) {
+      if (!adaptief) return; const oud = lv(k), oudAlg = st.adj;
+      if (uitkomst === 'goed') { st.goedRij++; st.foutRij = 0; st.madj[k] = Math.min(2, (st.madj[k] || 0) + .5); if (st.goedRij >= 2) { st.adj = Math.min(2, st.adj + 1); st.goedRij = 0; } }
+      else if (uitkomst === 'fout') { st.foutRij++; st.goedRij = 0; st.madj[k] = Math.max(-2, (st.madj[k] || 0) - .5); if (st.foutRij >= 2) { st.adj = Math.max(-2, st.adj - 1); st.foutRij = 0; } }
+      else { st.goedRij = 0; }
+      st.lvLog.push({ k, uitkomst, lv: oud });
+      if (st.adj > oudAlg) later(() => pop(W / 2, H * .3, 'Goed bezig! De vragen worden iets moeilijker', 'ok'), 900);
+      else if (st.adj < oudAlg) later(() => pop(W / 2, H * .3, 'We doen het even een stapje makkelijker'), 900);
+      try { O.onNiveau && O.onNiveau({ spelvorm: k, uitkomst, adj: st.adj }); } catch (e) { }
+    }
     root.innerHTML = `<div class="zk${bord ? ' bord' : ''}" tabindex="0" aria-label="Zaklampspel: zoek in het donker met je zaklamp"><canvas></canvas><div class="zk-snoer"><svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q 62 34 125 14 T 250 14 T 375 14 T 500 14 T 625 14 T 750 14 T 875 14 T 1000 8" stroke="#24503A" stroke-width="3" fill="none"/></svg></div><div class="zk-hud">${teams ? TEAMS.map((x, i) => `<span class="pill tm" data-t="${i}"><i style="background:${x.c}"></i><span>${x.n.replace('Team ', '')}</span> <b>0</b></span>`).join('') : '<span class="pill" title="Batterij"><span class="zk-bat"></span></span>'}<span class="pill rk" hidden></span><span class="pill zk-nacht">Nacht 1</span></div><div class="zk-intro" aria-live="polite"></div><div class="zk-task" hidden aria-live="polite"></div><div class="zk-card" role="dialog" aria-live="polite"></div><div class="zk-big"></div></div>`;
     const el = root.firstElementChild, cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), card = el.querySelector('.zk-card'), big = el.querySelector('.zk-big'), task = el.querySelector('.zk-task'), intro = el.querySelector('.zk-intro'), snoer = el.querySelector('.zk-snoer'), batEl = el.querySelector('.zk-bat'), nachtEl = el.querySelector('.zk-nacht'), rkEl = el.querySelector('.rk');
     const bulbs = []; for (let i = 0; i < LAMPS; i++) { const b = D.createElement('i'); b.className = 'b'; b.style.left = (6 + i * (88 / (LAMPS - 1))) + '%'; b.style.setProperty('--c', LAMPC[i]); b.style.setProperty('--d', (i * .19) + 's'); snoer.appendChild(b); bulbs.push(b); }
@@ -284,24 +297,24 @@
     const logAns = (q, ok, given, good, sub, skill) => { try { O.onAnswer && O.onAnswer({ q, ok: good, sub, skill }, ok, given); } catch (e) { } };
 
     const RONDES = {
-      antwoord() { const it = V.vraag({ niveau: lv(), onderwerp: O.onderwerp, seen: st.seen }); return { titel: it.q, single: true, items: it.o.map(o => mkItem(o, { goed: o === String(it.ok) })), tap(x) { logAns(it.q, x.goed, x.lab, it.ok, it.sub, it.skill); return x.goed ? { ok: 1, done: 1 } : { ok: 0, done: 1, kost: 1, toon: this.items.find(y => y.goed), msg: 'Goed was: ' + it.ok }; } }; },
-      getallen() { const q = genGetallen(lv(), O.onderwerp); let i = 0; const items = [...q.seq.map((s, k) => mkItem(s, { rang: k })), ...q.decoys.map(s => mkItem(s, { rang: -1 }))];
+      antwoord() { const it = V.vraag({ niveau: lv('antwoord'), onderwerp: O.onderwerp, seen: st.seen }); return { titel: it.q, single: true, items: it.o.map(o => mkItem(o, { goed: o === String(it.ok) })), tap(x) { logAns(it.q, x.goed, x.lab, it.ok, it.sub, it.skill); return x.goed ? { ok: 1, done: 1 } : { ok: 0, done: 1, kost: 1, toon: this.items.find(y => y.goed), msg: 'Goed was: ' + it.ok }; } }; },
+      getallen() { const q = genGetallen(lv('getallen'), O.onderwerp); let i = 0; const items = [...q.seq.map((s, k) => mkItem(s, { rang: k })), ...q.decoys.map(s => mkItem(s, { rang: -1 }))];
         return { titel: q.titel, items, pg: () => q.seq.map((s, k) => `<span class="${k < i ? 'ok' : k === i ? 'nu' : ''}">${k < i ? esc(s) : '?'}</span>`).join(''), tap(x) { const ok = x.rang === i; logAns(q.titel, ok, x.lab, q.seq[i], q.sub, q.skill); if (ok) { i++; return { ok: 1, done: i >= q.seq.length }; } return x.rang < 0 ? { ok: 0, kost: .5, weg: 1, msg: 'Die hoort er niet bij' } : { ok: 0, kost: .5, msg: 'Nog niet. Eerst een ander getal' }; } }; },
-      letters() { const q = genLetters(lv()); let i = 0, toon = 1; const items = [...q.tegels.map(s => mkItem(s, { let: 1 })), ...q.decoys.map(s => mkItem(s, { let: 0 }))];
+      letters() { const q = genLetters(lv('letters')); let i = 0, toon = 1; const items = [...q.tegels.map(s => mkItem(s, { let: 1 })), ...q.decoys.map(s => mkItem(s, { let: 0 }))];
         const R = { titel: 'Zoek de letters van het woord', items, extra: () => toon ? `<div class="woord">${esc(q.woord)}</div>` : `<button type="button" data-a="nog">Laat het woord nog even zien</button>`,
           pg: () => toon ? '' : q.tegels.map((s, k) => `<span class="${k < i ? 'ok' : k === i ? 'nu' : ''}">${k < i ? esc(s) : '_'}</span>`).join(''),
           start() { spreek(q.woord); later(() => { toon = 0; banner(); }, bord ? 4200 : 3200); },
           act(a) { if (a === 'nog') { toon = 1; banner(); spreek(q.woord); later(() => { toon = 0; banner(); }, 1800); } },
           tap(x) { if (toon) return { niets: 1, msg: 'Onthoud eerst het woord' }; const ok = x.lab === q.tegels[i]; logAns('Spel: ' + q.woord, ok, x.lab, q.tegels[i], q.sub, q.skill); if (ok) { i++; return { ok: 1, done: i >= q.tegels.length, keep: 0 }; } return x.let ? { ok: 0, kost: .5, msg: 'Die komt later' } : { ok: 0, kost: .5, weg: 1, msg: 'Die zit niet in het woord' }; } };
         return R; },
-      sommen() { const q = genSommen(lv(), O.onderwerp); let n = 0; const items = shuf([...q.goed.map(s => mkItem(s, { goed: 1 })), ...q.fout.map(s => mkItem(s, { goed: 0 }))]);
+      sommen() { const q = genSommen(lv('sommen'), O.onderwerp); let n = 0; const items = shuf([...q.goed.map(s => mkItem(s, { goed: 1 })), ...q.fout.map(s => mkItem(s, { goed: 0 }))]);
         return { titel: `Zoek alle sommen die ${q.T} zijn`, items, pg: () => q.goed.map((s, k) => `<span class="${k < n ? 'ok' : ''}">${k < n ? '✓' : '?'}</span>`).join(''), tap(x) { logAns('Uitkomst ' + q.T + ': ' + x.lab, !!x.goed, x.lab, x.goed ? x.lab : String(q.T), q.sub, q.skill); if (x.goed) { n++; return { ok: 1, done: n >= q.goed.length }; } return { ok: 0, kost: .5, weg: 1, msg: 'Die is niet ' + q.T }; } }; },
-      woordsoort() { const q = genWoordsoort(lv()); let n = 0; const items = shuf([...q.goed.map(s => mkItem(s, { goed: 1 })), ...q.fout.map(s => mkItem(s, { goed: 0 }))]);
+      woordsoort() { const q = genWoordsoort(lv('woordsoort')); let n = 0; const items = shuf([...q.goed.map(s => mkItem(s, { goed: 1 })), ...q.fout.map(s => mkItem(s, { goed: 0 }))]);
         return { titel: 'Zoek alle ' + q.naam, items, pg: () => q.goed.map((s, k) => `<span class="${k < n ? 'ok' : ''}">${k < n ? '✓' : '?'}</span>`).join(''), tap(x) { logAns('Zoek ' + q.naam + ': ' + x.lab, !!x.goed, x.lab, x.goed ? x.lab : q.naam, q.sub, q.skill); if (x.goed) { n++; return { ok: 1, done: n >= q.goed.length }; } return { ok: 0, kost: .5, weg: 1, msg: 'Dat is geen ' + q.enk }; } }; },
-      paartjes() { const q = genPaartjes(lv(), O.onderwerp); let n = 0, sel = null; const items = shuf(q.pairs.flatMap((p, k) => [mkItem(p[0], { paar: k }), mkItem(p[1], { paar: k })]));
+      paartjes() { const q = genPaartjes(lv('paartjes'), O.onderwerp); let n = 0, sel = null; const items = shuf(q.pairs.flatMap((p, k) => [mkItem(p[0], { paar: k }), mkItem(p[1], { paar: k })]));
         return { titel: 'Zoek de paartjes: ' + q.naam, items, pg: () => q.pairs.map((p, k) => `<span class="${k < n ? 'ok' : ''}">${k < n ? '✓' : '?'}</span>`).join(''),
           tap(x) { if (!sel) { sel = x; x.state = 'sel'; S.tik(); return { niets: 1 }; } if (sel === x) { x.state = ''; sel = null; return { niets: 1 }; } const a = sel; sel = null; const ok = a.paar === x.paar; logAns(a.lab + ' hoort bij ...', ok, x.lab, items.find(y => y !== a && y.paar === a.paar).lab, q.sub, q.skill); if (ok) { a.state = 'goed'; n++; return { ok: 1, done: n >= q.pairs.length }; } a.state = ''; return { ok: 0, kost: .5, msg: 'Die horen niet bij elkaar' }; } }; },
-      kaart() { const q = genKaart(lv()); const cells = new Set([q.c + ',' + q.r]); const items = [mkItem('', { cel: [q.c, q.r], goed: 1 })]; if (q.trap) { cells.add(q.trap.join(',')); items.push(mkItem('', { cel: q.trap, goed: 0 })); } while (items.length < 4) { const c = rnd(5), r = rnd(NR); if (cells.has(c + ',' + r)) continue; cells.add(c + ',' + r); items.push(mkItem('', { cel: [c, r], goed: 0 })); }
+      kaart() { const q = genKaart(lv('kaart')); const cells = new Set([q.c + ',' + q.r]); const items = [mkItem('', { cel: [q.c, q.r], goed: 1 })]; if (q.trap) { cells.add(q.trap.join(',')); items.push(mkItem('', { cel: q.trap, goed: 0 })); } while (items.length < 4) { const c = rnd(5), r = rnd(NR); if (cells.has(c + ',' + r)) continue; cells.add(c + ',' + r); items.push(mkItem('', { cel: [c, r], goed: 0 })); }
         return { titel: q.clue, items, grid: 1, single: true, tap(x) { const cel = COLS[q.c] + (q.r + 1), gk = COLS[x.cel[0]] + (x.cel[1] + 1); logAns(q.clue, !!x.goed, gk, cel, q.sub, q.skill); return x.goed ? { ok: 1, done: 1 } : { ok: 0, done: 1, kost: 1, toon: items[0], msg: 'Dit is ' + gk + '. Het was ' + cel }; } }; },
       bord() { const it = V.lees(); return { titel: '', items: [], card: it, single: true }; }
     };
@@ -311,7 +324,7 @@
     function banner() {
       if (!round || round.card) { task.hidden = true; return; }
       const m = MODES[round.key];
-      task.innerHTML = `<div class="m">${teams ? `<span style="color:${TEAMS[st.team].c}">${TEAMS[st.team].n}</span> · ` : ''}${m.n}</div><div class="t">${esc(round.titel)}</div>${round.extra ? round.extra() : ''}${round.pg && round.pg() ? `<div class="pg">${round.pg()}</div>` : ''}`;
+      task.innerHTML = `<div class="m">${teams ? `<span style="color:${TEAMS[st.team].c}">${TEAMS[st.team].n}</span> · ` : ''}${m.n}${adaptief && round.key !== 'bord' ? ' · niveau ' + (round.lv + 1) : ''}</div><div class="t">${esc(round.titel)}</div>${round.extra ? round.extra() : ''}${round.pg && round.pg() ? `<div class="pg">${round.pg()}</div>` : ''}`;
       task.hidden = false;
     }
     task.addEventListener('pointerdown', e => e.stopPropagation()); task.addEventListener('pointerup', e => e.stopPropagation());
@@ -322,7 +335,7 @@
       if (!st.order.length || st.orderN !== st.nacht) { nieuweVolgorde(); st.orderN = st.nacht; st.bn = 0; }
       const key = st.order[st.bn++ % LAMPS]; st.beurten++;
       card.classList.remove('on'); sign = null; st.maan = st.maanNext; st.maanNext = 0; paintReeks();
-      round = RONDES[key](); round.key = key; round.fout = 0;
+      round = RONDES[key](); round.key = key; round.fout = 0; round.lv = lv(key);
       banner(); plaats(round.items);
       if (round.card) { const p = { x: rr(W * .3, W * .7) }; sign = { x: Math.min(Math.max(p.x, W * .25), W * .75), it: round.card }; }
       // bonusbatterij en de uil
@@ -361,6 +374,7 @@
     function einde(success, from) {
       if (st.dead || st.phase === 'over') return; st.phase = 'klaar'; task.hidden = true;
       const perfect = success && round && round.fout === 0;
+      if (round) aanpassen(round.key, perfect ? 'goed' : (!success || round.fout >= 2) ? 'fout' : 'half');
       if (perfect) { st.reeks++; if (st.reeks % 3 === 0) { st.maanNext = 1; S.maan(); pop(W / 2, H * .4, 'Drie keer foutloos! Maanlicht: je lamp is groter'); } } else st.reeks = 0;
       if (teams) { const pts = success ? (perfect ? 2 : 1) : 0; st.ts[st.team] += pts; paintTeams(); if (pts) pop(W / 2, H * .34, `${TEAMS[st.team].n} +${pts}`, 'ok'); }
       st.rondes++;
@@ -510,7 +524,7 @@
       if (showItems) { round.items.forEach(it => { if (it.state === 'goed' || it.state === 'sel' || it.state === 'toon') drawItem(it, t); else if (it.state === 'weg' && it.wt < 1) drawMoth(it, t); }); }
       if (st.phase === 'speel' || st.phase === 'intro') { ctx.save(); ctx.translate(st.lx + R() * .62, st.ly + R() * .62); ctx.rotate(-.8); ctx.fillStyle = teams ? TEAMS[st.team].c : '#2B7DE9'; ctx.fillRect(-7, 0, 14, 30); ctx.fillStyle = '#FFC531'; ctx.fillRect(-10, -8, 20, 10); ctx.fillStyle = 'rgba(255,240,180,.9)'; ctx.fillRect(-8, -11, 16, 4); ctx.restore(); }
     }
-    if (/zktest/.test(location.hash)) window.__zkT = () => ({ phase: st.phase, mode: round && round.key, titel: round && round.titel, lamps: st.lamps, score: st.score, bat: st.bat, nacht: st.nacht, R0, ts: st.ts, items: round ? round.items.map(it => Object.assign({ lab: it.lab, state: it.state, goed: it.goed, rang: it.rang, paar: it.paar, let: it.let }, ipos(it))) : [], light: (x, y) => { st.moved = true; st.tx = st.lx = x; st.ty = st.ly = y; }, tap: i => { const it = round.items[i]; it.ever = 1; it.last = st.t; tik(it); }, plek: (k, lit) => { st.plek = k; repaint(); st.dark = lit == null ? 0 : lit; st.lit = 1; } });
+    if (/zktest/.test(location.hash)) window.__zkT = () => ({ phase: st.phase, mode: round && round.key, titel: round && round.titel, lamps: st.lamps, score: st.score, bat: st.bat, nacht: st.nacht, R0, ts: st.ts, adj: st.adj, madj: st.madj, lv: round ? round.lv : null, items: round ? round.items.map(it => Object.assign({ lab: it.lab, state: it.state, goed: it.goed, rang: it.rang, paar: it.paar, let: it.let }, ipos(it))) : [], light: (x, y) => { st.moved = true; st.tx = st.lx = x; st.ty = st.ly = y; }, tap: i => { const it = round.items[i]; it.ever = 1; it.last = st.t; tik(it); }, plek: (k, lit) => { st.plek = k; repaint(); st.dark = lit == null ? 0 : lit; st.lit = 1; } });
     size(); st.lx = W / 2; st.ly = H / 2; st.raf = requestAnimationFrame(frame);
     nachtEl.innerHTML = 'Nacht 1<small> · ' + PLEK[0].n.replace(/^(Bij|In|Op) (de |het )?/, '') + '</small>';
     later(nieuweRonde, 400); try { el.focus({ preventScroll: true }); } catch (e) { }

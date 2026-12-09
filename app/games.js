@@ -937,12 +937,18 @@
   }
 
   /* ---------- Licht in de vijver: zoek met je zaklamp het vliegje en steek de lampjes aan (spel/zaklamp.js) ---------- */
+  // startniveau per spelvorm uit de app: per onderdeel het niveau van het kind (1 tot 3) plus de instelling van ouder of leerkracht
+  const zkNiveau = () => { const p = prof(); if (!p) return null; const g = +p.groep || 8, sk = p.sk || {}, niv = p.niv || {}, dflt = g <= 7 ? 1 : 2;
+    const nv = s => Math.max(-1, Math.min(1, +niv[s] || 0)); let REK = [], TAAL = []; try { REK = Object.keys(T().GEN || {}); TAAL = Object.keys(T().TGEN || {}); } catch (e) { }
+    const lvOf = (keys, sub) => { const ls = keys.map(k => sk[k] && +sk[k].lv).filter(x => x > 0); const base = ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : dflt; return Math.max(1, Math.min(g <= 6 ? 2 : 3, base + nv(sub))); };
+    const M = { antwoord: [[...REK, ...TAAL], 'rekenen'], getallen: [['ordenen', 'kommagetallen', 'breuken', 'negatief', 'getallenlijn'], 'rekenen'], letters: [['spelling'], 'taal'], sommen: [['vermenigvuldigen', 'delen', 'procenten', 'breuken'], 'rekenen'], woordsoort: [['grammatica'], 'taal'], paartjes: [['breukkomma', 'procenten', 'meten', 'spelling', 'woordenschat'], 'rekenen'], kaart: [['kaart'], 'rekenen'] };
+    return k => { const m = M[k]; if (!m) return null; return Math.max(0, Math.min(3, Math.round(lvOf(m[0], m[1])) - (g <= 6 ? 1 : 0))); }; };
   function zaklamp_() {
     stop(); title.textContent = 'Licht in de vijver'; run = { tw: [] }; const R = run, p = prof();
     stat.innerHTML = '<span id="gScore">0</span>'; body.innerHTML = '<div id="zkw" style="position:absolute;inset:0"></div>';
     if (!window.TKZaklamp || !window.TKVragen) { body.innerHTML = '<p style="padding:16px">Dit spel laadt niet. Ververs de app even.</p>'; return; }
     let beweeg = false; try { beweeg = localStorage.getItem('tk-zkbeweeg') === '1'; } catch (e) { }
-    R.zk = TKZaklamp.start(body.querySelector('#zkw'), { mode: 'app', groep: p && +p.groep ? +p.groep : 8, onderwerp: 'mix', beweeg, levens: calm() ? 4 : 3, base: '../', rustig: calm(), tijd: true, soundOn: () => { try { return T().soundOn(); } catch (e) { return true; } },
+    R.zk = TKZaklamp.start(body.querySelector('#zkw'), { mode: 'app', groep: p && +p.groep ? +p.groep : 8, onderwerp: 'mix', beweeg, levens: calm() ? 4 : 3, base: '../', rustig: calm(), tijd: true, niveau: zkNiveau(), soundOn: () => { try { return T().soundOn(); } catch (e) { return true; } },
       frog: (m, sz) => T().frog(p ? p.c : '#17964A', sz || 120, m, p ? p.outfit || '' : ''), isPaused: () => !!(run && run.paused),
       sfx: { goed: () => { try { T().SFX.goed(); } catch (e) { } }, fout: () => { try { T().SFX.fout(); } catch (e) { } } },
       onAnswer: (it, ok, given) => lg(it.sub === 'lezen' ? 'lezen' : it.sub, it.skill, ok, { q: String(it.q).slice(0, 60), g: given, a: it.ok, ms: 8000 }),
