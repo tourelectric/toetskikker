@@ -44,10 +44,10 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = `.vk .vsign{width:min(42vw,170px);height:min(42vw,170px);margin:0 auto 12px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .vk .vq{font:800 clamp(20px,5vw,26px)/1.2 "Baloo 2";text-align:center;max-width:520px;margin:0 auto 16px}
-.vk .vopts{display:grid;gap:10px;width:100%;max-width:520px}
-.vk .vopts button{font:700 17px/1.3 Nunito;text-align:left;padding:14px 16px;border-radius:16px;border:0;background:#fff;color:#0E2A33;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.vk .vopts{display:grid;gap:8px;width:100%;max-width:520px}
+.vk .vopts button{font:700 17px/1.3 Nunito;text-align:left;padding:16px 16px;border-radius:16px;border:0;background:#fff;color:#0E2A33;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .vk .vopts button.ok{background:#2FC468;color:#fff}.vk .vopts button.no{background:#FF5A36;color:#fff}
-.vk .vexp{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;margin-top:12px;max-width:520px;font-weight:600;line-height:1.4}
+.vk .vexp{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;margin-top:12px;max-width:520px;font-weight:600;line-height:1.4}
 .vk .vbar{display:flex;gap:4px;width:100%;max-width:520px;margin-bottom:16px}.vk .vbar i{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.18)}.vk .vbar i.g{background:#2FC468}.vk .vbar i.r{background:#FF5A36}`;
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
@@ -70,7 +70,7 @@
         body.querySelector('.vopts').dataset.done = 1; const ok = b.dataset.i === '0';
         res[k] = ok ? 1 : 0; if (ok) { good++; T().SFX.goed(); } else T().SFX.fout();
         b.classList.add(ok ? 'ok' : 'no'); if (!ok) body.querySelector('.vopts [data-i="0"]').classList.add('ok');
-        body.querySelector('#vx').innerHTML = `<div class="vexp">${uitleg}</div><p style="text-align:center;margin-top:14px"><button class="gbtn" id="vn">${k === set.length - 1 ? 'Uitslag' : 'Volgende'}</button></p>`;
+        body.querySelector('#vx').innerHTML = `<div class="vexp">${uitleg}</div><p style="text-align:center;margin-top:16px"><button class="gbtn" id="vn">${k === set.length - 1 ? 'Uitslag' : 'Volgende'}</button></p>`;
         body.querySelector('#vn').onclick = () => { k++; show(); };
       };
     };

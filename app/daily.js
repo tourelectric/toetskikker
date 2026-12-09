@@ -96,45 +96,45 @@
   const css = `
 .vd{position:fixed;inset:0;z-index:900;background:#0B4A57;color:#fff;display:none;flex-direction:column;font-family:Nunito,system-ui;overflow:hidden}
 .vd.on{display:flex}
-.vd .vtop{display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
+.vd .vtop{display:flex;align-items:center;gap:8px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
 .vd .vtop h2{font:800 22px/1.1 "Baloo 2";margin:0;flex:1}
 .vd .vx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 22px system-ui;cursor:pointer;display:grid;place-items:center}
-.vd .vbody{flex:1;overflow:auto;padding:6px 16px 30px;-webkit-overflow-scrolling:touch}
+.vd .vbody{flex:1;overflow:auto;padding:8px 16px 32px;-webkit-overflow-scrolling:touch}
 .vd .vw{max-width:640px;margin:0 auto}
-.vd .vintro{font-weight:700;color:#d7eef0;margin:0 0 14px}
-.vd .vrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-radius:20px;padding:12px 14px;margin:0 0 12px;cursor:pointer;color:#0E2A33;text-align:left;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.vd .vintro{font-weight:700;color:#d7eef0;margin:0 0 16px}
+.vd .vrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-radius:20px;padding:12px 16px;margin:0 0 12px;cursor:pointer;color:#0E2A33;text-align:left;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .vd .vrow:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .vd .vrow b{font:800 20px/1.1 "Baloo 2";display:block}.vd .vrow small{font-weight:700;font-size:14px;opacity:.8;display:block;margin-top:2px}
-.vd .vrow .vgo{font:800 14px Nunito;background:#0E2A33;color:#fff;border-radius:999px;padding:7px 13px;white-space:nowrap}
+.vd .vrow .vgo{font:800 14px Nunito;background:#0E2A33;color:#fff;border-radius:999px;padding:8px 12px;white-space:nowrap}
 .vd .vrow.klaar{background:rgba(255,255,255,.12);color:#d7eef0;box-shadow:none;cursor:default}.vd .vrow.klaar .vgo{background:rgba(255,255,255,.2)}
 .vd .vrow.slot{opacity:.7}
 .vd .vic{width:64px;height:64px;display:grid;place-items:center}
-.vd .vback{border:0;background:rgba(255,255,255,.14);color:#fff;font:800 15px Nunito;border-radius:999px;padding:9px 16px;cursor:pointer;margin:0 0 12px}
-.vd h3{font:800 24px/1.1 "Baloo 2";margin:0 0 6px;text-align:center}
-.vd .vsub{text-align:center;font-weight:700;color:#d7eef0;margin:0 0 14px}
+.vd .vback{border:0;background:rgba(255,255,255,.14);color:#fff;font:800 15px Nunito;border-radius:999px;padding:8px 16px;cursor:pointer;margin:0 0 12px}
+.vd h3{font:800 24px/1.1 "Baloo 2";margin:0 0 8px;text-align:center}
+.vd .vsub{text-align:center;font-weight:700;color:#d7eef0;margin:0 0 16px}
 .vfly{width:26px;height:26px;vertical-align:-7px}
-.vd .vbig{display:block;margin:0 auto;border:0;border-radius:999px;background:#FFC531;color:#0E2A33;font:800 22px "Baloo 2";padding:13px 34px;box-shadow:0 5px 0 #C9951A;cursor:pointer}
+.vd .vbig{display:block;margin:0 auto;border:0;border-radius:999px;background:#FFC531;color:#0E2A33;font:800 22px "Baloo 2";padding:12px 32px;box-shadow:0 5px 0 #C9951A;cursor:pointer}
 .vd .vbig:active{transform:translateY(3px);box-shadow:0 2px 0 #C9951A}.vd .vbig[disabled]{opacity:.6}
-.vd .vopts{display:grid;gap:10px;margin:14px 0}
-.vd .vopt{border:0;border-radius:16px;background:#fff;color:#0E2A33;font:800 18px/1.2 "Baloo 2";padding:14px 16px;text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.vd .vopts{display:grid;gap:8px;margin:16px 0}
+.vd .vopt{border:0;border-radius:16px;background:#fff;color:#0E2A33;font:800 18px/1.2 "Baloo 2";padding:16px 16px;text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .vd .vopt.ok{background:#3DDC84;box-shadow:0 4px 0 #1F8F4E}.vd .vopt.no{background:#FFB3A8;box-shadow:0 4px 0 #C95A4A}
-.vd .vuitleg{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;font-weight:700;margin-top:6px}
-.vd .vq{font:800 24px/1.2 "Baloo 2";text-align:center;margin:6px 0 4px}
-.vcard{position:relative;border-radius:18px;background:#fff;color:#0E2A33;text-align:center;padding:8px 6px 10px;box-shadow:0 4px 0 rgba(0,0,0,.22);border:3px solid #cfe0e4;min-width:0}
+.vd .vuitleg{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;font-weight:700;margin-top:8px}
+.vd .vq{font:800 24px/1.2 "Baloo 2";text-align:center;margin:8px 0 4px}
+.vcard{position:relative;border-radius:18px;background:#fff;color:#0E2A33;text-align:center;padding:8px 8px 8px;box-shadow:0 4px 0 rgba(0,0,0,.22);border:3px solid #cfe0e4;min-width:0}
 .vcard b{display:block;font:800 15px/1.1 "Baloo 2";margin-top:2px;overflow-wrap:anywhere}.vcard span{font:800 11.5px Nunito;display:block;margin-top:2px}
 .vcard .vcf{display:grid;place-items:center;border-radius:12px;background:#EAF7F0;margin:0 0 4px;aspect-ratio:1/.92;overflow:hidden}.vcard .vcf svg{max-width:100%;height:auto}
 .vcard.r-z{border-color:#2B7DE9}.vcard.r-e{border-color:#8E5CE6}.vcard.r-e .vcf{background:#EFE7FF}.vcard.r-z .vcf{background:#E4F0FF}
 .vcard.r-l{border-color:#F2B90F;background:linear-gradient(160deg,#FFF6CC,#FFE699)}.vcard.r-l .vcf{background:radial-gradient(circle,#fff8d8,#ffe27a)}
 .vcard.lock{background:rgba(255,255,255,.1);color:#9cc6cc;border-color:rgba(255,255,255,.2);box-shadow:none}.vcard.lock .vcf{background:rgba(0,0,0,.18)}.vcard.lock .vcf b{font:800 38px "Baloo 2";margin:0;color:#6fa3ab}
-.vd .vpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:420px;margin:10px auto 16px}
-.vd .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:560px){.vd .vgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vd .vcard b{font-size:13px}.vd .vcard .vhd{padding:0 3px 2px}}
-.vd .vnew{position:absolute;top:4px;right:4px;z-index:2;background:#FF4D6D;color:#fff;font:800 11px Nunito;padding:3px 8px;border-radius:999px;transform:rotate(8deg)}
-.vd .vprize{text-align:center;font:800 28px "Baloo 2";margin:4px 0 14px}
-.vd .vcenter{text-align:center;margin:0 0 6px}.vchip{display:inline-block;color:#fff;font:800 13px Nunito;border-radius:999px;padding:4px 12px}
+.vd .vpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:420px;margin:8px auto 16px}
+.vd .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:560px){.vd .vgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vd .vcard b{font-size:13px}.vd .vcard .vhd{padding:0 4px 2px}}
+.vd .vnew{position:absolute;top:4px;right:4px;z-index:2;background:#FF4D6D;color:#fff;font:800 11px Nunito;padding:4px 8px;border-radius:999px;transform:rotate(8deg)}
+.vd .vprize{text-align:center;font:800 28px "Baloo 2";margin:4px 0 16px}
+.vd .vcenter{text-align:center;margin:0 0 8px}.vchip{display:inline-block;color:#fff;font:800 13px Nunito;border-radius:999px;padding:4px 12px}
 .vd .vsmall{text-align:center;font-weight:700;font-size:14px;color:#9cc6cc;margin:16px 0 0}
-.vd .vsec{display:flex;align-items:center;gap:8px;font:800 19px "Baloo 2";margin:22px 0 10px}.vd .vsec span{width:14px;height:14px;border-radius:50%}.vd .vsec small{font:800 14px Nunito;opacity:.7}
+.vd .vsec{display:flex;align-items:center;gap:8px;font:800 19px "Baloo 2";margin:24px 0 8px}.vd .vsec span{width:14px;height:14px;border-radius:50%}.vd .vsec small{font:800 14px Nunito;opacity:.7}
 .vd .vbar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);margin:0 auto 4px;max-width:420px;overflow:hidden}.vd .vbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC531,#FF8A5B);border-radius:99px;min-width:12px}
-.vcard .vhd{display:flex;justify-content:space-between;align-items:center;padding:0 6px 3px;font:800 12px Nunito}.vcard .vhd em{font-style:normal;color:#7C929B}.vcard .vhd u{text-decoration:none;letter-spacing:1px;font-size:12px}
+.vcard .vhd{display:flex;justify-content:space-between;align-items:center;padding:0 8px 4px;font:800 12px Nunito}.vcard .vhd em{font-style:normal;color:#7C929B}.vcard .vhd u{text-decoration:none;letter-spacing:1px;font-size:12px}
 .vcard .vx2{position:absolute;right:-4px;bottom:36px;background:#0E2A33;color:#fff;font:800 12px Nunito;border-radius:99px;padding:2px 8px;font-style:normal;z-index:2;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .vcard.r-l::after{content:"";position:absolute;inset:0;border-radius:15px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);background-size:250% 100%;animation:vshine 3.2s infinite;pointer-events:none}
 .vcard.r-e{box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 14px rgba(142,92,230,.55)}.vcard.r-l{box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 18px rgba(255,197,49,.8)}
@@ -145,10 +145,10 @@
 .vd .vflipc .vin{display:grid;transition:transform .6s;transform-style:preserve-3d}
 .vd .vflipc .vin>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .vd .vflipc .vbk{transform:rotateY(180deg);align-self:center}.vd .vflipc.om .vin{transform:rotateY(180deg)}
-.vd .vdub{position:absolute;top:30px;left:6px;z-index:2;background:#FFC531;color:#0E2A33;font:800 10.5px Nunito;padding:2px 7px;border-radius:99px;font-style:normal}
+.vd .vdub{position:absolute;top:30px;left:6px;z-index:2;background:#FFC531;color:#0E2A33;font:800 10.5px Nunito;padding:2px 8px;border-radius:99px;font-style:normal}
 @media(prefers-reduced-motion:reduce){.vd .vflipc .vin{transition:none}.vcard.r-l::after{animation:none}}
 .tile.vandaag{position:relative}
-.tile.vandaag .vbadge{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;border-radius:12px;background:#FF4D6D;color:#fff;font:800 14px/24px Nunito;text-align:center;padding:0 6px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.tile.vandaag .vbadge{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;border-radius:12px;background:#FF4D6D;color:#fff;font:800 14px/24px Nunito;text-align:center;padding:0 8px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 `;
   const style = D.createElement('style'); style.textContent = css; D.head.appendChild(style);
   const root = D.createElement('div'); root.className = 'vd'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Vandaag');
