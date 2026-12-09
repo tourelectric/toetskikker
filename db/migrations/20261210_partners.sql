@@ -1,5 +1,5 @@
 -- Partners: meesters en juffen met volgers.
--- Nog NIET uitgevoerd op Supabase kkigybjlqkebbcwziqae: eerst akkoord van Michael.
+-- Uitgevoerd op Supabase kkigybjlqkebbcwziqae op 10 december 2026, na akkoord van Michael.
 -- Elke partner heeft een eigen code en link. Volgers krijgen 14 dagen gratis in plaats van 7.
 -- Beloning: een percentage van betalingen (zonder btw) van klanten die via de partner kwamen,
 -- alleen voor klanten die NIET de startersprijs hebben (founder), en maximaal een aantal maanden.

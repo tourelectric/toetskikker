@@ -1,5 +1,5 @@
 -- Eerste meesters en juffen voor de partnerlijst. Pas uitvoeren NA 20261210_partners.sql.
--- Nog NIET uitgevoerd: eerst akkoord van Michael. Volgers en accountnamen eerst zelf nakijken in beheer.
+-- Uitgevoerd op 10 december 2026. Volgers en accountnamen eerst zelf nakijken in beheer.
 insert into public.sprong_partners (naam, code, platform, handle, url, volgers, bekend_van, notitie, variant, status, kanaal, verstuurd_at) values
  ('Meester Jesper', 'MEESTERJESPER', 'website', null, 'https://meesterjesper.nl', null, 'je Spotify-lijsten voor in de klas', 'Al gemaild op 9 december, nog geen antwoord. Dat was zonder code.', 'A', 'verstuurd', 'mail', now()),
  ('Meester IY', 'MEESTERIY', 'instagram', 'meesteriy', 'https://www.meesteriy.nl/', null, 'je rekenraadsels op Instagram', 'Rekendocent, raadsels voor groep 3 tot 8. Past goed bij Som van de dag.', 'A', 'nieuw', null, null),
