@@ -889,28 +889,49 @@
   }
 
   // Downloads: wat, wanneer, door wie (anoniem apparaat, plaats, kikkernaam als bekend)
-  const FN = b => String(b || '').replace(/\.pdf$/i, '').replace(/^(Werkblad|Kerst|Gratis) /, '').replace(/-/g, ' ').replace(/\bgroep (\d)( (\d))?/g, (m, a, c, b2) => 'groep ' + a + (b2 ? '/' + b2 : '')).replace(/^./, c => c.toUpperCase());
-  const BRON = { fb: 'Facebook', ig: 'Instagram', tt: 'TikTok', na_download: 'na download' };
+  const FN = b => { let t = String(b || '').replace(/\.pdf$/i, '').replace(/^(Werkblad|Kerst|Gratis) /i, '').replace(/-werkblad/g, '').replace(/-/g, ' ');
+    t = t.replace(/\bgroep (\d) (\d)\b/g, 'groep $1/$2'); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const BRON = b => { const x = String(b || 'direct').toLowerCase(); if (/facebook|^fb$|^meta$/.test(x)) return 'Facebook'; if (/instagram|^ig$/.test(x)) return 'Instagram'; if (/tiktok|^tt$/.test(x)) return 'TikTok';
+    if (/google/.test(x)) return 'Google'; if (/bing|duckduckgo|ecosia/.test(x)) return 'Zoekmachine'; if (x === 'direct') return 'Direct of app'; if (/^werkblad-|^kerst-/.test(x)) return 'QR op werkblad'; if (/na.download|gratis-/.test(x)) return 'Eigen site'; return x; };
+  const SC = { Werkblad: '#17964A', Kerst: '#D7263D', Account: '#2B7DE9' };
   async function loadDl() {
     const el = $('#dlBox'); if (!el) return;
-    const { data: d } = await sb.rpc('sprong_admin_downloads', { p_days: days === 1 ? 7 : days });
+    const per = days === 1 ? 7 : days;
+    const { data: d } = await sb.rpc('sprong_admin_downloads', { p_days: per });
     if (!d || d.error) { el.innerHTML = '<p class="empty">Downloads ophalen lukte niet.</p>'; return; }
-    if (!d.totaal) { el.innerHTML = '<p class="empty">Nog geen downloads in deze periode. Elke pdf telt vanaf nu mee, met het bestand erbij.</p>'; return; }
+    if (!d.totaal) { el.innerHTML = `<p class="empty">Nog geen downloads in de laatste ${per} dagen. Elke pdf telt mee, met het bestand erbij.</p>`; return; }
+    const tr = d.vorige ? (() => { const df = d.totaal - d.vorige; return `<small class="dlt ${df >= 0 ? 'up' : 'dn'}">${df >= 0 ? '▲' : '▼'} ${Math.abs(df)} t.o.v. de ${per} dagen ervoor</small>`; })() : `<small class="dlt">${per} dagen</small>`;
+    const ap = d.bezoekers ? Math.round(d.naar_app / d.bezoekers * 100) : 0;
+    const so = d.soorten || {};
     const pd = d.per_dag || [], mx = Math.max(1, ...pd.map(x => x.n));
-    const dag = x => new Date(x.dag + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
-    const perDag = pd.slice().reverse().map(x => `<div class="ubar"><span>${E(dag(x))}</span><i style="width:${Math.max(2, x.n / mx * 100)}%"></i><b>${nf(x.n)}${x.mensen ? ` <small style="font-weight:700;color:var(--soft)">· ${nf(x.mensen)} ${x.mensen === 1 ? 'persoon' : 'mensen'}</small>` : ''}</b></div>`).join('');
-    const top = bars(d.top, r => FN(r.bestand) + (r.soort === 'Kerst' ? ' (kerst)' : r.soort === 'Account' ? ' (account)' : ''), 'n');
-    const lijst = '<div class="plist">' + (d.lijst || []).map(r => {
-      const wat = (r.wat || []).map(x => `<span class="chip">${E(FN(x.b))}</span>`).join(' ');
+    const dl = x => new Date(x.dag + 'T12:00');
+    const cols = pd.map(x => `<div class="dlc" title="${E(dl(x).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }))}: ${x.n} downloads door ${x.mensen} ${x.mensen === 1 ? 'persoon' : 'mensen'}"><b>${x.n || ''}</b><i style="height:${x.n ? Math.max(8, x.n / mx * 100) : 3}%" class="${x.n ? '' : 'z'}"></i><span>${E(dl(x).toLocaleDateString('nl-NL', { weekday: 'short' }).slice(0, 2))}<br>${dl(x).getDate()}</span></div>`).join('');
+    const top = d.top || [], tm = Math.max(1, ...top.map(r => r.n));
+    const topRow = r => `<div class="dlr"><span class="dlt1"><i class="dot" style="background:${SC[r.soort] || '#8A9BA0'}"></i>${E(FN(r.bestand))}</span><span class="dlbar"><i style="width:${Math.max(4, r.n / tm * 100)}%;background:${SC[r.soort] || '#8A9BA0'}"></i></span><b>${r.n}</b></div>`;
+    const topHtml = top.slice(0, 8).map(topRow).join('') + (top.length > 8 ? `<details class="more"><summary>Alle bestanden (${top.length})</summary>${top.slice(8).map(topRow).join('')}</details>` : '');
+    const bm = {}; (d.bronnen || []).forEach(b => { const k = BRON(b.bron); bm[k] = bm[k] || { n: 0, app: 0 }; bm[k].n += b.n; bm[k].app += b.app; });
+    const bl = Object.entries(bm).sort((a, b) => b[1].n - a[1].n), bmx = Math.max(1, ...bl.map(x => x[1].n));
+    const bronHtml = bl.map(([k, v]) => `<div class="dlr"><span class="dlt1">${E(k)}</span><span class="dlbar"><i style="width:${Math.max(4, v.n / bmx * 100)}%;background:#0B4A57"></i></span><b>${v.n}${v.app ? ` <em class="dlapp">${v.app} app</em>` : ''}</b></div>`).join('');
+    const row = r => {
+      const wat = (r.wat || []).map(x => `<span class="chip"><i class="dot" style="background:${SC[x.s] || '#8A9BA0'}"></i>${E(FN(x.b))}${x.n > 1 ? ' <em>×' + x.n + '</em>' : ''}</span>`).join(' ');
       const wie = r.nick ? E(r.nick) : 'Bezoeker ' + E(String(r.sid).slice(0, 4));
-      const t = new Date(r.laatst).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      return `<div class="vrow"><div class="pt"><b>${wie}</b> <small style="color:var(--soft);font-weight:700">${E(plaats(r.place))} · ${E(r.dev || '')}${r.bron ? ' · via ' + E(BRON[r.bron] || r.bron) : ''}${r.app ? ' · opende ook de app' : ''} · ${E(t)}</small></div><div>${wat}</div></div>`;
-    }).join('') + '</div>';
-    el.innerHTML = `<div class="kpis small" style="margin:0 0 6px"><div class="k"><span>Downloads</span><b>${nf(d.totaal)}</b></div><div class="k"><span>Door</span><b>${nf(d.bezoekers)}</b><small>verschillende bezoekers</small></div></div>
-      <h3 class="sub">Per dag</h3>${perDag}
-      <h3 class="sub">Meest gedownload</h3>${top}
-      <h3 class="sub">Wie downloadde wat</h3>${lijst}
-      <p class="empty note" style="margin-top:12px">Anoniem: per apparaat, zonder cookies. Naam alleen als het kind in de app een kikker heeft. Downloads van voor 9 december zijn geteld via klikken.</p>`;
+      const t = new Date(r.laatst).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const tag = r.kikker ? '<span class="dltag g">Maakte een kikker</span>' : r.naar_app ? '<span class="dltag g">Opende de app</span>' : '';
+      return `<div class="vrow"><div class="pt"><b>${wie}</b> ${tag}<small class="dlm">${E(t)} · ${E(plaats(r.place))} · ${E(r.dev || '')}${r.bron ? ' · via ' + E(BRON(r.bron)) : ''}</small></div><div class="dlw">${wat}</div></div>`;
+    };
+    const L = d.lijst || [];
+    el.innerHTML = `
+      <div class="dlk">
+        <div class="k"><span>Downloads</span><b>${nf(d.totaal)}</b>${tr}</div>
+        <div class="k"><span>Mensen</span><b>${nf(d.bezoekers)}</b><small>${(d.totaal / Math.max(1, d.bezoekers)).toLocaleString('nl-NL', { maximumFractionDigits: 1 })} per persoon</small></div>
+        <div class="k hl"><span>Daarna naar de app</span><b>${nf(d.naar_app)}<small class="of"> van ${nf(d.bezoekers)}</small></b><small>${ap}%${d.kikker ? ' · ' + nf(d.kikker) + ' maakte een kikker' : ''}</small></div>
+      </div>
+      <div class="dlsplit">${Object.entries(so).map(([k, v]) => `<span><i class="dot" style="background:${SC[k] || '#8A9BA0'}"></i>${E(k === 'Werkblad' ? 'Werkbladen' : k === 'Kerst' ? 'Kerstpakket' : 'Accountpakketten')} <b>${v}</b></span>`).join('')}</div>
+      <h3 class="sub">Per dag</h3><div class="dlch" role="img" aria-label="Downloads per dag">${cols}</div>
+      <h3 class="sub">Meest gedownload</h3>${topHtml}
+      ${bronHtml ? `<h3 class="sub">Waar komen ze vandaan</h3>${bronHtml}` : ''}
+      <h3 class="sub">Wie downloadde wat</h3><div class="plist">${L.slice(0, 8).map(row).join('')}</div>${L.length > 8 ? `<details class="more"><summary>Meer bezoekers (${L.length - 8})</summary><div class="plist">${L.slice(8).map(row).join('')}</div></details>` : ''}
+      <p class="empty note" style="margin-top:12px">Laatste ${per} dagen. Anoniem per apparaat, zonder cookies. Een naam zie je alleen als het kind in de app een kikker heeft. Groen = werkblad, rood = kerst, blauw = accountpakket.</p>`;
   }
 
   // Kikkers: alle gemaakte kikkers, ook zonder ouderaccount
