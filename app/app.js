@@ -697,7 +697,7 @@ function pickReken0(p){const w=p?weakSkills(p).filter(x=>GEN[x]):[];if(w.length&
 const typeable=a=>/^[€\s]*-?[\d.]+(,\d+)?(\s?[a-z°²%]+.*)?$/i.test(a)&&!/:/.test(a);
 const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))};
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
-function rekenQ(p,k){window.TK_G6=!!(p&&p.groep<=6);LV=p?skLv(p,k):2;if(window.__warm===2)LV=Math.max(1,LV-1);const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=p?skLv(p,k):2;if(!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
+function rekenQ(p,k){window.TK_G6=!!(p&&p.groep<=6);LV=p?skLv(p,k):2;if(window.__warm===2)LV=Math.max(1,LV-1);const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=p?skLv(p,k):2;if(window.__warm!==2&&!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
 function leesLv(p){if(!p)return 2;const l=(p.log||[]).filter(x=>x.sub==='lezen').slice(-30);let lv=p.groep<=7?1:2;if(l.length>=8){const r=l.filter(x=>x.ok).length/l.length;lv=r>=.8?3:r>=.55?2:1}return Math.max(1,Math.min(3,lv+nivOf(p,'lezen')-(window.__warm===2?1:0)))}
 /* Kies een tekst op het niveau van het kind en liefst een die nog niet gelezen is. */
 function pickTx(p,list){if(!list.length)return null;if(p&&p.groep<=6){const l6=list.filter(x=>(x.nv||2)===1&&!x.lang);if(l6.length>=3)list=l6}const lv=leesLv(p);const seen=new Set((p&&p.seenTx)||[]);const nv=x=>x.nv||2;
