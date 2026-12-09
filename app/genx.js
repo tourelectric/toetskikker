@@ -223,6 +223,86 @@ V.procenten.push(
 V.gemiddelde.push(
  ()=>{const a=[R(5,9),R(5,9),R(5,9),R(5,9)];const s=a.reduce((x,y)=>x+y,0);if(s%4)return null;const m=s/4,wil=m+1,need=wil*5-s;if(need<1||need>10)return null;return mc(`Je haalde 4 cijfers: ${a.join(', ')}. Je wilt gemiddeld een ${wil} halen na 5 toetsen. Welk cijfer moet je voor de vijfde toets halen?`,need,[wil,need+1,need-1,m],`Voor 5 toetsen met gemiddeld ${wil} heb je ${wil*5} punten nodig. Je hebt er ${s}. Dus ${wil*5} - ${s} = ${need}.`)}
 );
+/* ---------- extra vormen (9 dec 2026): meer variatie bij hoeken, spiegelen, aanzichten, breuk/kommagetal/procent, maatbeker en meer ---------- */
+const deg=x=>x+'°',ml=x=>N(x)+' ml',lit=x=>N(x)+' liter';
+const add=(k,...f)=>{(V[k]=V[k]||[]).push(...f)};
+add('hoeken',
+ ()=>{const a=R(3,9)*10,b=R(2,Math.floor((170-a)/10))*10,c=180-a-b;if(c<10)return null;return mc(`In een driehoek zijn twee hoeken ${a}° en ${b}°. Hoe groot is de derde hoek?`,c,[a+b,360-a-b,c+10,c-10],`Samen zijn de hoeken van een driehoek 180°. 180 - ${a} - ${b} = ${c}°.`,deg)},
+ ()=>{const a=R(6,13)*10,b=R(6,13)*10,c=R(6,13)*10,d=360-a-b-c;if(d<30||d>170)return null;return mc(`Een vierhoek heeft hoeken van ${a}°, ${b}° en ${c}°. Hoe groot is de vierde hoek?`,d,[180-a,d+10,d-10,a+b+c],`De vier hoeken van een vierhoek zijn samen 360°. 360 - ${a} - ${b} - ${c} = ${d}°.`,deg)},
+ ()=>{const h=R(1,6);return mc(`Hoe groot is de kleinste hoek tussen de wijzers van de klok om ${h} uur?`,30*h,[30*h+30,30*h===30?60:30*h-30,360-30*h,h*10],`Tussen twee getallen op de klok zit 30°. Om ${h} uur zit er ${h} keer 30° tussen: ${30*h}°.`,deg)},
+ ()=>{const g=R(1,8)*10;return mc(`Een rechte hoek is in twee hoeken verdeeld. De ene hoek is ${g}°. Hoe groot is de andere?`,90-g,[180-g,g,90-g+10,90+g],`Een rechte hoek is 90°. 90 - ${g} = ${90-g}°.`,deg)},
+ ()=>{const a=R(6,15)*10,b=R(6,15)*10,c=360-a-b;if(c<40)return null;return mc(`Rond een punt liggen drie hoeken. Twee hoeken zijn ${a}° en ${b}°. Hoe groot is de derde?`,c,[180-a,c+10,c-10,a+b],`Rond een punt is het samen 360°. 360 - ${a} - ${b} = ${c}°.`,deg)},
+ ()=>{const t=P([20,40,60,80,100,120,140]),b=(180-t)/2;return mc(`Een gelijkbenige driehoek heeft een tophoek van ${t}°. Hoe groot is elk van de twee andere hoeken?`,b,[180-t,t,b+10,90-t/2+10],`180 - ${t} = ${180-t}. Twee gelijke hoeken: ${180-t} : 2 = ${b}°.`,deg)},
+ ()=>{const m=R(1,12)*5;return mc(`De grote wijzer draait ${m} minuten verder. Hoeveel graden is dat?`,6*m,[m,5*m,6*m+30,3*m],`In 60 minuten draait de grote wijzer 360°. Per minuut is dat 6°. ${m} × 6 = ${6*m}°.`,deg)},
+ ()=>{const r=['noorden','oosten','zuiden','westen'],s=R(0,3),k=R(1,3),rechts=Math.random()<.5;const e=r[(s+(rechts?k:4-k))%4];return tx(`Je kijkt naar het ${r[s]} en draait ${k*90}° ${rechts?'rechtsom':'linksom'}. Welke kant kijk je nu op?`,e,r.filter(x=>x!==e),`Een kwartslag is 90°. Na ${k} kwartslag${k>1?'en':''} ${rechts?'rechtsom':'linksom'} kijk je naar het ${e}.`)}
+);
+add('spiegel',
+ ()=>{const k=R(4,8),x=R(1,11),e=2*k-x;if(x===k||e<1||e>12)return null;return mc(`Op een rooster staat een stip in kolom ${x}. De spiegellijn loopt langs kolom ${k}. In welke kolom staat het spiegelbeeld?`,e,[x,k,e+1,e-1],`De stip staat ${Math.abs(k-x)} kolommen van de spiegellijn. Het spiegelbeeld staat even ver aan de andere kant: kolom ${e}.`,x=>'kolom '+x)},
+ ()=>{const k=R(4,8),y=R(1,11),e=2*k-y;if(y===k||e<1||e>12)return null;return mc(`Een stip staat in rij ${y}. Je spiegelt in de lijn langs rij ${k}. In welke rij komt de stip?`,e,[y,k,e+1,e-1],`De afstand tot de spiegellijn is ${Math.abs(k-y)} rijen. Aan de andere kant: rij ${e}.`,x=>'rij '+x)},
+ ()=>{const h=P([1,2,3,4,5,7,8,9,10,11]),e=12-h;return tx(`Je ziet een klok met wijzers in de spiegel. Het lijkt ${h} uur. Hoe laat is het echt?`,e+' uur',[h+' uur',(h+6>12?h-6:h+6)+' uur',(e%12+1)+' uur'],`In de spiegel zijn links en rechts omgedraaid. ${h} uur in de spiegel is in het echt ${e} uur.`)},
+ ()=>{const f=[['gelijkzijdige driehoek',3],['vierkant',4],['regelmatige vijfhoek',5],['regelmatige zeshoek',6],['regelmatige achthoek',8],['regelmatige tienhoek',10]];const [n,a]=P(f);return tx(`Hoeveel symmetrieassen heeft een ${n}?`,String(a),['1','2','3','4','5','6','8','10'].filter(x=>x!==String(a)),`Een regelmatige veelhoek heeft evenveel symmetrieassen als hoeken. Een ${n} heeft er ${a}.`)},
+ ()=>{const ok=['OTTO','WOW','MAM','TOT','AHA','TUT'],no=['ANNA','PAP','BOB','KOK','LEL','NON','SOS'];return tx('Welk woord blijft precies hetzelfde als je het in een staande spiegel bekijkt?',P(ok),S(no).slice(0,3),'Alle letters moeten links en rechts gelijk zijn, en het woord moet van achter naar voren hetzelfde zijn.')},
+ ()=>{const d=R(1,8),kant=Math.random()<.5;const a=`${d} hokje${d>1?'s':''} ${kant?'rechts':'links'} van de lijn`;return tx(`Een punt ligt ${d} hokje${d>1?'s':''} ${kant?'links':'rechts'} van een staande spiegellijn. Waar ligt het spiegelbeeld?`,a,[`${d} hokje${d>1?'s':''} ${kant?'links':'rechts'} van de lijn`,`${d+1} hokjes ${kant?'rechts':'links'} van de lijn`,`${d*2} hokjes ${kant?'rechts':'links'} van de lijn`,'precies op de lijn'],'Het spiegelbeeld ligt even ver van de lijn, maar aan de andere kant.')}
+);
+add('vooraanzicht',
+ ()=>{const n=R(2,5);return mc(`Een grote kubus is gemaakt van kleine kubusjes, ${n} lang, ${n} breed en ${n} hoog. Hoeveel kubusjes zijn het?`,n*n*n,[n*n,n*3,n*n*n+n,n*n*4],`${n} × ${n} × ${n} = ${n*n*n}.`)},
+ ()=>{const n=R(2,6);return mc(`Een kubus is ${n} blokjes lang, breed en hoog. Hoeveel vierkantjes zie je als je er recht van voren naar kijkt?`,n*n,[n*n*n,n*4,n*n+n,n*2],`Van voren zie je één vlak van ${n} bij ${n}: ${n*n} vierkantjes.`)},
+ ()=>{const n=R(3,6);return mc(`Een trap van blokjes heeft ${n} treden. Treden van 1, 2, 3 tot ${n} blokjes hoog. Hoeveel vierkantjes zie je van voren?`,n*(n+1)/2,[n*n,n*2,n*(n+1)/2+n,n+1],`1 + 2 + ... + ${n} = ${n*(n+1)/2}.`)},
+ ()=>{const n=R(3,5);return mc(`Een kubus van ${n} bij ${n} bij ${n} blokjes wordt aan de buitenkant geverfd. Hoeveel blokjes hebben helemaal geen verf?`,(n-2)**3,[n**3-6*n,(n-1)**3,n*n,(n-2)**2],`Alleen de blokjes binnenin hebben geen verf. Binnenin zit een kubus van ${n-2} bij ${n-2} bij ${n-2}: ${(n-2)**3}.`)},
+ ()=>{const f=[['kubus',12],['balk',12],['piramide met een vierkant grondvlak',8],['driehoeksprisma',9],['driehoekspiramide',6]];const [n,a]=P(f);return tx(`Hoeveel ribben heeft een ${n}?`,String(a),['6','8','9','10','12'].filter(x=>x!==String(a)),`Een ribbe is een rand waar twee vlakken samenkomen. Een ${n} heeft er ${a}.`)},
+ ()=>{const v=[R(1,4),R(1,4),R(1,4)],a=[R(1,4),R(1,4),R(1,4)];const fr=v.reduce((s,x,i)=>s+Math.max(x,a[i]),0);return mc(`Op een plaat van 3 bij 2 vakjes staan torens van blokjes. Voorste rij: ${v.join(', ')} hoog. Achterste rij: ${a.join(', ')} hoog. Hoeveel vierkantjes zie je in het vooraanzicht?`,fr,[v.reduce((s,x)=>s+x,0),fr+1,v.concat(a).reduce((s,x)=>s+x,0),fr-1],`Van voren zie je per kolom de hoogste toren: ${v.map((x,i)=>Math.max(x,a[i])).join(' + ')} = ${fr}.`)},
+ ()=>{const v=[R(1,4),R(1,4),R(1,4)],a=[R(1,4),R(1,4),R(1,4)];const t=v.concat(a).reduce((s,x)=>s+x,0);return mc(`Op een plaat van 3 bij 2 vakjes staan torens. Voorste rij: ${v.join(', ')} blokjes. Achterste rij: ${a.join(', ')} blokjes. Hoeveel blokjes zijn het samen?`,t,[t-1,t+1,v.reduce((s,x)=>s+x,0),t+3],`${v.concat(a).join(' + ')} = ${t}.`)}
+);
+add('breukkomma',
+ ()=>{const d=P([2,4,5,8,10,20,25]),n=R(1,d-1),v=n/d;return mc(`Welk kommagetal is ${n}/${d}?`,v,[n/10,d/100,v+.1,v*10>9?v/10:v*10],`${n} gedeeld door ${d} is ${N(v)}.`,x=>N(Math.round(x*1000)/1000))},
+ ()=>{const p=R(1,19)*5,v=p/100;return mc(`Welk kommagetal hoort bij ${p}%?`,v,[p/10,p,v+.1,v/10],`${p}% is ${p} honderdste: ${N(v)}.`,x=>N(Math.round(x*1000)/1000))},
+ ()=>{const f=[[10,'1/10'],[20,'1/5'],[25,'1/4'],[50,'1/2'],[75,'3/4'],[40,'2/5'],[60,'3/5'],[80,'4/5'],[30,'3/10'],[70,'7/10'],[90,'9/10'],[5,'1/20']];const [p,b]=P(f);return tx(`Welke breuk is hetzelfde als ${p}%?`,b,f.map(x=>x[1]).filter(x=>x!==b),`${p}% is ${p}/100. Vereenvoudigd is dat ${b}.`)},
+ ()=>{const pr=R(2,30)*4,k=P([['1/4',1/4],['1/2',1/2],['3/4',3/4]]);const a=pr*(1-k[1]);return mc(`Een spel kost ${E(pr)}. Je krijgt ${k[0]} korting. Wat betaal je?`,a,[pr*k[1],pr-k[1]*10,a+pr/4,pr],`${k[0]} van ${E(pr)} is ${E(pr*k[1])}. ${E(pr)} - ${E(pr*k[1])} = ${E(a)}.`,E)},
+ ()=>{const L=[['0,3',.3],['1/4',.25],['35%',.35],['2/5',.4],['0,45',.45],['1/2',.5],['55%',.55],['3/5',.6],['0,65',.65],['7/10',.7],['3/4',.75],['80%',.8]];const k=S(L).slice(0,4);const m=k.reduce((a,b)=>b[1]>a[1]?b:a);return tx(`Wat is het grootst?`,m[0],k.filter(x=>x!==m).map(x=>x[0]),`Maak er kommagetallen van: ${k.map(x=>x[0]+' = '+N(x[1])).join(', ')}. Het grootst is ${m[0]}.`)},
+ ()=>{const n=R(2,20)*20,p=P([10,20,25,50]);return mc(`${p}% van de ${n} leerlingen fietst naar school. Hoeveel leerlingen zijn dat?`,n*p/100,[n/p,n*p/10,n-n*p/100,n*p/100+5],`${p}% = ${p===10?'1/10':p===20?'1/5':p===25?'1/4':'1/2'}. ${n} : ${100/p} = ${n*p/100}.`)}
+);
+add('maatbeker',
+ ()=>{const a=R(1,12)*50,b=R(1,8)*50;if(a+b>1000)return null;return mc(`In een maatbeker zit ${a} ml. Je giet er ${b} ml bij. Hoeveel zit er nu in?`,a+b,[a-b>0?a-b:a+b+50,a+b+50,a+b-50,a*b/100],`${a} + ${b} = ${a+b} ml.`,ml)},
+ ()=>{const l=P([.25,.5,.75,1.5,2,2.5,1.25,3]);return mc(`Hoeveel milliliter is ${N(l)} liter?`,l*1000,[l*100,l*10,l*1000+100,l*500],`1 liter is 1000 ml. ${N(l)} × 1000 = ${N(l*1000)} ml.`,ml)},
+ ()=>{const m=P([250,500,750,1500,2000,1250,100,50]);return mc(`Hoeveel liter is ${m} ml?`,m/1000,[m/100,m/10,m/1000+1,m/500],`1000 ml is 1 liter. ${m} : 1000 = ${N(m/1000)} liter.`,lit)},
+ ()=>{const L=P([1,1.5,2,3]),g=P([200,250,300,500]);const n=L*1000/g;if(!Number.isInteger(n))return null;return mc(`Een fles bevat ${N(L)} liter. Hoeveel glazen van ${g} ml kun je ermee vullen?`,n,[n+1,n-1,L*1000,g/100],`${N(L)} liter is ${L*1000} ml. ${L*1000} : ${g} = ${n} glazen.`)},
+ ()=>{const p=P([2,4,6]),m=R(2,8)*50,q=P([2,3])*p;return mc(`Voor ${p} personen heb je ${m} ml melk nodig. Hoeveel heb je nodig voor ${q} personen?`,m*q/p,[m*2,m+q,m*q,m*q/p+50],`${q} personen is ${q/p} keer zoveel. ${m} × ${q/p} = ${m*q/p} ml.`,ml)},
+ ()=>{const d=R(1,15);return mc(`Hoeveel milliliter is ${d} deciliter?`,d*100,[d*10,d*1000,d,d*100+10],`1 dl is 100 ml. ${d} × 100 = ${d*100} ml.`,ml)},
+ ()=>{const v=R(2,18)*50;return mc(`Er zit ${v} ml in een maatbeker van 1 liter. Hoeveel moet erbij om hem vol te maken?`,1000-v,[v,1000-v+50,1000-v-50,100-v>0?100-v:v+100],`1 liter is 1000 ml. 1000 - ${v} = ${1000-v} ml.`,ml)}
+);
+add('kaart',
+ ()=>{const sc=P([1000,2000,5000,10000,25000]),cm=R(2,9);const m=cm*sc/100;return mc(`Op een plattegrond met schaal 1 : ${N(sc)} is een straat ${cm} cm lang. Hoeveel meter is dat in het echt?`,m,[m*10,m/10,cm*sc,m+100],`${cm} × ${N(sc)} = ${N(cm*sc)} cm. Dat is ${N(m)} meter.`,x=>N(x)+' m')},
+ ()=>{const c='ABCDEFGH',x=R(0,4),y=R(1,6),dx=R(1,2),dy=R(1,3);return tx(`Je staat in vakje ${c[x]}${y}. Je gaat ${dx} vakje${dx>1?'s':''} naar rechts en ${dy} omlaag (de nummers worden groter). Waar kom je uit?`,`${c[x+dx]}${y+dy}`,[`${c[x+dx]}${y-dy>0?y-dy:y+dy+1}`,`${c[x+dy]}${y+dx}`,`${c[x]}${y+dy}`,`${c[x+dx+1]}${y+dy}`],`Naar rechts gaat de letter verder: ${c[x+dx]}. Omlaag gaat het nummer omhoog: ${y+dy}. Dus ${c[x+dx]}${y+dy}.`)}
+);
+add('gemiddelde',
+ ()=>{const n=R(3,5),m=R(4,9),a=Array.from({length:n},()=>m);for(let i=0;i<n-1;i+=2){const d=R(1,3);a[i]+=d;a[i+1]-=d}if(a.some(x=>x<1||x>10))return null;return mc(`Je haalde deze cijfers: ${S(a).join(', ')}. Wat is je gemiddelde?`,m,[m+1,m-1,Math.max(...a),a.reduce((s,x)=>s+x,0)],`Tel op: ${a.reduce((s,x)=>s+x,0)}. Delen door ${n}: ${m}.`)},
+ ()=>{const d=['ma','di','wo','do','vr'],m=R(10,40),v=[m-4,m+2,m-1,m+4,m-1];return mc(`In een week fietste je elke dag naar school: ${v.join(', ')} minuten (${d.join(', ')}). Hoeveel minuten was dat gemiddeld per dag?`,m,[m+2,m-2,m+4,v.reduce((s,x)=>s+x,0)],`Samen ${v.reduce((s,x)=>s+x,0)} minuten. Delen door 5: ${m}.`)}
+);
+add('taartdiagram',
+ ()=>{const n=R(2,20)*20,f=P([['een kwart',1/4],['de helft',1/2],['driekwart',3/4],['een vijfde',1/5],['een tiende',1/10]]);return mc(`In een cirkeldiagram over ${n} kinderen is ${f[0]} van de cirkel groen: die kinderen houden van voetbal. Hoeveel kinderen zijn dat?`,n*f[1],[n-n*f[1],n*f[1]+10,n/10,n*f[1]*2],`${f[0]} van ${n} is ${n*f[1]}.`)},
+ ()=>{const a=R(2,6)*5,b=R(2,6)*5,c=100-a-b;if(c<10)return null;return mc(`Een cirkeldiagram heeft drie delen. Rood is ${a}%, blauw is ${b}%. Hoeveel procent is geel?`,c,[a+b,100-a,c+5,c-5],`Samen is het 100%. 100 - ${a} - ${b} = ${c}%.`,x=>x+'%')}
+);
+add('getallenlijn',
+ ()=>{const a=R(1,9)/10,b=Math.round((a+.1*R(1,5))*100)/100;const m=Math.round((a+b)/2*1000)/1000;return mc(`Welk getal ligt precies in het midden tussen ${N(a)} en ${N(b)}?`,m,[a+b,m+.1,m-.05,b-a],`(${N(a)} + ${N(b)}) : 2 = ${N(m)}.`,x=>N(Math.round(x*1000)/1000))},
+ ()=>{const s=P([.1,.2,.25,.5]),n=R(2,8);const v=Math.round(s*n*100)/100;return mc(`Op een getallenlijn zijn de stapjes ${N(s)}. Je begint bij 0 en zet ${n} stapjes. Waar sta je?`,v,[n,v+s,Math.round((v-s)*100)/100,n*10*s],`${n} × ${N(s)} = ${N(v)}.`,x=>N(Math.round(x*100)/100))}
+);
+add('blokken',
+ ()=>{const w=R(2,5),d=R(2,4),h=R(2,4),weg=R(1,3);return mc(`Een blok van ${w} bij ${d} bij ${h} blokjes. Er worden ${weg} blokjes uit gehaald. Hoeveel blijven er over?`,w*d*h-weg,[w*d*h,w*d*h+weg,w+d+h,w*d*h-weg-1],`${w} × ${d} × ${h} = ${w*d*h}. Min ${weg} = ${w*d*h-weg}.`)},
+ ()=>{const n=R(3,7);return mc(`Een toren heeft ${n} lagen. Elke laag is 2 bij 2 blokjes. Hoeveel blokjes zijn het?`,4*n,[2*n,n*n,4*n+2,4*n-4],`Per laag 4 blokjes. ${n} × 4 = ${4*n}.`)}
+);
+add('munten',
+ ()=>{const m=[[2,'€2'],[1,'€1'],[.5,'50 cent'],[.2,'20 cent'],[.1,'10 cent'],[.05,'5 cent']];const k=S(m).slice(0,3).map(x=>[x,R(1,4)]);const t=Math.round(k.reduce((s,[x,n])=>s+x[0]*n,0)*100)/100;return mc(`In je portemonnee zitten ${k.map(([x,n])=>`${n} munt${n>1?'en':''} van ${x[1]}`).join(', ')}. Hoeveel geld is dat?`,t,[t+1,t-.5>0?t-.5:t+2,t+.1,t*2],`Tel per soort: ${k.map(([x,n])=>`${n} × ${x[1]}`).join(' + ')} = ${E(t)}.`,E)},
+ ()=>{const p=R(3,19)*.25+R(0,3),b=p<5?5:p<10?10:20;const t=Math.round((b-p)*100)/100;return mc(`Je koopt iets van ${E(p)} en betaalt met ${E(b)}. Hoeveel wisselgeld krijg je?`,t,[t+1,t-.25>0?t-.25:t+.5,b,t+.5],`${E(b)} - ${E(p)} = ${E(t)}.`,E)}
+);
+add('omtrekraster',
+ ()=>{const z=R(2,12),n=P([3,5,6,8]);const nm={3:'gelijkzijdige driehoek',5:'regelmatige vijfhoek',6:'regelmatige zeshoek',8:'regelmatige achthoek'}[n];return mc(`Een ${nm} heeft zijden van ${z} cm. Wat is de omtrek?`,n*z,[z*z,n+z,(n-1)*z,n*z+z],`${n} zijden van ${z} cm: ${n} × ${z} = ${n*z} cm.`,x=>N(x)+' cm')},
+ ()=>{const o=R(4,20)*4;return mc(`Een vierkant heeft een omtrek van ${o} cm. Hoe lang is één zijde?`,o/4,[o/2,o,o/4+2,o-4],`Een vierkant heeft 4 gelijke zijden. ${o} : 4 = ${o/4} cm.`,x=>N(x)+' cm')}
+);
+add('pizza',
+ ()=>{const d=P([3,4,5,6,8]),k=R(1,d-1),t=d*R(2,4);return mc(`Een taart van ${t} stukjes. Je eet ${k}/${d} deel van de taart. Hoeveel stukjes zijn dat?`,t/d*k,[t/d,t-t/d*k,k*d,t/d*k+1],`${t} : ${d} = ${t/d}. ${k} × ${t/d} = ${t/d*k}.`)},
+ ()=>{const d=P([4,6,8,10,12]),a=R(1,Math.floor(d/2)),b=R(1,d-a-1);const g=(x,y)=>y?g(y,x%y):x;const s=a+b,c=g(s,d);return tx(`Van een pizza in ${d} stukken eet Sara ${a} en Tim ${b} stuk${b>1?'ken':''}. Welk deel hebben ze samen op?`,`${s/c}/${d/c}`,[`${s}/${d+d}`,`${a}/${d}`,`${s+1}/${d}`,`${d-s}/${d}`].filter(x=>x!==`${s/c}/${d/c}`),`${a} + ${b} = ${s} van de ${d} stukken: ${s}/${d}${c>1?` = ${s/c}/${d/c}`:''}.`)}
+);
+
 /* koppelen */
 const V6=window.TK_V6?window.TK_V6(H):{};
 const valid=q=>q&&q.q&&q.a&&Array.isArray(q.o)&&q.o.length===4&&new Set(q.o).size===4&&q.o.includes(q.a)&&!/NaN|undefined|Infinity/.test(JSON.stringify(q));

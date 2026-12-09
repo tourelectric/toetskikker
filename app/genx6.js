@@ -147,5 +147,86 @@ V.spiegel.push(
 );
 V.verhoudingen=V.vermenigvuldigen;V.procenten=V.breuken;V.gemiddelde=V.tabel;V.negatief=V.thermometer;
 V.inhoud=V.meten;V.schaal=V.meten;V.breukkomma=V.kommagetallen;V.hoeken=V.spiegel;V.maatbeker=V.meten;V.vooraanzicht=V.spiegel;
+/* ---------- extra groep 6 (9 dec 2026): eigen vragen voor hoeken, aanzichten, maatbeker en breuk/kommagetal, en meer variatie ---------- */
+const deg6=x=>x+'°',cm6=x=>N(x)+' cm',ml6=x=>N(x)+' ml';
+V.hoeken=[
+ ()=>{const g=P([20,30,40,45,50,60,70,80,90,100,110,120,135,150,160]);const a=g<90?'scherpe hoek':g===90?'rechte hoek':'stompe hoek';return tx(`Een hoek van ${g}° is een...`,a,['scherpe hoek','rechte hoek','stompe hoek','gestrekte hoek'],`Kleiner dan 90° is scherp, precies 90° is recht en groter dan 90° is stomp.`)},
+ ()=>{const f=[['een vierkant',4],['een rechthoek',4],['een gewone driehoek met één rechte hoek',1],['een A4-blaadje',4]];const [n,a]=P(f);return tx(`Hoeveel rechte hoeken heeft ${n}?`,String(a),['0','1','2','3','4','5'].filter(x=>x!==String(a)),`${n.charAt(0).toUpperCase()+n.slice(1)} heeft ${a} rechte hoek${a>1?'en':''}.`)},
+ ()=>{const k=R(1,4);return mc(`Je draait ${k} kwartslag${k>1?'en':''}. Hoeveel graden is dat?`,90*k,[45*k,90*k+90,90*k-45,k*10],`Een kwartslag is 90°. ${k} × 90 = ${90*k}°.`,deg6)},
+ ()=>{const r=['noorden','oosten','zuiden','westen'],s=R(0,3),k=R(1,2);const e=r[(s+k)%4];return tx(`Je kijkt naar het ${r[s]} en draait ${k} kwartslag${k>1?'en':''} rechtsom. Welke kant kijk je op?`,e,r.filter(x=>x!==e),`Rechtsom gaat het van noorden naar oosten, zuiden en westen. Je kijkt nu naar het ${e}.`)},
+ ()=>{const h=P([3,9]);return tx(`Om ${h} uur staan de wijzers van de klok in een...`,'rechte hoek',['scherpe hoek','stompe hoek','rechte lijn'],`Om ${h} uur maken de wijzers een hoek van 90°: een rechte hoek.`)},
+ ()=>{const g=R(1,8)*10;return mc(`Een rechte hoek wordt verdeeld in twee stukken. Het ene stuk is ${g}°. Hoe groot is het andere stuk?`,90-g,[g,180-g,90-g+10,90+g],`90 - ${g} = ${90-g}°.`,deg6)}
+];
+V.vooraanzicht=[
+ ()=>{const n=R(2,3);return mc(`Een kubus is gemaakt van blokjes: ${n} lang, ${n} breed en ${n} hoog. Hoeveel blokjes zijn het?`,n*n*n,[n*n,n*3,n*n*n+1,n*4],`${n} × ${n} × ${n} = ${n*n*n}.`)},
+ ()=>{const v=[R(1,4),R(1,4),R(1,4)];const t=v.reduce((s,x)=>s+x,0);return mc(`Drie torentjes staan naast elkaar: ${v.join(', ')} blokjes hoog. Hoeveel vierkantjes zie je van voren?`,t,[t+1,t-1,Math.max(...v),v.length],`Van voren zie je alle torentjes: ${v.join(' + ')} = ${t}.`)},
+ ()=>{const v=[R(1,5),R(1,5),R(1,5),R(1,5)];const m=Math.max(...v);return mc(`Torentjes van ${v.join(', ')} blokjes staan achter elkaar in een rij. Hoe hoog is wat je van voren ziet?`,m,[v.reduce((s,x)=>s+x,0),Math.min(...v),m+1,4],`Achter elkaar zie je alleen de hoogste: ${m} blokjes.`)},
+ ()=>{const f=[['kubus','vierkant'],['bal','cirkel'],['blik soep dat rechtop staat','cirkel'],['pak melk dat rechtop staat','vierkant'],['schoenendoos','rechthoek'],['tent (driehoekig dak), van voren','driehoek']];const [n,a]=P(f);return tx(`Welke vorm zie je als je naar een ${n} kijkt${n.includes('van voren')?'':' van boven'}?`,a,['vierkant','cirkel','rechthoek','driehoek'].filter(x=>x!==a),`Je ziet een ${a}.`)},
+ ()=>{const f=[['kubus',6,'vlakken'],['balk',6,'vlakken'],['kubus',8,'hoekpunten'],['balk',8,'hoekpunten'],['piramide met een vierkant grondvlak',5,'vlakken']];const [n,a,w]=P(f);return tx(`Hoeveel ${w} heeft een ${n}?`,String(a),['4','5','6','8','12'].filter(x=>x!==String(a)),`Een ${n} heeft ${a} ${w}.`)}
+];
+V.maatbeker=[
+ ()=>{const a=R(1,8)*100,b=R(1,4)*50;if(a+b>1000)return null;return mc(`In een maatbeker zit ${a} ml. Je giet er ${b} ml bij. Hoeveel zit er nu in?`,a+b,[a-b>0?a-b:a+b+100,a+b+50,a+b+100,a],`${a} + ${b} = ${a+b} ml.`,ml6)},
+ ()=>{const l=R(1,5);return mc(`Hoeveel milliliter is ${l} liter?`,l*1000,[l*100,l*10,l*1000+100,l*500],`1 liter is 1000 ml. ${l} × 1000 = ${l*1000} ml.`,ml6)},
+ ()=>{const f=P([['een halve liter',500],['een kwart liter',250],['anderhalve liter',1500]]);return mc(`Hoeveel ml is ${f[0]}?`,f[1],[f[1]/10,f[1]*2,f[1]+250,100],`1 liter is 1000 ml, dus ${f[0]} is ${f[1]} ml.`,ml6)},
+ ()=>{const v=R(1,9)*100;return mc(`Er zit ${v} ml in een fles van 1 liter. Hoeveel kan er nog bij?`,1000-v,[v,1000-v+100,100,1000-v-100],`1 liter is 1000 ml. 1000 - ${v} = ${1000-v} ml.`,ml6)},
+ ()=>{const g=P([100,200,250,500]),n=1000/g;return mc(`Je hebt een kan van 1 liter. Hoeveel bekers van ${g} ml kun je ermee vullen?`,n,[n+1,n-1,g/10,n*2],`1 liter is 1000 ml. 1000 : ${g} = ${n}.`)}
+];
+V.breukkomma=V.kommagetallen.concat([
+ ()=>{const f=P([['1/2','0,5'],['1/4','0,25'],['3/4','0,75'],['1/10','0,1'],['3/10','0,3'],['7/10','0,7'],['9/10','0,9'],['1/5','0,2']]);return tx(`Welk kommagetal is ${f[0]}?`,f[1],['0,5','0,25','0,75','0,1','0,3','0,7','0,2','0,4','1,5'].filter(x=>x!==f[1]),`${f[0]} is hetzelfde als ${f[1]}.`)},
+ ()=>{const n=R(1,9);return tx(`Hoe schrijf je ${n}/10 als kommagetal?`,`0,${n}`,[`${n},0`,`0,0${n}`,`${n}0`,`1,${n}`],`${n}/10 is ${n} tiende: 0,${n}.`)},
+ ()=>{const e=R(1,9),h=P([['een halve',.5],['een kwart',.25],['driekwart',.75]]);return mc(`${e} euro en ${h[0]} euro. Hoeveel euro is dat?`,e+h[1],[e+1,e+h[1]+1,e,e+.1],`Een halve euro is 0,50, een kwart euro is 0,25 en driekwart euro is 0,75. Samen ${E(e+h[1])}.`,E)}
+]);
+V.spiegel.push(
+ ()=>{const k=R(3,6),x=R(1,9),e=2*k-x;if(x===k||e<1||e>10)return null;return mc(`Een stip staat in kolom ${x}. De spiegellijn loopt bij kolom ${k}. In welke kolom komt het spiegelbeeld?`,e,[x,k,e+1,e-1],`De stip staat ${Math.abs(k-x)} kolom${Math.abs(k-x)>1?'men':''} van de lijn. Het spiegelbeeld staat even ver aan de andere kant: kolom ${e}.`,x=>'kolom '+x)},
+ ()=>{const d=R(1,6);return mc(`Een punt ligt ${d} hokje${d>1?'s':''} links van de spiegellijn. Hoeveel hokjes ligt het spiegelbeeld rechts van de lijn?`,d,[d*2,d+1,d-1>0?d-1:d+2,0],'Het spiegelbeeld ligt even ver van de lijn, maar aan de andere kant.')},
+ ()=>{const ok=['OTTO','WOW','MAM','TOT','AHA'],no=['ANNA','PAP','BOB','KOK','NON','SOS'];return tx('Welk woord blijft hetzelfde als je het in een staande spiegel bekijkt?',P(ok),S(no).slice(0,3),'Alle letters moeten links en rechts gelijk zijn, en het woord moet ook achterstevoren hetzelfde zijn.')}
+);
+V.pizza.push(
+ ()=>{const d=P([2,3,4,5,6]),t=d*R(2,4);return mc(`Een taart heeft ${t} stukjes. Je eet 1/${d} deel van de taart. Hoeveel stukjes zijn dat?`,t/d,[t/d+1,t-t/d,d,t/d-1>0?t/d-1:t/d+2],`${t} : ${d} = ${t/d}.`)},
+ ()=>{const d=P([4,6,8,10]),a=R(1,Math.floor(d/2)-1)||1,b=R(1,d-a-1);return tx(`Een pizza heeft ${d} stukken. Jij eet er ${a} en je vriend ${b}. Hoeveel deel is samen op?`,`${a+b}/${d}`,[`${a}/${d}`,`${a+b}/${d*2}`,`${d}/${a+b}`,`${a+b+1}/${d}`],`${a} + ${b} = ${a+b}. Dus ${a+b}/${d}.`)}
+);
+V.kaart.push(
+ ()=>{const k=P([1,2,5,10]),c=R(2,9);return mc(`Op een kaart is 1 cm in het echt ${k} km. Twee dorpen liggen ${c} cm uit elkaar op de kaart. Hoe ver is dat echt?`,k*c,[c,k+c,k*c+k,k*c*10],`${c} × ${k} = ${k*c} km.`,x=>N(x)+' km')},
+ ()=>{const c='ABCDEF',x=R(0,4),y=R(1,5);return tx(`Je staat in vakje ${c[x]}${y}. Je gaat 1 vakje naar rechts. Waar kom je uit?`,`${c[x+1]}${y}`,[`${c[x]}${y+1}`,`${c[x+1]}${y+1}`,x>0?`${c[x-1]}${y}`:`${c[x+2]}${y}`],`Naar rechts gaat de letter verder: ${c[x+1]}${y}.`)}
+);
+V.liniaal.push(
+ ()=>{const a=R(10,40),b=R(2,9);if(b>=a)return null;return mc(`Een lint is ${a} cm lang. Je knipt er ${b} cm af. Hoe lang is het lint nu?`,a-b,[a+b,a-b+1,a-b-1,b],`${a} - ${b} = ${a-b} cm.`,cm6)},
+ ()=>{const m=R(1,3),c=R(1,9)*10;return mc(`Hoeveel centimeter is ${m} meter en ${c} cm?`,m*100+c,[m+c,m*10+c,m*100+c+10,m*1000+c],`1 meter is 100 cm. ${m*100} + ${c} = ${m*100+c} cm.`,cm6)},
+ ()=>{const a=R(3,15),b=R(3,15);return mc(`Twee stokjes van ${a} cm en ${b} cm leg je achter elkaar. Hoe lang samen?`,a+b,[a+b+1,a+b-1,Math.abs(a-b),a*b],`${a} + ${b} = ${a+b} cm.`,cm6)}
+);
+V.omtrekraster.push(
+ ()=>{const z=R(2,9),n=P([3,4,5,6]),nm={3:'driehoek met gelijke zijden',4:'vierkant',5:'vijfhoek met gelijke zijden',6:'zeshoek met gelijke zijden'}[n];return mc(`Een ${nm} heeft zijden van ${z} cm. Hoe lang is de rand samen?`,n*z,[z*z,n+z,(n-1)*z,n*z+z],`${n} × ${z} = ${n*z} cm.`,cm6)},
+ ()=>{const l=R(3,9),b=R(1,l-1);return mc(`Een rechthoek is ${l} hokjes lang en ${b} hokjes breed. Hoeveel hokjes is de omtrek?`,2*(l+b),[l*b,l+b,2*l+b,2*(l+b)+2],`2 × ${l} + 2 × ${b} = ${2*(l+b)}.`)}
+);
+V.blokken.push(
+ ()=>{const r=R(2,4),c=R(2,5),l=R(2,3),w=R(1,3);return mc(`Een bouwwerk heeft ${l} lagen van ${r} bij ${c} blokjes. Je haalt er ${w} blokje${w>1?'s':''} af. Hoeveel blijven er?`,l*r*c-w,[l*r*c,l*r*c+w,r*c,l*r*c-w-1],`${l} × ${r} × ${c} = ${l*r*c}. Min ${w} = ${l*r*c-w}.`)}
+);
+if(V.tijd)V.tijd.push(
+ ()=>{const h=R(1,11),m=R(0,11)*5,d=P([10,15,20,25,30,45]);const t=h*60+m+d,hh=Math.floor(t/60)%12||12,mm=t%60;return tx(`Het is ${h}:${String(m).padStart(2,'0')} uur. Hoe laat is het ${d} minuten later?`,`${hh}:${String(mm).padStart(2,'0')}`,[`${h}:${String((m+d)%60).padStart(2,'0')}`,`${hh}:${String((mm+5)%60).padStart(2,'0')}`,`${hh%12+1}:${String(mm).padStart(2,'0')}`],`Tel ${d} minuten bij ${h}:${String(m).padStart(2,'0')} op. Dan is het ${hh}:${String(mm).padStart(2,'0')}.`)},
+ ()=>{const u=R(1,3),k=P([15,30,45]);return mc(`Hoeveel minuten is ${u} uur en ${k} minuten?`,u*60+k,[u*100+k,u+k,u*60+k+15,u*60],`1 uur is 60 minuten. ${u*60} + ${k} = ${u*60+k} minuten.`,x=>x+' minuten')}
+);
+if(V.breuken)V.breuken.push(
+ ()=>{const d=P([2,3,4,5,10]),n=d*R(2,10);return mc(`Hoeveel is 1/${d} van ${n}?`,n/d,[n/d+1,n-n/d,n*d,n/d-1>0?n/d-1:n/d+2],`1/${d} van ${n} is ${n} : ${d} = ${n/d}.`)},
+ ()=>{const d=P([2,4]),n=d*R(2,8),k=d===2?1:P([1,3]);return mc(`Hoeveel is ${k}/${d} van ${n}?`,n/d*k,[n/d,n-n/d*k,n/d*k+1,n*k],`${n} : ${d} = ${n/d}. Keer ${k} = ${n/d*k}.`)}
+);
+if(V.meten)V.meten.push(
+ ()=>{const k=R(1,9),g=R(1,9)*100;return mc(`Hoeveel gram is ${k} kilo en ${g} gram?`,k*1000+g,[k*100+g,k+g,k*1000+g+100,k*1000],`1 kilo is 1000 gram. ${k*1000} + ${g} = ${k*1000+g} gram.`,x=>N(x)+' gram')},
+ ()=>{const km=R(1,9);return mc(`Hoeveel meter is ${km} kilometer?`,km*1000,[km*100,km*10,km*1000+100,km],`1 kilometer is 1000 meter. ${km} × 1000 = ${km*1000} meter.`,x=>N(x)+' meter')}
+);
+
+V.maatbeker=V.maatbeker.concat(V.meten||[]);
+V.hoeken.push(
+ ()=>{const s=new Set();while(s.size<4)s.add(R(2,17)*10);const a=[...s],m=Math.max(...a);return tx(`Welke hoek is het grootst?`,m+'°',a.filter(x=>x!==m).map(x=>x+'°'),`Hoe meer graden, hoe groter de hoek. De grootste is ${m}°.`)},
+ ()=>{const h=R(1,6);return mc(`Hoeveel graden zitten er tussen de wijzers om ${h} uur? (tussen twee getallen op de klok zit 30°)`,30*h,[30*h+30,h*10,30*h===30?60:30*h-30,90],`${h} × 30 = ${30*h}°.`,x=>x+'°')},
+ ()=>{const s=new Set();while(s.size<4)s.add(R(2,17)*10);const a=[...s],m=Math.min(...a);return tx(`Welke hoek is het kleinst?`,m+'°',a.filter(x=>x!==m).map(x=>x+'°'),`Hoe minder graden, hoe kleiner de hoek. De kleinste is ${m}°.`)}
+);
+V.spiegel.push(
+ ()=>{const k=R(3,6),y=R(1,9),e=2*k-y;if(y===k||e<1||e>10)return null;return mc(`Een stip staat in rij ${y}. De spiegellijn ligt bij rij ${k}. In welke rij komt het spiegelbeeld?`,e,[y,k,e+1,e-1],`Even ver aan de andere kant van de lijn: rij ${e}.`,x=>'rij '+x)}
+);
+if(V.thermometer)V.thermometer.push(
+ ()=>{const a=R(8,25),d=R(2,a-1);return mc(`Het is ${a} °C. Het wordt ${d} graden kouder. Hoeveel is het nu?`,a-d,[a+d,a-d+1,a-d-1,d],`${a} - ${d} = ${a-d} °C.`,x=>x+' °C')},
+ ()=>{const a=R(10,30),b=R(1,a-2);return mc(`Overdag is het ${a} °C en 's nachts ${b} °C. Hoeveel graden is het verschil?`,a-b,[a+b,a-b+1,a-b-1,b],`${a} - ${b} = ${a-b} graden.`,x=>x+' graden')}
+);
+
 return V;
 };

@@ -39,9 +39,9 @@
     const s = new Set(); while (s.size < 5) s.add(rnd(25) - 12); return { seq: [...s].sort((a, b) => a - b).map(String), decoys: [], titel: 'Zoek van klein naar groot (ook onder de nul)', skill: 'negatief', sub: 'rekenen' };
   }
   const WOORDEN = [
-    'trein klein geit plein vrouw koud hout goud blauw hond paard bloem fiets schaap tijd prijs wijk ijs huis zout'.split(' '),
-    'meisje vrijdag tijger pauze bouwen sneeuw reizen kleur ijzer schouder vlinder winkel feest braaf'.split(' '),
-    'geheim eigenaar politie cadeau bureau trouwens eigenwijs horloge vijand vijftig'.split(' ')
+    'trein klein geit plein vrouw koud hout goud blauw hond paard bloem fiets schaap tijd prijs wijk ijs huis zout tijger fijn blij dijk lijm pijn vijf touw mouw jouw stout zeil plein eind pauw nauw'.split(' '),
+    'meisje vrijdag tijger pauze bouwen sneeuw reizen kleur ijzer schouder vlinder winkel feest braaf vijver kijken tijdens zijkant schouder kabouter houden bouwen pauze paus klauw kauwgom eiland geheim'.split(' '),
+    'geheim eigenaar politie cadeau bureau trouwens eigenwijs horloge vijand vijftig eigenaar reiziger seizoen augurk ijzer bijzonder gelijk astronaut breien heide'.split(' ')
   ];
   const tegels = w => { const out = []; for (let i = 0; i < w.length;) { const c = ['auw', 'ouw', 'ei', 'ij', 'au', 'ou'].find(x => w.startsWith(x, i)); if (c) { out.push(c); i += c.length; } else { out.push(w[i]); i++; } } return out; };
   function genLetters(l) {
