@@ -2120,6 +2120,30 @@ details.meerover .meerb{gap:16px}
 #streakChip.vlam .skn{font:800 21px/1 "Baloo 2",sans-serif;color:#fff}
 .jarfly{position:fixed;width:28px;height:28px;z-index:9999;pointer-events:none}.jarfly svg{width:100%;height:100%;display:block}
 #starChip.pop{animation:skboom .45s cubic-bezier(.3,1.7,.5,1)}
+
+/* Voortgang ingeklapt: drie kleurige tegeltjes */
+#progSum{display:flex!important;flex-direction:column;gap:12px;flex:1;min-width:0}
+#progSum .pgt{font:800 20px "Baloo 2",sans-serif}
+#progSum .pgrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#progSum .pgc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:16px;background:rgba(255,255,255,.08);text-align:center}
+#progSum .pgi{display:grid;place-items:center;width:34px;height:34px}
+#progSum .pgi svg{width:100%;height:100%;display:block}
+#progSum .pgc b{font:800 22px/1.05 "Baloo 2",sans-serif;color:#fff;white-space:nowrap}
+#progSum .pgc small{font:700 12px/1.2 Nunito,sans-serif;opacity:.75;white-space:nowrap}
+#progSum .pgf{background:linear-gradient(160deg,rgba(255,138,43,.35),rgba(255,77,44,.22))}
+#progSum .pgf .pgi{animation:skflick 1.1s ease-in-out infinite alternate;transform-origin:50% 90%}
+#progSum .pgf.off{background:rgba(255,255,255,.06)}#progSum .pgf.off .pgi{animation:none;filter:grayscale(1);opacity:.55}
+#progSum .pgw{background:rgba(47,196,104,.16)}#progSum .pgw.vol{background:rgba(255,197,49,.2)}
+#progSum .pgb{background:rgba(255,197,49,.14)}
+#progSum .pgb.bijna .pgi{animation:pgpuls 1.6s ease-in-out infinite}
+@keyframes pgpuls{0%,100%{transform:scale(1)}50%{transform:scale(1.15);filter:drop-shadow(0 0 6px rgba(255,197,49,.8))}}
+
+#v-home:not(.nieuw) #progMore #progSum::before{display:none}
+#v-home:not(.nieuw) #progMore #progSum{display:flex!important;flex-direction:column;align-items:stretch;gap:12px}
+#v-home #progMore summary #progSum .pgt{font-size:20px!important}
+#v-home #progMore summary #progSum .pgc b{font-size:24px!important}
+#v-home #progMore summary #progSum .pgc small{font-size:12px!important}
+#v-home #progMore summary{align-items:center}
 </style>
 </head>
 <body>
