@@ -129,7 +129,7 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl()], mensen: () => [loadAcc(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
@@ -375,6 +375,7 @@
         <div class="card"><h3>Vraag om meldingen (zonder account)</h3><div id="pvBox"><div class="sk" aria-label="Laden"></div></div></div>
       </div>
       </details>
+      <details class="sec" open><summary><h2>Downloads</h2></summary><div class="card" id="dlBox"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Wat de app leert van de antwoorden</h2></summary><div class="card" id="items"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Stof laten nakijken door een leerkracht</h2></summary><div class="card"><p class="empty" style="margin:0 0 8px">Een printbare lijst met vijf vragen per onderwerp, met het goede antwoord en de uitleg. Een leerkracht zet per vraag een kruisje (klopt of fout) en schrijft opmerkingen erbij. Print hem of bewaar hem als pdf.</p><a class="btn" href="/app/#nakijklijst" target="_blank" rel="noopener">Open de nakijklijst</a></div></details>
@@ -388,6 +389,7 @@
       <div class="card codes"><div class="crow"><b>Meespringpas voor een gezin</b><p class="empty" style="margin:2px 0 10px">Gratis Jaarpas voor een gezin dat erom vraagt. Ziet eruit als een gewone cadeaubon.</p><button class="btn2" id="meeBtn">Maak een code</button> <b id="meeCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b> <button class="btn2 ghost" id="meeCopy" hidden>Kopieer</button></div>
       <div class="crow"><b>Klaspas</b><p class="empty" style="margin:2px 0 10px">Eén code voor een hele klas: 14 dagen gratis, voor maximaal 40 gezinnen. Mail hem naar de leraar.</p><input id="kpNaam" placeholder="School en groep, bijvoorbeeld Pius X groep 8" class="fld" style="width:min(380px,100%);margin-bottom:8px"> <button class="btn2" id="kpBtn">Maak klascode</button> <b id="kpCode" style="font-size:20px;letter-spacing:1px;margin-left:10px;user-select:all"></b></div>
       <div class="crow"><b>Gemaakte klaspassen</b><div id="kpList" style="margin-top:6px"><div class="sk" aria-label="Laden"></div></div></div></div></section>
+      <section id="secKik"><h2>Kikkers</h2><div class="card" id="kikBox"><div class="sk" aria-label="Laden"></div></div></section>
       <section id="secKids"><h2>Kinderen met een ouderaccount</h2><div class="card" id="kidList"><div class="sk" aria-label="Laden"></div></div></section>
       <section id="secFb"><h2>Wat ouders missen</h2><div class="card" id="fbList"><div class="sk" aria-label="Laden"></div></div></section>
       <p class="empty leeg" id="leegLine" hidden></p>
@@ -885,6 +887,54 @@
     }).join('') + '</div>';
     whoTick();
   }
+
+  // Downloads: wat, wanneer, door wie (anoniem apparaat, plaats, kikkernaam als bekend)
+  const FN = b => String(b || '').replace(/\.pdf$/i, '').replace(/^(Werkblad|Kerst|Gratis) /, '').replace(/-/g, ' ').replace(/\bgroep (\d)( (\d))?/g, (m, a, c, b2) => 'groep ' + a + (b2 ? '/' + b2 : '')).replace(/^./, c => c.toUpperCase());
+  const BRON = { fb: 'Facebook', ig: 'Instagram', tt: 'TikTok', na_download: 'na download' };
+  async function loadDl() {
+    const el = $('#dlBox'); if (!el) return;
+    const { data: d } = await sb.rpc('sprong_admin_downloads', { p_days: days === 1 ? 7 : days });
+    if (!d || d.error) { el.innerHTML = '<p class="empty">Downloads ophalen lukte niet.</p>'; return; }
+    if (!d.totaal) { el.innerHTML = '<p class="empty">Nog geen downloads in deze periode. Elke pdf telt vanaf nu mee, met het bestand erbij.</p>'; return; }
+    const pd = d.per_dag || [], mx = Math.max(1, ...pd.map(x => x.n));
+    const dag = x => new Date(x.dag + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+    const perDag = pd.slice().reverse().map(x => `<div class="ubar"><span>${E(dag(x))}</span><i style="width:${Math.max(2, x.n / mx * 100)}%"></i><b>${nf(x.n)}${x.mensen ? ` <small style="font-weight:700;color:var(--soft)">· ${nf(x.mensen)} ${x.mensen === 1 ? 'persoon' : 'mensen'}</small>` : ''}</b></div>`).join('');
+    const top = bars(d.top, r => FN(r.bestand) + (r.soort === 'Kerst' ? ' (kerst)' : r.soort === 'Account' ? ' (account)' : ''), 'n');
+    const lijst = '<div class="plist">' + (d.lijst || []).map(r => {
+      const wat = (r.wat || []).map(x => `<span class="chip">${E(FN(x.b))}</span>`).join(' ');
+      const wie = r.nick ? E(r.nick) : 'Bezoeker ' + E(String(r.sid).slice(0, 4));
+      const t = new Date(r.laatst).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      return `<div class="vrow"><div class="pt"><b>${wie}</b> <small style="color:var(--soft);font-weight:700">${E(plaats(r.place))} · ${E(r.dev || '')}${r.bron ? ' · via ' + E(BRON[r.bron] || r.bron) : ''}${r.app ? ' · opende ook de app' : ''} · ${E(t)}</small></div><div>${wat}</div></div>`;
+    }).join('') + '</div>';
+    el.innerHTML = `<div class="kpis small" style="margin:0 0 6px"><div class="k"><span>Downloads</span><b>${nf(d.totaal)}</b></div><div class="k"><span>Door</span><b>${nf(d.bezoekers)}</b><small>verschillende bezoekers</small></div></div>
+      <h3 class="sub">Per dag</h3>${perDag}
+      <h3 class="sub">Meest gedownload</h3>${top}
+      <h3 class="sub">Wie downloadde wat</h3>${lijst}
+      <p class="empty note" style="margin-top:12px">Anoniem: per apparaat, zonder cookies. Naam alleen als het kind in de app een kikker heeft. Downloads van voor 9 december zijn geteld via klikken.</p>`;
+  }
+
+  // Kikkers: alle gemaakte kikkers, ook zonder ouderaccount
+  const WAT = n => ({ proef_done: 'Proeftoets', verhaal: 'Verhaal', instap_done: 'Instaptoets', signup: 'Account gemaakt', lid_zien: 'Prijzen bekeken' }[n] || String(n).replace(/^start_/, 'Oefenen: ').replace(/^spel_/, 'Spel: ').replace(/^Oefenen: mix$/, 'Oefenen: mix'));
+  const agoK = t => { const h = (Date.now() - new Date(t)) / 36e5; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : h < 48 ? Math.round(h) + ' uur' : Math.round(h / 24) + ' dagen'; };
+  async function loadKikkers() {
+    const el = $('#kikBox'); if (!el) return;
+    const { data: d } = await sb.rpc('sprong_admin_kikkers', { p_days: 90 });
+    if (!d || d.error) { el.innerHTML = '<p class="empty">Kikkers ophalen lukte niet.</p>'; return; }
+    const L = d.lijst || [];
+    const rowA = L.map(r => {
+      const wat = (r.wat || []).filter(n => n !== 'spellen').map(n => `<span class="chip">${E(WAT(n))}</span>`).join(' ') || '<span class="chip" style="opacity:.6">Nog niets gestart</span>';
+      const mins = Math.max(1, Math.round((new Date(r.laatst) - new Date(r.aangemaakt)) / 60000));
+      const wie = r.nick ? E(r.nick) : 'Kikker ' + E(String(r.sid).slice(0, 4));
+      return `<div class="vrow"><div class="pt"><b>${wie}</b> <small style="color:var(--soft);font-weight:700">bestaat ${agoK(r.aangemaakt)} · laatst actief ${agoK(r.laatst)} geleden · ${r.dagen > 1 ? '<b style="color:#17964A">' + r.dagen + ' dagen geoefend</b>' : 'één dag, ' + mins + ' min'} · ${E(plaats(r.place))}${r.bron ? ' · via ' + E(BRON[r.bron] || r.bron) : ''}</small></div><div>${wat}</div></div>`;
+    });
+    const rows = rowA.join('');
+    const acc = (d.met_account || []).map(k => `<div class="vrow"><div class="pt"><b>${E(k.nickname)}</b> <small style="color:var(--soft);font-weight:700">groep ${E(k.groep || '?')} · bestaat ${agoK(k.created_at)} · ${nf(k.sprongen)} sprongen · ${nf(k.antwoorden)} antwoorden${k.goed != null ? ' · ' + k.goed + '% goed' : ''}${k.laatst ? ' · laatst ' + agoK(k.laatst) + ' geleden' : ''}</small></div><div>${(k.vakken || []).map(v => `<span class="chip">${E(SUB[v.sub] || v.sub)} ${nf(v.n)}</span>`).join(' ')}</div></div>`).join('');
+    el.innerHTML = `<div class="kpis small" style="margin:0 0 6px"><div class="k"><span>Kikkers gemaakt</span><b>${nf(d.totaal)}</b><small>laatste 90 dagen</small></div><div class="k"><span>Kwam terug</span><b>${nf(d.terug)}</b><small>oefende op meer dan één dag</small></div></div>
+      ${acc ? `<h3 class="sub">Met ouderaccount (met antwoorden)</h3><div class="plist">${acc}</div>` : ''}
+      <h3 class="sub">Alle kikkers</h3>${rows ? `<div class="plist">${rowA.slice(0, 12).join('')}</div>${L.length > 12 ? `<details class="more"><summary>Meer kikkers (${L.length - 12})</summary><div class="plist">${rowA.slice(12).join('')}</div></details>` : ''}` : '<p class="empty">Nog geen kikkers.</p>'}
+      <p class="empty note" style="margin-top:12px">Zonder ouderaccount zie je wat een kikker heeft gestart en hoe lang hij bestaat, maar geen losse antwoorden. Die worden alleen bewaard bij een account. Naam zie je als het kind online was sinds de naam wordt meegestuurd.</p>`;
+  }
+
   async function loadKids() {
     const [{ data }] = await Promise.all([sb.rpc('sprong_admin_kids'), accAll()]); const el = $('#kidList'); if (!el) return;
     const l = (data && data.kids) || [];

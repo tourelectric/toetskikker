@@ -46,6 +46,7 @@
     $('#gList').onclick=async e=>{const a=e.target.closest('a[data-pk]');if(!a)return;e.preventDefault();
       const {data:s,error}=await sb.storage.from('pakketten').createSignedUrl(a.dataset.pk,300,{download:true});
       if(error||!s){const d=a.querySelector('.wbd');if(d)d.textContent='Lukt niet, log opnieuw in';return}
+      try{window.TKStat&&TKStat.event('dl:pakket/'+a.dataset.pk)}catch(x){}
       location.href=s.signedUrl};
     $('#gList').innerHTML=(data||[]).map(r=>`<a class="wb" href="#" data-pk="${esc(String(r.pad||'').split('/').pop())}" data-track="Gratis ${esc(r.titel)}"><span class="wbi" style="background:${esc(r.kleur)}">${esc(r.vak)}</span><b>${esc(r.titel)}</b><small>${esc(r.omschrijving)}</small><span class="wbd">Download</span></a>`).join('')+'<a class="wb" href="../kerstpakket/extra/" data-track="Gratis Kerstpakket extra"><span class="wbi" style="background:#E5547A">Kerst</span><b>Kerstpakket extra</b><small>Kerstkalender met 24 opdrachten en 5 kerstmandala\'s. Tot en met 6 januari.</small><span class="wbd">Open</span></a>';
     const {data:c}=await sb.from('sprong_marketing_consent').select('account_id').maybeSingle();$('#kxC').checked=!!c;

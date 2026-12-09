@@ -70,6 +70,15 @@
     const label = a.dataset.track || (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) || a.getAttribute('href') || 'knop';
     send('click', path() + ' | ' + label);
   }, { capture: true, passive: true });
+  // downloads van pdf's apart tellen, met het bestand
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+    if (u.hostname !== location.hostname || !/\.pdf$/i.test(u.pathname)) return;
+    go();
+    send('event', 'dl:' + u.pathname);
+  }, { capture: true, passive: true });
   // gebeurtenissen vanuit app en site
   window.TKStat = { event: name => send('event', name), view: name => send('view', name) };
   addEventListener('appinstalled', () => send('event', 'install'));
