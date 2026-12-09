@@ -112,6 +112,8 @@
 .vd .vrow.klaar{background:rgba(255,255,255,.12);color:#d7eef0;box-shadow:none;cursor:default}.vd .vrow.klaar .vgo{background:rgba(255,255,255,.2)}
 .vd .vrow.slot{opacity:.8}
 .vd .vrow .vgo{display:inline-flex;align-items:center;justify-content:center}
+.vd .vrow>span:nth-child(2){justify-self:stretch;min-width:0;text-align:left}
+.vd .vrow .vgo.vlock{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;flex:none}
 .vd .vic{width:64px;height:64px;display:grid;place-items:center}
 .vd .vback{border:0;background:rgba(255,255,255,.14);color:#fff;font:800 15px Nunito;border-radius:999px;padding:8px 16px;cursor:pointer;margin:0 0 12px}
 .vd h3{font:800 24px/1.1 "Baloo 2";margin:0 0 8px;text-align:center}
@@ -172,7 +174,7 @@
     $T('Vandaag'); cur = 'hub';
     const row = (act, bg, ic, titel, klein, done) => {
       const dis = !ok && !done;
-      return `<button class="vrow${done ? ' klaar' : ''}${dis ? ' slot' : ''}" data-v="${act}" style="${done ? '' : 'background:' + bg}"><span class="vic">${ic}</span><span><b>${titel}</b><small>${klein}</small></span><span class="vgo">${done ? 'Klaar ✓' : (dis ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Na je sprong' : 'Open')}</span></button>`;
+      return `<button class="vrow${done ? ' klaar' : ''}${dis ? ' slot' : ''}" data-v="${act}" style="${done ? '' : 'background:' + bg}"><span class="vic">${ic}</span><span><b>${titel}</b><small>${klein}</small></span><span class="vgo${dis ? ' vlock' : ''}"${dis ? ' aria-label="Gaat open na je sprong"' : ''}>${done ? 'Klaar ✓' : (dis ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : 'Open')}</span></button>`;
     };
     const q = qOf(p);
     B().innerHTML = `<p class="vintro">${ok ? 'Twee dingen voor vandaag. Elke dag nieuw en gratis.' : 'Doe eerst je sprong van vandaag. Daarna gaan deze twee open.'}</p>${ok ? '' : '<button class="vjump" data-v="jump">Spring nu</button>'}
