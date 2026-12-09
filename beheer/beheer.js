@@ -129,7 +129,7 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh()], mensen: () => [loadAcc(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
@@ -827,6 +827,23 @@
       const route = (r.route || []).slice(-10).map(x => `<span class="chip">${E(wlabel(x.w))} <em>${mm(x.s)}</em></span>`).join('');
       return `<div class="vrow"><div class="pt"><b>${r.nick ? E(r.nick) : 'Bezoeker ' + E(String(r.sid).slice(0, 4))}</b><small>${E(plaats(r.place))} · ${r.app ? 'app' : 'site'} · ${mm(r.secs)} · laatst ${new Date(r.laatst).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div><div class="route">${route}</div>${evs ? `<small class="evs">${E(evs)}</small>` : ''}</div>`;
     }).join('') + '</div>';
+  }
+  /* herhalingsmeter: per onderdeel hoeveel vragen een herhaling waren (de app vond geen nieuwe meer). Boven 20% is er te weinig stof. */
+  async function loadHerh() {
+    const ub = $('#useBox'); if (!ub) return; let el = $('#herhBox');
+    if (!el) { el = document.createElement('div'); el.id = 'herhBox'; el.style.marginTop = '18px'; ub.insertAdjacentElement('afterend', el); }
+    el.innerHTML = '<h3 class="sub">Herhalingsmeter</h3><p class="empty">Laden...</p>';
+    const { data, error } = await sb.rpc('sprong_admin_herh', { p_days: 30 });
+    if (error || !Array.isArray(data)) { el.innerHTML = '<h3 class="sub">Herhalingsmeter</h3><p class="empty">Ophalen lukte niet.</p>'; return; }
+    const NM = { rekenen: 'Rekenen (gemengd)', taal: 'Taal (gemengd)', lezen: 'Lezen', breukkomma: 'Breuk, kommagetal en procent', vooraanzicht: 'Aanzichten', woordkeus: 'Het goede woord', klanken: 'Lastige klanken', dt: 'd, t of dt' };
+    const lbl = k => NM[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+    const rows = data.filter(x => x.n >= 10);
+    if (!rows.length) { el.innerHTML = '<h3 class="sub">Herhalingsmeter</h3><p class="empty">Nog te weinig gegevens. Dit vult zich vanzelf zodra kinderen oefenen (vanaf 10 vragen per onderdeel).</p>'; return; }
+    const hoog = rows.filter(x => x.pct >= 20 && x.n >= 30);
+    const bar = x => `<div class="ubar u2"><span>${E(lbl(x.skill))}${x.groep ? ' · groep ' + x.groep : ''}</span><em>${nf(x.herh)} van ${nf(x.n)} vragen waren een herhaling</em><i class="${x.pct >= 20 ? 'low' : ''}" style="width:${Math.max(2, Math.min(100, x.pct))}%"></i><b>${String(x.pct).replace('.', ',')}%</b></div>`;
+    el.innerHTML = `<h3 class="sub">Herhalingsmeter</h3>${hoog.length ? `<div class="tips"><h3>Hier is te weinig stof</h3><ul class="tpl">${hoog.slice(0, 6).map(x => `<li class="warn"><i></i><span>${E(lbl(x.skill))}${x.groep ? ' (groep ' + x.groep + ')' : ''}: ${String(x.pct).replace('.', ',')}% herhaling. Vraag Claude om dit onderdeel aan te vullen.</span></li>`).join('')}</ul></div>` : '<p class="empty">Overal genoeg nieuwe vragen: nergens meer dan 20% herhaling.</p>'}
+      ${rows.slice(0, 8).map(bar).join('')}${rows.length > 8 ? `<details class="more"><summary>Alle onderdelen (${rows.length})</summary>${rows.slice(8).map(bar).join('')}</details>` : ''}
+      <p class="empty note">Laatste 30 dagen, anoniem. Een herhaling is een vraag die een kind al eerder kreeg, omdat de app geen nieuwe meer kon vinden. Boven 20% (bij minstens 30 vragen) is het tijd om aan te vullen.</p>`;
   }
   async function loadAdmins() {
     const { data } = await sb.rpc('sprong_admin_admins'); const el = $('#admList'); if (!el || !data || data.error) return;

@@ -252,7 +252,7 @@ if(location.hash==='#selftest')window.__selftest=()=>{const bad=[];for(const k i
 function bankQ(item,skill){const [s,q,o,u]=item;return{skill:s||skill,q,a:o[0],o:shuf(o.filter((v,i,arr)=>arr.indexOf(v)===i)),u}}
 /* ---------- inhoud uit content.js ---------- */
 const TKC=window.TK_CONTENT||{uitleg:{},taal:[],lezen:[],engels:[],plannen:[]};
-TAAL.push(...TKC.taal);LEZEN.push(...TKC.lezen);
+TAAL.push(...TKC.taal);LEZEN.push(...TKC.lezen);if(TKC.nvfix)LEZEN.forEach(x=>{if(!x.nv&&TKC.nvfix[x.t])x.nv=TKC.nvfix[x.t]});
 /* ---------- taalgeneratoren: duizenden varianten in plaats van een vaste lijst ---------- */
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const uniq4=(a,others)=>{const out=[a];for(const o of shuf(others)){if(o&&!out.includes(o))out.push(o);if(out.length===4)break}return out};
@@ -704,7 +704,7 @@ function pickTx(p,list){if(!list.length)return null;if(p&&p.groep<=6){const l6=l
   let pool=list.filter(x=>!seen.has(x.t)&&nv(x)===lv);if(!pool.length)pool=list.filter(x=>!seen.has(x.t)&&Math.abs(nv(x)-lv)<=1);if(!pool.length)pool=list.filter(x=>!seen.has(x.t));
   if(!pool.length){if(p)p.seenTx=(p.seenTx||[]).filter(t=>!list.some(x=>x.t===t));pool=list.filter(x=>nv(x)===lv);if(!pool.length)pool=list}
   const tx=pick(pool);if(p){p.seenTx=(p.seenTx||[]).concat(tx.t).slice(-120)}return tx}
-function longText(){const L=LEZEN.filter(x=>x.lang);return L.length?pick(L):pick(LEZEN)}
+function longText(){const L=LEZEN.filter(x=>x.lang);if(!L.length)return pick(LEZEN);try{const p=P();if(p)return pickTx(p,L)||pick(L)}catch(e){}return pick(L)}
 function themaNu(){const T=TKC.themas||{};const d=new Date();const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(T[k])return{k,...T[k]};const ks=Object.keys(T).filter(x=>x<=k).sort();return ks.length?{k:ks[ks.length-1],...T[ks[ks.length-1]]}:null}
 function srsDue(p){const now=Date.now();return Object.values(p.srs||{}).filter(x=>x.due<=now)}
 /* Per kind lange tijd geen dubbele vragen: we onthouden de laatste 3000 vragen (korte hash) en vervangen herhalingen */
@@ -719,10 +719,17 @@ function makeRound(sub,n=10){
   const res=out.map(q=>take(q)?q:null);
   for(let t=0;t<14&&res.includes(null);t++){const extra=makeRound0(sub,n);let ei=0;for(let i=0;i<res.length;i++){if(res[i]!==null)continue;while(ei<extra.length&&!take(extra[ei]))ei++;if(ei<extra.length)res[i]=extra[ei++]}}
   const fin=res.map((q,i)=>q||out[i]);
+  try{herhTel(fin,res,p)}catch(e){}
   fin.forEach(q=>p.seenQ.push(key(q)));p.seenQ=p.seenQ.slice(-3000);
   try{save()}catch(e){}
   return fin;
 }
+/* herhalingsmeter (anoniem): per onderdeel en groep tellen hoeveel vragen een kind krijgt en hoeveel daarvan een herhaling zijn
+   (de app kon geen nieuwe vraag meer vinden). In beheer zie je dan waar er te weinig stof is. */
+let HERH={};try{HERH=JSON.parse(localStorage.getItem('tk-herh')||'{}')}catch(e){HERH={}}
+function herhTel(fin,res,p){const g=Math.max(0,Math.min(9,+(p&&p.groep)||0));let tot=0;fin.forEach((q,i)=>{if(!q)return;const sk=String(q.skill||q.sub||'?').toLowerCase().replace(/[^a-z0-9_:-]/g,'').slice(0,40)||'onbekend';const k=sk+'|'+g;const c=HERH[k]||(HERH[k]=[0,0]);c[0]++;if(res[i]===null)c[1]++;});Object.values(HERH).forEach(c=>tot+=c[0]);try{localStorage.setItem('tk-herh',JSON.stringify(HERH))}catch(e){}if(tot>=40)herhFlush()}
+let hFl=false;function herhFlush(){if(hFl||!sb)return;const ks=Object.keys(HERH);if(!ks.length)return;hFl=true;const items=ks.slice(0,60).map(k=>{const [s,g]=k.split('|');return{s,g:+g,n:Math.min(200,HERH[k][0]),r:Math.min(200,HERH[k][1])}});sb.rpc('sprong_herh_log',{p_items:items}).then(r=>{if(!r.error){ks.slice(0,60).forEach(k=>delete HERH[k]);try{localStorage.setItem('tk-herh',JSON.stringify(HERH))}catch(e){}}hFl=false}).catch(()=>{hFl=false})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)herhFlush()});
 /* vraagstatistiek: per vraag tellen we goed en fout (anoniem). Daarmee past de app het niveau van vragen aan en zie je in beheer welke vragen beter kunnen */
 const qTpl=q=>String(q||'').replace(/[0-9]+([.,][0-9]+)?/g,'#').replace(/\s+/g,' ').slice(0,110);
 function qKey(it){if(!it)return null;if(it.passage&&it.passage.t)return 'l:'+it.passage.t.slice(0,28)+':'+String(it.q||'').slice(0,100);if(it.skill&&GEN[it.skill]&&!it.kind)return 'g:'+it.skill+'/'+qTpl(it.q);return 'b:'+(it.skill||'')+':'+String(it.q||'').slice(0,70)+'|'+String(it.a||'').slice(0,40)}
