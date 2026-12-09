@@ -3,6 +3,7 @@
 User-agent: *
 Allow: /
 Disallow: /beheer/
+Disallow: /partner/
 Disallow: /app/content.js
 Disallow: /audio/
 

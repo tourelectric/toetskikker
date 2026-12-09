@@ -103,9 +103,9 @@
 
   // ---------- staat, tabs, meldingen op de tabs ----------
   const TABS = ['vandaag', 'gebruik', 'mensen', 'scholen', 'geld'];
-  const ALLE = [...TABS, 'mails', 'beheer']; // mails valt onder Mensen, beheer (Instellingen) zit achter het tandwiel
-  const OUDER = { mails: 'mensen' };
-  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', scholen: 'Scholen', geld: 'Geld', mails: 'Mails', beheer: 'Instellingen' };
+  const ALLE = [...TABS, 'mails', 'partners', 'beheer']; // mails valt onder Mensen, partners onder Scholen, beheer (Instellingen) zit achter het tandwiel
+  const OUDER = { mails: 'mensen', partners: 'scholen' };
+  const LBL = { vandaag: 'Vandaag', gebruik: 'Gebruik', mensen: 'Mensen', scholen: 'Scholen', geld: 'Geld', mails: 'Mails', partners: 'Partners', beheer: 'Instellingen' };
   const ICON = {
     vandaag: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     gebruik: '<path d="M5 20v-8M12 20V4M19 20v-6"/>',
@@ -129,7 +129,7 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl()], mensen: () => [loadAcc(), loadPv(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl()], mensen: () => [loadAcc(), loadPv(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], partners: () => [window.TKPartners && TKPartners.show($('#partnersRoot'), sb)], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
@@ -137,13 +137,13 @@
   function setTab(t, scroll) {
     if (!ALLE.includes(t)) t = 'vandaag';
     // Mails en Scholen delen één module: steeds opnieuw tekenen in het scherm dat je opent
-    if (t === 'mails' || t === 'scholen') LZ.delete(t);
+    if (t === 'mails' || t === 'scholen' || t === 'partners') LZ.delete(t);
     tab = t; lazy(t); try { history.replaceState(null, '', '#' + t); } catch (e) {}
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === (OUDER[t] || t)));
     document.querySelectorAll('.msub button').forEach(b => b.setAttribute('aria-pressed', b.dataset.st === t));
     const cg = $('#cfg'); if (cg) cg.setAttribute('aria-pressed', t === 'beheer');
     document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
-    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld' || t === 'mails' || t === 'scholen');
+    const sg = $('#seg'); if (sg) sg.classList.toggle('off', t === 'mensen' || t === 'beheer' || t === 'geld' || t === 'mails' || t === 'scholen' || t === 'partners');
     if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
   const BT = { mensen: ['fb'], scholen: ['scTodo', 'scTerug'], geld: ['fail', 'rev', 'herr'] };
@@ -434,7 +434,8 @@
       </div>
 
       <div class="pane" data-pane="mails" hidden><div class="msub" role="group" aria-label="Mensen of mails"><button type="button" data-st="mensen">Mensen</button><button type="button" data-st="mails">Mails</button></div><div id="mailsRoot"></div></div>
-      <div class="pane" data-pane="scholen" hidden><div id="scholenRoot"></div></div>`;
+      <div class="pane" data-pane="scholen" hidden><div class="msub" role="group" aria-label="Scholen of partners"><button type="button" data-st="scholen">Scholen</button><button type="button" data-st="partners">Partners</button></div><div id="scholenRoot"></div></div>
+      <div class="pane" data-pane="partners" hidden><div class="msub" role="group" aria-label="Scholen of partners"><button type="button" data-st="scholen">Scholen</button><button type="button" data-st="partners">Partners</button></div><div id="partnersRoot"></div></div>`;
     LZ.clear(); setTab(tab, false); badges(); renderTips();
     main.querySelectorAll('.msub').forEach(m => m.onclick = e => { const b = e.target.closest('button[data-st]'); if (b) setTab(b.dataset.st, true); });
     { const o2 = $('#out2'); if (o2) o2.onclick = () => $('#out').click(); }

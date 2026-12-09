@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://kkigybjlqkebbcwziqae.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jouw partnerpagina | Toetskikker</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="preload" href="../fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../fonts/nunito-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css"><link rel="stylesheet" href="../kikker.css">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0B4A57">
+<style>
+:root{color-scheme:light;--bg:#F8F6F0;--ink:#0E2A33;--soft:#5B7178;--pond:#0B4A57;--lily:#17964A;--lilyd:#0F7438;--sun:#FFC531;--line:#E7E1D3}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.top{background:var(--pond);color:#fff;position:relative;overflow:hidden;padding:0 20px 62px}
+.top::before{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;background:radial-gradient(closest-side,rgba(47,196,104,.3),rgba(47,196,104,0));pointer-events:none}
+.in{max-width:860px;margin:0 auto;position:relative}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 26px}
+.logo{font:800 24px/1 "Baloo 2",Nunito,sans-serif;text-decoration:none;color:#fff}.logo b{color:var(--sun)}
+.tag{font:800 12.5px/1 Nunito,sans-serif;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 12px}
+.hi{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.hi h1{font-size:clamp(32px,6vw,48px)}.hi p{margin:8px 0 0;color:#CFE6E2;font-weight:700;max-width:520px}
+#k{flex:none;margin-bottom:-18px}
+main{max-width:860px;margin:-44px auto 0;padding:0 20px 40px;position:relative}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 14px 12px;box-shadow:0 10px 24px rgba(11,74,87,.08)}
+.tile span{display:block;font:800 13px/1.2 Nunito,sans-serif;color:var(--soft)}.tile b{display:block;font:800 34px/1.05 "Baloo 2",Nunito,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}.tile small{display:block;font:700 12.5px/1.3 Nunito,sans-serif;color:var(--soft);min-height:16px}
+.tile.geld{background:#FFF6D6;border-color:#F3DF9B}.tile.geld b{color:#5C4300}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+.card h2{font-size:22px;margin:0 0 4px}.card>p{margin:4px 0 0;color:#2D4A52;font-size:15.5px}
+.rij{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#F6F3EA;border-radius:14px;padding:8px 8px 8px 14px;margin-top:10px}
+.rij small{display:block;font:800 12px/1.2 Nunito,sans-serif;color:var(--soft)}.rij code{display:block;font:800 15.5px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{font:800 15px/1 "Baloo 2",Nunito,sans-serif;border:0;border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--pond);color:#fff;transition:transform .12s,background .15s}.btn:active{transform:scale(.96)}.btn.ok{background:var(--lily)}.btn.licht{background:#fff;color:var(--pond);box-shadow:inset 0 0 0 2px var(--line)}
+.deel{background:#F6F3EA;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.let{display:flex;gap:10px;align-items:flex-start;background:#FFF6D6;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px;line-height:1.45;color:#5C4300}.let b{color:#3A2A00}
+.chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:14px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.col .st{width:100%;max-width:34px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;flex:1}
+.col i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#BFD9DE;min-height:3px;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}.col i.g{background:var(--lily);border-radius:6px}
+.col small{font:700 10.5px/1 Nunito,sans-serif;color:var(--soft)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.leg{display:flex;gap:14px;margin-top:8px;font:700 12.5px Nunito,sans-serif;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:#BFD9DE}.leg i.g{background:var(--lily)}
+ol.uit{margin:8px 0 0;padding-left:20px;color:#2D4A52;font-size:15.5px}ol.uit li{margin:4px 0}
+.voet{font-size:13.5px;color:var(--soft);margin:18px 2px 0}.voet a{color:inherit;font-weight:800}
+.leeg{text-align:center;padding:70px 20px}.leeg h1{font-size:34px}.leeg p{color:#2D4A52}
+.sk{height:120px;border-radius:20px;background:linear-gradient(90deg,#EFEBE2,#F8F6F0,#EFEBE2);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:30px}#k{display:none}.top{padding-bottom:58px}}
+@media(prefers-reduced-motion:reduce){.col i,.sk{animation:none}}
+</style></head><body>
+<header class="top"><div class="in"><div class="bar"><a class="logo" href="/">toets<b>kikker</b></a><span class="tag">Partnerpagina</span></div>
+  <div class="hi"><div><h1 id="hoi">Even laden...</h1><p id="sub">Dit is jouw eigen pagina. Bewaar de link, alleen jij hebt hem.</p></div><span id="k" aria-hidden="true"></span></div></div></header>
+<main id="main">
+  <div id="laad" class="sk" aria-label="Laden"></div>
+  <div id="inhoud" hidden>
+    <div class="tiles">
+      <div class="tile"><span>Kliks op je link</span><b id="tKlik">0</b><small>&nbsp;</small></div>
+      <div class="tile"><span>Gezinnen</span><b id="tGez">0</b><small id="tGezS">&nbsp;</small></div>
+      <div class="tile"><span>Lid geworden</span><b id="tLid">0</b><small>&nbsp;</small></div>
+      <div class="tile geld"><span>Jouw tegoed</span><b id="tGeld">€0</b><small id="tGeldS">&nbsp;</small></div>
+    </div>
+    <section class="card"><h2>Jouw link en code</h2><p>Deel de link, of geef de code. Ouders krijgen dan <b id="dgn">14</b> dagen gratis in plaats van 7.</p>
+      <div class="rij"><div><small>Link voor volgers</small><code id="lnk"></code></div><button type="button" class="btn" data-c="lnk">Kopieer</button></div>
+      <div class="rij"><div><small>Code (invullen in de app bij Account)</small><code id="cod"></code></div><button type="button" class="btn" data-c="cod">Kopieer</button></div>
+      <div class="deel" id="deel"></div>
+      <div class="acts"><button type="button" class="btn ok" id="deelBtn">Deel dit bericht</button><button type="button" class="btn licht" data-c="deel">Kopieer tekst</button></div>
+      <div class="let"><span aria-hidden="true">📣</span><span><b>Zet erbij dat het een samenwerking is.</b> Bijvoorbeeld met #samenwerking. Dat is verplicht bij reclame op sociale media en wel zo eerlijk naar ouders.</span></div>
+    </section>
+    <section class="card" id="kpCard" hidden><h2>Klaspas voor je eigen klas</h2><p>Geef deze code aan de ouders van je klas. Elk gezin oefent dan 14 dagen gratis. Invullen in de app bij Voor ouders, Account, Cadeaubon.</p>
+      <div class="rij"><div><small id="kpS">Klaspas</small><code id="kp"></code></div><button type="button" class="btn" data-c="kp">Kopieer</button></div></section>
+    <section class="card"><h2>De laatste 8 weken</h2><div class="chart" id="chart"></div><div class="leg"><span><i></i>Kliks</span><span><i class="g"></i>Nieuwe gezinnen</span></div></section>
+    <section class="card"><h2>Zo werkt het</h2><ol class="uit" id="uit"></ol></section>
+    <p class="voet">Vragen of iets aanpassen? Mail naar <a href="mailto:hallo@toetskikker.nl">hallo@toetskikker.nl</a>. Je ziet hier alleen aantallen. Namen en gegevens van ouders en kinderen delen we nooit.</p>
+  </div>
+  <div id="fout" class="leeg" hidden><h1>Deze link klopt niet</h1><p>Kijk of je de hele link hebt gekopieerd. Lukt het niet? Mail naar hallo@toetskikker.nl.</p></div>
+</main>
+<script src="/vendor/gsap.min.js"></script><script src="/kikker.js"></script><script src="/partner/partner.js"></script>
+</body></html>
