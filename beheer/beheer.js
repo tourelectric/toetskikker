@@ -253,7 +253,6 @@
     if (SIG.scTodo) add('warn', `${SIG.scTodo} ${n1(SIG.scTodo, 'school wacht', 'scholen wachten')} op je ja of nee (tab Scholen).`);
     if (SIG.scSent >= 5) add(SIG.scKlik ? 'ok' : 'info', SIG.scKlik ? `${SIG.scKlik} van ${SIG.scSent} gemailde scholen klikten door.` : `Nog geen klik van de ${SIG.scSent} gemailde scholen. De versies wisselen vanzelf om te leren wat werkt.`);
     if (SIG.fb) add('warn', `${SIG.fb} ${n1(SIG.fb, 'bericht van ouders staat', 'berichten van ouders staan')} open (tab Mensen).`);
-    const ot = openTeach(); if (SIG.teach && !ot.length) add('ok', `${SIG.teach === 1 ? 'De leraar zonder klas heeft' : 'De leraren zonder klas hebben'} een mail gehad.`);
     if (ACCALL) { const real = Math.max(0, s.accounts.totaal - ACCALL.filter(a => isIntern(a.email)).length); if (!real) add('info', `Nog geen echte accounts. De ${nf(s.accounts.totaal)} bestaande zijn van jou of van tests.`); }
     const mob = (s.apparaten || []).find(a => a.dev === 'mobiel'), tot = (s.apparaten || []).reduce((a, b) => a + b.n, 0);
     if (mob && tot > 20 && mob.n / tot > .6) add('info', `${pct(mob.n, tot)} komt op een telefoon. Check nieuwe dingen altijd eerst op mobiel.`);
@@ -261,7 +260,8 @@
     if (s.lastig && s.lastig[0] && s.lastig[0].goed < 50) add('info', `Lastigste onderdeel: ${s.lastig[0].skill} (${s.lastig[0].goed}% goed). Er is uitleg en een filmpje; kijk of de vragen niet te moeilijk zijn.`);
     if (days === 1 && s.today && s.today.bezoekers < 10 && new Date().getHours() >= 18) add('info', `Rustig: ${s.today.bezoekers} ${n1(s.today.bezoekers, 'bezoeker', 'bezoekers')} vandaag.`);
     if (PREV && days > 1 && PREV.spr != null && s.oefenen && s.oefenen.sprongen > PREV.spr) add('ok', `Sprongen: ${nf(s.oefenen.sprongen - PREV.spr)} meer dan de ${days} dagen ervoor.`);
-    if (!L.some(x => x.lv === 'bad' || x.lv === 'warn')) add('ok', 'Niets mislukt en niets dat op jou wacht.');
+    const bezig = !!(SIG.fail || SIG.herr || SIG.fb || SIG.rev || SIG.scTerug || SIG.scTodo || SIG.scRea || openTeach().length);
+    if (!L.some(x => x.lv === 'bad' || x.lv === 'warn') && !bezig) add('ok', 'Niets mislukt en niets dat op jou wacht.');
     const ord = { bad: 0, warn: 1, info: 2, ok: 3 };
     L.sort((a, b) => ord[a.lv] - ord[b.lv]);
     const lz = s.lastig && s.lastig[0];
@@ -280,7 +280,7 @@
     const pick = C.find(c => c[2] === 'mailto' || !DONE.has('dag:' + dag + ':' + c[0]));
     const todo = pick ? [pick[1], pick[2], pick[0], pick[3]] : null;
     if (todo && /^post_/.test(todo[2]) && lz) { for (let i = L.length - 1; i >= 0; i--) if (L[i].t.indexOf('Lastigste onderdeel') === 0) L.splice(i, 1); }
-    el.innerHTML = (todo ? `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] === 'mailto' ? `<span class="todobtns"><button type="button" class="todogo" data-mc="1">Mail schrijven</button><button type="button" class="todook" data-ok="1">Afvinken</button></span><span class="todonote">De mail gaat hier vanuit het beheer weg. Al zelf gemaild? Vink hem dan af.</span>` : todo[1] ? `<span class="todobtns">${todo[1] === 'post' ? '<button type="button" class="todogo" data-copy="1">Kopieer een idee</button>' : `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>`}<button type="button" class="todook" data-dag="1">Afvinken</button></span>${todo[1] === 'post' ? `<span class="todonote">Idee: ${E(todo[3] || '')}</span>` : ''}` : `<span class="todobtns"><button type="button" class="todook" data-dag="1">Afvinken</button></span>`}</div>` : `<div class="todo klaar"><small>Doe dit vandaag</small><b>Alles gedaan voor vandaag. Lekker bezig!</b></div>`) + `<h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 5).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
+    el.innerHTML = (todo ? `<div class="todo"><small>Doe dit vandaag</small><b>${E(todo[0])}</b>${todo[1] === 'mailto' ? `<span class="todobtns"><button type="button" class="todogo" data-mc="1">Mail schrijven</button><button type="button" class="todook" data-ok="1">Afvinken</button></span><span class="todonote">De mail gaat hier vanuit het beheer weg. Al zelf gemaild? Vink hem dan af.</span>` : todo[1] ? `<span class="todobtns">${todo[1] === 'post' ? '<button type="button" class="todogo" data-copy="1">Kopieer een idee</button>' : `<a href="#${todo[1]}" class="todogo">Naar ${LBL[todo[1]]}</a>`}<button type="button" class="todook" data-dag="1">Afvinken</button></span>${todo[1] === 'post' ? `<span class="todonote">Idee: ${E(todo[3] || '')}</span>` : ''}` : `<span class="todobtns"><button type="button" class="todook" data-dag="1">Afvinken</button></span>`}</div>` : `<div class="todo klaar"><small>Doe dit vandaag</small><b>Alles gedaan voor vandaag. Lekker bezig!</b></div>`) + `<h3>Wat valt op</h3><ul class="tpl">${L.slice(0, 3).map(x => `<li class="${x.lv}"><i></i><span>${E(x.t)}</span></li>`).join('')}</ul>`;
     { const tg = el.querySelector('a.todogo'); if (tg && todo && todo[1] && todo[1] !== 'mailto' && todo[1] !== 'post') tg.onclick = e => { e.preventDefault(); setTab(todo[1], true); }; }
     { const cp = el.querySelector('[data-copy]'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(todo[3] || ''); alertMsg('Idee gekopieerd. Plak het in Blotato of je socials.'); } catch (e) { alertMsg('Kopiëren lukte niet.'); } }; }
     { const dg = el.querySelector('[data-dag]'); if (dg) dg.onclick = async () => { dg.disabled = true; const ref = dag + ':' + todo[2]; await sb.rpc('sprong_admin_done_set', { p_kind: 'dag', p_ref: ref }); DONE.add('dag:' + ref); alertMsg('Afgevinkt voor vandaag.'); renderTips(); }; }
@@ -322,15 +322,15 @@
       <div class="pane" data-pane="vandaag">
       <div class="tips" id="tipsBox"></div>
       <div id="failWrap"></div>
-      ${G ? `<div class="goal"><div><span>Jaarpassen deze maand</span><b>${nf(G.jaar_maand)} <small>van ${nf(G.doel)}</small></b></div><div class="gbar" role="img" aria-label="${G.jaar_maand} van ${G.doel} Jaarpassen"><i style="width:${Math.min(100, Math.round(G.jaar_maand / G.doel * 100))}%"></i></div><small>${G.jaar_maand >= G.doel ? 'Doel gehaald!' : 'Nog ' + nf(G.doel - G.jaar_maand) + ' te gaan. Jouw tests tellen niet mee.'}</small></div>` : ''}
+      ${G ? `<div class="goal"><div><span>Jaarpassen deze maand</span><b>${nf(G.jaar_maand)} <small>van ${nf(G.doel)}</small></b></div><div class="gbar" role="img" aria-label="${G.jaar_maand} van ${G.doel} Jaarpassen"><i style="width:${Math.min(100, Math.round(G.jaar_maand / G.doel * 100))}%"></i></div><small>${G.jaar_maand >= G.doel ? 'Doel gehaald!' : 'Nog ' + nf(G.doel - G.jaar_maand) + ' te gaan.'}${+G.proef_lopend ? ` ${nf(G.proef_lopend)} ${+G.proef_lopend === 1 ? 'ouder zit' : 'ouders zitten'} nu in de proefweek.` : ' Nu niemand in de proefweek.'} Jouw tests tellen niet mee.</small></div>` : ''}
       <div class="kpis hero">
-        <div class="k"><span>Sprongen ${lbl}</span><b data-n="${+o.sprongen || 0}">${nf(o.sprongen)}</b><small>${nf(o.antwoorden)} antwoorden${trend(o.sprongen, pv('spr'))}</small></div>
-        ${G ? `<div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+G.nieuw_echt || 0}" data-plus="1">+${nf(G.nieuw_echt)}</b><small>${nf(G.accounts_echt)} in totaal, zonder jouw tests</small></div>` : `<div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+a.nieuw || 0}" data-plus="1">+${nf(a.nieuw)}</b><small>${nf(a.totaal)} in totaal<span id="kAccReal"></span>${trend(a.nieuw, pv('acc'))}</small></div>`}
+        <div class="k"><span>Sprongen ${lbl}</span><b data-n="${+o.sprongen || 0}">${nf(o.sprongen)}</b><small>${+o.antwoorden ? nf(o.antwoorden) + ' antwoorden' : days === 1 ? 'nog niemand vandaag' : 'geen antwoorden'}${trend(o.sprongen, pv('spr'))}</small></div>
+        ${G ? `<div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+G.nieuw_echt || 0}" data-plus="1">${+G.nieuw_echt ? '+' + nf(G.nieuw_echt) : '0'}</b><small>${nf(G.accounts_echt)} in totaal, zonder jouw tests</small></div>` : `<div class="k"><span>Nieuwe accounts ${lbl}</span><b data-n="${+a.nieuw || 0}" data-plus="1">${+a.nieuw ? '+' + nf(a.nieuw) : '0'}</b><small>${nf(a.totaal)} in totaal<span id="kAccReal"></span>${trend(a.nieuw, pv('acc'))}</small></div>`}
         ${omzLeeg ? '' : `<div class="k"><span>Omzet ${lbl}</span><b data-n="${+g.omzet_periode || 0}" data-f="eur">${eur(g.omzet_periode)}</b><small>${nf(g.actief)} leden · ${eur(g.mrr)} per maand${trend(g.omzet_periode, pv('omz'), eur)}</small></div>`}
       </div>
       <div class="kpis small">
-        ${days === 1 ? `<div class="k wide kbez" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small><span class="pv">${nf(s.today.views)} pagina's</span>${trend(s.today.bezoekers, pv('bez'))}</small><span class="kon" id="kLive"><i></i><em><b>${nf(s.online)}</b> nu online</em><small>${nf(s.online_app)} in de app</small></span></div>` : `<div class="k wide kbez"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app${trend(pv('bezNow'), pv('bez'))}</small><span class="kon" id="kLive"><i></i><em><b>${nf(s.online)}</b> nu online</em><small>${nf(s.online_app)} in de app</small></span></div>`}
-        ${G && !G.kids_echt ? `<div class="k wide"><span>Kinderen met een ouderaccount</span><small>Nog geen. Kinderen kunnen ook zonder account oefenen; die tellen mee bij Sprongen. Zodra een ouder een account maakt, zie je hier wie actief is en wie terugkomt.</small></div>` : G ? `<div class="k"><span>Actieve kinderen</span><b>${nf(G.kids_actief7)}</b><small>met ouderaccount, laatste 7 dagen, van ${nf(G.kids_echt)}</small></div>
+        ${days === 1 ? `<div class="k wide kbez" id="kToday"><span>Bezoekers vandaag</span><b>${nf(s.today.bezoekers)}</b><small><span class="pv">${nf(s.today.views)} pagina's</span>${trend(s.today.bezoekers, pv('bez'))}</small><button type="button" class="kon" id="kLive" aria-expanded="false" aria-controls="whoWrap"><i></i><em><b>${nf(s.online)}</b> nu online</em><small>${nf(s.online_app)} in de app</small><span class="konm">Wie?</span></button><div class="who" id="whoWrap" hidden><div id="whoList"><div class="sk" aria-label="Laden"></div></div></div></div>` : `<div class="k wide kbez"><span>Bezoekers ${lbl}</span><b>${nf(s.periode.bezoekers)}</b><small>${nf(s.periode.app_bezoekers)} in de app${trend(pv('bezNow'), pv('bez'))}</small><button type="button" class="kon" id="kLive" aria-expanded="false" aria-controls="whoWrap"><i></i><em><b>${nf(s.online)}</b> nu online</em><small>${nf(s.online_app)} in de app</small><span class="konm">Wie?</span></button><div class="who" id="whoWrap" hidden><div id="whoList"><div class="sk" aria-label="Laden"></div></div></div></div>`}
+        ${G && !G.kids_echt ? `<p class="kidnul">Nog geen kinderen met een ouderaccount. Kinderen zonder account tellen mee bij Sprongen.</p>` : G ? `<div class="k"><span>Actieve kinderen</span><b>${nf(G.kids_actief7)}</b><small>met ouderaccount, laatste 7 dagen, van ${nf(G.kids_echt)}</small></div>
         <div class="k"><span>Komt terug</span><b>${G.terug_n >= LOWN ? pct(G.terug, G.terug_n) : G.terug_n ? nf(G.terug) + '/' + nf(G.terug_n) : '–'}</b><small>${G.terug_n ? nf(G.terug) + ' van ' + nf(G.terug_n) + ' kinderen oefende op een tweede dag' : 'nog geen kinderen met account'}</small></div>` : `<div class="k"><span>Actieve kinderen</span><b>${nf(k.actief7)}</b><small>laatste 7 dagen, van ${nf(k.totaal)}<span id="kKidReal"></span></small></div>
         <div class="k"><span>Terug na een dag</span><b>${rt && rt.dag1_n >= LOWN ? pct(rt.dag1_terug, rt.dag1_n) : rt && rt.dag1_n ? nf(rt.dag1_terug) + '/' + nf(rt.dag1_n) : '–'}</b><small>${rt && rt.dag1_n ? nf(rt.dag1_terug) + ' van ' + nf(rt.dag1_n) + ' kinderen' : 'nog te weinig data'}</small></div>`}
       </div>
@@ -342,7 +342,6 @@
       </div>
 
       ${G && G.proef_eindigt.length ? `<h2>Proefweek eindigt binnen 2 dagen</h2><div class="card">${G.proef_eindigt.length ? '<div class="bars">' + G.proef_eindigt.map(x => `<div class="bar"><span class="t">${E(x.name || x.email)}<small style="display:block;color:#5B7178">${E(x.email)} · ${nf(x.kids)} ${x.kids === 1 ? 'kind' : 'kinderen'} · ${nf(x.sprongen7)} sprongen deze week</small></span><b>${new Date(x.trial_until).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>`).join('') + '</div><p class="empty note">Veel sprongen en bijna klaar: die ouders twijfelen. De automatische mail gaat vlak voor het einde.</p>' : '<p class="empty">Nu niemand. Hier zie je ouders van wie de proefweek bijna afloopt.</p>'}</div>` : ''}
-      <details class="sec"><summary><h2>Wie is er online</h2></summary><div class="card" id="whoList"><div class="sk" aria-label="Laden"></div></div></details>
       </div>
 
       <div class="pane" data-pane="gebruik" hidden>
@@ -373,6 +372,7 @@
           <div class="bar"><span class="t">Kinderen gekoppeld aan een account</span><b>${nf(k.totaal)}</b></div><div class="bar"><span class="t">Groep 7 / groep 8</span><b>${nf(k.groep7)} / ${nf(k.groep8)}</b></div>
           <div class="bar"><span class="t">In een klas</span><b>${nf(k.in_klas)}</b></div><div class="bar"><span class="t">Leraren / klassen</span><b>${nf(a.leraren)} / ${nf(s.overig.klassen)}</b></div>
           <div class="bar"><span class="t">Meldingen aan</span><b>${nf(s.overig.push)}</b></div><div class="bar"><span class="t">Weekoverzicht per mail</span><b>${nf(s.overig.weekmail)}</b></div></div></div>
+        <div class="card"><h3>Vraag om meldingen (zonder account)</h3><div id="pvBox"><div class="sk" aria-label="Laden"></div></div></div>
       </div>
       </details>
       <details class="sec"><summary><h2>Bezoeken en routes</h2></summary><div class="card" id="visList"><div class="sk" aria-label="Laden"></div></div></details>
@@ -434,6 +434,7 @@
     main.querySelectorAll('.msub').forEach(m => m.onclick = e => { const b = e.target.closest('button[data-st]'); if (b) setTab(b.dataset.st, true); });
     { const o2 = $('#out2'); if (o2) o2.onclick = () => $('#out').click(); }
     loadScholenSig();
+    { const kl = $('#kLive'), ww = $('#whoWrap'); if (kl && ww) kl.onclick = () => { const op = ww.hidden; ww.hidden = !op; kl.setAttribute('aria-expanded', op); if (op) loadWho(); }; }
     document.querySelectorAll('[data-n]').forEach(countUp);
     loadReviews(); loadHerr(); btwBox(); secRow(); { const tb = $('#toBell'); if (tb) tb.onclick = () => { const b = $('#bell'); if (b) b.click(); }; } loadFeedback(); loadTeachers(); loadFailed(); bar(); live();
     $('#kpBtn').onclick = async e => { const nm = $('#kpNaam').value.trim(); if (!nm) { $('#kpCode').textContent = 'Vul eerst school en groep in.'; return; } e.target.disabled = true; const { data, error } = await sb.rpc('sprong_admin_klaspas_create', { p_naam: nm, p_max: 40 }); e.target.disabled = false; $('#kpCode').textContent = error || !data ? 'Lukt niet. Ben je ingelogd als beheerder?' : data; loadKlaspassen(); };
@@ -785,7 +786,13 @@
     return CAP(w);
   };
   const mm = sec => sec < 90 ? sec + ' sec' : Math.round(sec / 60) + ' min';
-  async function loadUse() {
+  async function loadPv() {
+    const el = $('#pvBox'); if (!el) return;
+    const { data: d } = await sb.rpc('sprong_admin_push_vraag', { p_days: 30 }); if (!d || d.error) { el.innerHTML = '<p class="empty">Laden lukte niet.</p>'; return; }
+    const pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+    el.innerHTML = d.gezien ? `<div class="bars"><div class="bar"><span class="t">Schermpje gezien</span><b>${nf(d.gezien)}</b></div><div class="bar"><span class="t">Ouder zei ja</span><b>${nf(d.ja)} · ${pc(d.ja, d.gezien)}</b></div><div class="bar"><span class="t">Telefoon toegestaan</span><b>${nf(d.toegestaan)} · ${pc(d.toegestaan, d.gezien)}</b></div><div class="bar"><span class="t">Eerst naar beginscherm (iPhone)</span><b>${nf(d.ios)}</b></div><div class="bar"><span class="t">Telefoon geweigerd</span><b>${nf(d.geweigerd)}</b></div><div class="bar"><span class="t">Apparaten met seintjes nu</span><b>${nf(d.apparaten)}</b></div></div><p class="empty note">Laatste 30 dagen. Het schermpje komt na de eerste sprong, en nog één keer bij een reeks van 3 dagen als er toen "Nu niet" kwam.</p>` : `<p class="empty">Nog niemand heeft het schermpje gezien. Het verschijnt na de eerste sprong van een kind zonder account.${d.apparaten ? ' ' + nf(d.apparaten) + ' apparaten hebben seintjes aan.' : ''}</p>`;
+  }
+  async function loadUse() { loadPv();
     const el = $('#useBox'); if (!el) return; const vl = $('#visList');
     const dd = days === 1 ? 1 : days;
     const [{ data: u }, { data: v }, { data: ah }] = await Promise.all([sb.rpc('sprong_admin_usage', { p_days: dd }), sb.rpc('sprong_admin_visits', { p_days: dd }), sb.rpc('sprong_admin_afhaak', { p_days: dd })]);

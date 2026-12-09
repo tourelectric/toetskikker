@@ -793,6 +793,7 @@ const R={
   const wk=Math.round((p.log||[]).filter(x=>x.t>Date.now()-7*864e5).reduce((a,x)=>a+x.ms,0)/60000),goal=p.weekGoal||60;
   const txt=reached?(free?'Dagdoel gehaald! Je mag nog extra oefenen.':hasPass(p)||limitFor(p)>1?'Morgen weer nieuwe sprongen. Wil je nog iets leuks? Speel een spel of lees een verhaal.':'Je gratis sprong van vandaag is klaar. Morgen kun je weer. Speel intussen een spel of lees een verhaal.'):(!isFinite(mx-rt)?'Kies een sprong en ga ervoor.':mx-rt===1?(rt?'Nog 1 sprong en je bent klaar voor vandaag.':'Eén sprong en je bent klaar voor vandaag.'):`Vandaag: nog ${mx-rt} sprongen${rt?'. Goed bezig!':''}`)+(p.className&&safeTxt(p.className,'')?` · ${safeTxt(p.className,'')}`:'');
   {const pc=$('#pushSlot');if(pc){pc.innerHTML=pushCard(p);const pb=$('#pushBtn');if(pb)pb.onclick=async()=>{pb.disabled=true;await enablePush(p);R.home()}}}
+  anonPushSync(p);clearTimeout(window.__mvT);window.__mvT=setTimeout(()=>{try{const vh=document.getElementById('v-home');if(vh&&vh.offsetParent!==null)meldVraag(p)}catch(e){}},1600);
   {const hp=$('#homePeek');if(hp&&hp.dataset.c!==p.c){hp.dataset.c=p.c;hp.innerHTML=frog(p.c,96,'blij',p.outfit||'');delete hp.dataset.shown;delete hp.dataset.t}}
   {const pcH=progCard(p);{const sm=$('#progSum');if(sm){const st=streakOf(p),ch=chalOf(p),gt=BADGES.filter(b=>b[3](p)),nb=gt.length,td=(p.rounds||[]).some(r=>!r.kerst&&dayOf(r.t)===dayOf(Date.now()));
      let near=false;try{near=BADGES.some(b=>!gt.includes(b)&&PRG[b[0]]&&(()=>{const[v,t]=bprog(b,p);return t&&v/t>=.8&&v<t})())}catch(e){}
@@ -1419,6 +1420,42 @@ async function accPushInit(){const ctl=$('#accPushCtl'),tip=$('#accPushTip');if(
       else{const reg=await navigator.serviceWorker.ready;const s0=await reg.pushManager.getSubscription();if(s0)await sb.rpc('sprong_account_push_unsub',{p_endpoint:s0.endpoint});t.setAttribute('aria-checked','false');toast('Geen meldingen meer op deze telefoon.')}}
     catch(e){toast('Dat lukte niet. Probeer het later nog eens.')}t.disabled=false}}
 function pushCard(p){if(sb&&p.key&&p.remind&&!p.pushOn&&iosInstall())return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Zet de app eerst op je beginscherm. ${IOSTIP}</span></div></div>`;if(!sb||!p.key||!p.remind||p.pushOn||!canPush()||Notification.permission==='denied')return '';return `<div class="instap pushc"><div><b>Seintje op oefendagen?</b><span>Je ouder wil je herinneren aan je sprong. Zet meldingen aan op dit apparaat.</span></div><button class="big" id="pushBtn" style="margin:0">Meldingen aanzetten</button></div>`}
+/* ---------- meldingen zonder account: eerst ons eigen schermpje (ouder tikt ja), dan pas de telefoon ---------- */
+// Keer 1: na de eerste sprong van een dag. Keer 2: alleen als er toen "Nu niet" kwam en de reeks 3 dagen is. Daarna nooit meer.
+// iPhone in de browser: eerst uitleg voor het beginscherm; opent het kind de app daar, dan vragen we het nog één keer.
+const pvLog=s=>{try{if(sb)sb.rpc('sprong_push_vraag_log',{p_soort:s}).then(()=>{},()=>{})}catch(e){}};
+function anonStaat(p){const rs=(p.rounds||[]).filter(r=>!r.kerst),lt=rs.length?Math.max(...rs.map(r=>r.t)):0;let nd=null;try{nd=typeof nudgeOf==='function'?nudgeOf(p):null}catch(e){}
+  return{naam:String(p.name||'').slice(0,14),dagen:p.planDays||[1,2,3,4,5],laatste:lt?new Date(lt).toLocaleDateString('sv-SE'):null,reeks:streakOf(p),nudge:nd&&typeof nd==='object'?nd:null,kerstD:Array.isArray(p.kerstD)?p.kerstD:[]}}
+async function anonPushSync(p){if(!sb||!p.anonPush)return;const st=anonStaat(p),sig=JSON.stringify(st);if(p.anonSig===sig)return;
+  try{const {data}=await sb.rpc('sprong_anon_push_state',{p_endpoint:p.anonPush,p_state:st});
+    if(data===false){if(canPush()&&Notification.permission==='granted'){const sub=await pushSub();if(sub){await sb.rpc('sprong_anon_push_sub',{p_sub:sub.toJSON(),p_state:st});p.anonPush=sub.endpoint}}else p.anonPush=null}
+    p.anonSig=sig;save()}catch(e){}}
+function meldVraagKeer(p){
+  if(!sb||p.key||p.anonPush||!window.TKMeldVraag)return 0;
+  const ios=iosInstall();if(!ios&&!canPush())return 0;if(!ios&&Notification.permission==='denied')return 0;
+  const vd=dayOf(Date.now());if(p.pvDag===vd)return 0;
+  if(!(p.rounds||[]).some(r=>!r.kerst&&dayOf(r.t)===vd))return 0;
+  if(p.pvIos&&isApp())return 3;
+  const n=p.pvN||0;if(n===0)return 1;if(n===1&&streakOf(p)>=3)return 2;return 0}
+async function meldVraag(p){
+  const keer=meldVraagKeer(p);if(!keer||window.__mvBusy)return;
+  const zichtbaar=e=>{const cs=getComputedStyle(e);return e.getClientRects().length>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0};
+  // staat er nog een feestje of venster open? Dan even wachten en opnieuw kijken (max een halve minuut)
+  if([...document.querySelectorAll('.rkf,.vd.on,.mv,.modal,[aria-modal="true"]')].some(zichtbaar)){window.__mvTry=(window.__mvTry||0)+1;if(window.__mvTry<12){clearTimeout(window.__mvT);window.__mvT=setTimeout(()=>{const vh=document.getElementById('v-home');if(vh&&vh.offsetParent!==null)meldVraag(p)},2500)}return}
+  window.__mvTry=0;
+  window.__mvBusy=1;p.pvDag=dayOf(Date.now());if(keer<3)p.pvN=(p.pvN||0)+1;else p.pvIos=0;save();pvLog('gezien');
+  const kk=frog(p.c,124,'blij',p.outfit||''),ios=iosInstall();
+  try{
+    const k=await TKMeldVraag.vraag({naam:p.name,kikker:kk,keer:keer===2?2:1,reeks:streakOf(p),ios});
+    if(k==='nee'){pvLog('nee');return}
+    pvLog('ja');if(k==='ios'){p.pvIos=1;save();pvLog('ios');return}
+    let perm='default';try{perm=await Notification.requestPermission()}catch(e){}
+    if(perm!=='granted'){TKMeldVraag.dicht();pvLog('geweigerd');toast('Geen probleem. Dan oefen je zonder seintje.');return}
+    const sub=await pushSub();const {data:ok}=sub?await sb.rpc('sprong_anon_push_sub',{p_sub:sub.toJSON(),p_state:anonStaat(p)}):{data:false};
+    if(!ok){TKMeldVraag.dicht();toast('Seintjes aanzetten lukte niet op dit apparaat.');return}
+    p.anonPush=sub.endpoint;p.anonSig=JSON.stringify(anonStaat(p));save();pvLog('toegestaan');try{SFX.level&&SFX.level()}catch(e){}
+    TKMeldVraag.klaar(kk)
+  }catch(e){try{TKMeldVraag.dicht()}catch(_){}}finally{window.__mvBusy=0}}
 /* ---------- kikkerkast en minigame ---------- */
 /* ---------- Kikkerhuis: verzamelalbum per thema, aankleden, shirt en kleur ---------- */
 // Afbreekpunten voor lange namen (| wordt een zacht streepje), zodat niets over de rand van een vakje loopt
