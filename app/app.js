@@ -836,7 +836,17 @@ const CHAL=[
  {t:'Oefen op 4 verschillende dagen',f:(l,p,w)=>new Set((p.rounds||[]).filter(r=>r.t>=w).map(r=>dayOf(r.t))).size,n:4},
  {t:'Beantwoord 30 leesvragen goed',f:l=>l.filter(x=>x.ok&&x.sub==='lezen').length,n:30},
  {t:'Maak 6 sprongen deze week',f:(l,p,w)=>(p.rounds||[]).filter(r=>r.t>=w).length,n:6}];
-function chalOf(p){const w=weekStart(),c=CHAL[Math.floor(w/6048e5)%CHAL.length],l=(p.log||[]).filter(x=>x.t>=w);return{...c,v:Math.min(c.n,c.f(l,p,w))}}
+/* Weekuitdaging: echt een week werk. Per dag tellen maximaal 10 vragen mee, het doel groeit mee met vorige week (+15%),
+   en de soort wisselt: oefendagen, je lastigste vak, een vak om de beurt. Doel en vak liggen vast vanaf maandag. */
+const CHAL_SUBS=[['rekenen','rekenvragen','Rekenen'],['taal','taalvragen','Taal'],['lezen','leesvragen','Lezen']],CHAL_REW=10;
+function chalOf(p){const w=weekStart(),wk=Math.floor(w/6048e5),lw=w-6048e5,log=p.log||[],rs=p.rounds||[];
+  const days=(a,b)=>new Set(rs.filter(r=>r.t>=a&&r.t<b).map(r=>dayOf(r.t))).size;
+  const cap=(s,a,b)=>{const m={};log.forEach(x=>{if(x.t>=a&&x.t<b&&x.ok&&x.sub===s){const d=dayOf(x.t);m[d]=(m[d]||0)+1}});return Object.values(m).reduce((t,v)=>t+Math.min(10,v),0)};
+  const type=wk%3,left=Math.max(1,7-Math.floor((Date.now()-w)/864e5));let c;
+  if(type===0){const n=Math.max(3,Math.min(6,days(lw,w)+1));c={t:`Oefen op ${n} verschillende dagen`,sub:'Elke dag dat je springt telt.',v:days(w,9e15),n}}
+  else{let s,why='';if(type===1){const acc=CHAL_SUBS.map(([k])=>{const l=log.filter(x=>x.t<w&&x.sub===k).slice(-40);return l.length>=10?l.filter(x=>x.ok).length/l.length:1});s=CHAL_SUBS[acc.indexOf(Math.min(...acc))];why=s[2]+' is nu je lastigste vak. '}else s=CHAL_SUBS[Math.floor(wk/3)%3];
+    const n=Math.max(30,Math.min(50,Math.round(cap(s[0],lw,w)*1.15/5)*5));c={t:`Beantwoord ${n} ${s[1]} goed`,sub:why+'Per dag tellen er maximaal 10 mee.',v:cap(s[0],w,9e15),n}}
+  c.v=Math.min(c.n,c.v);c.left=left;c.rew=CHAL_REW;return c}
 const BIC=(c,inner)=>`<svg viewBox="0 0 60 60"><path d="M30 3l7 5 9-1 3 8 8 5-3 9 3 9-8 5-3 8-9-1-7 5-7-5-9 1-3-8-8-5 3-9-3-9 8-5 3-8 9 1z" fill="${c}"/><circle cx="30" cy="30" r="17" fill="#fff" opacity=".9"/>${inner}</svg>`;
 const BADGES=[
  ['eerste','Eerste sprong','Maak je eerste sprong',p=>(p.rounds||[]).length>=1,BIC('#2FC468','<path d="M22 31l6 6 11-13" stroke="#17964A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')],
@@ -1169,7 +1179,7 @@ const HELP={
  slaap:['Slaapblad','Elke maandag krijg je een slaapblad, je bewaart er 2. Bij 7, 14 en 30 dagen op rij krijg je er een extra bij, dan kun je er 3 hebben. Oefen je een dag niet, dan doet je kikker een dutje en houd je je reeks.'],
  sterren:['Vliegjes en De Vijver','Goede sprongen leveren vliegjes op. Tik hier om naar De Vijver te gaan en je vliegjes te ruilen voor spullen.'],
  opdrachten:['Opdrachten van vandaag','Elke dag 3 kleine opdrachten. Haal je ze alle 3, dan vang je 3 extra vliegjes. Morgen staan er nieuwe klaar.'],
- uitdaging:['Weekuitdaging','Eén opdracht voor de hele week. Haal je hem, dan krijg je de badge Uitdager.'],
+ uitdaging:['Weekuitdaging','Eén opdracht voor de hele week, vanaf maandag. Je hebt er een paar dagen voor nodig, want per dag telt maar een deel mee. Haal je hem, dan vliegt je kikker langs met 10 vliegjes en krijg je de badge Uitdager.'],
  badges:['Badges','Prijzen die je kunt verdienen. Grijs betekent: nog niet gehaald. Hoe zeldzamer de badge, hoe groter het feest! Sommige badges zijn geheim. Tik op een badge om te zien hoe je hem krijgt.'],
  vakken:['Kies zelf','Oefen één vak. Na elke 25 goede antwoorden ga je een niveau omhoog. De sterren laten zien hoe goed het nu gaat: 3 sterren is super.'],
  lastig:['Lastige vragen','Vragen die je eerder fout had, komen hier terug tot je ze goed kent.'],
@@ -1200,13 +1210,46 @@ function progCard(p){
   const s=streakOf(p);if(s>(p.bestStreak||0))p.bestStreak=s;
   const ws=weekStart(),days=new Set((p.rounds||[]).map(r=>dayOf(r.t))),today=dayOf(Date.now());
   const wd=['Ma','Di','Wo','Do','Vr','Za','Zo'].map((n,i)=>{const d=ws+i*864e5;const on=days.has(d),fz=!on&&(p.frozen||[]).includes(d),gh=d===today&&!on;return`<span><i class="${on?'on':fz?'frozen':gh?'gh0':''} ${d===today?'now':''}${d>today?' fut':''}">${on||gh?FLW:fz?'<em>z</em>':''}</i>${n}</span>`}).join('');
-  const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];p.bonus=(p.bonus||0)+5;save();setTimeout(()=>{toast('Weekuitdaging gehaald! +5 vliegjes');SFX.level()},600)}
+  const c=chalOf(p);const wk=Math.floor(ws/6048e5);if(c.v>=c.n&&!(p.chalDone||[]).includes(wk)){p.chalDone=[...(p.chalDone||[]),wk];const b0=balanceOf(p);p.bonus=(p.bonus||0)+c.rew;save();setTimeout(()=>{try{raketFeest(p,c.rew,b0)}catch(e){toast('Weekuitdaging gehaald! +'+c.rew+' vliegjes')}},700)}
   const got=BADGES.filter(b=>b[3](p)).map(b=>b[0]);const nw=got.filter(k=>!(p.badges||[]).includes(k));
-  if(nw.length){const known=Array.isArray(p.badges)&&p.badges.length>0;p.badgeT=p.badgeT||{};nw.forEach(k=>{p.badgeT[k]=Date.now()});p.badges=got;const rew=known?nw.reduce((s,k)=>s+BREW[rarOf(BADGES.find(x=>x[0]===k))],0):0;if(rew)p.bonus=(p.bonus||0)+rew;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{badgeSheet(b,true,true,nw.length-1,rew)},900)}
+  if(nw.length){const known=Array.isArray(p.badges)&&p.badges.length>0;p.badgeT=p.badgeT||{};nw.forEach(k=>{p.badgeT[k]=Date.now()});p.badges=got;const rew=known?nw.reduce((s,k)=>s+BREW[rarOf(BADGES.find(x=>x[0]===k))],0):0;if(rew)p.bonus=(p.bonus||0)+rew;save();const b=nw.map(k=>BADGES.find(x=>x[0]===k)).sort((x,y)=>rarOf(y)-rarOf(x))[0];setTimeout(()=>{const go=()=>badgeSheet(b,true,true,nw.length-1,rew);if(document.getElementById('rkFeest'))window.__rkAfter=go;else go()},900)}
   const fz=p.freezes||0;
-  return`<div class="prog"><div class="pcard"><h4 class="rh"><span class="flw">${flameSVG(s,40)}</span><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4>${streakSay(p,s,days.has(today))}${repairCard(p)}${nextGoal(p,s)}<div class="wdays" data-kal role="button" tabindex="0" aria-label="Open kalender">${wd}</div><button class="kalbtn" data-kal type="button">Bekijk kalender</button>${samenCard()}<div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div><div class="wkin"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v>=c.n?'Gehaald! Je kreeg 5 vliegjes.':`${c.v} van ${c.n} · beloning: 5 vliegjes`}</small></div></div>${toetsCard(p)}${familyCard()}
+  return`<div class="prog"><div class="pcard"><h4 class="rh"><span class="flw">${flameSVG(s,40)}</span><span class="snum num">${s}</span>${s===1?'dag':'dagen'} op rij<button class="hlp" data-help="reeks" aria-label="Uitleg">?</button></h4>${streakSay(p,s,days.has(today))}${repairCard(p)}${nextGoal(p,s)}<div class="wdays" data-kal role="button" tabindex="0" aria-label="Open kalender">${wd}</div><button class="kalbtn" data-kal type="button">Bekijk kalender</button>${samenCard()}<div class="frz" data-help="slaap" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4" fill="#7EC8FF"/><path d="M12 15l5-3a10 4 0 0 0-5-1z" fill="#F8F6F0"/><text x="15" y="9" font-size="7" font-weight="800" fill="#2B7DE9">z</text><text x="18" y="5" font-size="5" font-weight="800" fill="#2B7DE9">z</text></svg>${fz} ${fz===1?'slaapblad':'slaapbladen'}<small>Mis je een dag, dan blijft je reeks staan</small></div><div class="wkin"><h4>Weekuitdaging<button class="hlp" data-help="uitdaging" aria-label="Uitleg">?</button></h4><p class="chal">${esc(c.t)}${c.sub&&c.v<c.n?`<small class="chsub">${esc(c.sub)}</small>`:''}<span class="meter"><i style="width:${c.v/c.n*100}%"></i></span></p><small class="num">${c.v>=c.n?`Gehaald! Je kreeg ${c.rew} vliegjes.`:`${c.v} van ${c.n} · nog ${c.left} ${c.left===1?'dag':'dagen'} · beloning: ${c.rew} vliegjes`}</small></div></div>${toetsCard(p)}${familyCard()}
 
    ${badgeSum(p,got)}</div>`}
+/* Feest bij de weekuitdaging: de eigen kikker vliegt op zijn raket binnen, laat een ei vallen, dat ploft open in vuurwerk en de vliegjes vliegen naar de teller */
+function raketFeest(p,rew,b0){
+  const old=document.getElementById('rkFeest');if(old)old.remove();
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches,snd=k=>{try{SFX[k]&&SFX[k]()}catch(e){}};
+  const fl=typeof fly==='function'?fly():'';
+  const o=document.createElement('div');o.id='rkFeest';o.className='rkf';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Weekuitdaging gehaald');
+  o.innerHTML=`<canvas aria-hidden="true"></canvas><span class="rkw"><i class="kst">${fl}</i><b class="num" id="rkN">${b0}</b></span>
+  <svg class="rkegg" viewBox="0 0 110 130" aria-hidden="true"><g class="h2"><path d="M8 72c0 32 20 52 47 52s47-20 47-52H8z" fill="#fff" stroke="#E8DCC5" stroke-width="3"/><circle cx="35" cy="98" r="7" fill="#2FC468"/><circle cx="72" cy="104" r="6" fill="#FF5A8A"/></g><g class="h1"><path d="M8 72C8 34 28 6 55 6s47 28 47 66l-14-10-12 12-11-12-10 12-12-12-11 12-12-12z" fill="#fff" stroke="#E8DCC5" stroke-width="3"/><circle cx="40" cy="40" r="8" fill="#FFC531"/><circle cx="70" cy="30" r="6" fill="#2B7DE9"/></g></svg>
+  <div class="rkr" aria-hidden="true"><div class="rkfl"><i></i><i></i></div>${frog(p.c,120,'blij',p.outfit||'')}</div>
+  <div class="rkm"><h3>Weekuitdaging gehaald!</h3><div class="rkp">+${rew} <i class="kst">${fl}</i></div><button type="button" class="big sun">Super!</button></div>`;
+  document.body.appendChild(o);
+  const cv=o.querySelector('canvas'),ctx=cv.getContext('2d'),C=['#FFC531','#2FC468','#FF5A8A','#2B7DE9','#fff','#FF8A2B'];let P=[],run=false,dead=false;
+  const fit=()=>{const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)};
+  const loop=()=>{if(dead)return;ctx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(q=>q.l>0);P.forEach(q=>{q.vy+=q.g;q.vx*=q.dr;q.vy*=q.dr;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;q.l--;ctx.save();ctx.globalAlpha=Math.min(1,q.l/30);ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;if(q.t==='s'){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,z=i%2?q.s*.45:q.s;ctx.lineTo(Math.cos(a)*z,Math.sin(a)*z)}ctx.fill()}else if(q.t==='d'){ctx.beginPath();ctx.arc(0,0,q.s,0,7);ctx.fill()}else ctx.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);ctx.restore()});if(P.length)requestAnimationFrame(loop);else run=false};
+  const add=a=>{P.push(...a);if(!run){run=true;requestAnimationFrame(loop)}};fit();
+  const burst=(x,y,c)=>add(Array.from({length:60},(_,i)=>{const a=i/60*Math.PI*2,v=3+Math.random()*4;return{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,dr:.97,r:0,vr:0,s:2.6,c:c||C[i%6],l:70+Math.random()*30,t:'d'}}));
+  const stars=(x,y)=>add(Array.from({length:30},()=>({x,y,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,g:.12,dr:.96,r:0,vr:.1,s:7+Math.random()*6,c:'#FFC531',l:70,t:'s'})));
+  const rain=()=>add(Array.from({length:90},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*240,vx:(Math.random()-.5)*2,vy:Math.random()*2+2,g:.05,dr:.995,r:Math.random()*6,vr:(Math.random()-.5)*.2,s:9+Math.random()*5,c:C[Math.random()*6|0],l:240,t:'c'})));
+  const close=()=>{dead=true;o.classList.add('weg');setTimeout(()=>{o.remove();try{R.home()}catch(e){}const a=window.__rkAfter;window.__rkAfter=null;if(a)setTimeout(a,250)},300)};
+  o.querySelector('.rkm button').onclick=()=>{snd('tik');close()};
+  const w8=ms=>new Promise(r=>setTimeout(r,ms)),egg=o.querySelector('.rkegg'),rk=o.querySelector('.rkr'),msg=o.querySelector('.rkm'),wal=o.querySelector('.rkw'),num=o.querySelector('#rkN');
+  const flies=async()=>{const e=egg.getBoundingClientRect(),w=wal.getBoundingClientRect(),x0=e.left+e.width/2-15,y0=e.top+e.height/2-15;for(let i=0;i<rew;i++){const f=document.createElement('i');f.className='rkfly';f.innerHTML=fl;f.style.left=x0+'px';f.style.top=y0+'px';o.appendChild(f);const mx=(Math.random()-.5)*200,my=-120-Math.random()*90;f.animate([{transform:'translate(0,0) scale(.4)'},{transform:`translate(${mx}px,${my}px) scale(1.4)`,offset:.45},{transform:`translate(${w.left-x0}px,${w.top-y0}px) scale(.8)`}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{f.remove();num.textContent=+num.textContent+1;wal.classList.add('pop');setTimeout(()=>wal.classList.remove('pop'),160);snd('munt')};await w8(110)}};
+  (async()=>{
+    if(red){egg.classList.add('on','split');msg.classList.add('on');num.textContent=b0+rew;snd('level');return}
+    snd('tik');
+    await rk.animate([{top:'110%',transform:'translateX(-50%) rotate(0)'},{top:'24%',transform:'translateX(-50%) rotate(-12deg)',offset:.45},{top:'14%',transform:'translateX(-50%) rotate(14deg)',offset:.7},{top:'22%',transform:'translateX(-50%) rotate(0)'}],{duration:1300,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'}).finished;
+    if(dead)return;egg.classList.add('on');egg.animate([{transform:'translateY(-170px) scale(.3)'},{transform:'none'}],{duration:500,easing:'cubic-bezier(.3,1.6,.5,1)'});
+    rk.animate([{top:'22%'},{top:'-45%'}],{duration:700,delay:300,easing:'ease-in',fill:'forwards'});
+    await w8(700);for(let i=0;i<3;i++){egg.classList.remove('wob');void egg.offsetWidth;egg.classList.add('wob');snd('tik');await w8(420)}
+    if(dead)return;egg.classList.add('split');const e=egg.getBoundingClientRect(),cx=e.left+e.width/2,cy=e.top+e.height/2;snd('level');burst(cx,cy,'#FFC531');stars(cx,cy);
+    [[-.3,-.22,'#FF5A8A'],[.3,-.26,'#2FC468'],[0,-.36,'#2B7DE9'],[-.25,.04,'#fff'],[.28,0,'#FF8A2B']].forEach(([dx,dy,c],i)=>setTimeout(()=>burst(cx+dx*innerWidth,cy+dy*innerHeight,c),200+i*260));
+    await w8(300);flies();await w8(500);msg.classList.add('on');await w8(700);rain()})();
+}
 const PADS=[[90,110,58],[250,90,48],[410,118,62],[575,95,50],[700,120,40]];
 function profToday(p){try{const rs=p.rounds||[];if(!rs.length)return '';const days=new Set(rs.map(r=>dayOf(r.t))),today=dayOf(Date.now());let d=days.has(today)?today:dayOf(today-432e5),n=0;while(days.has(d)&&n<400){n++;d=dayOf(d-432e5)}
   return (days.has(today)?`<span class="pst"><i></i>Vandaag gesprongen</span>`:`<span class="pst todo"><i></i>Nog een sprong vandaag</span>`)}catch(e){return ''}}
