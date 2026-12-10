@@ -129,7 +129,7 @@
   }
   // alleen ophalen wat je ziet: elke tab laadt zijn eigen gegevens bij de eerste keer openen
   const LZ = new Set();
-  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl()], mensen: () => [loadAcc(), loadPv(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], partners: () => [window.TKPartners && TKPartners.show($('#partnersRoot'), sb)], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
+  const LAZY = { gebruik: () => [loadUse(), loadItems(), loadHerh(), loadDl(), loadLinks()], mensen: () => [loadAcc(), loadPv(), loadKikkers(), loadKids(), loadKlaspassen(), cfgOnce()], geld: () => [geldOnce(), window.TKMails && TKMails.facturen($('#factBox'), sb)], mails: () => [window.TKMails && TKMails.show($('#mailsRoot'), sb, 'mails')], scholen: () => [window.TKMails && TKMails.show($('#scholenRoot'), sb, 'scholen')], partners: () => [window.TKPartners && TKPartners.show($('#partnersRoot'), sb)], beheer: () => [loadLog(), loadAdmins(), cfgOnce(), geldOnce()] };
   let cfgP = null, geldP = null;
   const cfgOnce = () => cfgP || (cfgP = loadReviewCfg().finally(() => setTimeout(() => { cfgP = null; }, 0)));
   const geldOnce = () => geldP || (geldP = loadGeldExtra().finally(() => setTimeout(() => { geldP = null; }, 0)));
@@ -358,6 +358,7 @@
         <div class="card"><h3>Bronnen <span class="per">${days === 1 ? 'vandaag' : days + ' dagen'}</span></h3>${bars(s.bronnen, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
         <div class="card"><h3>Apparaat</h3>${bars(s.apparaten, r => r.dev, 'n')}<h3 style="margin-top:14px">Accounts per bron</h3>${bars(rt && rt.bron, r => r.bron === 'direct' ? 'Direct of app' : r.bron, 'n')}</div>
       </div></details>
+      <details class="sec" open><summary><h2>Meetbare links</h2><span class="sum" id="sumLk"></span></summary><div class="card" id="lkBox"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Downloads</h2><span class="sum" id="sumDl"></span></summary><div class="card" id="dlBox"><div class="sk" aria-label="Laden"></div></div></details>
       <details class="sec"><summary><h2>Pagina's en knoppen</h2><span class="sum">${(s.paginas || [])[0] ? E('top: ' + nice(s.paginas[0].name)) : ''}</span></summary>
       <div class="grid2">
@@ -930,8 +931,28 @@
   // Downloads: wat, wanneer, door wie (anoniem apparaat, plaats, kikkernaam als bekend)
   const FN = b => { let t = String(b || '').replace(/\.pdf$/i, '').replace(/^(Werkblad|Kerst|Gratis) /i, '').replace(/-werkblad/g, '').replace(/-/g, ' ');
     t = t.replace(/\bgroep (\d) (\d)\b/g, 'groep $1/$2'); return t.charAt(0).toUpperCase() + t.slice(1); };
-  const BRON = b => { const x = String(b || 'direct').toLowerCase(); if (/facebook|^fb$|^meta$/.test(x)) return 'Facebook'; if (/instagram|^ig$/.test(x)) return 'Instagram'; if (/tiktok|^tt$/.test(x)) return 'TikTok';
+  const BRON = b => { const x = String(b || 'direct').toLowerCase(); if (x === 'instagram-bio') return 'Instagram bio-link'; if (/facebook|^fb$|^meta$/.test(x)) return 'Facebook'; if (/instagram|^ig$/.test(x)) return 'Instagram'; if (/tiktok|^tt$/.test(x)) return 'TikTok';
     if (/google/.test(x)) return 'Google'; if (/bing|duckduckgo|ecosia/.test(x)) return 'Zoekmachine'; if (x === 'direct') return 'Direct of app'; if (/^werkblad-|^kerst-/.test(x)) return 'QR op werkblad'; if (/na.download|gratis-/.test(x)) return 'Eigen site'; return x; };
+  // Meetbare links: iedereen die via een link met ?bron=... binnenkwam, en wat ze daarna deden.
+  const LINK = { 'instagram-bio': ['Instagram bio-link', 'toetskikker.nl/insta'], 'kerst-doeboekje': ['QR-code in het kerstdoeboekje', ''] };
+  async function loadLinks() {
+    const el = $('#lkBox'); if (!el) return;
+    const { data: d } = await sb.rpc('sprong_admin_links', { p_days: days });
+    if (!d || d.error) { el.innerHTML = '<p class="empty">Links ophalen lukte niet.</p>'; return; }
+    const per = days === 1 ? 'vandaag' : 'laatste ' + days + ' dagen';
+    const rows = Array.isArray(d) ? d.slice() : [];
+    if (!rows.some(r => r.bron === 'instagram-bio')) rows.unshift({ bron: 'instagram-bio', bezoekers: 0, downloads: 0, naar_app: 0, kikkers: 0, accounts: 0 });
+    const bio = rows.find(r => r.bron === 'instagram-bio');
+    const sl = $('#sumLk'); if (sl) sl.textContent = `Instagram bio: ${nf(bio.bezoekers)} bezoekers`;
+    const st = (n, t, hl) => `<div class="lks${hl && n ? ' hl' : ''}"><b>${nf(n)}</b><span>${t}</span></div>`;
+    const row = r => {
+      const k = String(r.bron || '').toLowerCase(), nm = LINK[k] ? LINK[k][0] : /^werkblad-|^kerst-/.test(k) ? 'QR op werkblad: ' + k.replace(/^werkblad-/, '') : BRON(r.bron), url = LINK[k] && LINK[k][1];
+      return `<div class="lkr${k === 'instagram-bio' ? ' top' : ''}"><div class="lkh"><b>${E(nm)}</b>${url ? `<button type="button" class="lkc" data-copy="https://${E(url)}">${E(url)} · kopieer</button>` : `<small>bron: ${E(k)}</small>`}</div>
+        <div class="lkg">${st(r.bezoekers, 'bezoekers')}${st(r.downloads, 'download')}${st(r.naar_app, 'naar de app')}${st(r.kikkers, 'kikker gemaakt', 1)}${st(r.accounts, 'account', 1)}</div></div>`;
+    };
+    el.innerHTML = rows.map(row).join('') + `<p class="empty note" style="margin-top:12px">Periode: ${per}. Een bezoeker telt bij de link waarmee die binnenkwam. De kolommen daarna tellen wat diezelfde bezoeker in dat bezoek nog deed. Zet <b>toetskikker.nl/insta</b> in je Instagram-bio. Een eigen link meten? Zet <b>?bron=naam</b> achter de link.</p>`;
+    el.onclick = e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(() => { b.textContent = 'Gekopieerd'; setTimeout(() => { b.textContent = t; }, 1600); }).catch(() => {}); };
+  }
   const SC = { Werkblad: '#17964A', Kerst: '#D7263D', Account: '#2B7DE9' };
   async function loadDl() {
     const el = $('#dlBox'); if (!el) return;

@@ -25,7 +25,10 @@
   let ref = '';
   try { const r = new URL(document.referrer); if (r.hostname !== location.hostname) ref = r.hostname.replace(/^www\./, ''); } catch (e) {}
   const qs = new URLSearchParams(location.search);
-  const src = qs.get('utm_source') || qs.get('bron') || '';
+  let src = (qs.get('utm_source') || qs.get('bron') || '').slice(0, 40);
+  // Kwam je via een meetbare link (?bron=...)? Dan onthouden we die bron tot je het tabblad sluit,
+  // zodat ook een download of een aanmelding bij die link telt. Geen cookie, alleen in dit tabblad.
+  try { if (src) sessionStorage.setItem('tk-src', src); else src = sessionStorage.getItem('tk-src') || ''; } catch (e) {}
   const path = () => location.pathname.replace(/index\.html$/, '') || '/';
 
   const post = (fn, body) => {
