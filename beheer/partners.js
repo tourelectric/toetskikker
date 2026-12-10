@@ -13,10 +13,15 @@
   const SITE = 'https://toetskikker.nl';
   const link = p => `${SITE}/welkom/?van=${String(p.code || '').toLowerCase()}`;
   const dash = p => `${SITE}/partner/?t=${p.token}`;
-  const MAXDAG = 8;
+  const MAXDAG = 8, WACHTDAGEN = 5;
+  const PROFIEL = { instagram: h => `https://www.instagram.com/${h}/`, tiktok: h => `https://www.tiktok.com/@${h}`, facebook: h => `https://www.facebook.com/${h}`, youtube: h => `https://www.youtube.com/@${h}`, linkedin: h => `https://www.linkedin.com/in/${h}/` };
+  // link naar het profiel: de ingevulde link, of anders gemaakt van kanaal en accountnaam
+  const profiel = p => { if (p.url) return p.url; const h = String(p.handle || '').replace(/^@/, '').trim(); return h && PROFIEL[p.platform] && /^[A-Za-z0-9._-]+$/.test(h) ? PROFIEL[p.platform](h) : ''; };
+  const dagenSinds = d => d ? (Date.now() - new Date(d)) / 864e5 : 0;
+  const herinnerNu = p => p.status === 'verstuurd' && !p.herinnering_at && dagenSinds(p.verstuurd_at) >= WACHTDAGEN;
   const PLAT = { instagram: ['Instagram', '#C13584'], tiktok: ['TikTok', '#0E2A33'], facebook: ['Facebook', '#1877F2'], youtube: ['YouTube', '#D93025'], linkedin: ['LinkedIn', '#0A66C2'], website: ['Website', '#0B4A57'], anders: ['Anders', '#5B7178'] };
   const ST = { nieuw: ['Te doen', 'y'], verstuurd: ['Verstuurd', 'b'], gereageerd: ['Reactie', 'g'], partner: ['Partner', 'g'], nee: ['Nee', 'r'] };
-  let sb = null, root = null, P = [], CFG = { pct: 25, maanden: 12, dagen: 14 }, LAUNCH = {}, LEER = [], filter = 'nieuw', openId = null, kan = {}, busy = false, geladen = 0, flash = null;
+  let sb = null, root = null, P = [], CFG = { pct: 25, maanden: 12, dagen: 14 }, LAUNCH = {}, LEER = [], filter = 'nieuw', openId = null, kan = {}, busy = false, geladen = 0, flash = null, wacht = null;
 
   const css = `
 #partnersRoot *,.pt-ed *,.pt-new *{box-sizing:border-box}
@@ -63,6 +68,14 @@
 .pt-new{background:#fff;border:1px dashed #C9C2B2;border-radius:18px;padding:0 14px;margin:0 0 12px}.pt-new[open]{border-style:solid;padding-bottom:14px}.pt-new>summary{list-style:none;cursor:pointer;font:800 14px Nunito,sans-serif;color:var(--pond);display:flex;align-items:center;min-height:48px}.pt-new>summary::-webkit-details-marker{display:none}.pt-new label{display:block;font:800 13px Nunito,sans-serif;margin:10px 0 4px}
 .pt-leerw{overflow-x:auto}.pt-leer{width:100%;border-collapse:collapse;font-size:13px}.pt-leer th,.pt-leer td{text-align:right;padding:7px 4px;border-bottom:1px solid #EFEBE2;font-weight:700;white-space:nowrap}.pt-leer th:first-child,.pt-leer td:first-child{text-align:left}.pt-leer th{color:var(--soft);font-size:12px}.pt-leer tr.best td{color:#0F7438}
 .pt-leeg{text-align:center;padding:26px 16px;color:var(--soft);font-weight:700;font-size:14px;line-height:1.5;background:#fff;border:1px dashed #C9C2B2;border-radius:18px}
+.pt-tl{display:flex;align-items:flex-start;margin:0 0 14px;padding:0;list-style:none}.pt-tl li{flex:1;position:relative;text-align:center;font:800 11.5px/1.25 Nunito,sans-serif;color:#9AA8AC;padding-top:22px}
+.pt-tl li::before{content:"";position:absolute;top:3px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:2px solid #D9D3C4;z-index:1}.pt-tl li::after{content:"";position:absolute;top:9px;left:-50%;width:100%;height:2px;background:#E5E0D4}.pt-tl li:first-child::after{display:none}
+.pt-tl li.aan{color:var(--ink)}.pt-tl li.aan::before{background:var(--lily);border-color:var(--lily)}.pt-tl li.aan::after{background:var(--lily)}.pt-tl li.nu{color:#8A5A00}.pt-tl li.nu::before{border-color:#E8A200;background:#FFF3D1;box-shadow:0 0 0 4px rgba(255,197,49,.3)}
+.pt-tl li small{display:block;font-weight:700;color:var(--soft);font-size:11px}
+.pt-wacht{background:#E3F4EA;border:1px solid #BFE3CC;border-radius:14px;padding:12px 14px;margin:0 0 12px;animation:ptin .22s ease-out}.pt-wacht b{display:block;font:800 15px Nunito,sans-serif;color:#0F7438}.pt-wacht p{margin:2px 0 0;font:700 13px/1.4 Nunito,sans-serif;color:#2D5A3C}
+.pt-box.tip{background:#FFF8E1;border-color:#F0DFA6}.pt-voorb{white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:#F6F3EA;border-radius:12px;padding:10px 12px;margin:6px 0 0;color:var(--ink)}
+.pt-ed textarea.pt-kort{min-height:70px}.pt-meet span.kijk{background:#E3F4EA;color:#0F7438}.pt-meet span.tijd{background:#FFF3D1;color:#8A5A00}
+.pt-btn.groot{flex:1 1 100%;min-height:52px;font-size:15.5px}
 .pt-uitleg p{font:700 12.5px/1.5 Nunito,sans-serif;color:var(--soft);margin:4px 0 8px}
 .pt-cfg{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.pt-cfg label{margin:0 0 4px}.pt-cfg>div{flex:1;min-width:110px}`;
   function style() { if (document.getElementById('ptcss')) return; const s = document.createElement('style'); s.id = 'ptcss'; s.textContent = css; document.head.appendChild(s); }
@@ -87,6 +100,7 @@
   const tekstMail = p => p.tekst_mail || (tpl(p).mail(p) + VOET);
   const onderwerp = p => p.onderwerp || tpl(p).onderwerp;
   const welkom = p => `Hoi ${p.naam}, wat leuk dat je meedoet! Hier staat alles op een rij.\n\nJouw link voor volgers: ${link(p)}\nJouw code: ${p.code} (14 dagen gratis in plaats van 7)\n${p.klaspas ? `Klaspas voor je eigen klas: ${p.klaspas} (voor 40 gezinnen, elk 14 dagen gratis)\n` : ''}Jouw eigen pagina met cijfers: ${dash(p)}\n\nDeel je de link? Zet er dan bij dat het een samenwerking is, bijvoorbeeld met #samenwerking. Dat is verplicht en wel zo eerlijk.\n\nVragen? Stuur me gerust een bericht.`;
+  const herinnering = p => `Hoi ${p.naam}, nog even kort. Heb je mijn bericht over Toetskikker gezien? Geen interesse is ook prima, dan stoor ik je niet meer. Wil je wel kijken, dan staat de klaspas voor je klas klaar: ${link(p)}`;
   const vraagReactie = p => `Hoi ${p.naam}, je klas oefent nu een paar weken met Toetskikker. Hoe bevalt het? Ik hoor graag je eerlijke mening, ook wat beter kan.\n\nMag ik een paar zinnen van je op de site zetten, met je naam erbij en de vermelding dat je partner bent? Alleen als je dat wilt.`;
 
   // ---------- laden ----------
@@ -104,7 +118,7 @@
   }
 
   const n = st => P.filter(x => x.status === st).length;
-  const sorteer = l => l.slice().sort((a, b) => filter === 'nieuw' ? (+b.volgers || 0) - (+a.volgers || 0) : filter === 'partner' ? (+b.gezinnen || 0) - (+a.gezinnen || 0) || (+b.kliks || 0) - (+a.kliks || 0) : new Date(b.reactie_at || b.verstuurd_at || b.created_at) - new Date(a.reactie_at || a.verstuurd_at || a.created_at));
+  const sorteer = l => l.slice().sort((a, b) => filter === 'verstuurd' ? ((+b.kliks > 0) - (+a.kliks > 0)) || (herinnerNu(b) - herinnerNu(a)) || new Date(b.verstuurd_at || 0) - new Date(a.verstuurd_at || 0) : filter === 'nieuw' ? (+b.volgers || 0) - (+a.volgers || 0) : filter === 'partner' ? (+b.gezinnen || 0) - (+a.gezinnen || 0) || (+b.kliks || 0) - (+a.kliks || 0) : new Date(b.reactie_at || b.verstuurd_at || b.created_at) - new Date(a.reactie_at || a.verstuurd_at || a.created_at));
 
   function draw() {
     if (!root) return;
@@ -116,7 +130,7 @@
       ? `Partners krijgen nu een klaspas en 14 dagen gratis voor hun volgers. Over gezinnen met de startersprijs betaal je niets. Daarna start vanzelf ${pctVan({})}% over elke nieuwe klant, ${nf(CFG.maanden)} maanden lang.`
       : `Elke partner krijgt ${pctVan({})}% van betalingen (zonder btw) van nieuwe klanten via zijn code, ${nf(CFG.maanden)} maanden lang. Terugboekingen vervallen vanzelf.`}</p>${startfase ? `<div class="pt-bar" role="img" aria-label="${nf(tot - over)} van ${nf(tot)} plekken bezet"><i style="width:${Math.max(2, Math.round((tot - over) / tot * 100))}%"></i></div>` : ''}</div>`;
     const vd = P.filter(x => vandaag(x.verstuurd_at)).length;
-    const dagbalk = n('nieuw') || vd ? `<div class="pt-dag${vd >= MAXDAG ? ' vol' : ''}"><span class="pt-dots" aria-hidden="true">${Array.from({ length: MAXDAG }, (_, i) => `<i class="${i < vd ? 'on' : ''}"></i>`).join('')}</span><span>${vd >= MAXDAG ? `Vandaag ${vd} verstuurd. Stop voor vandaag, anders ziet Instagram het als spam.` : `Vandaag ${vd} van ${MAXDAG} verstuurd. Houd het bij ${MAXDAG} per dag en maak elk bericht een beetje persoonlijk.`}</span></div>` : '';
+    const dagbalk = n('nieuw') || vd ? `<div class="pt-dag${vd >= MAXDAG ? ' vol' : ''}"><span class="pt-dots" aria-hidden="true">${Array.from({ length: MAXDAG }, (_, i) => `<i class="${i < vd ? 'on' : ''}"></i>`).join('')}</span><span>${vd >= MAXDAG ? `Vandaag ${vd} verstuurd. Dat is meer dan genoeg. Wacht tot morgen, anders zien Instagram en TikTok het als spam.` : `Vandaag ${vd} van ${MAXDAG} verstuurd. Houd het bij ${MAXDAG} per dag en maak elk bericht een beetje persoonlijk.`}</span></div>` : '';
     const tabs = Object.keys(ST).map(k => `<button type="button" data-pf="${k}" aria-pressed="${filter === k}">${ST[k][0]}<i>${n(k)}</i></button>`).join('');
     const lijst = sorteer(P.filter(x => x.status === filter));
     const kaarten = lijst.length ? lijst.map(card).join('') : `<div class="pt-leeg">${{ nieuw: 'Niemand meer te doen. Voeg hieronder een meester of juf toe.', verstuurd: 'Nog geen bericht verstuurd. Begin bij Te doen.', gereageerd: 'Nog geen reacties. Die zet je hier zodra iemand antwoordt.', partner: 'Nog geen partners. Zodra iemand ja zegt, staat hij hier met zijn cijfers.', nee: 'Niemand zei nee.' }[filter]}</div>`;
@@ -138,10 +152,11 @@
 
   function card(p) {
     const pl = PLAT[p.platform] || PLAT.anders, opn = openId === p.id, st = ST[p.status];
-    const sub = [pl[0], p.handle ? '@' + String(p.handle).replace(/^@/, '') : null, +p.volgers ? kort(p.volgers) + ' volgers' : null].filter(Boolean).join(' · ');
+    const sub = [pl[0], p.handle ? '@' + String(p.handle).replace(/^@/, '') : null, +p.volgers ? kort(p.volgers) + ' volgers' : null, !p.handle && !p.url && p.email ? p.email : null].filter(Boolean).join(' · ');
     const m = [];
     if (p.verstuurd_at) m.push([`${dag(p.verstuurd_at)} · ${p.kanaal === 'mail' ? 'mail' : 'DM'} · versie ${p.variant}`, '']);
-    if (+p.kliks) m.push([`${nf(p.kliks)} ${+p.kliks === 1 ? 'klik' : 'kliks'}`, 'on']);
+    if (+p.kliks && p.status === 'verstuurd') m.push([`keek op de link (${nf(p.kliks)}×)`, 'kijk']); else if (+p.kliks) m.push([`${nf(p.kliks)} ${+p.kliks === 1 ? 'klik' : 'kliks'}`, 'on']);
+    if (herinnerNu(p)) m.push(['tijd voor een herinnering', 'tijd']); else if (p.status === 'verstuurd' && p.herinnering_at) m.push(['herinnerd ' + dag(p.herinnering_at), '']);
     if (+p.gezinnen) m.push([`${nf(p.gezinnen)} ${+p.gezinnen === 1 ? 'gezin' : 'gezinnen'}`, 'on']);
     if (+p.lid) m.push([`${nf(p.lid)} lid`, 'on']);
     if (+p.klaspas_gebruikt) m.push([`klaspas ${nf(p.klaspas_gebruikt)}×`, 'on']);
@@ -150,18 +165,24 @@
   }
 
   function editor(p) {
-    const k = kan[p.id] || (p.kanaal || (p.email && !p.url ? 'mail' : 'dm'));
+    const k = kan[p.id] || (p.kanaal || (p.email && !profiel(p) ? 'mail' : 'dm')), pu = profiel(p);
     const voorstel = `<div class="pt-kop"><b>Voorstel</b><span>versie ${E(p.variant)}: ${E(tpl(p).naam)}</span></div>
       <div class="pt-seg" role="group" aria-label="Kanaal"><button type="button" data-pk="dm" aria-pressed="${k === 'dm'}">DM</button><button type="button" data-pk="mail" aria-pressed="${k === 'mail'}">Mail</button></div>
       ${k === 'mail' ? `<label for="ptOnd" style="margin-top:0">Onderwerp</label><input type="text" id="ptOnd" maxlength="200" value="${E(onderwerp(p))}"><label for="ptTxt">Tekst</label>` : ''}
       <textarea id="ptTxt" maxlength="${k === 'mail' ? 4000 : 2000}" aria-label="Bericht">${E(k === 'mail' ? tekstMail(p) : tekstDm(p))}</textarea>
       <p class="pt-help">${k === 'mail' ? (p.email ? 'Aan: ' + E(p.email) : 'Nog geen mailadres. Vul het in bij Gegevens.') : 'Pas gerust een zin aan zodat het persoonlijk is. De link en code staan er al in.'}</p>
       <div class="pt-acts">
-        <button type="button" class="pt-btn pri" data-pa="copy">Kopieer bericht</button>
-        ${k === 'dm' && p.url ? `<a class="pt-btn" href="${E(p.url)}" target="_blank" rel="noopener">Open profiel</a>` : ''}
-        ${k === 'mail' && p.email ? '<button type="button" class="pt-btn" data-pa="mailto">Open in mail</button>' : ''}
+        ${p.status === 'nieuw' && k === 'dm' && pu ? '<button type="button" class="pt-btn pri groot" data-pa="go">Kopieer en open profiel</button>' : ''}
+        ${p.status === 'nieuw' && k === 'mail' && p.email ? '<button type="button" class="pt-btn pri groot" data-pa="mailto">Open in mail</button>' : ''}
+        <button type="button" class="pt-btn${p.status === 'nieuw' && ((k === 'dm' && pu) || (k === 'mail' && p.email)) ? '' : ' pri'}" data-pa="copy">Kopieer bericht</button>
+        ${p.status !== 'nieuw' && k === 'dm' && pu ? `<a class="pt-btn" href="${E(pu)}" target="_blank" rel="noopener">Open profiel</a>` : ''}
+        ${p.status !== 'nieuw' && k === 'mail' && p.email ? '<button type="button" class="pt-btn" data-pa="mailto">Open in mail</button>' : ''}
         ${p.status === 'nieuw' ? `<button type="button" class="pt-btn go" data-pa="sent">Verstuurd via ${k === 'mail' ? 'mail' : 'DM'}</button><button type="button" class="pt-btn nee" data-pa="nee">Overslaan</button>` : ''}
-      </div>`;
+      </div>${p.status === 'nieuw' && k === 'dm' && !pu ? '<p class="pt-help">Vul bij Gegevens de accountnaam in. Dan komt hier een knop die het bericht kopieert en het profiel opent.</p>' : ''}`;
+    const wachtbox = wacht === p.id && p.status === 'nieuw' ? `<div class="pt-wacht"><b>Bericht gekopieerd</b><p>Plak het in een DM aan ${E(p.naam)} en verstuur het. Terug hier? Tik dan op Ja.</p><div class="pt-acts" style="margin-top:8px"><button type="button" class="pt-btn go" data-pa="sent">Ja, verstuurd</button><button type="button" class="pt-btn" data-pa="nogniet">Nog niet</button></div></div>` : '';
+    const dv = dagenSinds(p.verstuurd_at), gekeken = +p.kliks > 0;
+    const tl = p.status === 'verstuurd' ? `<ol class="pt-tl"><li class="aan">Verstuurd<small>${dag(p.verstuurd_at)} · ${p.kanaal === 'mail' ? 'mail' : 'DM'}</small></li><li class="${gekeken ? 'aan' : ''}">Gekeken<small>${gekeken ? nf(p.kliks) + '× op de link' : 'nog niet'}</small></li><li class="${p.herinnering_at ? 'aan' : herinnerNu(p) ? 'nu' : ''}">Herinnering<small>${p.herinnering_at ? dag(p.herinnering_at) : herinnerNu(p) ? 'nu sturen' : 'over ' + Math.max(1, Math.ceil(WACHTDAGEN - dv)) + (Math.ceil(WACHTDAGEN - dv) === 1 ? ' dag' : ' dagen')}</small></li><li>Antwoord<small>wacht</small></li></ol>` : '';
+    const herinner = herinnerNu(p) ? `<div class="pt-box tip"><b>${Math.floor(dv)} dagen geen antwoord: stuur één korte herinnering</b><p class="pt-help" style="margin:0">${gekeken ? 'Er is wel op de link gekeken. Een goed moment.' : 'Daarna laat je het rusten.'}</p><div class="pt-voorb">${E(herinnering(p))}</div><div class="pt-acts">${pu && p.kanaal !== 'mail' ? '<button type="button" class="pt-btn pri" data-pa="goherinnering">Kopieer en open profiel</button>' : '<button type="button" class="pt-btn pri" data-pa="copyherinnering">Kopieer herinnering</button>'}<button type="button" class="pt-btn go" data-pa="herinnerd">Herinnering verstuurd</button></div></div>` : '';
     const stappen = p.status === 'verstuurd' ? `<div class="pt-box"><b>Al antwoord gehad?</b><div class="pt-acts" style="margin-top:4px"><button type="button" class="pt-btn" data-pa="gereageerd">Reactie gehad</button><button type="button" class="pt-btn go" data-pa="partner">Wordt partner</button><button type="button" class="pt-btn nee" data-pa="nee">Zegt nee</button></div></div>` : '';
     const dagenPartner = p.partner_at ? (Date.now() - new Date(p.partner_at)) / 864e5 : 0;
     const welk = p.status === 'gereageerd' || p.status === 'partner' ? `<div class="pt-box"><b>${p.status === 'partner' ? 'Welkomstbericht' : 'Zegt hij of zij ja? Stuur dan dit'}</b>
@@ -179,15 +200,15 @@
         <div><label for="ptCode">Code</label><input type="text" id="ptCode" maxlength="16" value="${E(p.code)}" ${vast ? 'disabled' : ''} autocapitalize="characters"></div>
         <div><label for="ptPlat">Kanaal</label><select id="ptPlat">${Object.keys(PLAT).map(x => `<option value="${x}" ${p.platform === x ? 'selected' : ''}>${PLAT[x][0]}</option>`).join('')}</select></div>
         <div><label for="ptHandle">Accountnaam</label><input type="text" id="ptHandle" maxlength="60" value="${E(p.handle || '')}" placeholder="@naam" autocapitalize="off"></div>
-        <div class="vol"><label for="ptUrl">Link naar profiel</label><input type="url" id="ptUrl" value="${E(p.url || '')}" placeholder="https://www.instagram.com/naam/" inputmode="url"></div>
+        <div class="vol"><label for="ptUrl">Link naar profiel</label><input type="url" id="ptUrl" value="${E(p.url || '')}" placeholder="${E(PROFIEL[p.platform] ? PROFIEL[p.platform]('naam') : 'https://')}" inputmode="url"><p class="pt-help" style="margin-top:4px">${PROFIEL[p.platform] ? 'Mag leeg blijven: met alleen de accountnaam maak ik de link zelf.' : 'Begin met https://'}</p></div>
         <div><label for="ptMail">Mailadres</label><input type="email" id="ptMail" value="${E(p.email || '')}" inputmode="email" autocapitalize="off"></div>
         <div><label for="ptVolg">Volgers</label><input type="number" id="ptVolg" min="0" value="${p.volgers ?? ''}" inputmode="numeric"></div>
         <div class="vol"><label for="ptHaak">Bekend van (komt in het bericht na "Ik kwam bij je uit door ...")</label><input type="text" id="ptHaak" maxlength="300" value="${E(p.bekend_van || '')}" placeholder="je lesideeën voor groep 8"></div>
-        <div class="vol"><label for="ptNote">Notitie (alleen voor jou)</label><input type="text" id="ptNote" maxlength="1000" value="${E(p.notitie || '')}"></div>
+        <div class="vol"><label for="ptNote">Notitie (alleen voor jou)</label><textarea id="ptNote" class="pt-kort" maxlength="1000">${E(p.notitie || '')}</textarea></div>
         <div><label for="ptEigen">Eigen percentage</label><input type="number" id="ptEigen" min="0" max="50" value="${p.pct ?? ''}" placeholder="standaard ${E(CFG.pct)}"></div></div>
         ${vast ? '<p class="pt-help">De code staat vast: hij is al verstuurd of gebruikt.</p>' : ''}
         <div class="pt-acts"><button type="button" class="pt-btn pri" data-pa="save">Opslaan</button>${p.status !== 'nieuw' ? '<button type="button" class="pt-btn" data-pa="nieuw">Terug naar Te doen</button>' : ''}<button type="button" class="pt-btn nee" data-pa="del">Verwijderen</button></div></details>`;
-    return `<div class="pt-ed" data-pe="${p.id}">${p.notitie ? `<p class="pt-help" style="margin:0 0 10px">Notitie: ${E(p.notitie)}</p>` : ''}${p.status === 'nieuw' || p.status === 'verstuurd' ? voorstel : ''}${stappen}${welk}${reactie}${geld}${p.status === 'nee' ? '<p class="pt-help" style="margin:0">Deze leraar zei nee of is overgeslagen. De code blijft werken als iemand hem toch gebruikt.</p>' : ''}${geg}<div class="pt-msg" id="ptMsg"></div></div>`;
+    return `<div class="pt-ed" data-pe="${p.id}">${p.notitie ? `<p class="pt-help" style="margin:0 0 10px">Notitie: ${E(p.notitie)}</p>` : ''}${tl}${wachtbox}${p.status === 'nieuw' ? voorstel : ''}${herinner}${stappen}${p.status === 'verstuurd' ? `<details class="pt-det"><summary>Bekijk je bericht</summary><div style="margin-top:8px">${voorstel}</div></details>` : ''}${welk}${reactie}${geld}${p.status === 'nee' ? '<p class="pt-help" style="margin:0">Deze leraar zei nee of is overgeslagen. De code blijft werken als iemand hem toch gebruikt.</p>' : ''}${geg}<div class="pt-msg" id="ptMsg"></div></div>`;
   }
 
   function nieuwForm() {
@@ -246,18 +267,22 @@
       filter = 'nieuw'; openId = r.data.id; flash = ['Toegevoegd met code ' + r.data.code + '. Het bericht staat klaar.', 'ok']; return load(true);
     }
     if (!p) return;
+    if (wat === 'go') { const h = huidig(p); await kopieer(h.tekst); bewaarTekst(p); wacht = p.id; const u = profiel(p); if (u) window.open(u, '_blank', 'noopener'); draw(); return; }
+    if (wat === 'nogniet') { wacht = null; draw(); return; }
+    if (wat === 'copyherinnering') return kopieer(herinnering(p), btn, 'Gekopieerd');
+    if (wat === 'goherinnering') { await kopieer(herinnering(p), btn, 'Gekopieerd'); const u = profiel(p); if (u) window.open(u, '_blank', 'noopener'); return; }
     if (wat === 'copy') { const h = huidig(p); await kopieer(h.k === 'mail' ? h.tekst : h.tekst, btn, 'Gekopieerd'); bewaarTekst(p); return; }
     if (wat === 'mailto') { const h = huidig(p); bewaarTekst(p); location.href = `mailto:${encodeURIComponent(p.email).replace('%40', '@')}?subject=${encodeURIComponent(h.ond)}&body=${encodeURIComponent(h.tekst)}`; return; }
     if (wat === 'copywelkom') return kopieer(welkom(p), btn, 'Gekopieerd');
     if (wat === 'copyreactie') return kopieer(vraagReactie(p), btn, 'Gekopieerd');
     busy = true; btn.disabled = true; let r = null, ok = '';
     try {
-      if (wat === 'sent') { const h = huidig(p); await bewaarTekst(p); r = await sb.rpc('sprong_admin_partner_status', { p_id: p.id, p_status: 'verstuurd', p_kanaal: h.k }); ok = 'Staat bij Verstuurd.'; if (!r.error && !(r.data && r.data.error)) { openId = null; } }
-      else if (['gereageerd', 'partner', 'nee', 'nieuw', 'reactie_gevraagd'].includes(wat)) {
+      if (wat === 'sent') { wacht = null; const h = huidig(p); await bewaarTekst(p); r = await sb.rpc('sprong_admin_partner_status', { p_id: p.id, p_status: 'verstuurd', p_kanaal: h.k }); ok = 'Staat bij Verstuurd.'; if (!r.error && !(r.data && r.data.error)) { openId = null; } }
+      else if (['gereageerd', 'partner', 'nee', 'nieuw', 'reactie_gevraagd', 'herinnerd'].includes(wat)) {
         if (wat === 'nee' && p.status !== 'nieuw' && !confirm(p.naam + ' op Nee zetten?')) return;
         r = await sb.rpc('sprong_admin_partner_status', { p_id: p.id, p_status: wat, p_kanaal: null });
-        if (!r.error && !(r.data && r.data.error) && wat !== 'reactie_gevraagd') { filter = wat; if (wat === 'nee' || wat === 'nieuw') openId = wat === 'nieuw' ? p.id : null; }
-        ok = { partner: p.naam + ' is nu partner. Maak de klaspas en stuur het welkomstbericht.', gereageerd: 'Staat bij Reactie.', reactie_gevraagd: 'Genoteerd.' }[wat] || '';
+        if (!r.error && !(r.data && r.data.error) && wat !== 'reactie_gevraagd' && wat !== 'herinnerd') { filter = wat; if (wat === 'nee' || wat === 'nieuw') openId = wat === 'nieuw' ? p.id : null; }
+        ok = { partner: p.naam + ' is nu partner. Maak de klaspas en stuur het welkomstbericht.', gereageerd: 'Staat bij Reactie.', reactie_gevraagd: 'Genoteerd.', herinnerd: 'Herinnering genoteerd. Daarna laat je het rusten.' }[wat] || '';
       }
       else if (wat === 'klaspas') { r = await sb.rpc('sprong_admin_partner_klaspas', { p_id: p.id }); ok = 'Klaspas gemaakt. Hij staat nu in het welkomstbericht.'; }
       else if (wat === 'uitbetaald') { if (!confirm(`${eur(p.tegoed)} aan ${p.naam} als uitbetaald markeren? Doe dit pas als het geld echt is overgemaakt.`)) return; r = await sb.rpc('sprong_admin_partner_uitbetaald', { p_id: p.id }); ok = 'Gemarkeerd als uitbetaald.'; }
