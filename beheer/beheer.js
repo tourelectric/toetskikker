@@ -934,7 +934,9 @@
   const BRON = b => { const x = String(b || 'direct').toLowerCase(); if (x === 'instagram-bio') return 'Instagram bio-link'; if (/facebook|^fb$|^meta$/.test(x)) return 'Facebook'; if (/instagram|^ig$/.test(x)) return 'Instagram'; if (/tiktok|^tt$/.test(x)) return 'TikTok';
     if (/google/.test(x)) return 'Google'; if (/bing|duckduckgo|ecosia/.test(x)) return 'Zoekmachine'; if (x === 'direct') return 'Direct of app'; if (/^werkblad-|^kerst-/.test(x)) return 'QR op werkblad'; if (/na.download|gratis-/.test(x)) return 'Eigen site'; return x; };
   // Meetbare links: iedereen die via een link met ?bron=... binnenkwam, en wat ze daarna deden.
-  const LINK = { 'instagram-bio': ['Instagram bio-link', 'toetskikker.nl/insta'], 'kerst-doeboekje': ['QR-code in het kerstdoeboekje', ''] };
+  const LINK = { 'instagram-bio': ['Instagram bio-link', 'toetskikker.nl/insta'], 'kerst-doeboekje': ['QR-code in het kerstdoeboekje', ''],
+    'fb-spel': ['Kerstspel: link in privébericht Facebook', ''], 'ig-spel': ['Kerstspel: link in privébericht Instagram', ''],
+    'fb-spel-reactie': ['Kerstspel: link in reactie Facebook', ''], 'fb-groep-ef': ['Kerstspel: Facebookgroep executieve functies', ''] };
   async function loadLinks() {
     const el = $('#lkBox'); if (!el) return;
     const { data: d } = await sb.rpc('sprong_admin_links', { p_days: days });
@@ -948,9 +950,22 @@
     const row = r => {
       const k = String(r.bron || '').toLowerCase(), nm = LINK[k] ? LINK[k][0] : /^werkblad-|^kerst-/.test(k) ? 'QR op werkblad: ' + k.replace(/^werkblad-/, '') : BRON(r.bron), url = LINK[k] && LINK[k][1];
       return `<div class="lkr${k === 'instagram-bio' ? ' top' : ''}"><div class="lkh"><b>${E(nm)}</b>${url ? `<button type="button" class="lkc" data-copy="https://${E(url)}">${E(url)} · kopieer</button>` : `<small>bron: ${E(k)}</small>`}</div>
-        <div class="lkg">${st(r.bezoekers, 'bezoekers')}${st(r.downloads, 'download')}${st(r.naar_app, 'naar de app')}${st(r.kikkers, 'kikker gemaakt', 1)}${st(r.accounts, 'account', 1)}</div></div>`;
+        <div class="lkg">${st(r.bezoekers, 'bezoekers')}${st(r.downloads, 'download')}${st(r.naar_app, 'naar de app')}${st(r.kikkers, 'kikker gemaakt', 1)}${st(r.accounts, 'account', 1)}</div>
+        ${r.bezoekers ? `<details class="more lkw" data-bron="${E(k)}"><summary>Wie klikte erop (${nf(r.bezoekers)})</summary><div class="plist lkwl"><p class="empty">Laden...</p></div></details>` : ''}</div>`;
     };
     el.innerHTML = rows.map(row).join('') + `<p class="empty note" style="margin-top:12px">Periode: ${per}. Een bezoeker telt bij de link waarmee die binnenkwam. De kolommen daarna tellen wat diezelfde bezoeker in dat bezoek nog deed. Zet <b>toetskikker.nl/insta</b> in je Instagram-bio. Een eigen link meten? Zet <b>?bron=naam</b> achter de link.</p>`;
+    el.querySelectorAll('details.lkw').forEach(dt => dt.addEventListener('toggle', async () => {
+      if (!dt.open || dt.dataset.done) return; dt.dataset.done = '1';
+      const box = dt.querySelector('.lkwl');
+      const { data: w } = await sb.rpc('sprong_admin_link_wie', { p_days: days, p_bron: dt.dataset.bron });
+      if (!Array.isArray(w) || !w.length) { box.innerHTML = '<p class="empty">Niemand gevonden.</p>'; return; }
+      box.innerHTML = w.map(v => {
+        const wat = [v.download && 'Downloadde', v.naar_app && 'Opende de app', v.kikker && 'Maakte een kikker', v.account && 'Maakte een account'].filter(Boolean);
+        const t = new Date(v.t0).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const wie = v.nick ? E(v.nick) : 'Bezoeker ' + E(String(v.sid).slice(0, 4));
+        return `<div class="vrow"><div class="pt"><b>${wie}</b> ${wat.length ? `<span class="dltag g">${E(wat.join(' · '))}</span>` : '<span class="dltag">Alleen gekeken</span>'}<small class="dlm">${E(t)} · ${E(plaats(v.place))} · ${E(v.dev || '')}</small></div></div>`;
+      }).join('') + '<p class="empty note" style="margin-top:8px">Anoniem per apparaat, zonder cookies. Een naam zie je alleen als het kind in de app een kikker heeft.</p>';
+    }));
     el.onclick = e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(() => { b.textContent = 'Gekopieerd'; setTimeout(() => { b.textContent = t; }, 1600); }).catch(() => {}); };
   }
   const SC = { Werkblad: '#17964A', Kerst: '#D7263D', Account: '#2B7DE9' };
