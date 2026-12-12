@@ -305,6 +305,7 @@ add('pizza',
 
 /* koppelen */
 const V6=window.TK_V6?window.TK_V6(H):{};
+const V5=window.TK_V5?window.TK_V5(H):{};
 const valid=q=>q&&q.q&&q.a&&Array.isArray(q.o)&&q.o.length===4&&new Set(q.o).size===4&&q.o.includes(q.a)&&!/NaN|undefined|Infinity/.test(JSON.stringify(q));
 /* breuk als antwoord op "welk deel": altijd de eenvoudigste breuk goed rekenen (2/6 wordt 1/3), met de stap in de uitleg */
 const frv=x=>{const m=/^(\d+)\/(\d+)$/.exec(String(x));return m&&+m[2]?[+m[1],+m[2]]:null};
@@ -312,8 +313,9 @@ const simp=q=>{try{const f=frv(q&&q.a);if(!f||!/deel|= \?/i.test(q.q)||/gelijkna
   const n=f[0]/c,d=f[1]/c,a=`${n}/${d}`,val=n/d,o=[a];
   for(const x of [...q.o,`${n+1}/${d}`,`${n}/${d+1}`,`${d}/${n}`,`${n+1}/${d+1}`,`${f[0]}/${f[1]+1}`]){const g=frv(x);if(o.length<4&&!o.includes(x)&&!(g&&Math.abs(g[0]/g[1]-val)<1e-9))o.push(x)}
   if(o.length<4)return q;return Object.assign({},q,{q:q.q+' Kies de eenvoudigste breuk.',a,o:S(o),u:`${q.u} Maak de breuk zo eenvoudig mogelijk: ${f[0]}/${f[1]} = ${a}.`})}catch(e){return q}};
-for(const k of new Set([...Object.keys(V),...Object.keys(V6)])){const o=GEN[k];if(!o)continue;
+for(const k of new Set([...Object.keys(V),...Object.keys(V6),...Object.keys(V5)])){const o=GEN[k];if(!o)continue;
   GEN[k]=function(){
+    if(window.TK_G5&&V5[k]&&Math.random()<.95){for(let t=0;t<8;t++){let q=null;try{q=P(V5[k])()}catch(e){}if(valid(q))return simp(q)}}
     if(window.TK_G6&&V6[k]&&Math.random()<.9){for(let t=0;t<8;t++){let q=null;try{q=P(V6[k])()}catch(e){}if(valid(q))return simp(q)}}
     if(!window.TK_G6&&V[k]&&Math.random()<.65){for(let t=0;t<6;t++){let q=null;try{q=P(V[k])()}catch(e){}if(valid(q))return simp(q)}}
     return simp(o());

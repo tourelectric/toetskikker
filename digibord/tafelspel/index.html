@@ -1,0 +1,29 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tafelsprint: tafels oefenen op het digibord | Toetskikker</title>
+<meta name="description" content="Gratis tafelspel voor het digibord. Kies de tafels, de klas rekent mee, twee teams houden de score bij. Voor groep 4, 5 en 6, zonder inloggen.">
+<link rel="canonical" href="https://toetskikker.nl/digibord/tafelspel/"><meta name="theme-color" content="#08323B">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Toetskikker"><meta property="og:locale" content="nl_NL"><meta property="og:title" content="Tafelsprint: tafels oefenen op het digibord"><meta property="og:description" content="Kies de tafels, de klas rekent mee en twee teams houden de score bij."><meta property="og:url" content="https://toetskikker.nl/digibord/tafelspel/">
+<link rel="icon" href="../../favicon.ico"><link rel="preload" href="../../fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../fonts/fonts.css"><link rel="stylesheet" href="tafelspel.css">
+</head><body>
+<main id="set" class="scr on">
+ <div class="sc">
+  <p class="kick">Tafelspel voor de klas</p>
+  <h1>Tafel<span>sprint</span></h1>
+  <p class="sub">Er verschijnt een som, de klas rekent mee. Tik om het antwoord te laten zien. Twee teams houden de score bij.</p>
+  <div class="rows">
+   <div class="row"><b>Welke tafels?</b><div class="pre" id="pre"><button type="button" data-p="2,5,10">2, 5 en 10</button><button type="button" data-p="3,4">3 en 4</button><button type="button" data-p="6,7,8,9">6 tot 9</button><button type="button" data-p="2,3,4,5,6,7,8,9,10">Alles</button></div><div class="tb" id="tb" role="group" aria-label="Kies de tafels"></div></div>
+   <div class="row"><b>Soort sommen</b><div class="ch" id="soort"><button type="button" data-v="keer" aria-pressed="true">Keersommen</button><button type="button" data-v="deel" aria-pressed="false">Deelsommen</button><button type="button" data-v="beide" aria-pressed="false">Door elkaar</button></div></div>
+   <div class="row"><b>Aantal sommen</b><div class="ch" id="aantal"><button type="button" data-v="10" aria-pressed="true">10</button><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="30" aria-pressed="false">30</button></div></div>
+   <div class="row"><b>Bedenktijd</b><div class="ch" id="tijd"><button type="button" data-v="0" aria-pressed="false">Geen timer</button><button type="button" data-v="10" aria-pressed="true">10 seconden</button><button type="button" data-v="5" aria-pressed="false">5 seconden</button></div></div>
+  </div>
+  <button type="button" class="go" id="go">Start het spel</button>
+  <p class="foot">Gratis en zonder account. Thuis verder oefenen? <a href="../../app/?bron=tafelspel">Probeer Toetskikker 7 dagen gratis</a>.</p>
+ </div>
+</main>
+<main id="play" class="scr" aria-live="polite">
+ <div class="bar"><button type="button" class="back" id="stop" aria-label="Stoppen">&larr;</button><div class="prog"><i id="pb"></i></div><span id="pn" class="pn">1 / 10</span></div>
+ <div class="stage"><div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"></circle><circle id="arc" cx="60" cy="60" r="54"></circle></svg></div><div class="sum" id="sum">6 × 7</div><div class="ans" id="ans">42</div><button type="button" class="tap" id="tap">Toon het antwoord</button></div>
+ <div class="teams"><div class="team a"><b>Team 1</b><div class="pt" id="pa">0</div><div class="tbtn"><button type="button" id="aMin" aria-label="Team 1 een punt eraf">&minus;</button><button type="button" id="aPlus" aria-label="Team 1 een punt erbij">+1</button></div></div><div class="team b"><b>Team 2</b><div class="pt" id="pb2">0</div><div class="tbtn"><button type="button" id="bMin" aria-label="Team 2 een punt eraf">&minus;</button><button type="button" id="bPlus" aria-label="Team 2 een punt erbij">+1</button></div></div></div>
+</main>
+<main id="end" class="scr"><div class="sc"><h1 id="eh">Goed gedaan!</h1><p class="sub" id="es"></p><div class="rows"><div class="endsc"><div><b id="ea">0</b><span>Team 1</span></div><div><b id="eb">0</b><span>Team 2</span></div></div></div><button type="button" class="go" id="again">Nog een keer</button><p class="foot"><a href="../../app/?bron=tafelspel">Elke dag een paar minuten oefenen? Toetskikker, 7 dagen gratis</a></p></div></main>
+<script src="tafelspel.js"></script>
+</body></html>

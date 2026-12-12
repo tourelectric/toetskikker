@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Toetskikker | Rustig oefenen op je eigen niveau</title>
-<meta name="description" content="Toetskikker: reclamevrij en rustig oefenen op je eigen niveau, voor groep 6, 7 en 8. Rekenen, taal en begrijpend lezen, met overzicht voor ouders en leraren.">
+<meta name="description" content="Toetskikker: reclamevrij en rustig oefenen op je eigen niveau, voor groep 5, 6, 7 en 8. Rekenen, taal en begrijpend lezen, met overzicht voor ouders en leraren.">
 <meta name="theme-color" content="#0B4A57">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://kkigybjlqkebbcwziqae.supabase.co; media-src 'self' https://kkigybjlqkebbcwziqae.supabase.co; form-action 'self'; base-uri 'self'; object-src 'none'">
@@ -2192,7 +2192,7 @@ details.meerover .meerb{gap:16px}
   <div class="sheet"><div class="wrap">
     <div style="display:grid;place-items:center" id="newFrog" data-kwaak="Hoi!"></div>
     <label class="l nl0">In welke groep zit je?<small>Dan krijg je vragen die bij jou passen.</small></label>
-    <div class="seg nseg" id="groepSeg"><button aria-pressed="false" data-g="6"><b>6</b><small>groep</small></button><button aria-pressed="false" data-g="7"><b>7</b><small>groep</small></button><button aria-pressed="false" data-g="8"><b>8</b><small>groep</small></button></div>
+    <div class="seg nseg" id="groepSeg"><button aria-pressed="false" data-g="5"><b>5</b><small>groep</small></button><button aria-pressed="false" data-g="6"><b>6</b><small>groep</small></button><button aria-pressed="false" data-g="7"><b>7</b><small>groep</small></button><button aria-pressed="false" data-g="8"><b>8</b><small>groep</small></button></div>
     <label class="l" for="nName">Je bijnaam</label>
     <div class="nfield"><input class="t" id="nName" maxlength="14" autocomplete="off" placeholder="Bijv. Raketje"><button type="button" class="dice" id="nDice" aria-label="Verras me met een bijnaam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg></button></div>
     <p class="small nsm">Geen achternaam nodig. Of tik op de dobbelsteen.</p>
@@ -2216,7 +2216,7 @@ details.meerover .meerb{gap:16px}
     <div class="wrap wide hlay">
       <div class="hmain">
         <div class="pathbox"><span class="lvlTag num" id="lvlTag"></span><div class="say" id="frogSay" aria-live="polite"></div><svg class="path" id="path" viewBox="0 -20 760 290" aria-label="Jouw pad naar toetsdag"></svg></div>
-        <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="6" aria-pressed="false">Groep 6</button><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
+        <div class="instap" id="guestCard" style="display:none"><div class="gtop"><span class="gkfrog" id="gFrog"></span><div class="gsay"><b>Hoi! Hoe heet ik?</b><span>Geef je kikker een naam.</span></div></div><div class="gnrow" id="gNameRow"><label class="sr" for="gName">Je bijnaam</label><input id="gName" maxlength="14" placeholder="Bijv. Raketje" autocomplete="off"><button class="big sun" id="gSave" style="margin:0">Bewaar</button></div><div class="gseg" id="gGroep"><button data-g="5" aria-pressed="false">Groep 5</button><button data-g="6" aria-pressed="false">Groep 6</button><button data-g="7" aria-pressed="false">Groep 7</button><button data-g="8" aria-pressed="true">Groep 8</button></div></div>
         <div class="instap" id="instapCard" style="display:none"><div><em class="stp">Begin hier</em><b>Eerst even kijken waar je staat</b><span>12 vragen, ongeveer 5 minuten. Daarna krijg je vragen op jouw niveau.</span></div><button class="big sun" id="instapBtn" style="margin:0">Start de instaptoets</button></div>
         <div class="daily"><button class="big sun" id="dailyBtn">Spring! Sprong van vandaag</button><button class="ghost2" id="foutBtn" style="display:none">Oefen je lastige vragen</button></div><p class="note" id="homeNote"></p><h3 class="hsec tday-h">Vandaag</h3><div id="todayBox"><div id="kerstSlot"></div><div id="planSlot"></div><div id="todayDaily"></div></div><div id="wishBar"></div>
         <h3 class="hsec pn-hs">Oefenen <button class="hlp" data-help="vakken" aria-label="Uitleg">?</button></h3><div class="subjects" id="subjects"></div><h3 class="hsec pn-hs pn-hs2">Spelen</h3><div class="playnow" id="playNow"></div><div class="playnow" id="playRail"></div><p class="nieuwnote" id="nieuwNote" hidden>10 vragen, ongeveer 5 minuten.</p><div class="locks" id="locks" aria-label="Meteen te doen: spellen en verhalen"><button type="button" class="lkopen" data-first="spellen"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Spellen</button><button type="button" class="lkopen" data-first="verhaal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v13c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v13c3-2 6-2 9-1z"/></svg>Verhalen</button><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Proeftoets</span></div><p class="lockhint">De proeftoets gaat open na je eerste sprong.</p>
@@ -2315,8 +2315,11 @@ details.meerover .meerb{gap:16px}
 <script src="lezen5.js"></script>
 <script src="lezen6.js"></script>
 <script src="taal6.js"></script>
+<script src="taal5.js"></script>
+<script src="lezen-g5.js"></script>
 <script src="genx.js"></script>
 <script src="genx6.js"></script>
+<script src="genx5.js"></script>
 <script src="../vendor/qrcode.js"></script>
 <script src="app.js"></script>
 <script src="../spel/vragen.js"></script>
