@@ -26,7 +26,7 @@ for(let i=0;i<260;i++){
   const q=t=>`Zin: "${Z}" ${t}`;
   put('grammatica',q('Wat is de persoonsvorm?'),pv,[subj,lv,bp],`De persoonsvorm verandert mee met het onderwerp. Hier is het "${pv}".`,lvl);
   put('grammatica',q('Wat is het onderwerp?'),subj,[pv,lv,bp],`Vraag: wie of wat ${pv}? Dat is "${subj}".`,lvl);
-  put('grammatica',q('Wat is het lijdend voorwerp?'),lv,[subj,pv,bp],`Vraag: wie of wat ${pv} ${subj}? Dat is "${lv}".`,Math.min(3,lvl+1));
+  put('grammatica',q('Wat is het lijdend voorwerp?'),lv,[subj,pv,bp],`Vraag: wie of wat ${pv} ${nm}? Dat is "${lv}".`,Math.min(3,lvl+1));
   put('grammatica',q('Welk zinsdeel vertelt wanneer, waar of hoe het gebeurt?'),bp,[subj,pv,lv],`Een bijwoordelijke bepaling vertelt wanneer, waar of hoe het gebeurt: "${bp}".`,lvl);
 }
 /* woordsoorten */
@@ -61,11 +61,17 @@ for(let i=0;i<220;i++){
   put('grammatica',q('Welk woord is een bijwoord?'),bij,[adj,n,vz,n2],`Een bijwoord zegt hoe, wanneer of hoe vaak het gebeurt: ${bij}.`,3);
 }
 /* verbinden: voegwoorden */
-const VGZ=[['Ik blijf thuis','het regent','omdat'],['Ik wil een ijsje','ik heb geen geld','maar'],['Ze fietst naar school','hij gaat lopen','en'],['Hij moet slapen','hij is erg moe','want'],['Wil je thee','wil je liever koffie','of'],['Het is koud','ik doe mijn jas aan','dus']];
-VGZ.forEach(([a,b,v])=>put('grammatica',`Welk voegwoord past: "${a} ___ ${b}."`,v,VG.filter(x=>x!==v).slice(0,3),`"${v}" verbindt de twee zinsdelen op de goede manier.`,3));
+/* Bij elke zin past maar één voegwoord. De foute antwoorden zijn zo gekozen dat ze echt niet kunnen. */
+const VGZ=[['Ik blijf thuis','het regent','omdat',['maar','of','dus'],'"Omdat" geeft de reden: waarom blijf ik thuis?'],
+ ['Ik wil een ijsje','ik heb geen geld','maar',['want','dus','of'],'"Maar" laat een tegenstelling zien: ik wil het wel, het kan niet.'],
+ ['Ze pakt haar tas','ze loopt naar buiten','en',['want','of','omdat'],'"En" zet twee dingen achter elkaar die allebei gebeuren.'],
+ ['Hij moet slapen','hij is erg moe','want',['maar','of','dus'],'"Want" geeft de reden: waarom moet hij slapen?'],
+ ['Wil je thee','wil je liever koffie?','of',['want','dus','omdat'],'"Of" laat een keuze zien: het een of het ander.'],
+ ['Het is koud','ik doe mijn jas aan','dus',['maar','want','of'],'"Dus" geeft het gevolg: wat doe ik doordat het koud is?']];
+VGZ.forEach(([a,b,v,fout,u])=>put('grammatica',`Welk voegwoord past: "${a} ___ ${b}${/\?$/.test(b)?'':'.'}"`,v,fout,u,3));
 /* meervoud en verkleinwoord */
 const MV=[['kind','kinderen'],['ei','eieren'],['stad','steden'],['blad','bladeren'],['lied','liederen'],['schip','schepen'],['dag','dagen'],['glas','glazen'],['hoed','hoeden'],['pad','paden'],['jas','jassen'],['mand','manden'],['rad','raderen'],['gat','gaten'],['stuk','stukken'],['auto','auto\'s'],['foto','foto\'s'],['paraplu','paraplu\'s'],['baby','baby\'s'],['dorp','dorpen']];
-MV.forEach(([e,m])=>{const f=['s','en','ën','\'s'].map(x=>e+x);put('spelling',`Wat is het meervoud van "${e}"?`,m,[e+'s',e+'en',e+'\'s',e+e].filter(x=>x!==m).slice(0,3),`Het meervoud van ${e} is ${m}.`,2)});
+MV.forEach(([e,m])=>{put('spelling',`Wat is het meervoud van "${e}"?`,m,[e+'s',e+'en',e+'\'s',e+e.slice(-1)+'en',e+'ën'].filter(x=>x!==m).slice(0,3),`Het meervoud van ${e} is ${m}.`,2)});
 const VK=[['boom','boompje'],['huis','huisje'],['bloem','bloempje'],['ring','ringetje'],['koning','koninkje'],['jongen','jongetje'],['lamp','lampje'],['kar','karretje'],['stam','stammetje'],['vis','visje'],['bal','balletje'],['pan','pannetje'],['man','mannetje'],['bed','bedje'],['raam','raampje'],['mes','mesje'],['tas','tasje'],['wolk','wolkje']];
 VK.forEach(([e,m])=>put('spelling',`Wat is het verkleinwoord van "${e}"?`,m,[e+'tje',e+'je',e+'etje',e+'pje'].filter(x=>x!==m).slice(0,3),`Het verkleinwoord is ${m}.`,2));
 })();

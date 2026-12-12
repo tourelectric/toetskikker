@@ -19,7 +19,7 @@ verhuizen|verhuis|naar een groter huis|1|1
 zwaaien|zwaai|naar opa
 kloppen|klop|op de deur
 tekenen|teken|een paard
-verven|verf|de muur|1
+verven|verf|de muur
 dansen|dans|op het feest
 leren|leer|de tafels
 wonen|woon|in een groot huis
@@ -48,10 +48,10 @@ stoppen|stop|bij het stoplicht||1
 knippen|knip|een papieren hart
 plakken|plak|een foto in het schrift
 missen|mis|de bus
-trainen|train|twee keer per week
+trainen|train|in de sporthal
 starten|start|de motor
 sturen|stuur|een berichtje
-poetsen|poets|voor het slapen
+poetsen|poets|de vloer
 tellen|tel|de punten
 vullen|vul|de fles
 stofzuigen|stofzuig|de kamer
@@ -68,14 +68,14 @@ const uniq=(good,cands,n=3)=>{const o=[];for(const c of cands){if(c&&c!==good&&!
 for(const v of V){
   const base=v.inf.slice(0,-2),L=base.slice(-1),kof=KOF.includes(L);
   const sufS=kof?'te':'de',sufP=kof?'ten':'den',alS=kof?'de':'te',alP=kof?'den':'ten';
-  const endTD=/[td]$/.test(v.stam);
+  const endTD=/[td]$/.test(v.stam),endT=/t$/.test(v.stam),voorv=(v.inf.match(/^(ver|ont|her|be|ge|er)/)||[''])[0];
   const lvl=v.pref||/[sfv]$/.test(base)?3:2;
   const kofTxt=`Haal -en weg van ${v.inf}: ${base}. De laatste letter is een ${L}. ${kof?'Die zit':'Die zit niet'} in 't ex-kofschip (t, x, k, f, s, ch, p)`;
   for(const [s,k] of sub){
     // tegenwoordige tijd
     let good,u;
     if(k==='ik'){good=v.stam;u=`Bij ik hoort alleen de stam: ${v.stam}.`}
-    else if(k==='sg'){good=endTD?v.stam:v.stam+'t';u=endTD?`Bij jij, hij en zij (één persoon) hoort stam + t. De stam ${v.stam} eindigt al op een ${v.stam.slice(-1)}, dus er komt geen t bij: ${good}.`:`Bij jij, hij en zij (één persoon) hoort stam + t: ${v.stam} + t = ${good}.`}
+    else if(k==='sg'){good=endT?v.stam:v.stam+'t';u=endT?`Bij jij, hij en zij (één persoon) hoort stam + t. De stam ${v.stam} eindigt al op een t, dus er komt geen t bij: ${good}.`:`Bij jij, hij en zij (één persoon) hoort stam + t: ${v.stam} + t = ${good}.`}
     else{good=v.inf;u=`Bij wij en zij (meer dan één) hoort het hele werkwoord: ${v.inf}.`}
     const wr=uniq(good,[v.stam,v.stam+'t',v.inf,v.stam+'d',v.stam+'dt',v.stam+'tt']);
     T.push(['werkwoorden',`${s} ... ${v.c}. (${v.inf})`,[good,...wr],u,k==='ik'||k==='pl'?1:2]);
@@ -93,14 +93,14 @@ for(const v of V){
   const dw=(v.pref?'':'ge')+v.stam+(endTD?'':(kof?'t':'d'));
   for(const [s,aux] of [['Ik',v.zijn?'ben':'heb'],['Hij',v.zijn?'is':'heeft'],['Wij',v.zijn?'zijn':'hebben'],['De kinderen',v.zijn?'zijn':'hebben']]){
     const wr=uniq(dw,[(v.pref?'ge':'')+v.stam+(endTD?'':kof?'t':'d'),(v.pref?'':'ge')+v.stam+(kof?'d':'t'),(v.pref?'':'ge')+v.stam+'dt',(v.pref?'':'ge')+v.stam+'tt','ge'+v.inf,v.stam+'en']);
-    const u=v.pref?`Voltooid deelwoord. Dit werkwoord begint met een voorvoegsel (${v.inf.slice(0,2)}-) zonder klemtoon, dus er komt geen ge- voor. ${kofTxt}: ${dw}.`:`Voltooid deelwoord: ge + stam + t of d. ${endTD?`De stam eindigt al op een ${v.stam.slice(-1)}, dus er komt niets achter: ${dw}.`:`${kofTxt}, dus ${kof?'-t':'-d'}: ${dw}.`}`;
-    T.push(['werkwoorden',`${s} ${aux} gisteren ${v.c} ... (${v.inf})`,[dw,...wr],u,3]);
+    const u=v.pref?`Voltooid deelwoord. Dit werkwoord begint met een voorvoegsel (${voorv}-) zonder klemtoon, dus er komt geen ge- voor. ${kofTxt}: ${dw}.`:`Voltooid deelwoord: ge + stam + t of d. ${endTD?`De stam eindigt al op een ${v.stam.slice(-1)}, dus er komt niets achter: ${dw}.`:`${kofTxt}, dus ${kof?'-t':'-d'}: ${dw}.`}`;
+    T.push(['werkwoorden',`${s} ${aux} ${v.c} ... (${v.inf})`,[dw,...wr],u,3]);
   }
 }
 /* ---------- spelling: goed | fout | fout | fout | tip ---------- */
-const TIP={ei:'Ei en ij klinken hetzelfde. Leer het woord, of zoek een verwant woord.',au:'Au en ou klinken hetzelfde. Leer het woord, of zoek een verwant woord.',vl:'Maak het woord langer (meervoud) en luister: hond - honden, dus met d.',c:'Dit woord schrijf je met een c. Het komt uit een andere taal.',dub:'Let op dubbele letters. Hak het woord in klankgroepen: ap-pel.',ch:'Maak het woord langer en luister: dag - dagen, dus met g.',x:'Dit is een woord dat je moet leren. Zeg het langzaam in stukjes.'};
+const TIP={ei:'Ei en ij klinken hetzelfde. Leer het woord, of zoek een verwant woord.',au:'Au en ou klinken hetzelfde. Leer het woord, of zoek een verwant woord.',vl:'Maak het woord langer (meervoud) en luister: hond - honden, dus met d.',c:'Dit woord schrijf je met een c. Het komt uit een andere taal.',dub:'Let op dubbele letters. Hak het woord in klankgroepen: ap-pel.',ch:'Maak het woord langer en luister: dag - dagen, dus met g.',cht:'Voor een t schrijf je bijna altijd ch: nacht, licht, lucht.',x:'Dit is een woord dat je moet leren. Zeg het langzaam in stukjes.'};
 const SP=`ei|konijn|konein|konijnn|koneijn
-ei|vlinder|vleinder|vlinderr|flinder
+x|vlinder|vlindur|vlinderr|flinder
 ei|trein|trijn|treijn|trien
 ei|meisje|mijsje|meijsje|meissje
 ei|tijger|teiger|tijker|tiiger
@@ -114,7 +114,7 @@ ei|krijgen|kreigen|krijchen|kriegen
 ei|eigenlijk|ijgenlijk|eigenlijc|eigelijk
 ei|leiding|lijding|leidding|leidingg
 ei|vrijdag|vreidag|vrijdach|frijdag
-ei|verjaardag|verjaardach|vereardag|verjaarddag
+x|verjaardag|verjaardach|vereardag|verjaarddag
 ei|ijsbeer|eisbeer|ijsbeerr|iisbeer
 ei|dreigen|drijgen|dreiggen|dreijen
 ei|kleiner|klijner|kleijner|kleinner
@@ -143,7 +143,7 @@ vl|bloed|bloet|bloedt|bloedd
 vl|brood|broot|broodt|broood
 vl|rood|root|roodt|rooood
 vl|dood|doot|doodt|dooood
-vl|geld|gelt|geldt|geldd
+vl|geld|gelt|gellt|geldd
 vl|land|lant|landt|lannd
 vl|stad|stat|stadt|staad
 vl|wereld|werelt|wereldt|werrelt
@@ -151,12 +151,12 @@ vl|avond|avont|avondt|aavond
 ch|berg|berch|bergh|bearg
 ch|dag|dach|dagg|dagh
 ch|weg|wech|wegg|wegh
-ch|zeggen|zechen|zeggem|zeggenn
-ch|nacht|nagd|nach|naght
-ch|licht|ligd|lich|lichtt
-ch|machine|magine|masjine|machiene
-ch|lachen|lakchen|lachem|lachenn
-ch|ruiken|ruichen|ruikken|rujken
+x|zeggen|zechen|zeggem|zeggenn
+cht|nacht|nagd|nach|naght
+cht|licht|ligd|lich|lichtt
+x|machine|magine|masjine|machiene
+x|lachen|lakchen|lachem|lachenn
+x|ruiken|ruichen|ruikken|rujken
 c|circus|sirkus|cirkus|sircus
 c|cirkel|sirkel|circel|zirkel
 c|cent|sent|zent|cennt
@@ -165,8 +165,8 @@ c|cadeau|kadeau|cado|cadau
 c|computer|komputer|computr|compuuter
 c|cactus|kactus|caktus|cactuss
 c|chocolade|sjocolade|chokolade|chocolaade
-c|politie|policie|politi|poletie
-c|bibliotheek|bibliotek|biblioteek|bibliotheeck
+x|politie|policie|politi|poletie
+x|bibliotheek|bibliotek|biblioteek|bibliotheeck
 dub|appel|apel|appell|aappel
 dub|lekker|leker|lekkker|lekkr
 dub|zomer|zommer|zoomer|zomerr
@@ -177,10 +177,10 @@ dub|zonnig|zoonig|zonig|zonnich
 dub|tennis|tenis|tennnis|tenniss
 dub|ballon|balon|ballom|balllon
 dub|knuffel|knufel|knuffell|nuffel
-dub|herfst|herfs|hervst|herfts
-dub|giraf|giraff|gieraf|jiraf
-dub|olifant|olefant|oliefant|olifantt
-dub|kangoeroe|kangeroe|kangoeroo|kangoerue
+x|herfst|herfs|hervst|herfts
+x|giraf|giraff|gieraf|jiraf
+x|olifant|olefant|oliefant|olifantt
+x|kangoeroe|kangeroe|kangoeroo|kangoerue
 x|misschien|mischien|misschin|misschiën
 x|natuurlijk|natuurlijc|natuurlik|natuurelijk
 x|vandaag|vandag|vandaach|fandaag
@@ -202,13 +202,14 @@ x|oefenen|oeffenen|oefenn|oefeenen
 x|probleem|problem|probleemm|proobleem
 x|hartelijk|harthelijk|hartelijc|harteleik
 x|zeker|zekker|zeeker|zekr`.split('\n').map(l=>l.split('|'));
-for(const [t,g,a,b,c] of SP)T.push(['spelling','Welk woord is goed gespeld?',[g,a,b,c],`${g} schrijf je zo. ${TIP[t]}`,t==='ei'||t==='au'||t==='x'?2:t==='vl'?1:3]);
+for(const [t,g,a,b,c] of SP)T.push(['spelling','Welk woord is goed gespeld?',[g,a,b,c],`Goed is: ${g}. ${TIP[t]}`,t==='ei'||t==='au'||t==='x'?2:t==='vl'?1:3]);
 /* ---------- woordenschat ---------- */
-const SYN=`mooi|prachtig;groot|enorm;snel|vlug;boos|kwaad;blij|vrolijk;moe|vermoeid;beginnen|starten;stoppen|ophouden;praten|spreken;huis|woning;auto|wagen;kapot|stuk;klaar|gereed;raar|vreemd;lastig|moeilijk;makkelijk|eenvoudig;bang|angstig;slim|verstandig;rustig|kalm;ruzie|twist;gek|krankzinnig;eerlijk|oprecht;duur|kostbaar;plotseling|opeens;vaak|regelmatig;stelen|jatten;vertrekken|weggaan;aankomen|arriveren;kopen|aanschaffen;proberen|pogen;rennen|hollen;gezellig|knus;vuil|smerig;schoon|zuiver;rijk|welgesteld;vrijwel|bijna;waarschijnlijk|vermoedelijk;onmiddellijk|direct;gebruiken|benutten;gast|bezoeker;dokter|arts;leraar|docent;fiets|rijwiel;trots|tevreden;weinig|schaars;erg|heel;snappen|begrijpen;uitleggen|toelichten;ontdekken|vinden;zorgen|oppassen;samen|tezamen;pret|plezier;kennis|weten;baan|werk;gevecht|strijd`.split(';').map(x=>x.split('|'));
-SYN.forEach(([w,s],i)=>{for(const off of [7,19,31]){const wr=[];let j=i;while(wr.length<3){j=(j+off+wr.length*3)%SYN.length;const c=SYN[j][1];if(c!==s&&!wr.includes(c)&&SYN[j][0]!==w)wr.push(c)}T.push(['woordenschat',`Welk woord betekent ongeveer hetzelfde als "${w}"?`,[s,...wr],`"${w}" en "${s}" betekenen ongeveer hetzelfde.`,2])}});
-const TEG=`hoog|laag;dik|dun;snel|langzaam;licht|donker;warm|koud;vol|leeg;jong|oud;sterk|zwak;rijk|arm;blij|verdrietig;schoon|vuil;hard|zacht;dichtbij|ver;vroeg|laat;winnen|verliezen;geven|nemen;breed|smal;diep|ondiep;nat|droog;lang|kort;zwaar|licht;goedkoop|duur;moeilijk|makkelijk;binnen|buiten;begin|einde;vrienden|vijanden;stil|luid;mooi|lelijk;nieuw|oud;gevaarlijk|veilig;toevallig|opzettelijk;vaak|zelden;altijd|nooit;uitgang|ingang;vertrekken|aankomen;beloven|breken;lenen|uitlenen;vergeten|onthouden;toestaan|verbieden`.split(';').map(x=>x.split('|'));
-TEG.forEach(([w,s],i)=>{for(const off of [5,13]){const wr=[];let j=i;while(wr.length<3){j=(j+off+wr.length*2)%TEG.length;const c=TEG[j][1];if(c!==s&&!wr.includes(c)&&TEG[j][0]!==w&&c!==w)wr.push(c)}T.push(['woordenschat',`Wat is het tegenovergestelde van "${w}"?`,[s,...wr],`Het tegenovergestelde van "${w}" is "${s}".`,2])}});
-const BET=`nauwkeurig|precies en zonder fouten;ruzie|onenigheid tussen mensen;eigenaar|iemand die iets bezit;bezoeker|iemand die ergens op bezoek komt;uitvinding|iets nieuws dat iemand bedenkt;gevaarlijk|iets wat pijn of schade kan geven;nieuwsgierig|graag iets willen weten;bescheiden|niet opscheppen over jezelf;zuinig|niet veel verbruiken;gewoonte|iets wat je steeds opnieuw doet;afspraak|iets wat je samen vastlegt;oplossing|het antwoord op een probleem;veilig|zonder gevaar;beloning|iets wat je krijgt omdat je iets goed deed;ruim|met veel plaats;dapper|niet bang;verplicht|iets wat moet;toevallig|zonder dat iemand het plande;minstens|niet minder dan;hoogstens|niet meer dan;tijdelijk|voor korte tijd;uitzondering|iets wat anders is dan de regel;nadeel|iets wat tegenzit;voordeel|iets wat meezit;afval|wat je weggooit;onderzoek|goed uitzoeken hoe iets zit;gemiddeld|het getal in het midden van alles bij elkaar;vergelijken|kijken wat hetzelfde en anders is;verwachten|denken dat iets gaat gebeuren;herinneren|je iets weer voor de geest halen;bedenken|iets nieuws in je hoofd maken;onderweg|op de weg naar een plek;duidelijk|makkelijk te begrijpen;opvallend|iets wat je meteen ziet;belangrijk|iets wat veel betekent;tevreden|blij met hoe het is;teleurgesteld|verdrietig omdat het anders liep;geheim|iets wat niemand mag weten;vermoeden|denken dat iets zo is zonder het zeker te weten`.split(';').map(x=>x.split('|'));
+const SYN=`mooi|prachtig;groot|enorm;snel|vlug;boos|kwaad;blij|vrolijk;moe|vermoeid;beginnen|starten;stoppen|ophouden;praten|spreken;huis|woning;auto|wagen;kapot|stuk;klaar|gereed;raar|vreemd;lastig|moeilijk;makkelijk|eenvoudig;bang|angstig;slim|verstandig;rustig|kalm;ruzie|twist;eerlijk|oprecht;duur|kostbaar;plotseling|opeens;vaak|regelmatig;stelen|jatten;vertrekken|weggaan;aankomen|arriveren;kopen|aanschaffen;proberen|pogen;rennen|hollen;gezellig|knus;vuil|smerig;schoon|zuiver;rijk|welgesteld;vrijwel|bijna;waarschijnlijk|vermoedelijk;onmiddellijk|direct;gebruiken|benutten;gast|bezoeker;dokter|arts;leraar|docent;fiets|rijwiel;trots|fier;zeldzaam|schaars;erg|heel;snappen|begrijpen;uitleggen|toelichten;ontdekken|vinden;opletten|oppassen;samen|tezamen;pret|plezier;fout|vergissing;baan|werk;gevecht|vechtpartij`.split(';').map(x=>x.split('|'));
+const BIJNA={onmiddellijk:['vlug','opeens'],snel:['direct','opeens'],plotseling:['direct','vlug'],blij:['fier','plezier','tevreden'],pret:['vrolijk'],trots:['vrolijk'],ontdekken:['begrijpen'],snappen:['vinden'],ruzie:['vechtpartij'],gevecht:['twist'],vaak:['nooit','heel'],altijd:['zelden'],erg:['bijna','enorm'],vrijwel:['heel'],raar:['moeilijk'],lastig:['vreemd'],hard:['zwak'],sterk:['zacht'],dik:['smal'],breed:['dun'],stoppen:['weggaan'],vertrekken:['ophouden'],uitleggen:['spreken'],praten:['toelichten'],proberen:['starten'],gast:['arts'],fout:['stuk'],kapot:['vergissing']};const magS=(w,c)=>!(BIJNA[w]||[]).includes(c);
+SYN.forEach(([w,s],i)=>{for(const off of [7,19,31]){const wr=[];let j=i;while(wr.length<3){j=(j+off+wr.length*3)%SYN.length;const c=SYN[j][1];if(c!==s&&!wr.includes(c)&&SYN[j][0]!==w&&magS(w,c))wr.push(c)}T.push(['woordenschat',`Welk woord betekent ongeveer hetzelfde als "${w}"?`,[s,...wr],`"${w}" en "${s}" betekenen ongeveer hetzelfde.`,2])}});
+const TEG=`hoog|laag;dik|dun;snel|langzaam;licht|donker;warm|koud;vol|leeg;jong|oud;sterk|zwak;rijk|arm;blij|verdrietig;schoon|vuil;hard|zacht;dichtbij|ver;vroeg|laat;winnen|verliezen;geven|nemen;breed|smal;diep|ondiep;nat|droog;lang|kort;zwaar|licht;goedkoop|duur;moeilijk|makkelijk;binnen|buiten;begin|einde;vrienden|vijanden;stil|luid;mooi|lelijk;nieuw|oud;gevaarlijk|veilig;toevallig|opzettelijk;vaak|zelden;altijd|nooit;uitgang|ingang;vertrekken|aankomen;lenen|uitlenen;vergeten|onthouden;toestaan|verbieden`.split(';').map(x=>x.split('|'));
+TEG.forEach(([w,s],i)=>{for(const off of [5,13]){const wr=[];let j=i;while(wr.length<3){j=(j+off+wr.length*2)%TEG.length;const c=TEG[j][1];if(c!==s&&!wr.includes(c)&&TEG[j][0]!==w&&c!==w&&magS(w,c))wr.push(c)}T.push(['woordenschat',`Wat is het tegenovergestelde van "${w}"?`,[s,...wr],`Het tegenovergestelde van "${w}" is "${s}".`,2])}});
+const BET=`nauwkeurig|precies en zonder fouten;ruzie|onenigheid tussen mensen;eigenaar|iemand die iets bezit;bezoeker|iemand die ergens op bezoek komt;uitvinding|iets nieuws dat iemand bedenkt;gevaarlijk|iets wat pijn of schade kan geven;nieuwsgierig|graag iets willen weten;bescheiden|niet opscheppen over jezelf;zuinig|niet veel verbruiken;gewoonte|iets wat je steeds opnieuw doet;afspraak|iets wat je samen vastlegt;oplossing|het antwoord op een probleem;veilig|zonder gevaar;beloning|iets wat je krijgt omdat je iets goed deed;ruim|met veel plaats;dapper|niet bang;verplicht|iets wat moet;toevallig|zonder dat iemand het plande;minstens|niet minder dan;hoogstens|niet meer dan;tijdelijk|voor korte tijd;uitzondering|iets wat anders is dan de regel;nadeel|een slechte kant van iets;voordeel|een goede kant van iets;afval|wat je weggooit;onderzoek|goed uitzoeken hoe iets zit;gemiddeld|wat ieder krijgt als je alles eerlijk verdeelt;vergelijken|kijken wat hetzelfde en anders is;verwachten|denken dat iets gaat gebeuren;herinneren|je iets weer voor de geest halen;bedenken|iets nieuws in je hoofd maken;onderweg|op de weg naar een plek;duidelijk|makkelijk te begrijpen;opvallend|iets wat je meteen ziet;belangrijk|iets wat veel betekent;tevreden|blij met hoe het is;teleurgesteld|verdrietig omdat het anders liep;geheim|iets wat niemand mag weten;vermoeden|denken dat iets zo is zonder het zeker te weten`.split(';').map(x=>x.split('|'));
 BET.forEach(([w,s],i)=>{for(const off of [3,11]){const wr=[];let j=i;while(wr.length<3){j=(j+off+wr.length*4)%BET.length;const c=BET[j][1];if(c!==s&&!wr.includes(c)&&BET[j][0]!==w)wr.push(c)}T.push(['woordenschat',`Wat betekent "${w}"?`,[s,...wr],`"${w}" betekent: ${s}.`,w.length>9?3:2])}});
 /* ---------- grammatica: zin | persoonsvorm | bijvoeglijk naamwoord | zelfstandig naamwoord ---------- */
 const GR=`De kleine hond slaapt rustig|slaapt|kleine|hond
@@ -250,17 +251,18 @@ De bakker bakt vers brood|bakt|vers|
 De dokter helpt de zieke jongen|helpt|zieke|`.split('\n').map(l=>l.split('|'));
 for(const [z,pv,adj,zn] of GR){
   const ws=z.split(' ');
-  const pick3=good=>ws.filter(w=>w!==good&&w.toLowerCase()!==good.toLowerCase()).slice(0,12);
+  const TWIJFEL=new Set(['rustig','hard','snel','luid','hoog','langzaam','zacht','klaar']);
+  const pick3=(good,zonder)=>ws.filter(w=>w!==good&&w.toLowerCase()!==good.toLowerCase()&&!(zonder&&TWIJFEL.has(w))).filter((w,i,a)=>a.findIndex(x=>x.toLowerCase()===w.toLowerCase())===i).slice(0,12);
   const rot=(arr,i)=>arr.slice(i).concat(arr.slice(0,i));
-  const mk=(vraag,good,tip,lvl)=>{const w=pick3(good);if(w.length<3)return;const sets=[rot(w,0).slice(0,3),rot(w,2).slice(0,3)];sets.forEach((s,i)=>{if(new Set(s).size===3)T.push(['grammatica',`${vraag} "${z}."`,[good,...s],tip,lvl])})};
+  const mk=(vraag,good,tip,lvl,zonder)=>{const w=pick3(good,zonder);if(w.length<3)return;const sets=[rot(w,0).slice(0,3),rot(w,2).slice(0,3)];sets.forEach((s,i)=>{if(new Set(s).size===3)T.push(['grammatica',`${vraag} "${z}."`,[good,...s],tip,lvl])})};
   mk('Wat is de persoonsvorm in:',pv,`De persoonsvorm verandert mee als je de zin in de verleden tijd zet. Hier: ${pv}.`,2);
-  if(adj)mk('Welk woord is een bijvoeglijk naamwoord in:',adj,`Een bijvoeglijk naamwoord zegt hoe iets is. Het staat bij een zelfstandig naamwoord. Hier: ${adj}.`,2);
+  if(adj)mk('Welk woord is een bijvoeglijk naamwoord in:',adj,`Een bijvoeglijk naamwoord zegt hoe iets is. Het staat bij een zelfstandig naamwoord. Hier: ${adj}.`,2,true);
   if(zn&&!/\s/.test(zn))mk('Welk woord is een zelfstandig naamwoord in:',zn,`Een zelfstandig naamwoord is een persoon, dier of ding. Je kunt er "de" of "het" voor zetten. Hier: ${zn}.`,1);
 }
 /* ---------- leestekens ---------- */
 const PUNT='Ik fiets elke dag naar school;We gaan morgen naar de dierentuin;Mijn zus heeft een nieuwe jas;De bus komt over vijf minuten;Het regent al de hele dag;Opa woont in een klein huisje;Wij eten vanavond pannenkoeken;De juf leest een spannend verhaal voor;Ik heb mijn huiswerk al af;Het is vandaag mijn verjaardag;De kat slaapt op de bank;Mijn vriend woont naast de school;Ze bakt een taart voor haar moeder;De winkel gaat om zes uur dicht;Sam speelt graag buiten met zijn hond;We hebben een toets op donderdag;Ik drink elke ochtend een glas melk;De boer melkt zijn koeien;Het meer is bevroren;Vandaag leren we over breuken'.split(';');
 const VRAAG='Wat doe je morgen;Waar woon jij;Heb je al gegeten;Hoe laat begint de les;Mag ik even jouw pen lenen;Wie komt er op mijn feestje;Wanneer ben je jarig;Waarom ben je zo laat;Kun je mij even helpen;Hoeveel kost deze fiets;Hebben jullie huiswerk;Welke kleur vind jij mooi;Is dit jouw jas;Ga je mee naar buiten;Wil je nog een koekje;Weet jij het antwoord;Wat is dat voor een geluid;Spelen we straks voetbal;Hoe heet jouw hond;Heb je dorst'.split(';');
-const UIT='Kijk uit;Wat een mooie dag;Stop daarmee;Help me even;Doe niet zo gek;Wat is dat lekker;Hoera ik ben geslaagd;Pas op voor de auto;Niet aanraken;Wat een enorme hond;Wacht op mij;Ga weg;Wat een prachtig cadeau;Rennen allemaal;Wat ben jij snel'.split(';');
+const UIT='Kijk uit;Wat een mooie dag;Stop daarmee;Brand, iedereen naar buiten;Doe niet zo gek;Wat smaakt dat lekker;Hoera ik ben geslaagd;Pas op voor de auto;Niet aanraken;Wat een enorme hond;Wacht op mij;Ga weg;Wat een prachtig cadeau;Rennen allemaal;Wat ben jij snel'.split(';');
 const mkP=(zin,g,lvl)=>T.push(['leestekens',`Welk leesteken hoort aan het einde van deze zin? "${zin}"`,[g,...['.','?','!',','].filter(x=>x!==g)],g==='.'?'Een gewone mededeling eindigt op een punt.':g==='?'?'Een vraag eindigt op een vraagteken.':'Een bevel of een uitroep eindigt op een uitroepteken.',lvl]);
 PUNT.forEach(z=>mkP(z,'.',1));VRAAG.forEach(z=>mkP(z,'?',1));UIT.forEach(z=>mkP(z,'!',2));
 const KOM=`Ik koop appels, peren en bananen.|Ik koop, appels peren en bananen.|Ik koop appels peren, en bananen.|Ik, koop appels peren en bananen.
@@ -276,7 +278,7 @@ Toen ik thuiskwam, was het al donker.|Toen ik thuiskwam was, het al donker.|Toen
 Ja, dat vind ik ook.|Ja dat, vind ik ook.|Ja dat vind, ik ook.|Ja dat vind ik, ook.
 Sam, kom je eten?|Sam kom, je eten?|Sam kom je, eten?|Sam kom je eten,?
 Mama, mag ik een ijsje?|Mama mag, ik een ijsje?|Mama mag ik, een ijsje?|Mama mag ik een, ijsje?`.split('\n').map(l=>l.split('|'));
-for(const [g,a,b,c] of KOM)T.push(['leestekens','Welke zin heeft de komma('+'s) op de goede plek?',[g,a,b,c],'Een komma zet je tussen de delen van een opsomming, voor "maar" en na een bijzin die vooraan staat.',2]);
+for(const [g,a,b,c] of KOM)T.push(['leestekens','Welke zin heeft de komma('+'s) op de goede plek?',[g,a,b,c],'Een komma zet je tussen de delen van een opsomming, voor "maar", na een bijzin die vooraan staat en na een naam of "ja" waarmee de zin begint.',2]);
 const AAN=`Mama zei: "Kom je eten?"|Mama zei "Kom je eten?|Mama zei: Kom je eten?"|Mama zei "Kom je eten"?
 Opa vroeg: "Wil je thee?"|Opa vroeg "Wil je thee?|Opa vroeg: Wil je thee?"|Opa vroeg "Wil je thee"?
 Sam riep: "Ik ben er!"|Sam riep "Ik ben er!|Sam riep: Ik ben er!"|Sam riep "Ik ben er"!

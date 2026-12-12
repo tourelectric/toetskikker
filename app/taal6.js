@@ -13,22 +13,22 @@ const SP=[
 ['ij','vrijdag','vreidag','vrydag','vrijdach','"Vrijdag" schrijf je met ij.',1],['ei','leiding','lijding','laiding','leijding','"Leiding" schrijf je met ei.',2],
 ['au','sauzen','souzen','sauwzen','zauzen','"Sauzen" schrijf je met au.',2],['ou','koud','kaud','kout','kauwd','"Koud" schrijf je met ou.',1],
 ['au','pauze','pouze','pauzze','pausze','"Pauze" schrijf je met au.',1],['ou','school','scool','schoul','skool','"School" schrijf je met sch.',1],
-['ou','houden','hauden','houwen','hooden','"Houden" schrijf je met ou.',1],['au','paus','pous','pauws','paas','"Paus" schrijf je met au.',2],
-['ie','vriend','vrient','vrijnd','vrind','"Vriend" schrijf je met ie en d.',1],['ch','lachen','lagen','lacchen','lakhen','"Lachen" schrijf je met ch.',1],
+['ou','houden','hauden','houdden','hooden','"Houden" schrijf je met ou.',1],['au','paus','pous','pauws','paas','"Paus" schrijf je met au.',2],
+['ie','vriend','vrient','vrijnd','vreind','"Vriend" schrijf je met ie en d.',1],['ch','lachen','laggen','lacchen','lakhen','"Lachen" schrijf je met ch.',1],
 ['ng','jongen','jonjen','jongn','jonngen','"Jongen" schrijf je met ng.',1],['ig','nodig','nodich','nodigg','noddig','Een woord op -ig schrijf je met g.',2],
 ['lijk','gezellig','gezellich','gezelig','gezzellig','"Gezellig" schrijf je met ll en ig.',2],['lijk','eerlijk','eerlik','eerlijg','erlijk','"Eerlijk" eindigt op -lijk.',2],
-['dubbel','ballon','balon','ballong','bbalon','"Ballon" schrijf je met ll.',1],['dubbel','kappen','kapen','kapppen','kapen','"Kappen" heeft dubbel p.',2],
-['dubbel','zomer','zommer','zoomer','somer','"Zomer" schrijf je met z en een o.',1],['eu','keuken','kuiken','keuke','keucken','"Keuken" schrijf je met eu.',1],
-['ui','buiten','bouten','beuten','buyten','"Buiten" schrijf je met ui.',1],['sch','schaap','schap','sgaap','skaap','"Schaap" schrijf je met sch.',1],
+['dubbel','ballon','balon','ballong','bbalon','"Ballon" schrijf je met ll.',1],['dubbel','bakker','baker','bakkker','backer','"Bakker" schrijf je met kk.',2],
+['dubbel','zomer','zommer','zoomer','somer','"Zomer" schrijf je met z en een o.',1],['eu','keuken','kuken','keuke','keucken','"Keuken" schrijf je met eu.',1],
+['ui','buiten','buijten','beuten','buyten','"Buiten" schrijf je met ui.',1],['sch','schaap','schaab','sgaap','skaap','"Schaap" schrijf je met sch.',1],
 ['t','kast','kasd','kasst','kaast','"Kast" eindigt op st.',1],['d','hond','hont','honnd','hondt','"Hond" eindig je op d (honden).',1],
-['d','brood','broot','brod','brood ','"Brood" eindigt op d (broden).',1],['d','wand','want ','wan','wannd','"Wand" eindig je op d (wanden).',2],
+['d','brood','broot','brod','broodt','"Brood" eindigt op d (broden).',1],['d','wand','wandt','wantd','wannd','"Wand" eindig je op d (wanden).',2],
 ['t','paard','paart','paarrd','paad','"Paard" eindigt op d (paarden).',1],['f','brief','brieff','brijf','brif','"Brief" eindig je op f (brieven).',1],
-['s','huis','huiz','huijs','hius','"Huis" eindig je op s (huizen).',1],['aa','maan','man','maam','maaan','"Maan" schrijf je met aa.',1],
-['oo','boom','bom','bboom','boem','"Boom" schrijf je met oo.',1],['ee','teen','ten','tein','tean','"Teen" schrijf je met ee.',1],
-['uu','vuur','vur','vuuur','vuer','"Vuur" schrijf je met uu.',1],['oe','boek','bouk','buk','boeck','"Boek" schrijf je met oe.',1],
+['s','huis','huiz','huijs','hius','"Huis" eindig je op s (huizen).',1],['aa','maan','maen','maam','maaan','"Maan" schrijf je met aa.',1],
+['oo','boom','boum','bboom','boome','"Boom" schrijf je met oo.',1],['ee','teen','teeen','tein','tean','"Teen" schrijf je met ee.',1],
+['uu','vuur','vur','vuuur','vuer','"Vuur" schrijf je met uu.',1],['oe','boek','bouk','boekk','boeck','"Boek" schrijf je met oe.',1],
 ['ij','tijd','teid','tijt','tyd','"Tijd" schrijf je met ij en d.',1],['ei','trein','trijn','traijn','treijn','"Trein" schrijf je met ei.',1],
-['g','dag','dach','dagg','dak','"Dag" schrijf je met g (dagen).',1],['b','krab','krap','krabb','krapp','"Krab" eindig je op b (krabben).',2],
-['cht','nacht','nagt','nakt','nacjt','"Nacht" schrijf je met cht.',1],['ck','pakken','packen','pakken ','pakkken','"Pakken" schrijf je met kk.',2],
+['g','dag','dach','dagg','daag','"Dag" schrijf je met g (dagen).',1],['b','krab','kraab','krabb','krapp','"Krab" eindig je op b (krabben).',2],
+['cht','nacht','nagt','nakt','nacjt','"Nacht" schrijf je met cht.',1],['ck','pakken','packen','paken','pakkken','"Pakken" schrijf je met kk.',2],
 ['aai','kraai','kraay','krai','krae','"Kraai" schrijf je met aai.',2],['ooi','mooi','moi','mooij','mooy','"Mooi" schrijf je met ooi.',1],
 ['eeuw','eeuw','euw','eew','eiuw','"Eeuw" schrijf je met eeuw.',2],['ieuw','nieuw','nuw','nieuuw','nieuv','"Nieuw" schrijf je met ieuw.',2],
 ['uw','duw','duuw','dew','dow','"Duw" schrijf je met uw.',2],['oei','groei','groey','grooi','groij','"Groei" schrijf je met oei.',2]
@@ -47,14 +47,15 @@ ZIN.forEach(([z,g,w])=>put('spelling',`Welk woord past? ${z}`,g,[w,g+'e',g+'h'].
 const VW=[['fietsen','fiets','naar school'],['spelen','speel','op het plein'],['werken','werk','in de tuin'],['lopen','loop','naar huis'],['zingen','zing','een liedje'],['maken','maak','een tekening'],['kijken','kijk','naar de tv'],['wonen','woon','in een groot huis'],['bakken','bak','een taart'],['leren','leer','de tafels'],['helpen','help','met koken'],['koken','kook','de soep'],['dansen','dans','op de muziek'],['zwemmen','zwem','in het bad'],['lachen','lach','om de grap'],['tekenen','teken','een paard'],['lezen','lees','een boek'],['schrijven','schrijf','een brief'],['praten','praat','met de juf'],['vragen','vraag','om hulp']];
 const PR=[['Ik','ik',''],['Jij','jij','t'],['Hij','hij','t'],['Zij','zij','t'],['Wij','wij','en'],['Jullie','jullie','en'],['De kinderen','zij','en']];
 VW.forEach(([inf,st,rest])=>PR.forEach(([p,pk,suf])=>{
-  const good=st+suf;
-  const wrong=[st+'t',st+'en',st,st+'d'];
-  put('werkwoorden',`Vul de goede vorm in: ${p} ___ (${inf}) ${rest}.`,good,wrong,`Bij "${pk}" hoort ${suf==='t'?'stam + t':suf==='en'?'de hele werkwoordsvorm (stam + en)':'alleen de stam'}: ${good}.`,suf==='t'?2:1);
+  const opT=/t$/.test(st);
+  const good=suf==='en'?inf:suf==='t'&&opT?st:st+suf;
+  const wrong=[st+'t',inf,st,st+'d',st+'dt'];
+  put('werkwoorden',`Vul de goede vorm in: ${p} ___ (${inf}) ${rest}.`,good,wrong,`Bij "${pk}" hoort ${suf==='t'?(opT?`stam + t. De stam ${st} eindigt al op een t, dus er komt geen t bij`:'stam + t'):suf==='en'?'het hele werkwoord':'alleen de stam'}: ${good}.`,suf==='t'?2:1);
 }));
-const VD=[['vinden','vind','vindt'],['worden','word','wordt'],['houden','houd','houdt'],['zitten','zit','zit'],['eten','eet','eet'],['bellen','bel','belt'],['rennen','ren','rent'],['antwoorden','antwoord','antwoordt']];
-VD.forEach(([inf,st,hij])=>{
-  put('werkwoorden',`Vul in: Hij ___ (${inf}) het leuk.`.replace('het leuk','het'),hij,[st+'d',st+'dt',st+'tt',st+'en'],`Hij: stam + t. ${hij==='zit'||hij==='eet'?'De stam eindigt al op t of er hoeft geen t bij. ':''}Hier: ${hij}.`,2);
-  put('werkwoorden',`Vul in: Ik ___ (${inf}) het.`,st,[hij+'t',st+'t',st+'en',st+'dt'],`Bij "ik" hoort alleen de stam: ${st}.`,1);
+const VD=[['vinden','vind','vindt','het leuk'],['worden','word','wordt','morgen tien jaar'],['houden','houd','houdt','van voetbal'],['zitten','zit','zit','op de bank'],['eten','eet','eet','een appel'],['bellen','bel','belt','met oma'],['rennen','ren','rent','naar huis'],['antwoorden','antwoord','antwoordt','op de vraag']];
+VD.forEach(([inf,st,hij,rest])=>{
+  put('werkwoorden',`Vul in: Hij ___ (${inf}) ${rest}.`,hij,[st,st+'t',st+'dt',st+'d',inf],hij===st?`Hij: stam + t. De stam ${st} eindigt al op een t, dus er komt geen t bij: ${hij}.`:`Hij: stam + t. De stam is ${st}, dus: ${hij}.`,2);
+  put('werkwoorden',`Vul in: Ik ___ (${inf}) ${rest}.`,st,[st+'t',inf,st+'dt',st+'d'],`Bij "ik" hoort alleen de stam: ${st}.`,1);
 });
 /* woordenschat */
 const SYN=[['groot','enorm'],['klein','piepklein'],['blij','vrolijk'],['boos','kwaad'],['mooi','prachtig'],['snel','vlug'],['bang','angstig'],['moe','slaperig'],['praten','spreken'],['lachen','giechelen'],['rennen','hollen'],['kijken','staren'],['eten','smullen'],['dun','mager'],['dik','vet'],['stil','rustig'],['druk','bezig'],['koud','ijskoud'],['warm','heet'],['lekker','heerlijk'],['gek','raar'],['makkelijk','eenvoudig'],['moeilijk','lastig'],['beginnen','starten']];
@@ -71,19 +72,19 @@ const KO=[['Ik koop appels peren en bananen.','Ik koop appels, peren en bananen.
 put('leestekens','Welke zin heeft de komma op de goede plek?','Ik koop appels, peren en bananen.',['Ik koop, appels peren en bananen.','Ik koop appels peren, en bananen.','Ik, koop appels peren en bananen.'],'Bij een opsomming zet je komma\'s tussen de woorden.',2);
 put('leestekens','Welke zin is goed geschreven?','Sam gaat morgen naar Utrecht.',['sam gaat morgen naar utrecht.','Sam gaat morgen naar utrecht.','sam gaat morgen naar Utrecht.'],'Een zin begint met een hoofdletter. Namen van mensen en plaatsen ook.',1);
 put('leestekens','Welke zin is goed geschreven?','Hoe laat begint de les?',['hoe laat begint de les?','Hoe laat begint de les.','hoe laat begint de les.'],'Een zin begint met een hoofdletter en een vraag eindigt met een vraagteken.',1);
-put('leestekens','Wat komt er in aanhalingstekens?','Wat de ander zegt',['Wat de verteller denkt','De titel van het hoofdstuk','De naam van de schrijver'],'Wat iemand hardop zegt, zet je tussen aanhalingstekens.',2);
+put('leestekens','Wat komt er in aanhalingstekens?','Wat iemand hardop zegt',['Wat de verteller denkt','De titel van het hoofdstuk','De naam van de schrijver'],'Wat iemand hardop zegt, zet je tussen aanhalingstekens.',2);
 /* woordsoorten en lidwoorden */
 const NN=[['hond','de'],['kat','de'],['auto','de'],['fiets','de'],['school','de'],['tafel','de'],['stoel','de'],['jas','de'],['tas','de'],['boom','de'],['huis','het'],['boek','het'],['paard','het'],['raam','het'],['bed','het'],['land','het'],['kind','het'],['water','het'],['brood','het'],['licht','het'],['hout','het'],['dier','het'],['meisje','het'],['konijn','het']];
-NN.forEach(([n,l])=>put('grammatica',`Welk lidwoord hoort bij "${n}"?`,l,['de','het','een','geen'].filter(x=>x!==l).slice(0,3),`Het is ${l} ${n}.`,1));
+NN.forEach(([n,l])=>put('grammatica',`Is het de of het? ___ ${n}`,l,[l==='de'?'het':'de','de en het kunnen allebei','er hoort geen lidwoord bij'],`Het is ${l} ${n}.`,1));
 const ZS=[['De hond rent door het park.','hond','rent','park'],['Mijn zus leest een boek.','zus','leest','boek'],['De bakker maakt vers brood.','bakker','maakt','brood'],['Sam fietst naar de school.','Sam','fietst','school'],['De kat slaapt in de mand.','kat','slaapt','mand'],['Wij eten een lekkere pizza.','pizza','eten','Wij'],['De juf vertelt een verhaal.','juf','vertelt','verhaal'],['Papa kookt de soep.','Papa','kookt','soep']];
 ZS.forEach(([z,n,w,n2])=>{
   put('grammatica',`Zin: "${z}" Welk woord is het werkwoord?`,w,[n,n2,'de'].filter(x=>x!==w).concat(['een']).slice(0,3),`Een werkwoord zegt wat iemand doet: ${w}.`,1);
 });
 const BN=[['De grote hond blaft.','groot'],['Een rode fiets staat buiten.','rood'],['Het kleine meisje lacht.','klein'],['Mijn nieuwe tas is blauw.','nieuw']];
-const ADJ=[['De grote hond blaft.','grote','hond','blaft'],['Een rode fiets staat buiten.','rode','fiets','staat'],['Het kleine meisje lacht.','kleine','meisje','lacht'],['Mijn nieuwe jas is warm.','nieuwe','jas','is'],['De lekkere soep is heet.','lekkere','soep','heet'],['Een oude boom staat in de tuin.','oude','boom','staat']];
+const ADJ=[['De grote hond blaft.','grote','hond','blaft'],['Een rode fiets staat buiten.','rode','fiets','staat'],['Het kleine meisje lacht.','kleine','meisje','lacht'],['Mijn nieuwe jas is warm.','nieuwe','jas','is'],['De lekkere soep is heet.','lekkere','soep','is'],['Een oude boom staat in de tuin.','oude','boom','staat']];
 ADJ.forEach(([z,a,n,w])=>put('grammatica',`Zin: "${z}" Welk woord zegt hoe iets is (bijvoeglijk naamwoord)?`,a,[n,w,'de','een'].filter(x=>x!==a).slice(0,3),`Een bijvoeglijk naamwoord zegt hoe iets is: ${a} ${n}.`,2));
 const MV=[['kind','kinderen'],['ei','eieren'],['stad','steden'],['hond','honden'],['boom','bomen'],['auto','auto\'s'],['school','scholen'],['bal','ballen'],['tafel','tafels'],['jas','jassen'],['paard','paarden'],['blad','bladeren'],['boek','boeken'],['pen','pennen'],['mama','mama\'s'],['foto','foto\'s'],['kat','katten'],['vis','vissen']];
-MV.forEach(([e,m])=>put('grammatica',`Wat is het meervoud van "${e}"?`,m,[e+'s',e+'en',e+'\'s',e+e].filter(x=>x!==m).slice(0,3),`Het meervoud van ${e} is ${m}.`,1));
+MV.forEach(([e,m])=>put('grammatica',`Wat is het meervoud van "${e}"?`,m,[e+'s',e+'en',e+'\'s',e+e.slice(-1)+'en',e+'ën'].filter(x=>x!==m).slice(0,3),`Het meervoud van ${e} is ${m}.`,1));
 const VK=[['boom','boompje'],['huis','huisje'],['bloem','bloempje'],['ring','ringetje'],['jongen','jongetje'],['lamp','lampje'],['bal','balletje'],['pan','pannetje'],['man','mannetje'],['bed','bedje'],['raam','raampje'],['tas','tasje'],['stoel','stoeltje'],['kat','katje'],['hond','hondje'],['tafel','tafeltje']];
 VK.forEach(([e,m])=>put('grammatica',`Wat is het verkleinwoord van "${e}"?`,m,[e+'tje',e+'je',e+'etje',e+'pje'].filter(x=>x!==m).slice(0,3),`Het verkleinwoord is ${m}.`,1));
 })();

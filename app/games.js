@@ -12,7 +12,8 @@
 .gm.on{display:flex}
 .gm .gtop{display:flex;align-items:center;gap:8px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
 .gm .gtop h2{font:800 22px/1.1 "Baloo 2";margin:0;flex:1;min-width:0;white-space:nowrap}
-@media (max-width:430px){.gm .gtop{gap:8px;padding-left:12px;padding-right:12px}.gm .gtop h2{font-size:17px}.gm .gst{gap:4px}}
+.gm .gtop h2{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){.gm .gtop{gap:8px;padding-left:12px;padding-right:12px}.gm .gtop h2{font-size:17px;white-space:normal;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.gm .gst{gap:4px}}
 .gm .gx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 22px system-ui;cursor:pointer;display:grid;place-items:center;flex:none}
 .gm .gst{display:flex;gap:8px}.gm .gst span{background:rgba(255,255,255,.14);border-radius:999px;padding:8px 12px;font:800 16px "Baloo 2";font-variant-numeric:tabular-nums}
 .gm .gbody{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:16px;min-height:0}
@@ -134,13 +135,22 @@
 .gfgo{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center}.gfgo svg{width:22px;height:22px;margin-left:4px}
 .gm .gcalm{justify-content:space-between;gap:12px;padding:8px 16px}.gct{display:flex;flex-direction:column;min-width:0}.gct b{font:800 16px "Baloo 2"}.gct small{font:700 13px/1.3 Nunito,system-ui;opacity:.85}
 .gsw{position:relative;width:52px;height:30px;flex:none}.gm .gsw input.gswi{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}.gsw i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.28);transition:background .2s;pointer-events:none}.gsw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .2s}.gsw input:checked+i{background:#2FC468}.gsw input:checked+i::after{transform:translateX(22px)}.gsw input:focus-visible+i{outline:3px solid #FFC531;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.gpick button,.pizza path{transition:none}.gsw i,.gsw i::after{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.gpick button,.pizza path{transition:none}.gsw i,.gsw i::after{transition:none}}
+@media (max-width:430px){.gm .gst span{padding:8px 10px}.gm .ghelp{padding:0 6px;gap:0;font-size:0}}
+.gm .gtop.two{flex-wrap:wrap;row-gap:6px}.gm .gtop.two h2{white-space:nowrap;display:block}.gm .gtop.two .gst{order:9;flex:1 0 100%;justify-content:flex-end}`;
   const st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
 
   const gm = D.createElement('div'); gm.className = 'gm'; gm.setAttribute('role', 'dialog'); gm.setAttribute('aria-modal', 'true'); gm.setAttribute('aria-label', 'Spellen');
   gm.innerHTML = '<div class="gtop"><button class="gx" id="gX" aria-label="Terug"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle">Spellen</h2><div class="gst" id="gStat"></div><button class="gx ghelp" id="gHelp" type="button" aria-label="Uitleg van de kikker" hidden>?</button></div><span class="glv" id="gLv" hidden style="position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:6;font:800 12px Nunito,system-ui,sans-serif;color:#fff;background:rgba(6,20,42,.62);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;white-space:nowrap;pointer-events:none">Niveau 1</span><div class="gbody" id="gBody"></div><div class="gflash" id="gFlash"></div>';
   D.body.appendChild(gm);
   const body = gm.querySelector('#gBody'), stat = gm.querySelector('#gStat'), title = gm.querySelector('#gTitle'), lvEl = gm.querySelector('#gLv');
+  /* Past de titel niet naast de score? Dan krijgt de score een eigen regel eronder. */
+  const gtop = gm.querySelector('.gtop');
+  let fitT = 0;
+  const fitNow = () => { fitT = 0; gtop.classList.remove('two'); if (title.clientWidth && (title.scrollWidth > title.clientWidth + 1 || title.scrollHeight > title.clientHeight + 10)) gtop.classList.add('two') };
+  const refitTop = () => { if (!fitT) fitT = requestAnimationFrame(fitNow) };
+  new MutationObserver(refitTop).observe(gtop, { childList: true, subtree: true, characterData: true });
+  addEventListener('resize', refitTop);
   let run = null;
   try { new MutationObserver(() => { const t = (title.textContent || '').trim(); if (t && t !== 'Spellen' && window.TKStat) TKStat.event('spel_' + t); }).observe(title, { childList: true, characterData: true, subtree: true }); } catch (e) {}
   const helpBtn = gm.querySelector('#gHelp'); let helpKey = null, helpOpen = false;
