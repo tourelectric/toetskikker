@@ -11,7 +11,7 @@ add('De regenboog','Soms schijnt de zon terwijl het regent. Dan kun je een regen
  ['conclusie','Waar moet de zon staan om een regenboog goed te zien?',['Achter je','Voor je','Onder je','Boven de regenboog'],'De tekst zegt: als de zon achter je staat.',1],
  ['woordbetekenis','Wat betekent "druppels"?',['Kleine stukjes water','Kleine stukjes ijs','Kleine wolken','Kleine kleuren'],'Druppels zijn kleine bolletjes water.',1]]);
 add('Op de boerderij','Op de boerderij van opa wonen veel dieren. Er zijn koeien, kippen en twee paarden. Elke dag haalt opa de eieren uit het hok. Hij geeft de koeien hooi en de kippen graan. De paarden mogen soms de wei in. Ik help graag mee. Opa zegt dat ik een echte boer ben.',[
- ['feitmening','Welke zin is een mening?',['Ik help graag mee','Opa haalt eieren uit het hok','Er zijn twee paarden','De kippen krijgen graan'],'"Graag" geeft aan wat de schrijver fijn vindt.',1],
+ ['feitmening','Welke zin is een mening?',['Op de boerderij is het leuker dan thuis','Opa haalt eieren uit het hok','Er zijn twee paarden','De kippen krijgen graan'],'Wat leuker is, vindt iemand. De andere zinnen kun je nakijken.',1],
  ['conclusie','Wat krijgen de kippen te eten?',['Graan','Hooi','Eieren','Koekjes'],'De tekst: de kippen krijgen graan.',1],
  ['hoofdgedachte','Waar gaat de tekst over?',['De boerderij van opa en zijn dieren','Een reis naar zee','Een schoolreisje','Een nieuwe fiets'],'De tekst beschrijft de boerderij.',1]]);
 add('Een goede brief','Een brief begint met de datum en een aanhef, zoals "Lieve oma". Dan schrijf je wat je wilt vertellen. Maak er netjes alinea\'s van. Sluit af met een groet, zoals "Tot gauw" en zet je naam eronder. Lees je brief nog een keer door. Zie je fouten? Verbeter ze dan. Daarna kun je hem versturen.',[
