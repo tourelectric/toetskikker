@@ -247,7 +247,7 @@ LEZEN.push(
   ['woordbetekenis','Wat betekent "reflecterende kleding"?',['Kleding die licht terugkaatst','Kleding die warm houdt','Kleding met zakken','Oude kleding'],'Reflecterend betekent dat het licht terugkaatst, zodat je goed gezien wordt.']]}
 );
 
-if(location.hash==='#selftest')setTimeout(()=>{window.__go=s=>start(s);window.__texts=staticTexts},0);
+if(location.hash==='#selftest')setTimeout(()=>{window.__go=s=>start(s);window.__Q=()=>Q;window.__texts=staticTexts},0);
 if(location.hash==='#selftest')window.__selftest=()=>{const bad=[];for(const k in GEN)for(let i=0;i<400;i++){const q=GEN[k]();if(q.kind){if(/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q]);continue}if(q.o.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||/NaN|undefined|Infinity/.test(JSON.stringify(q)))bad.push([k,q.q,q.a,q.o])}TAAL.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['taal',t[1],t[2]])});for(let i=0;i<3000;i++){const t=taalItem();if(!t||new Set(t[2]).size!==4||/undefined|NaN/.test(JSON.stringify(t)))bad.push(['tgen',JSON.stringify(t)])}for(let i=0;i<200;i++){const t=tikWoordQ();if(!t.words.includes(t.a))bad.push(['tik',t.zin])}LEZEN.forEach(l=>l.q.forEach(t=>{if(new Set(t[2]).size!==4)bad.push(['lezen',t[1]])}));return {bad:bad.slice(0,12),n:bad.length,gen:Object.keys(GEN).length,taal:TAAL.length,lezen:LEZEN.length,leesvragen:LEZEN.reduce((a,l)=>a+l.q.length,0)}};
 function bankQ(item,skill){const [s,q,o,u]=item;return{skill:s||skill,q,a:o[0],o:shuf(o.filter((v,i,arr)=>arr.indexOf(v)===i)),u}}
 /* ---------- inhoud uit content.js ---------- */
@@ -693,7 +693,7 @@ const focusOf=(p,list)=>((p&&p.focus)||[]).filter(k=>list.includes(k));
 const TAALSK=['werkwoorden','spelling','woordenschat','grammatica','leestekens','dt','woordkeus','klanken'];
 /* p.sk = niveau per onderdeel. Vroeger werd p.sk ook als teller voor afhaakmomenten gebruikt (nu p.afkN): zet dat recht. */
 function skMap(p){if(!p)return {};if(typeof p.sk==='number'){if(p.afkN==null)p.afkN=p.sk;p.sk={}}else if(!p.sk||typeof p.sk!=='object')p.sk={};return p.sk}
-function skLv(p,k){const s=skMap(p)[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep<=6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
+function skLv(p,k){const s=skMap(p)[k];const base=s?s.lv:(p&&p.groep<=7?1:2);return Math.max(1,Math.min(p&&p.groep===6?2:3,base+nivOf(p,GEN[k]?'rekenen':'taal')))}
 function skUpdate(p,it,ok,fast){skMap(p);const s=p.sk[it.skill]=p.sk[it.skill]||{lv:p.groep<=7?1:2,st:0,mi:0};
   s.hh=((s.hh||[]).concat(0)).slice(-6);if(ok&&!fast){s.st++;s.mi=0;if(s.st>=4&&s.lv<3){s.lv++;s.st=0;return'up'}}
   else if(!ok){s.st=0;s.mi++;if(s.mi>=2){s.mi=0;if(s.lv>1)s.lv--;return'down'}}
@@ -759,7 +759,7 @@ function pickReken0(p){const w=p?weakSkills(p).filter(x=>GEN[x]):[];if(w.length&
 const typeable=a=>/^[€\s]*-?[\d.]+(,\d+)?(\s?[a-z°²%]+.*)?$/i.test(a)&&!/:/.test(a);
 const normNum=s=>{s=String(s).replace(/[€\s]/g,'').replace(/[a-z°²%]+.*$/i,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))};
 function unitOf(a){const m=String(a).match(/[a-z°²%]+.*$/i);return m?m[0]:''}
-function rekenQ(p,k){window.TK_G6=!!(p&&p.groep<=6);window.TK_G5=!!(p&&p.groep<=5);LV=p?skLv(p,k):2;if(window.__warm===2)LV=Math.max(1,LV-1);const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=p?skLv(p,k):2;if(window.__warm!==2&&!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
+function rekenQ(p,k,fl){window.TK_G6=!!(p&&p.groep<=6);window.TK_G5=!!(p&&p.groep<=5);LV=fl||(p?skLv(p,k):2);if(window.__warm===2)LV=Math.max(1,LV-1);const g=GEN[k]();LV=2;const q={sub:'rekenen',skill:k,...g};if(q.mis)delete q.mis[q.a];const lv=fl||(p?skLv(p,k):2);if(window.__warm!==2&&!q.kind&&!q.oh&&typeable(q.a)&&Math.random()<(lv>=3?.5:lv===2?.3:.12))q.type=true;return q}
 function leesLv(p){if(!p)return 2;const l=(p.log||[]).filter(x=>x.sub==='lezen').slice(-30);let lv=p.groep<=7?1:2;if(l.length>=8){const r=l.filter(x=>x.ok).length/l.length;lv=r>=.8?3:r>=.55?2:1}return Math.max(1,Math.min(3,lv+nivOf(p,'lezen')-(window.__warm===2?1:0)))}
 /* Kies een tekst op het niveau van het kind en liefst een die nog niet gelezen is. */
 function pickTx(p,list){if(!list.length)return null;if(p&&p.groep<=5){const l5=list.filter(t=>t.g5);if(l5.length>=3)list=l5}else{const nl5=list.filter(t=>!t.g5);if(nl5.length)list=nl5}if(p&&p.groep<=6){const l6=list.filter(x=>(x.nv||2)===1&&!x.lang);if(l6.length>=3)list=l6}const lv=leesLv(p);const seen=new Set((p&&p.seenTx)||[]);const nv=x=>x.nv||2;
@@ -827,6 +827,12 @@ function makeRound0(sub,n=10){
     shuf(LEZEN.filter(x=>!longs.includes(x)&&!x.lang)).slice(0,TV.kort).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));
     out.forEach(q=>q.type=false);return out;
   }
+  if(sub==='instap'&&p&&p.groep<=5){
+    const plan=[['tafels',1],['tafels',2],['tafels',3],['deeltafels',1],['deeltafels',2],['optellen',1],['optellen',2],['optellen',3],['redactie',1],['redactie',2],['klok',2],['geld',2]];
+    plan.sort((a,b)=>a[1]-b[1]).forEach(([k,l])=>{if(!GEN[k])return;const q=rekenQ(p,k,l);q.type=false;q.pk=k;q.pl=l;out.push(q)});
+    for(let i=0;i<3;i++)out.push({sub:'taal',...bankQ(taalItem())});
+    shuf(LEZEN.filter(t=>t.g5)).slice(0,2).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));
+    out.forEach(q=>q.type=false);return out}
   if(sub==='instap'){shuf(BASIC).slice(0,3).concat(shuf(REKEN.filter(k=>!BASIC.includes(k))).slice(0,3)).forEach(k=>out.push(rekenQ(null,k)));for(let i=0;i<3;i++)out.push({sub:'taal',...bankQ(taalItem())});shuf(LEZEN).slice(0,3).forEach(tx=>out.push({sub:'lezen',passage:tx,...bankQ(pick(tx.q))}));out.forEach(q=>q.type=false);return out}
   if(sub.startsWith('skill:')){const k=sub.slice(6);for(let i=0;i<8;i++){const q=GEN[k]?rekenQ(p,k):skillQ(k);if(q)out.push(q)}return out}
   const add=s=>{
@@ -2404,7 +2410,9 @@ function answer(ok,given,btn){
   $('#nextBtn').focus({preventScroll:true});
 }
 function next(){sTap();if(Q.calm&&Q.i<Q.items.length-1){Q.calm=0;Q.wr=0;rustPauze(step);return}step()}
-function step(){if(Q.i<Q.items.length-1){Q.i++;const it=Q.items[Q.i];renderQ();if(it.voordoen&&!it.vdShown){it.vdShown=true;openVoordoen(it.voordoen,()=>{})}}else finish()}
+function ipRec(){if(Q.sub!=='instap')return;const c=Q.items[Q.i];if(!c||!c.pk)return;const r=(Q.ip=Q.ip||{})[c.pk]=Q.ip[c.pk]||{};r[c.pl]=!!Q.res[Q.i]}
+function step(){ipRec();if(Q.sub==='instap'&&Q.ip){while(Q.i<Q.items.length-1){const nx=Q.items[Q.i+1],r=nx.pk&&Q.ip[nx.pk];if(r&&nx.pl>1&&Object.keys(r).some(l=>+l<nx.pl&&r[l]===false)){Q.items.splice(Q.i+1,1);const d=document.querySelectorAll('#dots i');d.length&&d[d.length-1].remove()}else break}}
+  if(Q.i<Q.items.length-1){Q.i++;const it=Q.items[Q.i];renderQ();if(it.voordoen&&!it.vdShown){it.vdShown=true;openVoordoen(it.voordoen,()=>{})}}else finish()}
 function rustPauze(done){const p=P();const o=document.createElement('div');o.className='kpauze';o.setAttribute('role','dialog');o.setAttribute('aria-label','Even rust');o.innerHTML=`<div class="kpbox"><div class="kpfrog">${frog(p.c,120,'blij',p.outfit||'')}</div><h3>Even rust</h3><p>Drie lastige vragen op rij. Dat hoort erbij als je iets nieuws leert.</p><p>Adem rustig mee met de kikker. Daarna komt er een makkelijkere vraag.</p><button class="big" id="rpGo">Ik ga verder</button></div>`;document.body.appendChild(o);o.querySelector('#rpGo').onclick=()=>{o.remove();done()};setTimeout(()=>{const b=o.querySelector('#rpGo');b&&b.focus()},50)}
 $('#nextBtn').onclick=next;
 $('#filmBtn').onclick=()=>{const it=Q&&Q.items[Q.i];if(it)openFilm(uitKey(it),true)};
@@ -2442,7 +2450,7 @@ function finish(){
   try{const ds=new Set(p.rounds.map(r=>new Date(r.t).toDateString())),nr=p.rounds.length;if(window.TKStat){if([1,3,10].includes(nr))TKStat.event('ronde_nr_'+nr);if([2,3,7].includes(ds.size)&&ds.size!==(window.__lastDs||0)&&!p._dsSent?.includes(ds.size)){TKStat.event('dag_'+ds.size);(p._dsSent=p._dsSent||[]).push(ds.size)}}}catch(e){}
   $('#resExtra').innerHTML='';
   if(Q.kerst)kerstDone(p,Q.kerst,n);
-  if(Q.sub==='instap'){p.instapDone=true;const lv=levelOf(p);$('#resExtra').innerHTML=`<div class="panel resbox"><b>We weten nu waar je staat.</b><p>${lv===1?'We beginnen rustig en bouwen het stap voor stap op.':lv===2?'Je zit op een mooi niveau. We gaan je uitdagen.':'Sterk! Je krijgt meteen de pittige vragen.'}</p></div>`+(ME?'':`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouderaccount krijgen zij elke zondag een overzicht van wat je oefent, met een tip om thuis te helpen.</p><button class="btn2 dark" id="toOuder">Voor je ouder: account maken</button></div>`);setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{window.__gateTab='account';openGate()}},0)}
+  if(Q.sub==='instap'){p.instapDone=true;if(Q.ip&&p.groep<=5){skMap(p);for(const k in Q.ip){const r=Q.ip[k];let lv=1;if(r[1]!==false&&r[2]===true){lv=2;if(r[3]===true)lv=3}p.sk[k]={lv,st:0,mi:0,hh:[]}}}const lv=levelOf(p);$('#resExtra').innerHTML=`<div class="panel resbox"><b>We weten nu waar je staat.</b><p>${lv===1?'We beginnen rustig en bouwen het stap voor stap op.':lv===2?'Je zit op een mooi niveau. We gaan je uitdagen.':'Sterk! Je krijgt meteen de pittige vragen.'}</p></div>`+(ME?'':`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouderaccount krijgen zij elke zondag een overzicht van wat je oefent, met een tip om thuis te helpen.</p><button class="btn2 dark" id="toOuder">Voor je ouder: account maken</button></div>`);setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{window.__gateTab='account';openGate()}},0)}
   else if(!ME&&!Q.exam&&(p.rounds.length===1||p.rounds.length===3)){$('#resExtra').innerHTML=`<div class="panel resbox ouderbox"><b>Laat het zien aan papa of mama</b><p>Met een gratis ouderaccount zien zij elke zondag wat je hebt geoefend, met een tip om thuis te helpen. Stuur ze een berichtje, dan maken zij het account op hun eigen telefoon.</p><button class="big sun" id="toOuderSend" style="width:100%;margin:8px 0 0">Stuur naar papa of mama</button><button class="ghost" id="toOuder" style="margin-top:8px">Ik ben papa of mama: account maken</button></div>`;setTimeout(()=>{const b=$('#toOuder');if(b)b.onclick=()=>{authMode='register';window.__gateTab='account';openGate()};const s=$('#toOuderSend');if(s)s.onclick=async()=>{const url='https://toetskikker.nl/app/#account-maken',txt='Ik oefen voor de doorstroomtoets met Toetskikker, zonder reclame. Maak een gratis ouderaccount, dan zie je wat ik geoefend heb: '+url;try{if(navigator.share){await navigator.share({title:'Toetskikker',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}},0)}
   if(Q.exam){
     const by={};Q.items.forEach((it,i)=>{const s=it.sub;(by[s]=by[s]||{n:0,ok:0});by[s].n++;if(Q.res[i])by[s].ok++});
