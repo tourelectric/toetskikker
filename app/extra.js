@@ -61,7 +61,7 @@ schoppen|schop|tegen de bal
 klappen|klap|in de handen
 wensen|wens|een nieuwe fiets
 bedanken|bedank|de juf|1`.split('\n').map(l=>{const a=l.split('|');return{inf:a[0],stam:a[1],c:a[2],pref:a[3]==='1',zijn:a[4]==='1'}});
-const KOF='tkfscph';
+const KOF='tkfscphx';
 const sub=[['Ik','ik'],['Jij','sg'],['Hij','sg'],['Zij','sg'],['Mijn broer','sg'],['De juf','sg'],['Wij','pl'],['De kinderen','pl'],['Mijn vrienden','pl'],['Sam','sg']];
 const tijd=['Gisteren','Vorige week','Toen','Laatst'];
 const uniq=(good,cands,n=3)=>{const o=[];for(const c of cands){if(c&&c!==good&&!o.includes(c)&&o.length<n)o.push(c)}return o};
@@ -70,7 +70,7 @@ for(const v of V){
   const sufS=kof?'te':'de',sufP=kof?'ten':'den',alS=kof?'de':'te',alP=kof?'den':'ten';
   const endTD=/[td]$/.test(v.stam);
   const lvl=v.pref||/[sfv]$/.test(base)?3:2;
-  const kofTxt=`Haal -en weg van ${v.inf}: ${base}. De laatste letter is een ${L}. ${kof?'Die zit':'Die zit niet'} in 't kofschip (t, k, f, s, ch, p)`;
+  const kofTxt=`Haal -en weg van ${v.inf}: ${base}. De laatste letter is een ${L}. ${kof?'Die zit':'Die zit niet'} in 't ex-kofschip (t, x, k, f, s, ch, p)`;
   for(const [s,k] of sub){
     // tegenwoordige tijd
     let good,u;

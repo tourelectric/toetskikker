@@ -180,7 +180,7 @@
     ["Taal", 2, "Wat betekent het spreekwoord Oost west, thuis best?", "Thuis is het het fijnst", ["Je moet veel reizen", "In het oosten is het mooi"], "Hoe leuk het ergens anders ook is: thuis is het het fijnst."],
     ["Taal", 2, "Wat betekent de kat uit de boom kijken?", "Eerst afwachten wat er gebeurt", ["Een kat redden", "Heel nieuwsgierig zijn"], "Je wacht eerst rustig af voor je iets doet."],
     ["Taal", 2, "Welk woord is een voorzetsel?", "Onder", ["Lopen", "Snel"], "Een voorzetsel zegt vaak waar iets is: onder de tafel."],
-    ["Taal", 2, "Wat is de verleden tijd van: ik fiets?", "Ik fietste", ["Ik fietsde", "Ik fietsten"], "De s van fiets zit in 't kofschip, dus -te: ik fietste."],
+    ["Taal", 2, "Wat is de verleden tijd van: ik fiets?", "Ik fietste", ["Ik fietsde", "Ik fietsten"], "De s van fiets zit in 't ex-kofschip, dus -te: ik fietste."],
     ["Taal", 2, "Wat is het meervoud van foto?", "Foto's", ["Fotos", "Fotoos"], "Na een lange klank aan het eind komt een apostrof: foto's."],
     ["Taal", 2, "Wat betekent met de deur in huis vallen?", "Meteen zeggen waar het om gaat", ["Struikelen bij de voordeur", "Te laat binnenkomen"], "Je begint meteen over het belangrijkste."],
     ["Taal", 2, "In welke zin staat een bijvoeglijk naamwoord?", "De rode bal rolt weg.", ["De bal rolt weg.", "Hij rolt de bal weg."], "Rode zegt iets over de bal. Dat is een bijvoeglijk naamwoord."]
