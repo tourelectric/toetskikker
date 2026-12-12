@@ -1,0 +1,53 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Het pakjesspel: dobbelsteen met timer voor het digibord | Toetskikker</title>
+<meta name="description" content="Gratis online dobbelsteen met verborgen timer voor het kerst-dobbelspel. Gooit voor de hele klas en laat meteen zien wat de worp betekent. Voor groep 6, 7 en 8, zonder inloggen.">
+<link rel="canonical" href="https://toetskikker.nl/digibord/dobbelspel/"><meta name="theme-color" content="#08323B">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Toetskikker"><meta property="og:locale" content="nl_NL"><meta property="og:title" content="Het pakjesspel: dobbelsteen met timer"><meta property="og:description" content="Dobbelen, ruilen en afpakken in 3 rondes. De dobbelsteen gooit voor de hele klas."><meta property="og:url" content="https://toetskikker.nl/digibord/dobbelspel/"><meta property="og:image" content="https://toetskikker.nl/digibord/thumbs/dobbelspel.jpg">
+<link rel="icon" href="../../favicon.ico"><link rel="preload" href="../../fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../fonts/fonts.css"><link rel="stylesheet" href="dobbelspel.css">
+</head><body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg id="wire" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<main id="set">
+ <div class="sc">
+  <div class="hero"><span id="fSet" class="fset"></span><div class="heroDie" aria-hidden="true"><div class="cube mini" id="miniCube"></div></div></div>
+  <p class="kick">Kerst-dobbelspel voor de klas en thuis</p>
+  <h1>Het pakjes<span>spel</span></h1>
+  <p class="sub">Dobbelen, ruilen en afpakken in 3 rondes. De dobbelsteen gooit voor iedereen en laat zien wat de worp betekent.</p>
+  <div class="rows">
+   <div class="row"><b>Ronde 2 duurt</b><div class="ch" data-k="t2"><button type="button" data-v="5">5 min</button><button type="button" data-v="8">8 min</button><button type="button" data-v="10">10 min</button></div></div>
+   <div class="row"><b>Ronde 3 duurt</b><div class="ch" data-k="t3"><button type="button" data-v="3">3 min</button><button type="button" data-v="5">5 min</button><button type="button" data-v="8">8 min</button></div></div>
+   <div class="row"><b>Timer</b><div class="ch" data-k="geheim"><button type="button" data-v="1">Verborgen</button><button type="button" data-v="0">Zichtbaar</button></div><small>Verborgen is spannender: niemand weet wanneer de kikker kwaakt.</small></div>
+  </div>
+  <button class="start" id="go" type="button">Start het spel</button>
+  <p class="hint">Nodig: 2 pakjes per kind en de opdrachtkaarten. Die zitten in het gratis <a href="../../kerstdoeboek-2/?bron=dobbelspel" id="lnBoek">Kerstdoeboek 2</a>.</p>
+ </div>
+</main>
+
+<div id="spel" hidden>
+ <header class="top">
+  <nav class="tabs" aria-label="Ronde"><button type="button" data-r="1"><i>1</i><span>Pakken</span></button><button type="button" data-r="2"><i>2</i><span>Ruilen</span></button><button type="button" data-r="3"><i>3</i><span>Uitpakken</span></button></nav>
+  <button type="button" class="tm" id="tm" aria-live="off"><span class="dot"></span><span id="tmT">Geen timer</span></button>
+  <div class="tbtn"><button type="button" id="bSnd" aria-pressed="true">Geluid aan</button><button type="button" id="bPauze">Pauze</button><button type="button" id="bStop">Stoppen</button></div>
+ </header>
+ <div class="play">
+  <section class="stage" id="stage" aria-label="Dobbelsteen">
+   <button type="button" class="tray" id="roll" aria-label="Gooi de dobbelsteen"><span class="shadow" id="shadow"></span><span class="lift" id="lift"><span class="cube" id="cube"></span></span></button>
+   <p class="tap" id="tap">Tik op de dobbelsteen of druk op de spatiebalk</p>
+   <span class="fplay" id="fPlay"></span>
+  </section>
+  <section class="side">
+   <div class="res" id="res" aria-live="polite"></div>
+   <ol class="leg" id="leg"></ol>
+   <button type="button" class="next" id="next"></button>
+  </section>
+ </div>
+</div>
+
+<div id="ov" hidden><div class="ovc" id="ovc" role="dialog" aria-modal="true" aria-labelledby="ovT"></div></div>
+<div id="bar"><button id="bFs" type="button">Volledig scherm</button><a href="../">Alle borden</a><a href="../../kerstdoeboek-2/?bron=dobbelspel">Spelregels printen</a><a href="../../app/?bron=dobbelspel" target="_blank" rel="noopener" id="lnApp">Toetskikker-app</a></div>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../../kikker.js"></script>
+<script src="../../vendor/qrcode.js"></script>
+<script src="dobbelspel.js"></script>
+<script src="../../tk-stat.js"></script>
+</body></html>

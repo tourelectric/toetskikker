@@ -14,7 +14,7 @@
   var g = document.querySelector('#spellen .g');
   if (g) [].slice.call(g.querySelectorAll('a.c')).forEach(function (a) {
     var h = a.getAttribute('href');
-    if ((h.indexOf('kerstrekenen') > -1 && m !== 11) || (h.indexOf('sintrekenen') > -1 && !(m === 10 || (m === 11 && n <= 5)))) g.appendChild(a);
+    if ((h.indexOf('kerstrekenen') > -1 && m !== 11) || (h.indexOf('dobbelspel') > -1 && !(m === 11 || (m === 0 && n <= 6))) || (h.indexOf('sintrekenen') > -1 && !(m === 10 || (m === 11 && n <= 5)))) g.appendChild(a);
   });
   var links = [].slice.call(document.querySelectorAll('nav.kind a'));
   if (!('IntersectionObserver' in window)) return;
