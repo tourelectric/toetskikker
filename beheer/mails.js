@@ -102,7 +102,7 @@
   function draw() {
     const tot = ST.totaal || { n: 0, open: 0, klik: 0 }, per = ST.per || {};
     const groepen = [...new Set(T.map(t => t.groep))];
-    const seg = mode === 'scholen' ? '' : `<div class="ml-seg" role="group" aria-label="Soort mail">${[['overzicht', 'Nieuwsbrief'], ['mails', 'Automatisch'], ['verstuurd', 'Logboek']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
+    const seg = mode === 'scholen' ? '' : `<div class="ml-seg" role="group" aria-label="Soort mail">${[['overzicht', 'Nieuwsbrief'], ['aanmelders', 'Aanmelders'], ['mails', 'Automatisch'], ['verstuurd', 'Logboek']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
     const tiles = `<div class="ml-tiles"><div class="k"><span>Verstuurd</span><b>${nf(tot.n)}</b><small>laatste 30 dagen</small></div><div class="k"><span>Geopend</span><b>${pct(tot.open, tot.n)}</b><small>${nf(tot.open)} ${tot.open === 1 ? 'mail' : 'mails'}</small></div><div class="k"><span>Geklikt</span><b>${pct(tot.klik, tot.n)}</b><small>${nf(tot.klik)} ${tot.klik === 1 ? 'mail' : 'mails'}</small></div></div>
       <p class="ml-note">Alleen mails aan ouders, leraren en aanmelders. Geopend is een schatting (iPhones laden plaatjes soms vooraf), geklikt is betrouwbaar.</p>`;
     let body = '';
@@ -114,6 +114,7 @@
       <div id="nbList" style="margin-top:10px">${nbList()}</div>
       <details class="sec"><summary><h2 style="font-size:16px">Instructie voor de AI</h2></summary><div class="ml-ed" id="nbIns"><p class="ml-help" style="margin:0">Laden...</p></div></details>`;
     else if (view === 'scholen') body = scholenHtml();
+    else if (view === 'aanmelders') body = tipsHtml();
     else if (view === 'mails') body = `<p class="ml-note" style="margin:0 2px 4px">Tik op een mail om de tekst aan te passen, te testen of te kiezen wie hem krijgt.</p>
       ${groepen.map(g => { const ts = T.filter(t => t.groep === g), n = ts.reduce((x, t) => x + ((per[t.key] || {}).n || 0), 0), hasOpen = ts.some(t => t.key === open);
         return `<details class="mlg" ${hasOpen || g === 'Betaling' ? 'open' : ''}><summary class="ml-gsum">${E(g)} <span>${ts.length} ${ts.length === 1 ? 'mail' : 'mails'}${n ? ' · ' + nf(n) + ' verstuurd' : ''}</span></summary>${ts.map(t => row(t, per[t.key])).join('')}</details>`; }).join('')}`;
@@ -195,9 +196,44 @@
 
   const msg = (id, t, k) => { const m = document.getElementById(id); if (m) { m.textContent = t; m.className = 'ml-msg' + (k ? ' ' + k : ''); } };
 
+  /* Aanmelders voor de mailtips (startpagina): wie, wanneer, wat ze kregen. Pauzeren of weghalen, en de weektip die elke week vanzelf gaat.
+     RPC's: sprong_admin_tips, sprong_admin_tip_set, sprong_admin_tips_auto. De weektip zelf maakt de edge function sprong-weektip (cron, dinsdag). */
+  let TIPS = null, tipsBezig = false;
+  async function loadTips() {
+    if (tipsBezig) return; tipsBezig = true;
+    const r = await sb.rpc('sprong_admin_tips'); tipsBezig = false;
+    TIPS = r.error || !r.data || r.data.error ? { fout: true, lijst: [] } : r.data;
+    if (view === 'aanmelders') draw();
+  }
+  function tipsHtml() {
+    if (!TIPS) { loadTips(); return '<div class="card"><div class="sk" aria-label="Laden"></div></div>'; }
+    if (TIPS.fout) return '<p class="empty">Aanmelders laden lukte niet. Ververs de pagina.</p>';
+    const l = TIPS.lijst || [], actief = l.filter(x => !x.pauze).length, mails = l.reduce((n, x) => n + (+x.mails || 0), 0), klik = l.filter(x => +x.geklikt > 0).length;
+    const v = TIPS.volgende;
+    const straks = v ? `De volgende weektip staat klaar: <b>${E(v.subject)}</b>, ${dt(v.gepland_op)}. Aanpassen of stoppen kan bij Nieuwsbrief.` : TIPS.auto ? 'Elke dinsdag maakt de AI een weektip. Die gaat een dag later vanzelf naar alle aanmelders. Je krijgt een melding zodra hij klaarstaat, dan kun je hem nog aanpassen of stoppen.' : 'De weektip staat uit. Aanmelders krijgen alleen de welkomstmail en wat je zelf verstuurt bij Nieuwsbrief.';
+    return `<div class="ml-tiles"><div class="k"><span>Aanmelders</span><b>${nf(actief)}</b><small>${l.length - actief ? nf(l.length - actief) + ' op pauze' : 'krijgen de mails'}</small></div><div class="k"><span>Verstuurd</span><b>${nf(mails)}</b><small>${mails === 1 ? 'mail' : 'mails'} aan hen</small></div><div class="k"><span>Geklikt</span><b>${pct(klik, l.length)}</b><small>${nf(klik)} van de ${nf(l.length)}</small></div></div>
+      <div class="ml-ed" style="margin-top:14px"><div class="ml-swr" style="margin-top:0"><span><b>Weektip vanzelf versturen</b><small>Uit = er gaat geen automatische weektip meer uit.</small></span><input type="checkbox" class="sw" id="tipAuto" ${TIPS.auto ? 'checked' : ''}></div><p class="ml-help" style="margin:10px 2px 0">${straks}</p><div class="ml-msg" id="tipMsg"></div></div>
+      <p class="ml-note" style="margin:14px 2px 6px">Nieuwe aanmelders krijgen meteen de welkomstmail (tekst bij Automatisch, "tips_welkom"). Wie zich afmeldt, wordt direct gewist.</p>
+      <div id="tipList">${l.length ? l.map(x => `<div class="ml-sent" data-tiprow="${x.id}"><b>${E(x.email)}</b><span class="st">${x.pauze ? '<span class="ml-pill r">Pauze</span>' : +x.geklikt ? '<span class="ml-pill g">Geklikt</span>' : +x.geopend ? '<span class="ml-pill b">Geopend</span>' : x.welkom_at ? '<span class="ml-pill">Welkom verstuurd</span>' : '<span class="ml-pill r">Nog geen mail</span>'}</span><small>Aangemeld ${dt(x.created_at)} via ${E(x.bron || 'home')} · ${nf(+x.mails || 0)} ${+x.mails === 1 ? 'mail' : 'mails'}${x.laatste ? ', laatste ' + dt(x.laatste) : ''}</small><small class="st"><button type="button" class="ml-btn" data-tip="${x.pauze ? 'aan' : 'pauze'}" data-id="${x.id}" style="min-height:36px;padding:6px 12px;font-size:13px">${x.pauze ? 'Weer aan' : 'Pauze'}</button> <button type="button" class="ml-btn red" data-tip="weg" data-id="${x.id}" style="min-height:36px;padding:6px 12px;font-size:13px">Weghalen</button></small></div>`).join('') : '<p class="empty" style="padding:12px 14px;margin:0">Nog geen aanmelders. Ze komen binnen via het blok met de mailtips op de startpagina.</p>'}</div>`;
+  }
+  async function tipsKlik(e) {
+    const a = e.target.closest('#tipAuto');
+    if (a) { a.disabled = true; const r = await sb.rpc('sprong_admin_tips_auto', { p_aan: a.checked }); a.disabled = false;
+      if (r.error || (r.data && r.data.error)) { a.checked = !a.checked; msg('tipMsg', 'Opslaan lukte niet.', 'bad'); return true; }
+      TIPS.auto = a.checked; draw(); msg('tipMsg', a.checked ? 'De weektip gaat weer elke week vanzelf.' : 'De weektip staat uit.', 'ok'); return true; }
+    const b = e.target.closest('[data-tip]'); if (!b) return false;
+    const actie = b.dataset.tip, id = +b.dataset.id, x = (TIPS.lijst || []).find(t => t.id === id); if (!x) return true;
+    if (actie === 'weg' && !confirm(`${x.email} weghalen? Dit adres krijgt dan niets meer en wordt gewist.`)) return true;
+    b.disabled = true; const r = await sb.rpc('sprong_admin_tip_set', { p_id: id, p_actie: actie });
+    if (r.error || (r.data && r.data.error)) { b.disabled = false; msg('tipMsg', 'Dat lukte niet. Probeer het nog een keer.', 'bad'); return true; }
+    if (actie === 'weg') TIPS.lijst = TIPS.lijst.filter(t => t.id !== id); else x.pauze = actie === 'pauze';
+    draw(); msg('tipMsg', actie === 'weg' ? 'Weggehaald.' : actie === 'pauze' ? 'Op pauze gezet. Dit adres krijgt geen mails tot je het weer aanzet.' : 'Staat weer aan.', 'ok'); return true;
+  }
+
   function bind() {
     root.onclick = async e => {
-      const sv = e.target.closest('.ml-seg button'); if (sv) { view = sv.dataset.v; open = null; nbOpen = null; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const sv = e.target.closest('.ml-seg button'); if (sv) { view = sv.dataset.v; open = null; nbOpen = null; if (view === 'aanmelders') TIPS = null; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (view === 'aanmelders' && (e.target.closest('[data-tip]') || e.target.closest('#tipAuto'))) { await tipsKlik(e); return; }
       const r = e.target.closest('.ml-row'); if (r) { open = open === r.dataset.k ? null : r.dataset.k; redrawRows(); return; }
       const sf = e.target.closest('[data-scf]'); if (sf) { scFilter = sf.dataset.scf; scOpen = null; draw(); return; }
       const sa = e.target.closest('[data-sca]'); if (sa) return scSave(sa.dataset.sca);
