@@ -242,7 +242,7 @@
       if (e.target.closest('[data-scs]')) return scSend(e.target.closest('[data-scs]'));
       { const al = e.target.closest('.sc-alt'); if (al && /\{klaspas\}/.test((SC.find(r => r.id === scOpen) || {}).tekst || '')) { e.preventDefault(); return scGewoon(al); } }
       const sc = e.target.closest('[data-sc]'); if (sc) { scOpen = scOpen === +sc.dataset.sc ? null : +sc.dataset.sc; draw(); return; }
-      if (e.target.closest('.ml-ed')) return;
+      if (e.target.closest('.ml-ed') && !e.target.closest('button')) return;
       const c = e.target.closest('.ml-card'); if (c) { nbOpen = nbOpen === +c.dataset.nb ? null : +c.dataset.nb; redrawNb(); return; }
       if (e.target.id === 'nbMaak') return maak();
       if (e.target.id === 'edSave') return saveTpl(false);
