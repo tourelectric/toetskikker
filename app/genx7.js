@@ -80,5 +80,21 @@ wrap('delen',.3,DEEL);const od=GEN.delen;GEN.delen=function(){let q=od();if(g6()
 /* volgorde en snelheid alleen voor groep 7 en 8 (niet bij groep 6 of lager) */
 const o1=GEN.vermenigvuldigen;GEN.vermenigvuldigen=function(){if(!g6()&&lv()>=2&&Math.random()<.18){for(let t=0;t<6;t++){let q=null;try{q=P(VOLG)()}catch(e){}if(ok(q))return q}}return o1()};
 const o2=GEN.meten;if(o2)GEN.meten=function(){if(!g6()&&Math.random()<.25){for(let t=0;t<6;t++){let q=null;try{q=P(SNEL)()}catch(e){}if(ok(q))return q}}return o2()};
+
+/* plaatswaarde en grote getallen (Getal en Ruimte Junior, Wereld in Getallen), vanaf groep 6 */
+const PL=['eenheden','tientallen','honderdtallen','duizendtallen','tienduizendtallen','honderdduizendtallen','miljoenen'];
+const PLAATS=[
+ ()=>{const n=R(5,7),dg=[];while(dg.length<n){const d=R(1,9);if(!dg.includes(d))dg.push(d)}
+  const i=R(0,n-1),d=dg[i],pw=n-1-i,getal=+dg.join(''),w=d*Math.pow(10,pw);
+  return mc(`Wat is de waarde van het cijfer ${d} in ${N(getal)}?`,w,[w*10,w/10,d,d*Math.pow(10,pw+(pw<6?1:-1))],
+   `Het cijfer ${d} staat bij de ${PL[pw]}. Dus ${d} × ${N(Math.pow(10,pw))} = ${N(w)}.`)},
+ ()=>{const a=R(1,9),b=R(1,9),t=a*1000000+b*100000;
+  return mc(`Schrijf als getal: ${a} miljoen en ${b} honderdduizend.`,t,[a*1000000+b*10000,a*100000+b*100000,a*1000000+b*1000,t*10],
+   `${a} miljoen is ${N(a*1000000)}. ${b} honderdduizend is ${N(b*100000)}. Samen ${N(t)}.`)},
+ ()=>{const d=R(2,8),n=R(10,99)*1000+R(1,9)*100,a=Math.round(n/1000)*1000;if(a===n)return null;
+  return mc(`Rond ${N(n)} af op duizendtallen.`,a,[Math.floor(n/1000)*1000===a?a+1000:Math.floor(n/1000)*1000,a+1000,a-1000,Math.round(n/100)*100].filter(x=>x!==a),
+   `Kijk naar het cijfer bij de honderdtallen: ${Math.floor(n/100)%10}. ${Math.floor(n/100)%10>=5?'Dat is 5 of meer, dus naar boven afronden':'Dat is minder dan 5, dus naar beneden afronden'}: ${N(a)}.`)}
+];
+if(GEN.ordenen){const oo=GEN.ordenen;GEN.ordenen=function(){if(!g5()&&Math.random()<.3){for(let t=0;t<6;t++){let q=null;try{q=P(PLAATS)()}catch(e){}if(ok(q))return q}}return oo()}}
 };
 })();
