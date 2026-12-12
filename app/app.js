@@ -321,14 +321,15 @@ WS.push(...[["aanzienlijk", "flink, behoorlijk groot"], ["beweren", "zeggen dat 
 }
 // grammatica: zinnen uit losse delen
 const GO=[['de juf','De juf'],['mijn zus','Mijn zus'],['mijn broer','Mijn broer'],['de bakker','De bakker'],['Tim','Tim'],['het kleine meisje','Het kleine meisje'],['mijn oude opa','Mijn oude opa'],['de nieuwe buurman','De nieuwe buurman']];
-const GV=[['leest','een spannend boek','spannend'],['eet','een rode appel','rode'],['bouwt','een grote hut','grote'],['koopt','nieuwe schoenen','nieuwe'],['schrijft','een lange brief','lange'],['maakt','een mooie tekening','mooie'],['zoekt','de verloren sleutels','verloren'],['verft','het houten hek','houten'],['wast','de vieze auto','vieze']];
-const GB=['in de tuin','na school','op zaterdag','in de keuken','met een vriend','elke ochtend'];
+/* [persoonsvorm, lijdend voorwerp, bijvoeglijk naamwoord, verleden tijd, welke bepalingen uit GB passen]: zo kloppen de zinnen altijd */
+const GV=[['leest','een spannend boek','spannend','las','012345'],['eet','een rode appel','rode','at','012345'],['bouwt','een grote hut','grote','bouwde','0124'],['koopt','nieuwe schoenen','nieuwe','kocht','124'],['schrijft','een lange brief','lange','schreef','012345'],['maakt','een mooie tekening','mooie','maakte','012345'],['zoekt','de verloren sleutels','verloren','zocht','012345'],['verft','het houten hek','houten','verfde','0124'],['wast','de vieze auto','vieze','waste','124']];
+const GB=['in de tuin','na het eten','op zaterdag','in de keuken','met een vriend','elke ochtend'];
 function grammaticaQ(){
-  const [o,O]=pick(GO);const [pv,lv,adj]=pick(GV);const b=pick(GB);const inv=Math.random()<.4;
+  const [o,O]=pick(GO);const [pv,lv,adj,vt,past]=pick(GV);const b=GB[+pick(past.split(''))];const inv=Math.random()<.4;
   const zin=inv?`${cap(b)} ${pv} ${o} ${lv}.`:`${O} ${pv} ${b} ${lv}.`;
   const parts=[pv,O.replace(/^./,c=>inv?c.toLowerCase():c),lv,b];const oo=inv?o:O;
   const k=pick(['pv','pv','ond','lv','bn']);
-  if(k==='pv')return['grammatica',`Wat is de persoonsvorm in: "${zin}"`,[pv,oo,lv,b],`Maak er een vraag van: ${cap(pv)} ${o} ${lv}? Het woord dat dan vooraan staat, is de persoonsvorm: ${pv}.`];
+  if(k==='pv')return['grammatica',`Wat is de persoonsvorm in: "${zin}"`,[pv,oo,lv,b],`Zet de zin in een andere tijd: ${O} ${vt} ${lv}. Het woord dat verandert, is de persoonsvorm: ${pv}.`];
   if(k==='ond')return['grammatica',`Wat is het onderwerp in: "${zin}"`,[oo,pv,lv,b],`Wie of wat ${pv} er? ${cap(o)}. Dat is het onderwerp.`];
   if(k==='lv')return['grammatica',`Wat is het lijdend voorwerp in: "${zin}"`,[lv,oo,pv,b],`Vraag: wie of wat ${pv} ${o}? ${cap(lv)}. Dat is het lijdend voorwerp.`];
   const zn=lv.split(' ').pop();return['grammatica',`Welk woord is een bijvoeglijk naamwoord in: "${zin}"`,[adj,pv,zn,b.split(' ').pop()],`Een bijvoeglijk naamwoord zegt iets over een zelfstandig naamwoord. ${cap(adj)} zegt iets over ${zn}.`];

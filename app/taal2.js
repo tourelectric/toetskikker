@@ -11,10 +11,11 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 /* zinsdelen */
 const SG=['De buurvrouw','Mijn oma','De trainer','Het meisje','Sam','De bakker','Onze juf','Mijn broertje','De dokter','Lisa'];
 const PL=['De kinderen','Mijn ouders','De buren','De voetballers','Onze vrienden','De bakkers'];
-const VB=[['bakt','bakken','een appeltaart'],['koopt','kopen','een nieuw boek'],['leest','lezen','de krant'],['repareert','repareren','de fiets'],['tekent','tekenen','een paard'],['vindt','vinden','een sleutel'],['wast','wassen','de auto'],['pakt','pakken','zijn jas'],['schildert','schilderen','de muur'],['plukt','plukken','verse bloemen'],['draagt','dragen','een zware tas'],['maakt','maken','een werkstuk']];
-const BP=['in de tuin','na schooltijd','vanmorgen','op het plein','met veel zorg','gisteren','in de keuken','vanavond','zonder hulp','op zaterdag'];
+/* per werkwoord alleen bepalingen die bij de zin passen (nummers uit BP), zodat er geen rare zinnen ontstaan */
+const VB=[['bakt','bakken','een appeltaart','134567'],['koopt','kopen','een nieuw boek','1567'],['leest','lezen','de krant','01457'],['repareert','repareren','de fiets','0123567'],['tekent','tekenen','een paard','01234567'],['vindt','vinden','een sleutel','0124'],['wast','wassen','de auto','123567'],['pakt','pakken','de jas','156'],['schildert','schilderen','de muur','134567'],['plukt','plukken','verse bloemen','0137'],['draagt','dragen','een zware tas','1256'],['maakt','maken','een werkstuk','134567']];
+const BP=['in de tuin','na het eten','op het plein','met veel zorg','in de keuken','vanavond','zonder hulp','op zaterdag'];
 for(let i=0;i<260;i++){
-  const pl=rnd()<.4,s=pick(pl?PL:SG),[a,b,lv]=pick(VB),bp=pick(BP);
+  const pl=rnd()<.4,s=pick(pl?PL:SG),[a,b,lv,past]=pick(VB),bp=BP[+pick(past.split(''))];
   const pv=pl?b:a;const inv=rnd()<.45;
   const zin=inv?`${cap(bp)} ${pv} ${s.toLowerCase().replace(/^(de|het|mijn|onze)\b/,m=>m)} ${lv}.`:`${s} ${pv} ${lv} ${bp}.`;
   const nm=/^(Sam|Lisa)$/.test(s)?s:s[0].toLowerCase()+s.slice(1);
@@ -30,14 +31,24 @@ for(let i=0;i<260;i++){
 }
 /* woordsoorten */
 const LID=['de','het','een'];
-const ADJ=['kleine','grote','vrolijke','boze','oude','nieuwe','koude','snelle','rustige','slimme','blauwe','lekkere'];
-const NOUN=[['hond','de'],['kat','de'],['jongen','de'],['tas','de'],['fiets','de'],['huis','het'],['boek','het'],['paard','het'],['meisje','het'],['school','de'],['tuin','de'],['kind','het']];
-const WW=['rent','kijkt','springt','wacht','speelt','zingt','loopt','lacht','zoekt','werkt'];
-const BIJ=['snel','vaak','nooit','altijd','soms','vandaag','gisteren','weleens'];
-const VZ=['in','op','naar','bij','onder','achter','voor','met'];
+/* Zinnen die kloppen: alleen mensen en dieren doen iets, het werkwoord past bij wie het doet, en de plek past bij het werkwoord. */
+const ADJ=['kleine','grote','vrolijke','boze','lieve','snelle','rustige','slimme'];
+const NOUN=[['hond','de',0],['kat','de',0],['paard','het',0],['jongen','de',1],['meisje','het',1],['kind','het',1]];
+const WWP=[['rent',0,1,[['naar','de','tuin'],['naar','het','huis'],['achter','de','fiets'],['achter','de','kat']]],
+ ['kijkt',0,0,[['naar','de','fiets'],['naar','het','paard'],['in','de','tas'],['naar','het','huis']]],
+ ['springt',0,1,[['in','de','tuin'],['over','de','tas'],['achter','het','huis']]],
+ ['wacht',0,0,[['bij','de','school'],['voor','het','huis'],['bij','de','fiets'],['in','de','tuin']]],
+ ['speelt',0,0,[['in','de','tuin'],['bij','de','school'],['met','de','hond'],['met','de','kat'],['achter','het','huis']]],
+ ['loopt',0,1,[['naar','de','school'],['naar','de','tuin'],['achter','de','hond'],['in','de','tuin']]],
+ ['zingt',1,0,[['in','de','tuin'],['voor','de','school'],['in','het','huis']]],
+ ['lacht',1,0,[['in','de','tuin'],['bij','de','school'],['met','het','meisje'],['met','de','jongen']]],
+ ['zoekt',1,0,[['in','de','tas'],['in','het','huis'],['achter','het','huis'],['onder','de','fiets'],['bij','de','school']]],
+ ['werkt',1,0,[['in','de','tuin'],['in','het','huis'],['bij','de','school'],['met','de','jongen']]]];
+const BIJ=['vaak','nooit','altijd','soms','vandaag','weleens'];
 const VG=['en','maar','want','dus','omdat','of'];
 for(let i=0;i<220;i++){
-  const adj=pick(ADJ),[n,lidw]=pick(NOUN),ww=pick(WW),bij=pick(BIJ),vz=pick(VZ),[n2,l2]=pick(NOUN.filter(x=>x[0]!==n));
+  const adj=pick(ADJ),[n,lidw,mens]=pick(NOUN),[ww,alleenMens,beweging,plekken]=pick(WWP.filter(x=>!x[1]||mens));
+  const [vz,l2,n2]=pick(plekken.filter(x=>x[2]!==n)),bij=pick(beweging?[...BIJ,'snel']:BIJ);
   const lidwoord=lidw==='de'?'De':'Het';
   const zin=`${lidwoord} ${adj} ${n} ${ww} ${bij} ${vz} ${l2} ${n2}.`;
   const lvl=2;
