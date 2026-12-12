@@ -85,7 +85,7 @@ V.omtrekraster=[
  ()=>{const z=R(2,9);return mc(`Een vierkant heeft zijden van ${z} cm. Hoe lang is een rondje langs de rand?`,4*z,[z*z,2*z,z+4,4*z+z],`4 × ${z} = ${4*z} cm.`,x=>N(x)+' cm')}
 ];
 V.tabel=[
- ()=>{const d=['ma','di','wo','do','vr'];const v=[];while(v.length<5){const x=R(2,15);if(!v.includes(x))v.push(x)}const m=Math.max(...v);const dn={ma:'maandag',di:'dinsdag',wo:'woensdag',do:'donderdag',vr:'vrijdag'};return tx(`Ijsjes verkocht: ${d.map((x,i)=>dn[x]+' '+v[i]).join(', ')}. Op welke dag zijn de meeste ijsjes verkocht?`,dn[d[v.indexOf(m)]],d.filter((x,i)=>i!==v.indexOf(m)).map(x=>dn[x]),`Het hoogste getal is ${m}.`)},
+ ()=>{const d=['ma','di','wo','do','vr'];const v=[];while(v.length<5){const x=R(2,15);if(!v.includes(x))v.push(x)}const m=Math.max(...v);const dn={ma:'maandag',di:'dinsdag',wo:'woensdag',do:'donderdag',vr:'vrijdag'};return tx(`IJsjes verkocht: ${d.map((x,i)=>dn[x]+' '+v[i]).join(', ')}. Op welke dag zijn de meeste ijsjes verkocht?`,dn[d[v.indexOf(m)]],d.filter((x,i)=>i!==v.indexOf(m)).map(x=>dn[x]),`Het hoogste getal is ${m}.`)},
  ()=>{const v=[R(2,12),R(2,12),R(2,12)];const t=v.reduce((a,b)=>a+b,0);return mc(`In een tabel staat: ${v.join(', ')} boeken gelezen. Hoeveel boeken zijn dat samen?`,t,[t+1,t-1,Math.max(...v),t+5],`${v.join(' + ')} = ${t}.`)}
 ];
 V.grafiek=V.tabel;V.lijngrafiek=V.tabel;V.taartdiagram=V.tabel;

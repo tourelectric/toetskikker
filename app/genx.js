@@ -12,7 +12,7 @@ const V={};
 /* procenten */
 V.procenten=[
  ()=>{const it=P(['jas','spel','paar schoenen','fiets','rugzak','boek','horloge','tent']),pr=P([20,40,50,60,80,100,120,150,200]),pc=P([10,20,25,50]);const a=pr*(100-pc)/100;return mc(`Een ${it} kost ${E(pr)}. Er is ${pc}% korting. Wat betaal je nu?`,a,[pr*pc/100,pr+pr*pc/100,pr-pc,pr/2],`${pc}% van ${E(pr)} is ${E(pr*pc/100)}. Dus ${E(pr)} - ${E(pr*pc/100)} = ${E(a)}.`,E)},
- ()=>{let n,pc;do{n=P([20,24,25,30,40,50,60,80]);pc=P([10,20,25,50,75])}while(!int(n*pc/100));const a=n*pc/100;const wat=P(['heeft een huisdier','fietst naar school','houdt van pizza','heeft een broertje of zusje','speelt in een team']);return mc(`In een groep van ${n} kinderen ${wat} ${pc}%. Hoeveel kinderen zijn dat?`,a,[n-a,a+2,a-1,n/2],`${pc}% van ${n}: ${pc===25?'een kwart':pc===50?'de helft':pc===75?'drie kwart':pc===10?'delen door 10':'20% is delen door 5'}. Dat is ${a}.`)},
+ ()=>{let n,pc;do{n=P([20,24,25,30,40,50,60,80]);pc=P([10,20,25,50,75])}while(!int(n*pc/100));const a=n*pc/100;const [ww,wat]=P([['heeft','een huisdier'],['fietst','naar school'],['houdt','van pizza'],['heeft','een broertje of zusje'],['speelt','in een team']]);return mc(`In een groep van ${n} kinderen ${ww} ${pc}% ${wat}. Hoeveel kinderen zijn dat?`,a,[n-a,a+2,a-1,n/2],`${pc}% van ${n}: ${pc===25?'een kwart':pc===50?'de helft':pc===75?'drie kwart':pc===10?'delen door 10':'20% is delen door 5'}. Dat is ${a}.`)},
  ()=>{const b=P([10,20,25,50]),g=R(1,b-1);const a=g*100/b;return mc(`Je hebt ${g} van de ${b} vragen goed. Hoeveel procent is dat?`,a,[g,100-a,a+10,a-5],`${b} vragen is ${100/b} keer zo weinig als 100. Dus ${g} × ${100/b} = ${a}%.`,x=>N(x)+'%')},
  ()=>{const pr=P([20,40,60,80,100,120]),pc=P([10,20,25,50]);const a=pr+pr*pc/100;return mc(`Een kaartje kostte ${E(pr)}. De prijs gaat ${pc}% omhoog. Wat kost het kaartje nu?`,a,[pr-pr*pc/100,pr*pc/100,a+5,pr+pc],`${pc}% van ${E(pr)} is ${E(pr*pc/100)}. Erbij: ${E(a)}.`,E)},
  ()=>{const x=P([40,60,80,120,200,400,240,160]),pc=P([10,25,50,75,20]);const a=x*pc/100;return mc(`Hoeveel is ${pc}% van ${x}?`,a,[x/10,a*2,a+10,x-a],`${pc}% van ${x} is ${N(a)}.`)},
@@ -29,7 +29,7 @@ V.schaal=[
 /* negatieve getallen */
 const ints=(a,c,f)=>{const o=[a];for(const x of S(c)){if(x!==a&&!o.includes(x)&&o.length<4)o.push(x)}let k=1;while(o.length<4){if(!o.includes(a+k))o.push(a+k);else if(!o.includes(a-k))o.push(a-k);k++}return{a:f(a),o:S(o).map(f)}};
 V.negatief=[
- ()=>{const t1=R(-9,3),t2=R(-3,9);if(t1===t2)return null;const d=Math.abs(t2-t1);return mc(`Gisteren was het ${t1} °C. Vandaag is het ${t2} °C. Hoeveel graden verschil is dat?`,d,[Math.abs(t1)+Math.abs(t2)===d?d+2:Math.abs(t1)+Math.abs(t2),d+1,d-1,Math.abs(t1)],`Tel de stappen tussen ${t1} en ${t2} op de getallenlijn: ${d}.`,x=>x+' graden')},
+ ()=>{const t1=R(-9,3),t2=R(-3,9);if(t1===t2)return null;const d=Math.abs(t2-t1);return mc(`Gisteren was het ${t1} °C. Vandaag is het ${t2} °C. Hoeveel graden verschil is dat?`,d,[Math.abs(t1)+Math.abs(t2)===d?d+2:Math.abs(t1)+Math.abs(t2),d+1,d-1,Math.abs(t1)],`Tel de stappen tussen ${t1} en ${t2} op de getallenlijn: ${d}.`,x=>x+(Math.abs(x)===1?' graad':' graden'))},
  ()=>{const d=R(3,12),u=R(2,d+6);const a=-d+u;const r=ints(a,[d+u,-d-u,u-d+1,u],x=>x+' m');return{q:`Een duiker zit op ${-d} meter (onder het water). Hij stijgt ${u} meter. Op welke hoogte zit hij nu?`,a:r.a,o:r.o,u:`${-d} + ${u} = ${a}.`}},
  ()=>{const x=R(3,9),y=R(2,12);const a=y-x;const r=ints(a,[x+y,-(x+y),x-y+1,y],v=>'€'+v);return{q:`Op je rekening staat -€${x} (je staat rood). Je krijgt €${y}. Hoeveel staat er nu op je rekening?`,a:r.a,o:r.o,u:`-${x} + ${y} = ${a}.`}},
  ()=>{const s=S([R(-9,-1),R(-6,5),R(1,9),R(-3,3),R(-12,-7)]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);if(s.length<4)return null;const min=Math.min(...s);return tx(`Welk getal is het kleinst: ${s.join(', ')}?`,String(min),s.filter(v=>v!==min).map(String).concat([String(min+1)]),`Hoe verder links op de getallenlijn, hoe kleiner. Het kleinste is ${min}.`)},
@@ -167,7 +167,7 @@ V.vooraanzicht=[
 ];
 V.thermometer=[
  ()=>{const a=R(2,25),d=R(2,12);return mc(`De thermometer wijst ${a} °C. Het wordt ${d} graden warmer. Hoeveel is het nu?`,a+d,[a-d>0?a-d:a+d+2,a+d+1,a+d-1,d],`${a} + ${d} = ${a+d} °C.`,x=>x+' °C')},
- ()=>{const a=R(10,30),b=R(1,9);return mc(`Hoeveel graden warmer is ${a} °C dan ${b} °C?`,a-b,[a+b,a-b+1,a-b-1,b],`${a} - ${b} = ${a-b} graden.`,x=>x+' graden')},
+ ()=>{const a=R(10,30),b=R(1,9);return mc(`Hoeveel graden warmer is ${a} °C dan ${b} °C?`,a-b,[a+b,a-b+1,a-b-1,b],`${a} - ${b} = ${a-b} ${a-b===1?'graad':'graden'}.`,x=>x+(Math.abs(x)===1?' graad':' graden'))},
  ()=>{const f=[['Bij hoeveel graden Celsius kookt water?','100 °C',['0 °C','50 °C','37 °C']],['Bij hoeveel graden Celsius bevriest water?','0 °C',['10 °C','-10 °C','100 °C']],['Hoeveel graden is een gezonde lichaamstemperatuur ongeveer?','37 °C',['20 °C','50 °C','27 °C']]];const [q,a,w]=P(f);return tx(q,a,w,`Het juiste antwoord is ${a}.`)}
 ];
 V.getallenlijn=[
@@ -176,7 +176,7 @@ V.getallenlijn=[
 ];
 V.lijngrafiek=[
  ()=>{const d=['maandag','dinsdag','woensdag','donderdag','vrijdag'];const t=[];while(t.length<5){const x=R(4,22);if(!t.includes(x))t.push(x)}const m=Math.max(...t);return tx(`Temperatuur: ${d.map((x,i)=>`${x} ${t[i]}°`).join(', ')}. Op welke dag was het het warmst?`,d[t.indexOf(m)],d.filter(x=>x!==d[t.indexOf(m)]),`Het hoogste getal is ${m}°. Dat was op ${d[t.indexOf(m)]}.`)},
- ()=>{const t=[];while(t.length<5){const x=R(2,24);if(!t.includes(x))t.push(x)}const mx=Math.max(...t),mn=Math.min(...t);const a=mx-mn;return mc(`De temperatuur in vijf dagen was: ${t.map(x=>x+'°').join(', ')}. Wat is het verschil tussen de warmste en koudste dag?`,a,[mx,mn,a+1,a-1],`${mx} - ${mn} = ${a} graden.`,x=>x+' graden')}
+ ()=>{const t=[];while(t.length<5){const x=R(2,24);if(!t.includes(x))t.push(x)}const mx=Math.max(...t),mn=Math.min(...t);const a=mx-mn;return mc(`De temperatuur in vijf dagen was: ${t.map(x=>x+'°').join(', ')}. Wat is het verschil tussen de warmste en koudste dag?`,a,[mx,mn,a+1,a-1],`${mx} - ${mn} = ${a} graden.`,x=>x+(Math.abs(x)===1?' graad':' graden'))}
 ];
 V.pizza=[
  ()=>{const d=P([4,6,8,10,12]),k=R(1,d-1);return tx(`Een pizza is in ${d} gelijke stukken gesneden. Jij eet ${k} stuk${k>1?'ken':''}. Welk deel van de pizza eet je?`,`${k}/${d}`,[`${d}/${k}`,`${k}/${d+1}`,`${d-k}/${k}`,`${k+1}/${d}`],`Je eet ${k} van de ${d} stukken: ${k}/${d}.`)},
