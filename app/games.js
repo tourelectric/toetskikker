@@ -147,7 +147,8 @@
   const ov = D.createElement('div'); ov.className = 'gov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Uitleg van de kikker'); gm.appendChild(ov);
   function closeHelp() { if (!helpOpen) return; helpOpen = false; ov.hidden = true; ov.innerHTML = ''; if (run) run.paused = false; try { G() && G().globalTimeline.resume(); } catch (e) { } }
   const stop = () => { closeHelp(); lvEl.hidden = true; if (run) { try { run.zk && run.zk.stop(); } catch (e) { } clearInterval(run.timer); clearTimeout(run.to); (run.tw || []).forEach(t => t && t.kill && t.kill()); run.dead = 1; } run = null; reeks = 0; flyN = 0; goldN = 0; gm.querySelectorAll('.gfrog,.gpop2,.gfly').forEach(x => x.remove()); };
-  gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); };
+  /* na het sluiten het startscherm verversen: vliegjes, de pot, records en nieuwe badges staan er dan meteen */
+  gm.querySelector('#gX').onclick = () => { stop(); gm.classList.remove('on'); try { T().home && T().home(); } catch (e) { } };
 
   const pad = (fill = '#2FC468') => `<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="64" rx="94" ry="40" fill="rgba(0,0,0,.2)"/><ellipse cx="100" cy="55" rx="94" ry="40" fill="${fill}"/><path d="M100 55 L150 17 A94 40 0 0 1 172 28 Z" fill="#0B4A57"/><ellipse cx="80" cy="44" rx="40" ry="10" fill="#fff" opacity=".18"/></svg>`;
   let streak = 0, lastN = 0, reeks = 0, flyN = 0, goldN = 0;

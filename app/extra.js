@@ -44,7 +44,7 @@ ontdekken|ontdek|een geheime grot|1
 vertellen|vertel|een spannend verhaal|1
 verwachten|verwacht|een pakketje|1
 bewaren|bewaar|het geheim|1
-stoppen|stop|bij het stoplicht
+stoppen|stop|bij het stoplicht||1
 knippen|knip|een papieren hart
 plakken|plak|een foto in het schrift
 missen|mis|de bus
